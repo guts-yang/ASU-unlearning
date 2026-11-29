@@ -49,3 +49,6 @@ workspace/verification/results.tsv
 # drawio / editor temp backups
 .*.bkp
 *.bkp
+
+# drawio editor temp
+*.dtmp

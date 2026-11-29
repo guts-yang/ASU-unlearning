@@ -54,3 +54,24 @@ V4 决策表唯一一条 `ELIMINATED` + research-wiki 反重复记忆：
 - 关联淘汰（V2/V3 已明确写入报告）：直接对齐 $A^-$（donor 替换）、PCGrad/EWC/GradNorm/GA-orth 梯度手术、单纯 mask / $\lambda\beta$ 调参 / 反事实渐进 schedule、ASU-Selective 与 RepSelect 式子空间（差异化不足）。
 
 > 归档不代表删除研究价值：上述负结果是 `NARRATIVE_ASU_TEMPERATURE_DEPTH.md` 与 research-wiki `anti_duplication` 记忆的核心证据。详情见整合报告 `../IDEA_REPORT.md` 的"淘汰 ideas"一节。
+
+## 2026-11-29 追加归档（按用户裁决：除 CF3-01 外，无积极真实复现 → 全部归档）
+
+**裁决来源**：用户指令「开始归档」，前置问答确认 `CF3-01` 为唯一指定保留项；其余 idea 按真实实验复现结果判定，若为积极复现则列清单审核。核对结论：**除 CF3-01 外无任何 idea 有积极的真实复现结果**——所有真实 GPU 复现均为负结果 / 门槛未达标 / 判别门 KILL，其余仅 CPU-tiny 代码通路或 plan-only 打分。故除 CF3-01 外全部归档。
+
+**口径**：`git mv` 逐字节保留、不删除不改写结论与负结果证据；只新增本台账，不改被归档文件正文（front-matter 状态字段维持原样，避免与历史裁决文本冲突）。共享/被硬编码引用的目录保留原位，见 `../../experiments/archive/README.md`。
+
+**保留在顶层 / 不归档**：
+- `../candidates-1127-2/CF3-01_双线性路由内容差分/CF3-01_proposal.md`（用户指定保留）
+- `../IDEA_REPORT.md`、`../IDEA_REPORT_V4.md`（脚本硬编码引用）、`../NARRATIVE_ASU_TEMPERATURE_DEPTH.md`、`../docs/research_contract.md`、`../方向I_基线_v0.6.1_answer_span.md`
+
+**本次归档清单**：
+
+| 归档区 | 内容 | 原位置 |
+|---|---|---|
+| `candidates-1127/` | CF2-01..10 十个 proposal + `EVALUATION_DASHBOARD.{md,html,html.review.json}` + `IDEA_DISCOVERY_20261127.md` + `IDEA_REPORT.{md,html}` | `../candidates-1127/` |
+| `candidates-1127-2/` | CF3-02..10 九个 proposal + 看板 + `IDEA_REPORT.md` | `../candidates-1127-2/`（CF3-01 保留） |
+| `candidates-1st/` | 第一代 CF-01..10 + R2-C / R3-2 / R3-3 三个提案 + `_gen_drawio.py` / `_tools/` | `../candidates/` |
+| `top-level-ledgers/` | `IDEA_CANDIDATES.md`（D1–D10）、`IDEA_DISCOVERY_20261126.md`、`IDEA_INVERSE_TARGET.md` | `../` 顶层 |
+
+对应实验代码与结果的归档见 `../../experiments/archive/README.md`。归档判定理由（逐 idea 复现结论）见整合报告 `../IDEA_REPORT.md` 与本轮对话产出的复现盘点表；归档不代表解除反重复记忆，V1 全系 `ELIMINATED` / `Gate=KILL` 继续有效。
