@@ -3,27 +3,34 @@
   "source": "workspace/experiments/methods-1127-2/CF3-01_双线性路由内容差分/CF3-01_数据链路案例讲解.md",
   "out": "workspace/experiments/methods-1127-2/CF3-01_双线性路由内容差分/CF3-01_数据链路案例讲解.html",
   "template": "academic",
-  "source_sha256": "1c000247760b...",
+  "source_sha256": "b96bdb7fe502",
   "generated_at": "2026-11-29",
-  "summary": "Rewritten walkthrough with formula-first structure: Module 1 counterfactual differential, Module 2 symmetric bilinear identity (core forgetting operator) with a toy 1-D arithmetic example worked end to end, Module 3 specificity gate, Module 4 target z, Module 5 optional POCS projection, Module 6 MSE internalization, Module 7 guardrails, plus real round3 outcomes and three anti-inference warnings. Code-level detail removed; each formula is instantiated on the Alice Miller / Bob Smith pair. Toy numbers are labelled as illustrative, real round3 numbers carry their source. No PASS claim is made.",
+  "revision": "v2-representation-walkthrough",
+  "summary": "Rewritten as a representation-level walkthrough driven by one counterfactual sample pair (X+ = Where was Alice Miller born?, X- = Where was Bob Smith born?, shared Y+ = Alice Miller was born in Paris.). Eight-stage chain table with shapes for every intermediate object (input_ids [n], hidden [n,d]x16, omega [H,m,n], v [n,H,d_h], C [m,d], z/T [m,d]). Stage 4 carries a fully self-consistent worked arithmetic on layer 8, head 7, answer position 17, tracking two dominant directions u_id and u_rel instead of collapsing the sample to one dimension: omega rows sum to 1.00 and delta-omega sums to 0.00; route term D_route=(0.154,-1.263), content term D_content=(0.653,0.168), Delta_a=(0.807,-1.095), cos=-0.13. Explicit conclusion drawn from the near-orthogonality: algebraically separable is not causally separable, which is consistent with round3's five-arm dF having std 4.99e-4. Stage 5 rewritten from L4 to gate; added a dedicated section relating X+, X-, Y+ before and after forgetting, noting Y+ is the same string throughout and only the model's readout changes.",
   "blocking_issues": [],
   "warnings": [
     {
       "severity": "warn",
-      "issue": "academic-template render fidelity not audited by an independent cross-model reviewer; no reviewer backend on this host, so verdict stays REVIEW_UNAVAILABLE."
+      "issue": "Academic template render fidelity not audited by an independent cross-model reviewer; reviewer backend unavailable on this host, so verdict stays REVIEW_UNAVAILABLE."
     },
     {
       "severity": "warn",
-      "issue": "Toy arithmetic in Module 2 (omega_s=0.55, v_s=2.0 etc.) is constructed to demonstrate the identity holds exactly, not measured from the model. This is stated inline in the document."
+      "issue": "All omega / v / norm / cosine values in the worked arithmetic are constructed to demonstrate the algebra and are labelled inline as illustrative; only round3 numbers (0.400 forget NLL, 2.969 donor NLL, 62/62 identity, dF -0.0669..-0.0682, std 4.99e-4, 2/16 gates) carry a real source."
+    },
+    {
+      "severity": "warn",
+      "issue": "Model shape constants (d=2048, H=32, H_kv=8, d_h=64, 16 layers) are Llama-3.2-1B architecture facts stated from the model family, not read from a config file in this workspace (the checkpoint path is not mounted here). Token indices (n=19, m=8, subject span {4,5}, p*=17) are illustrative."
     }
   ],
   "reviewer_backend": "unavailable",
   "independence_verified": false,
-  "out_bytes": 39592,
+  "out_bytes": 48115,
   "self_checks": {
     "placeholder_leak": "pass",
-    "structure": "pass (28 TOC entries, 7 tables, 14 callout blocks)",
+    "structure": "pass (15 TOC entries, 9 tables, 5 callout blocks)",
     "math_delimiters": "pass",
+    "arithmetic_self_consistency": "pass (omega sums 1.00/1.00, delta sums 0.00; route and content columns recomputed from the omega and v tables)",
+    "duplicate_section_removed": "pass",
     "toy_vs_measured_labelled": "pass"
   }
 }

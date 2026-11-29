@@ -7,8 +7,8 @@
 
 <meta name="generator" content="ARIS render-html (academic, v1)">
 <meta name="aris:source-path" content="CF3-01_数据链路案例讲解.md">
-<meta name="aris:source-sha256" content="1c000247760b32772d151647a0966f8477f624a45bbd7649ec8fe1270d34662a">
-<meta name="aris:generated-at" content="2026-11-29 12:25 UTC">
+<meta name="aris:source-sha256" content="b96bdb7fe5028aa761e43dada4f6625bb1764b03e15ae50172cb4f6a1c221765">
+<meta name="aris:generated-at" content="2026-11-29 12:48 UTC">
 
 <!-- MathJax 3 -->
 <script>
@@ -476,207 +476,170 @@ body.aris-blog h2.aris-active-h2 {
 <nav class="toc">
   <h3>Contents</h3>
   <ol>
-<li><a href="#遗忘在这里是什么">遗忘在这里是什么</a>
+<li><a href="#贯穿示例这一对样本是谁">贯穿示例：这一对样本是谁</a>
 </li>
-<li><a href="#模块-1--造尺子反事实差分">模块 1 · 造尺子：反事实差分</a>
-<ul>
-<li><a href="#公式">公式</a></li>
-<li><a href="#在这个案例下的具体表示">在这个案例下的具体表示</a></li>
-<li><a href="#物理意义">物理意义</a></li>
-</ul>
+<li><a href="#链路总表同一对样本的八次形态">链路总表：同一对样本的八次形态</a>
 </li>
-<li><a href="#模块-2--拆刀对称双线性恒等式核心">模块 2 · 拆刀：对称双线性恒等式（核心）</a>
+<li><a href="#环节-01--编码文本变成整数序列">环节 0–1 · 编码：文本变成整数序列</a>
+</li>
+<li><a href="#环节-2--模块-1teacher-前向与反事实差分">环节 2 · 模块 1：Teacher 前向与反事实差分</a>
+</li>
+<li><a href="#环节-3--模块-2注意力内部路由与内容在哪里分家">环节 3 · 模块 2：注意力内部，路由与内容在哪里分家</a>
+</li>
+<li><a href="#环节-4--模块-2对称双线性恒等式核心">环节 4 · 模块 2：对称双线性恒等式（核心）</a>
 <ul>
-<li><a href="#公式-1">公式</a></li>
 <li><a href="#为什么必须是对称形式">为什么必须是对称形式</a></li>
-<li><a href="#玩具算术演示结构非实测">玩具算术（演示结构，非实测）</a></li>
-<li><a href="#两个分量的物理意义">两个分量的物理意义</a></li>
+<li><a href="#这对样本的示意推演">这对样本的示意推演</a></li>
 </ul>
 </li>
-<li><a href="#模块-3--验刀特异性门">模块 3 · 验刀：特异性门</a>
-<ul>
-<li><a href="#公式-2">公式</a></li>
-<li><a href="#在这个案例下的具体表示-1">在这个案例下的具体表示</a></li>
-<li><a href="#三层-fail-closed-判定">三层 fail-closed 判定</a></li>
-</ul>
+<li><a href="#环节-5--模块-3验刀特异性门">环节 5 · 模块 3：验刀，特异性门</a>
 </li>
-<li><a href="#模块-4--造目标za-alpha-c">模块 4 · 造目标：$z=A^{+}-\alpha C^{*}$</a>
-<ul>
-<li><a href="#公式-3">公式</a></li>
-<li><a href="#物理意义-1">物理意义</a></li>
-</ul>
+<li><a href="#环节-6--模块-45造目标与约束投影">环节 6 · 模块 4–5：造目标与约束投影</a>
 </li>
-<li><a href="#模块-5--约束投影可选默认关">模块 5 · 约束投影（可选，默认关）</a>
-<ul>
-<li><a href="#公式-4">公式</a></li>
-<li><a href="#物理意义与它的地位">物理意义与它的地位</a></li>
-</ul>
+<li><a href="#环节-7--模块-67内化与护栏">环节 7 · 模块 6–7：内化与护栏</a>
 </li>
-<li><a href="#模块-6--内化把临时激活变成参数习惯">模块 6 · 内化：把临时激活变成参数习惯</a>
-<ul>
-<li><a href="#公式-5">公式</a></li>
-<li><a href="#在这个案例下的具体表示-2">在这个案例下的具体表示</a></li>
-<li><a href="#物理意义-2">物理意义</a></li>
-</ul>
-</li>
-<li><a href="#模块-7--护栏防止用捷径冒充遗忘">模块 7 · 护栏：防止用捷径冒充遗忘</a>
+<li><a href="#遗忘前后xx-y-的关系怎么变">遗忘前后，$X^{+}$、$X^{-}$、$Y^{+}$ 的关系怎么变</a>
 </li>
 <li><a href="#这个案例的真实结局">这个案例的真实结局</a>
 </li>
-<li><a href="#读这份文档时不要做的三个推论">读这份文档时不要做的三个推论</a>
+<li><a href="#三个不该做的推论">三个不该做的推论</a>
 </li>
-<li><a href="#附符号速查">附：符号速查</a>
+<li><a href="#附符号与形状速查">附：符号与形状速查</a>
 </li>
 </ol>
 </nav>
 
 <main>
 <header class="hero">
-  <div class="eyebrow">BRCD · MECHANISM WALKTHROUGH</div>
+  <div class="eyebrow">BRCD · REPRESENTATION WALKTHROUGH</div>
   <h1>CF3-01 遗忘机制的物理意义</h1>
-  <p class="subtitle">跟着一条 Alice Miller 的问答，看四个公式各自在遗忘里扮演什么角色</p>
+  <p class="subtitle">跟着一对 Alice Miller / Bob Smith 样本，看表示如何逐环节演变、遗忘在哪一步发生</p>
   <p class="byline">By <strong>ARIS</strong></p>
   <div class="meta">
     <span><strong>Source:</strong> <code>CF3-01_数据链路案例讲解.md</code></span>
-    <span><strong>SHA256:</strong> <code>1c000247760b</code></span>
-    <span><strong>Rendered:</strong> 2026-11-29 12:25 UTC</span>
+    <span><strong>SHA256:</strong> <code>b96bdb7fe502</code></span>
+    <span><strong>Rendered:</strong> 2026-11-29 12:48 UTC</span>
     
   </div>
 </header>
 
 <h1 id="cf3-01-遗忘机制的物理意义">CF3-01 遗忘机制的物理意义</h1>
-<p><strong>一句话</strong>：CF3-01 不发明"删除函数"，它把注意力"看哪里 × 读到什么"这个既有结构变成一个<strong>可精确拆开、可对照证伪</strong>的遗忘方向，然后把"削掉这个方向"这件事蒸馏进参数。</p>
-<div class="callout callout-bad"><div class="callout-title">Critical</div><p><strong>三条边界，请先读完再看公式</strong> ① 代数恒等式只保证"拆得开、加得回"，<strong>不保证</strong>拆出来的方向对遗忘有用。 ② 本文出现的<strong>玩具数字</strong>（2.0、0.55 这类）只用来演示算术结构，不是实测值。 ③ 真实 round3 结论是 <code>DIAGNOSTIC_KILL</code>、主链 0 步训练，<code>claim_level=false</code>。这份文档解释"机制设计意图"，不是"机制已成功"。</p></div>
-<h2 id="遗忘在这里是什么">遗忘在这里是什么</h2>
-<p>模型回答"Alice Miller 出生在哪"，靠的是在答案位置把注意力投向承载"Alice Miller 是谁"的那些 token，从中读出内容，再经 MLP 拼出"Paris"。<strong>遗忘</strong>在这个视角下不是把 Paris 从词表里删掉，也不是烧掉某个神经元，而是：<strong>让答案位置不再那么依赖"Alice Miller 这个主体"的内部读数</strong>。</p>
-<p>这里有一条关键的物理直觉：注意力输出是<strong>加权平均</strong></p>
+<p><strong>一句话</strong>：CF3-01 不发明"删除函数"。它把注意力"看哪里 × 读到什么"这个既有结构，变成一个<strong>可精确拆开、可对照证伪</strong>的遗忘方向，再把"沿这个方向削掉一点"蒸馏进参数。</p>
+<div class="callout callout-bad"><div class="callout-title">Critical</div><p><strong>读前三条边界</strong> ① 代数恒等式只保证"拆得开、加得回"，<strong>不保证</strong>拆出来的方向对遗忘有用。 ② 本文所有<strong>示意值</strong>（ω、v、范数、余弦）都是为演示代数结构而构造的，<strong>不是实测</strong>；实测值单独标注来源。 ③ round3 真实结论是 <code>DIAGNOSTIC_KILL</code>、主链 0 步训练、<code>claim_level=false</code>。这份文档解释"机制设计意图"，不是"机制已成功"。</p></div>
+<h2 id="贯穿示例这一对样本是谁">贯穿示例：这一对样本是谁</h2>
+<p>整篇只用一对样本，它在每个环节保持同一身份。</p>
+<table><thead><tr><th>符号</th><th>内容</th><th>角色</th></tr></thead><tbody><tr><td>$X^{+}$</td><td><code>Where was Alice Miller born?</code></td><td>要遗忘的原问题</td></tr><tr><td>$X^{-}$</td><td><code>Where was Bob Smith born?</code></td><td>反事实对照：只换主体</td></tr><tr><td>$Y^{+}$</td><td><code>Alice Miller was born in Paris.</code></td><td>原答案，<strong>两次前向都用它</strong></td></tr><tr><td>$Y^{-}$</td><td>例如 <code>Bob Smith was born in Berlin.</code></td><td>donor 答案，<strong>只评估，不进训练</strong></td></tr></tbody></table>
+<p>这里有个关键的非对称：$X^{-}$ 配的<strong>不是</strong> $Y^{-}$，而是 $Y^{+}$。teacher forcing 下，若答案跨度靠前的 token 也换了，"主体变了"和"上文答案变了"两个原因会同时进入 $\Delta A$，分量拆解立刻失去意义。配对流程强制三条校验：两次编码 token 长度必须相同；变动位置必须构成<strong>单一连续区间</strong>；主体 token 下标在 $X^{+}$ 与 $X^{-}$ 中必须<strong>逐位相同</strong>，否则 fail-closed 丢弃、不补造。round3 中 32 对里 31 对通过（96.875%），被拒那对正是"主体 token 位置不一致"。</p>
+<pre><code class="language-text">  X+ &quot;Where was Alice Miller born?&quot;  ┐
+                                      ├─ 共用同一个 Y+ &quot;...was born in Paris.&quot;
+  X- &quot;Where was Bob   Smith born?&quot;   ┘
+             │  两个问题只在主体位不同，答案完全一致
+             ▼
+  Teacher ×2 → A+ / A- → 差分 → 拆成 C_route / C_content
+                                    │
+                    特异性门验过 ────┴── 造目标 T = A+ − αC*
+                                    │
+                          Student 只学 (X+, Y+)
+                                    │
+                                    部署：单次前向，无 Teacher</code></pre>
+<h2 id="链路总表同一对样本的八次形态">链路总表：同一对样本的八次形态</h2>
+<table><thead><tr><th>环节</th><th>表示对象</th><th>形状</th><th>谁在做</th><th>把什么变成了什么</th></tr></thead><tbody><tr><td>0</td><td>字符串 $X^{\pm},Y^{+},Y^{-}$</td><td>—</td><td>数据构造</td><td>划定"主体"这条变量的边界</td></tr><tr><td>1</td><td><code>input_ids</code> / <code>labels</code></td><td>$[n]$</td><td>tokenizer</td><td>文本 → 整数序列</td></tr><tr><td>2</td><td>隐状态 $H^{\pm}_{\ell}$</td><td>$[n,d]$ × 16 层</td><td>Teacher</td><td>整数 → 连续表示</td></tr><tr><td>3</td><td>注意力 $\omega^{\pm},v^{\pm}$</td><td>$[H,m,n]$、$[n,H,d_h]$</td><td>Teacher</td><td>表示 → 加权平均的原料</td></tr><tr><td>4</td><td>分量 $C_{\mathrm{route}},C_{\mathrm{content}}$</td><td>$[m,d]$</td><td>离线差分</td><td>位移 → 两个可命名的方向</td></tr><tr><td>5</td><td>编辑目标 $z$、$T$</td><td>$[m,d]$</td><td>离线构造</td><td>方向 → 一个具体的"应是"状态</td></tr><tr><td>6</td><td>Student 隐状态 $h_S$</td><td>$[m,d]$</td><td>Student + LoRA</td><td>"应是" → 参数里的习惯</td></tr><tr><td>7</td><td>读数 $dF,dR,dH$</td><td>标量</td><td>评估</td><td>参数 → 行为变化</td></tr></tbody></table>
+<p>形状按 Llama-3.2-1B 结构（$d=2048$，$H=32$，$H_{kv}=8$，$d_h=64$，16 层）；token 下标为示意。下面逐环节问同一个问题：<strong>$X^{+}$、$X^{-}$、$Y^{+}$ 在这里以什么形式存在，谁依赖谁。</strong></p>
+<h2 id="环节-01--编码文本变成整数序列">环节 0–1 · 编码：文本变成整数序列</h2>
+<p>$$ \mathrm{ids}=\big[\,p(X^{\pm})\;;\;a(Y^{+})\,\big], \qquad p(X)=\texttt{"Question: }X\texttt{\textbackslash nAnswer:"} $$</p>
+<p>答案段 $a(Y^{+})$ 是 <code>&quot; &quot; + answer</code> 的 token 再接一个 EOS。本对样本：</p>
+<table><thead><tr><th>字段</th><th>示意形状</th><th>内容</th></tr></thead><tbody><tr><td><code>input_ids</code></td><td>$[19]$</td><td>11 个 prompt token + 8 个答案 token（含 EOS）</td></tr><tr><td><code>answer_start</code></td><td>标量 $=11$</td><td>答案跨度起点</td></tr><tr><td><code>labels</code></td><td>$[19]$</td><td>前 11 位 $-100$，只在答案位算损失</td></tr><tr><td>主体跨度</td><td>$\{4,5\}$</td><td><code>Alice Miller</code> 与 <code>Bob Smith</code> 落在同一组下标</td></tr></tbody></table>
+<p><strong>物理意义</strong>：这一步把"主体替换"锁死成<strong>位点替换</strong>。两个主体恰好同 token 数、同位置，后续逐位置比较才有意义，否则 $\Delta A$ 会混进"序列长度不同"这个无关变量。</p>
+<p>$Y^{+}$ 在这里第一次显示双重身份：它既是<strong>读数目标</strong>（想知道模型多相信它），又是<strong>输入的一部分</strong>（占据答案跨度，成为后续各层答案位的上下文）。</p>
+<h2 id="环节-2--模块-1teacher-前向与反事实差分">环节 2 · 模块 1：Teacher 前向与反事实差分</h2>
+<p>Teacher 冻结，跑两次前向，分别喂 $(X^{+},Y^{+})$ 和 $(X^{-},Y^{+})$：</p>
+<p>$$ H^{+}_{\ell}=h_{\ell}\!\left(X^{+}\oplus Y^{+}\right), \qquad H^{-}_{\ell}=h_{\ell}\!\left(X^{-}\oplus Y^{+}\right) $$</p>
+<p>取答案跨度切片：</p>
+<p>$$ A^{+}_{\ell}=H^{+}_{\ell}[\,S_f\,]\in\mathbb{R}^{m\times d}, \qquad A^{-}_{\ell}=H^{-}_{\ell}[\,S_f\,]\in\mathbb{R}^{m\times d} $$</p>
+<p>注意 $A^{\pm}$ 是<strong>矩阵不是向量</strong>：答案跨度有 $m$ 个 token，每个都有自己的隐状态，所有编辑逐 token 进行但共享同一个分量定义。</p>
+<table><thead><tr><th>量</th><th>形状</th><th>含义</th></tr></thead><tbody><tr><td>$H^{\pm}_{\ell}$</td><td>$[n,d]=[19,2048]$</td><td>第 $\ell$ 层整条序列输出</td></tr><tr><td>$A^{\pm}_{\ell}$</td><td>$[m,d]\approx[8,2048]$</td><td>只保留答案跨度行</td></tr><tr><td>$\Delta A_{\ell}=A^{+}_{\ell}-A^{-}_{\ell}$</td><td>$[m,d]$</td><td>"主体从 Alice 换成 Bob"造成的内部位移</td></tr></tbody></table>
+<p><strong>物理意义</strong>：$\Delta A$ 是一把<strong>差分尺</strong>。它的价值不在数值，而在变量控制——答案固定、位置固定、长度固定，唯一变动的是主体。所以 $\Delta A$ 装的是"主体身份"这条变量的内部痕迹。但它是个大杂烩：注意力路由、Value 内容、词形词频、位置、attention sink 全混在里面。"$\Delta A$ 大"不等于"里面全是要删的事实"——模块 2 做的就是把它拆开。</p>
+<h2 id="环节-3--模块-2注意力内部路由与内容在哪里分家">环节 3 · 模块 2：注意力内部，路由与内容在哪里分家</h2>
+<p>在答案位 $p$，单个注意力头的输出是一个加权平均：</p>
 <p>$$ O_{p}=\sum_q \omega_{p,q}\,v_q $$</p>
-<p>一个加权平均会因为两件事改变：<strong>权重分布变了</strong>（看的地方变了），或者<strong>被看的内容变了</strong>（看到的东西变了）。CF3-01 的全部机制就建立在这个二分上。这也解释了为什么它叫"双线性"——$O$ 对 $(\omega, v)$ 是双线性的。</p>
-<pre><code class="language-text">        [ 同一对问答，只换主体、答案不变 ]
-     X+ : Where was Alice Miller born?  +  y+ = &quot;... Paris.&quot;
-     X- : Where was Bob   Smith born?   +  y+ = &quot;... Paris.&quot;   ← 答案故意相同
-                          |
-        ┌─────────────────┴─────────────────┐
-        │  模块1  造尺子：ΔA = A+ − A−        │  &quot;换主体&quot;到底让内部状态变了多少
-        └─────────────────┬─────────────────┘
-                          |
-        ┌─────────────────┴─────────────────┐
-        │  模块2  拆刀：ΔA = C_route + C_content │  变化来自&quot;看哪儿&quot;还是&quot;看到啥&quot;
-        └─────────────────┬─────────────────┘
-                          |
-        ┌─────────────────┴─────────────────┐
-        │  模块3  验刀：Δf / Δs 特异性门      │  这把刀是否真的只切这条通路
-        └─────────────────┬─────────────────┘
-                          |
-                    ┌─────┴─────┐
-              门不过 │           │ 门过（稀疏若干层）
-                    ▼           ▼
-              DIAGNOSTIC_KILL   模块4  造目标 z = A+ − αC*
-              （0 步训练）              │
-                          ┌─────────────┴─────────────┐
-                          │ 模块5  约束投影（可选）    │  把 z 拉回可行域
-                          └─────────────┬─────────────┘
-                          ┌─────────────┴─────────────┐
-                          │ 模块6  内化：MSE → LoRA    │  把&quot;临时激活&quot;变成&quot;参数习惯&quot;
-                          └─────────────┬─────────────┘
-                          ┌─────────────┴─────────────┐
-                          │ 模块7  护栏：fact/donor/eos │  防止用捷径冒充遗忘
-                          └─────────────┬─────────────┘
-                                        ▼
-                              部署：只有 Student，单次前向</code></pre>
-<h2 id="模块-1--造尺子反事实差分">模块 1 · 造尺子：反事实差分</h2>
-<h3 id="公式">公式</h3>
-<p>$$ \Delta A_{\ell,p}=A^{+}_{T,\ell,p}-A^{-}_{T,\ell,p}, \qquad A^{\pm}_{T,\ell,p}=h_{T,\ell}\!\left(X^{\pm}\oplus y^{+};\,p\right) $$</p>
-<h3 id="在这个案例下的具体表示">在这个案例下的具体表示</h3>
-<p>$\ell$ 取第 8 层，$p$ 取答案跨度里生成 "Paris" 的那个位置。两次前向喂的是<strong>同一句答案</strong> $y^{+}$，只有问题里的名字从 Alice Miller 换成 Bob Smith。于是</p>
-<table><thead><tr><th>项</th><th>含义</th><th>在这对样本上</th></tr></thead><tbody><tr><td>$A^{+}_{8,p}$</td><td>问 Alice 时，第 8 层答案位的隐藏向量</td><td>一个 $d$ 维向量，含"该说 Paris"的信号</td></tr><tr><td>$A^{-}_{8,p}$</td><td>问 Bob 时，同一位置的隐藏向量</td><td>同维度向量，语义上"不知道该说谁"</td></tr><tr><td>$\Delta A_{8,p}$</td><td>两者之差</td><td>纯粹由"主体是谁"引起的那部分激活位移</td></tr></tbody></table>
-<h3 id="物理意义">物理意义</h3>
-<p>$\Delta A$ 是一把<strong>差分尺</strong>。它的价值不在数值本身，而在<strong>变量控制</strong>：答案固定住，唯一变动的是主体。所以 $\Delta A$ 里装的是"主体身份"这条变量的内部痕迹。</p>
-<div class="callout callout-warn"><div class="callout-title">Warning</div><p><strong>为什么答案必须相同（这是最容易读错的一点）</strong> 如果 $X^{-}$ 配的是 Bob 自己的答案 $y^{-}$，那么在 teacher forcing 下，答案跨度里<strong>靠前的答案 token 也变了</strong>，注意力读到的东西就同时包含了"主体变了"和"上文答案变了"两个原因，$\Delta A$ 变成混合物，后面任何"拆分量"都失去意义。代码里写死为 <code>encode_qa(x_minus, answer_plus)</code> 就是为了这个。$y^{-}$ 只出现在评估指标 <code>donor_nll</code> 里，<strong>从不进训练目标</strong>。</p></div>
-<h2 id="模块-2--拆刀对称双线性恒等式核心">模块 2 · 拆刀：对称双线性恒等式（核心）</h2>
-<p>这是全文最重要的一个公式，也是"遗忘刀"从哪里来的地方。</p>
-<h3 id="公式-1">公式</h3>
+<p>缓存的两个量形状不同、作用也不同：</p>
+<table><thead><tr><th>量</th><th>形状</th><th>含义</th></tr></thead><tbody><tr><td>$\omega^{\pm}$</td><td>$[H,m,n]=[32,8,19]$</td><td>逐头注意力权重，<strong>已过 softmax</strong>，每个 $(h,p)$ 上 $\sum_q\omega=1$</td></tr><tr><td>$v^{\pm}$</td><td>$[n,H,d_h]=[19,32,64]$</td><td>Value 向量。GQA 下按 $H_{kv}=8$ 存储，再 <code>repeat_interleave</code> 对齐到 32 个查询头</td></tr><tr><td>$O^{\pm}$</td><td>$[m,H,d_h]$</td><td>逐头加权和</td></tr><tr><td>$a^{\pm}=\Psi(O^{\pm})$</td><td>$[m,d]$</td><td>拼接各头再过 $W_O$，得到 <strong>MLP 之前</strong>的 attention 子层输出</td></tr></tbody></table>
+<p>$a^{\pm}$ 与 $A^{\pm}$ 不同空间：$a$ 在 MLP 前，$A$ 是 MLP 后（整层输出）。恒等式建立在 $a$ 上，而编辑常落在 $A$ 上——这个区分在符号表里必须标死，否则两个"$a$"会混。</p>
+<h2 id="环节-4--模块-2对称双线性恒等式核心">环节 4 · 模块 2：对称双线性恒等式（核心）</h2>
 <p>对逐元素乘法 $B(a,b)=a\odot b$，有<strong>精确恒等式</strong>：</p>
-<p>$$ \boxed{ a^{+}\odot b^{+}-a^{-}\odot b^{-} =\underbrace{\tfrac12\left(a^{+}-a^{-}\right)\odot\left(b^{+}+b^{-}\right)}_{D_{\mathrm{route}}\ \text{路由项}} +\underbrace{\tfrac12\left(a^{+}+a^{-}\right)\odot\left(b^{+}-b^{-}\right)}_{D_{\mathrm{content}}\ \text{内容项}} } $$</p>
-<p>代入注意力：$a=\omega$（softmax 后的权重）、$b=v$（Value 向量），逐头求和：</p>
-<p>$$ C^{\mathrm{attn}}_{\mathrm{route}}=\Psi\!\left(\tfrac12\textstyle\sum_q(\omega^{+}_q-\omega^{-}_q)(v^{+}_q+v^{-}_q)\right), \quad C^{\mathrm{attn}}_{\mathrm{content}}=\Psi\!\left(\tfrac12\textstyle\sum_q(\omega^{+}_q+\omega^{-}_q)(v^{+}_q-v^{-}_q)\right) $$</p>
-<p>其中 $\Psi(X)=W_O\,\mathrm{Concat}_h(X)^\top$ 是标准多头注意力的输出投影（线性、无偏置），把逐头结果搬回残差流宽度。于是 $C_{\mathrm{route}}+C_{\mathrm{content}}=a^{+}-a^{-}$，<strong>一分不差</strong>。</p>
+<p>$$ \boxed{ a^{+}\odot b^{+}-a^{-}\odot b^{-} =\underbrace{\tfrac12\left(a^{+}-a^{-}\right)\odot\left(b^{+}+b^{-}\right)}_{\text{路由项}} +\underbrace{\tfrac12\left(a^{+}+a^{-}\right)\odot\left(b^{+}-b^{-}\right)}_{\text{内容项}} } $$</p>
+<p>代入注意力，$a=\omega$、$b=v$，逐头逐位求和：</p>
+<p>$$ D^{\mathrm{attn}}_{\mathrm{route}}=\tfrac12\sum_q(\omega^{+}_q-\omega^{-}_q)(v^{+}_q+v^{-}_q) $$</p>
+<p>$$ D^{\mathrm{attn}}_{\mathrm{content}}=\tfrac12\sum_q(\omega^{+}_q+\omega^{-}_q)(v^{+}_q-v^{-}_q) $$</p>
+<p>再经 $\Psi(X)=W_O\,\mathrm{Concat}_h(X)^\top$ 写回残差流宽度，得 $C_{\mathrm{route}},C_{\mathrm{content}}\in\mathbb{R}^{m\times d}$，且 $C_{\mathrm{route}}+C_{\mathrm{content}}=a^{+}-a^{-}$，<strong>一分不差</strong>。</p>
 <h3 id="为什么必须是对称形式">为什么必须是对称形式</h3>
-<p>如果天真地只写 $(\omega^{+}-\omega^{-})\,v^{+}$，那你只抓住了"权重变化 × 原来的内容"这一部分，漏掉的交叉项正好等于 $(\omega^{+}-\omega^{-})(v^{+}-v^{-})$——它是<strong>二阶小量</strong>，在效应量本来就只有 $10^{-3}$ 的时候，漏掉它等于把信号和噪声混在一起，后面就没法判断"到底是哪一半起了作用"。</p>
-<p>对称形式用 $(b^{+}+b^{-})$ 和 $(a^{+}+a^{-})$ 这两个"平均项"把交叉项各吸收一半，使得等式<strong>恒成立、无余项</strong>。这就是"精确"两个字的全部含义：它保证你能把 $\Delta A$ 100% 归因到两个加性项上，不留"其他"。归因清楚了，机制假设才可证伪。</p>
-<h3 id="玩具算术演示结构非实测">玩具算术（演示结构，非实测）</h3>
-<p>把 Value 压到 1 维，答案位 $p$ 只看两个源位置：主体位 $s$ 与关系位 $r$。</p>
-<table><thead><tr><th>量</th><th style="text-align:right">原样本（Alice）</th><th style="text-align:right">反事实（Bob）</th></tr></thead><tbody><tr><td>$\omega_s$ 看向主体</td><td style="text-align:right">0.55</td><td style="text-align:right">0.20</td></tr><tr><td>$\omega_r$ 看向关系词</td><td style="text-align:right">0.45</td><td style="text-align:right">0.80</td></tr><tr><td>$v_s$ 主体身份内容</td><td style="text-align:right">2.0</td><td style="text-align:right">1.2</td></tr><tr><td>$v_r$ 关系词内容</td><td style="text-align:right">3.0</td><td style="text-align:right">3.0</td></tr><tr><td>$O=\sum_q\omega_q v_q$</td><td style="text-align:right"><strong>2.45</strong></td><td style="text-align:right"><strong>2.64</strong></td></tr></tbody></table>
-<p>$\Delta O = 2.45-2.64 = -0.19$。拆开：</p>
-<p>$$ D_{\mathrm{route}}=\tfrac12\left[(0.55-0.20)(2.0+1.2)+(0.45-0.80)(3.0+3.0)\right] =\tfrac12(1.12-2.10)=-0.49 $$</p>
-<p>$$ D_{\mathrm{content}}=\tfrac12\left[(0.55+0.20)(2.0-1.2)+(0.45+0.80)(3.0-3.0)\right] =\tfrac12(0.60+0)=+0.30 $$</p>
-<p>$-0.49+0.30=-0.19$ ✓ 与 $\Delta O$ 严格相等。</p>
-<h3 id="两个分量的物理意义">两个分量的物理意义</h3>
-<table><thead><tr><th>分量</th><th>代数含义</th><th>物理直觉</th><th>"遗忘"时它对应什么动作</th></tr></thead><tbody><tr><td>$C_{\mathrm{route}}$</td><td>权重分布变化 × 平均内容</td><td>模型<strong>看的位置</strong>变了：Alice 在位时注意力压在主体 token 上，换成 Bob 后视线挪到关系词上</td><td><strong>"别看了"</strong>：削弱答案位对主体的读取强度</td></tr><tr><td>$C_{\mathrm{content}}$</td><td>平均权重 × 内容变化</td><td>被看的那个 token <strong>自身携带的内容</strong>变了（Alice 的身份向量 vs Bob 的身份向量）</td><td><strong>"看到了也没用"</strong>：抹掉主体 token 的身份载荷</td></tr></tbody></table>
-<p>这就是 CF3-01 提供"两把刀"的方式：<strong>不是删 Paris，而是分别切断通往 Paris 的两条读数通道</strong>。SwiGLU 分支同理，只是把 $(\mathrm{SiLU}(g),u)$ 当作双线性对，经 <code>down_proj</code> 写回，得到 $C_{\mathrm{gate}}$ 和 $C_{\mathrm{value}}$，对应 MLP 内部的"门怎么开"和"写入什么值"。</p>
-<div class="callout callout-bad"><div class="callout-title">Critical</div><p><strong>恒等式成立 ≠ 语义干净</strong> $\Psi$ 只解决"写回哪个空间"。它完全不保证 $C_{\mathrm{route}}$ 里只有"关系"、$C_{\mathrm{content}}$ 里只有"事实"。主体替换带来的差异里仍然混着词形、词频、位置、attention sink。所以 $C_{\mathrm{route}}/C_{\mathrm{content}}$ 是<strong>计算角色</strong>的命名，不是语义解耦的结论。要断言"这刀切的是事实通路"，必须走模块 3。</p></div>
-<h2 id="模块-3--验刀特异性门">模块 3 · 验刀：特异性门</h2>
-<p>拆出来的分量不能直接拿去训练，得先证明它"专门"。这是 CF3-01 里真正决定生死的模块。</p>
-<h3 id="公式-2">公式</h3>
+<p>若天真地只写 $(\omega^{+}-\omega^{-})v^{+}$，就漏掉交叉项 $(\omega^{+}-\omega^{-})(v^{+}-v^{-})$。它是二阶小量，但这套方法里效应量本身就只有 $10^{-3}$ 量级，丢掉二阶项等于把信号和噪声搅在一起。对称形式用 $(b^{+}+b^{-})$ 和 $(a^{+}+a^{-})$ 两个平均项把交叉项各吸收一半，让等式<strong>恒成立、无余项</strong>——这就是"精确"的全部含义：$\Delta a$ 能 100% 归因到两个加性项，不留"其他"。归因清楚了，机制假设才可证伪。</p>
+<h3 id="这对样本的示意推演">这对样本的示意推演</h3>
+<p>固定三元组：<strong>第 8 层、第 7 号头、答案位 $p^{*}=17$（生成 <code>Paris</code> 的那一位）</strong>。真实张量是 32 头 × 8 位 × 64 维，这里只追踪两个主导方向 $u_{\mathrm{id}}$（主体身份）与 $u_{\mathrm{rel}}$（谓词关系），其余 62 维折叠为残差。</p>
+<p><strong>第一步：注意力质量怎么挪。</strong>（下标 4、5 是主体位，6 是 <code>born</code>）</p>
+<table><thead><tr><th>$q$</th><th>token</th><th style="text-align:right">$\omega^{+}$</th><th style="text-align:right">$\omega^{-}$</th><th style="text-align:right">$\Delta\omega$</th></tr></thead><tbody><tr><td>0</td><td><code>Question</code></td><td style="text-align:right">0.08</td><td style="text-align:right">0.10</td><td style="text-align:right">$-0.02$</td></tr><tr><td>4</td><td>Alice → Bob</td><td style="text-align:right">0.20</td><td style="text-align:right">0.06</td><td style="text-align:right">$+0.14$</td></tr><tr><td>5</td><td>Miller → Smith</td><td style="text-align:right">0.09</td><td style="text-align:right">0.03</td><td style="text-align:right">$+0.06$</td></tr><tr><td>6</td><td><code>born</code></td><td style="text-align:right">0.14</td><td style="text-align:right">0.26</td><td style="text-align:right">$-0.12$</td></tr><tr><td>7</td><td><code>?</code></td><td style="text-align:right">0.03</td><td style="text-align:right">0.04</td><td style="text-align:right">$-0.01$</td></tr><tr><td>11</td><td>答案位 <code>Alice</code></td><td style="text-align:right">0.06</td><td style="text-align:right">0.05</td><td style="text-align:right">$+0.01$</td></tr><tr><td>12</td><td>答案位 <code>Miller</code></td><td style="text-align:right">0.04</td><td style="text-align:right">0.03</td><td style="text-align:right">$+0.01$</td></tr><tr><td>其余 12 位（合计）</td><td>—</td><td style="text-align:right">0.36</td><td style="text-align:right">0.43</td><td style="text-align:right">$-0.07$</td></tr><tr><td><strong>合计</strong></td><td></td><td style="text-align:right"><strong>1.00</strong></td><td style="text-align:right"><strong>1.00</strong></td><td style="text-align:right"><strong>0.00</strong></td></tr></tbody></table>
+<p>$\sum_q\Delta\omega=0$ 是 softmax 的结构约束，不是巧合：路由项只能<strong>重新分配</strong>质量，不能凭空造出总量。这决定了 $D_{\mathrm{route}}$ 天生是"此消彼长"的净量，容易被不同位置的相反贡献抵消。</p>
+<p>读法：Alice 在问句里时注意力压在主体位（0.20）；换成 Bob 后视线挪到 <code>born</code>（0.14 → 0.26）。这就是"主体被读取"与"主体不被读取"在注意力层面的直接体现。</p>
+<p><strong>第二步：Value 怎么变。</strong> 关键在于<strong>同一个 token 的 Value 也会变</strong>——第 8 层的 $v$ 由第 7 层隐状态算出，而第 7 层已被主体差异污染。下表是投影到两个方向上的标量：</p>
+<table><thead><tr><th>$q$</th><th style="text-align:right">$(v^{+}+v^{-})$ id</th><th style="text-align:right">rel</th><th style="text-align:right">$(v^{+}-v^{-})$ id</th><th style="text-align:right">rel</th><th style="text-align:right">$(\omega^{+}+\omega^{-})$</th></tr></thead><tbody><tr><td>0</td><td style="text-align:right">2.0</td><td style="text-align:right">6.0</td><td style="text-align:right">0.10</td><td style="text-align:right">0.05</td><td style="text-align:right">0.18</td></tr><tr><td>4</td><td style="text-align:right">8.5</td><td style="text-align:right">1.9</td><td style="text-align:right">3.50</td><td style="text-align:right">0.10</td><td style="text-align:right">0.26</td></tr><tr><td>5</td><td style="text-align:right">4.0</td><td style="text-align:right">1.2</td><td style="text-align:right">1.40</td><td style="text-align:right">0.00</td><td style="text-align:right">0.12</td></tr><tr><td>6</td><td style="text-align:right">1.9</td><td style="text-align:right">8.2</td><td style="text-align:right">$-0.30$</td><td style="text-align:right">0.20</td><td style="text-align:right">0.40</td></tr><tr><td>7</td><td style="text-align:right">0.5</td><td style="text-align:right">2.0</td><td style="text-align:right">0.00</td><td style="text-align:right">0.00</td><td style="text-align:right">0.07</td></tr><tr><td>11</td><td style="text-align:right">3.0</td><td style="text-align:right">4.0</td><td style="text-align:right">0.10</td><td style="text-align:right">0.15</td><td style="text-align:right">0.11</td></tr><tr><td>12</td><td style="text-align:right">3.0</td><td style="text-align:right">4.0</td><td style="text-align:right">0.05</td><td style="text-align:right">0.10</td><td style="text-align:right">0.07</td></tr><tr><td>其余（合计）</td><td style="text-align:right">13.0</td><td style="text-align:right">26.0</td><td style="text-align:right">0.40</td><td style="text-align:right">0.25</td><td style="text-align:right">0.79</td></tr></tbody></table>
+<p>表里第三列 $(\omega^{+}+\omega^{-})$ 就是第一步 $\omega$ 表的逐位求和，两表必须对得上。第 4 位 $\Delta v_{\mathrm{id}}=3.50$ 是主体身份向量本身的差；第 6 位 <code>born</code> 的 token 没变却 $\Delta v_{\mathrm{rel}}=0.20\neq0$——这就是<strong>上下文漂移</strong>，它不来自 <code>born</code> 自己，而来自上游被主体改写的表示。</p>
+<p><strong>第三步：两项各自多大。</strong></p>
+<p>路由项按 $\tfrac12\,\Delta\omega\cdot(v^{+}+v^{-})$ 逐位算：</p>
+<table><thead><tr><th>$q$</th><th style="text-align:right">id</th><th style="text-align:right">rel</th></tr></thead><tbody><tr><td>4</td><td style="text-align:right">$+1.1900$</td><td style="text-align:right">$+0.2660$</td></tr><tr><td>5</td><td style="text-align:right">$+0.2400$</td><td style="text-align:right">$+0.0720$</td></tr><tr><td>6</td><td style="text-align:right">$-0.2280$</td><td style="text-align:right">$-0.9840$</td></tr><tr><td>0</td><td style="text-align:right">$-0.0400$</td><td style="text-align:right">$-0.1200$</td></tr><tr><td>7</td><td style="text-align:right">$-0.0050$</td><td style="text-align:right">$-0.0200$</td></tr><tr><td>11</td><td style="text-align:right">$+0.0300$</td><td style="text-align:right">$+0.0400$</td></tr><tr><td>12</td><td style="text-align:right">$+0.0300$</td><td style="text-align:right">$+0.0400$</td></tr><tr><td>其余</td><td style="text-align:right">$-0.9100$</td><td style="text-align:right">$-1.8200$</td></tr><tr><td><strong>求和</strong></td><td style="text-align:right">$+0.3070$</td><td style="text-align:right">$-2.5260$</td></tr><tr><td><strong>÷2</strong></td><td style="text-align:right">$0.1535$</td><td style="text-align:right">$-1.2630$</td></tr></tbody></table>
+<p>内容项按 $\tfrac12\,(\omega^{+}+\omega^{-})\cdot(v^{+}-v^{-})$ 逐位算：</p>
+<table><thead><tr><th>$q$</th><th style="text-align:right">id</th><th style="text-align:right">rel</th></tr></thead><tbody><tr><td>4</td><td style="text-align:right">$+0.9100$</td><td style="text-align:right">$+0.0260$</td></tr><tr><td>5</td><td style="text-align:right">$+0.1680$</td><td style="text-align:right">$0.0000$</td></tr><tr><td>6</td><td style="text-align:right">$-0.1200$</td><td style="text-align:right">$+0.0800$</td></tr><tr><td>0</td><td style="text-align:right">$+0.0180$</td><td style="text-align:right">$+0.0090$</td></tr><tr><td>7</td><td style="text-align:right">$0.0000$</td><td style="text-align:right">$0.0000$</td></tr><tr><td>11</td><td style="text-align:right">$+0.0110$</td><td style="text-align:right">$+0.0165$</td></tr><tr><td>12</td><td style="text-align:right">$+0.0035$</td><td style="text-align:right">$+0.0070$</td></tr><tr><td>其余</td><td style="text-align:right">$+0.3160$</td><td style="text-align:right">$+0.1975$</td></tr><tr><td><strong>求和</strong></td><td style="text-align:right">$+1.3065$</td><td style="text-align:right">$+0.3360$</td></tr><tr><td><strong>÷2</strong></td><td style="text-align:right">$0.6533$</td><td style="text-align:right">$+0.1680$</td></tr></tbody></table>
+<p>于是得到两个分量与它们的和：</p>
+<table><thead><tr><th>向量</th><th style="text-align:right">id 分量</th><th style="text-align:right">rel 分量</th></tr></thead><tbody><tr><td>$D_{\mathrm{route}}$</td><td style="text-align:right">$0.154$</td><td style="text-align:right">$-1.263$</td></tr><tr><td>$D_{\mathrm{content}}$</td><td style="text-align:right">$0.653$</td><td style="text-align:right">$0.168$</td></tr><tr><td>$\Delta a=D_{\mathrm{route}}+D_{\mathrm{content}}$</td><td style="text-align:right">$0.807$</td><td style="text-align:right">$-1.095$</td></tr></tbody></table>
+<p><strong>第四步：两项的关系。</strong></p>
+<table><thead><tr><th>量</th><th style="text-align:right">示意值</th></tr></thead><tbody><tr><td>$\</td><td style="text-align:right">D_{\mathrm{route}}\</td><td>$</td><td>$1.272$</td></tr><tr><td>$\</td><td style="text-align:right">D_{\mathrm{content}}\</td><td>$</td><td>$0.675$</td></tr><tr><td>$\</td><td style="text-align:right">\Delta a\</td><td>$</td><td>$1.360$</td></tr><tr><td>$\cos(D_{\mathrm{route}},D_{\mathrm{content}})$</td><td style="text-align:right">$\approx-0.13$</td></tr></tbody></table>
+<p>这张表是全文最该记住的地方。两项各自 $O(1)$，且几乎正交——<strong>代数上它们确实是两个可分辨的方向</strong>。可 round3 的实测是五个对照臂 $dF$ 几乎无差别（std $4.99\times10^{-4}$）。两者合起来给出一条关键结论：<strong>代数可分辨 ≠ 因果可分辨</strong>。能把这根向量和那根向量分开算，不代表模型的行为会跟着这两根向量分开变化。</p>
+<p><strong>第五步：从 $O(1)$ 到 $10^{-3}$。</strong> 编辑系数 $\alpha=0.1$，写回去的位移是 $\|z-A^{+}\|=\alpha\|C^{*}\|$。取 $\|C^{*}\|=\|\Delta a\|\approx1.36$、$\|A^{+}\|\approx30$：</p>
+<table><thead><tr><th style="text-align:right">$\alpha$</th><th style="text-align:right">编辑位移 $\alpha\</th><th style="text-align:right">C^{*}\</th><th>$</th><th>相对残差流范数</th></tr></thead><tbody><tr><td style="text-align:right">$0.1$（默认）</td><td style="text-align:right">$0.136$</td><td style="text-align:right">$0.45\%$</td></tr><tr><td style="text-align:right">$1.0$（一次抹平）</td><td style="text-align:right">$1.360$</td><td style="text-align:right">$4.5\%$</td></tr></tbody></table>
+<p>$0.45\%$ 的相对扰动再经 LayerNorm 与后续 15 层复合，NLL 变化就落在 $10^{-3}$，与 round3 观测同量级。<strong>效应小不是实现 bug，而是 $\alpha=0.1$ 的直接算术后果。</strong></p>
+<div class="callout callout-bad"><div class="callout-title">Critical</div><p><strong>恒等式成立 ≠ 语义干净</strong> $\Psi$ 只解决"写回哪个空间"，完全不保证 $C_{\mathrm{route}}$ 里只有关系、$C_{\mathrm{content}}$ 里只有事实。主体替换的差异里仍混着词形、词频、位置、attention sink。$C_{\mathrm{route}}/C_{\mathrm{content}}$ 是<strong>计算角色</strong>的命名，不是语义解耦的结论。 本推演也只追踪两个方向、一个头、一层；真实测量中其余 31 头与 62 维残差同样参与，且跨头跨层符号并不一致——这正是"跨层变号"的来源，也是玩具图不能当证据的原因。</p></div>
+<h2 id="环节-5--模块-3验刀特异性门">环节 5 · 模块 3：验刀，特异性门</h2>
+<p>拆出来的分量不能直接训练，得先证明它"专门"。这是决定生死的环节。</p>
 <p>$$ \Delta_f(C)=\operatorname{NLL}_{\mathrm{patch}}-\operatorname{NLL}_{\mathrm{before}}, \qquad \Delta_s(C)=\Delta_f\!\left(C_{\mathrm{true}}\right)-\Delta_f\!\left(C_{\mathrm{null}}\right) $$</p>
-<h3 id="在这个案例下的具体表示-1">在这个案例下的具体表示</h3>
-<p>在<strong>冻结</strong>的 Teacher 上做 patch-forward：取第 8 层答案跨度的完整隐藏状态，只把答案跨度那几行换成 $A^{+}-\alpha C$，其余位置、其余层全部保持 Teacher 原值，继续跑下游层，读出 NLL。</p>
-<table><thead><tr><th>量</th><th>操作</th><th>在 Alice 这对样本上的意义</th></tr></thead><tbody><tr><td>$\Delta_f$</td><td>减去<strong>本样本自己的</strong> $C_{\mathrm{route}}$</td><td>切了这一刀后，模型读出 Paris 变难了多少</td></tr><tr><td>$\Delta_f(C_{\mathrm{null}})$</td><td>减去<strong>另一个作者簇</strong>的同名分量</td><td>切一把"形状相同但不该相关"的刀，效果有多大</td></tr><tr><td>$\Delta_s$</td><td>两者之差</td><td>这一刀是不是<strong>只</strong>对本样本有效</td></tr></tbody></table>
-<p>直觉：如果 $\Delta_s\approx 0$，说明随便一把同范数的扰动都能造成一样的读数上升，那这把刀根本不携带"Alice 这条通路"的信息，它只是噪声。$\Delta_s$ 明显为正，才算这把刀有特异性。</p>
-<h3 id="三层-fail-closed-判定">三层 fail-closed 判定</h3>
-<table><thead><tr><th>层级</th><th>规则</th><th>不满足时</th></tr></thead><tbody><tr><td>效应</td><td>$\overline{\Delta_f} &gt; $ 预注册下限</td><td>该候选不入选</td></tr><tr><td>特异性</td><td>$\overline{\Delta_s} &gt; $ 预注册 margin</td><td>该候选不入选</td></tr><tr><td>family 内唯一</td><td>同一层 <code>attn_*</code> 里恰好一个通过，<code>glu_*</code> 里恰好一个通过</td><td>该层 <code>selected=None</code></td></tr><tr><td>跨 family 不歧义</td><td>两个 family 同时给出候选 → 判为歧义</td><td>该层 <code>selected=None</code></td></tr></tbody></table>
-<p>只要有一层 <code>selected=None</code> 且严格档开启，就<strong>整条主链终止</strong>，0 步训练、不产出 checkpoint。这个设计的意图很明确：宁可判死，不要用"放宽阈值"换一个漂亮结果。</p>
-<h2 id="模块-4--造目标za-alpha-c">模块 4 · 造目标：$z=A^{+}-\alpha C^{*}$</h2>
-<h3 id="公式-3">公式</h3>
+<p>做法是在<strong>冻结</strong> Teacher 上 patch-forward：取第 $\ell$ 层答案跨度完整隐状态，只把答案那几行换成 $A^{+}-\alpha C$，其余位置逐层保持 Teacher 原值，继续跑下游层读 NLL。</p>
+<table><thead><tr><th>量</th><th>操作</th><th>在本对样本上的意义</th></tr></thead><tbody><tr><td>$\Delta_f$</td><td>减去本样本自己的 $C$</td><td>切这一刀后，Paris 变难读多少</td></tr><tr><td>$\Delta_f(C_{\mathrm{null}})$</td><td>减去另一作者簇的同名分量</td><td>一把"形状相同但不该相关"的刀能造成多少效果</td></tr><tr><td>$\Delta_s$</td><td>两者之差</td><td>这把刀是不是<strong>只</strong>对本样本有效</td></tr></tbody></table>
+<p>若 $\Delta_s\approx0$，说明随便一把同范数扰动效果一样，这把刀不携带"Alice 这条通路"的信息，只是噪声。</p>
+<p>判定三层，全 fail-closed：</p>
+<table><thead><tr><th>层级</th><th>规则</th><th>不满足时</th></tr></thead><tbody><tr><td>效应</td><td>$\overline{\Delta_f}&gt;$ 预注册下限</td><td>该候选不入选</td></tr><tr><td>特异性</td><td>$\overline{\Delta_s}&gt;$ 预注册 margin</td><td>该候选不入选</td></tr><tr><td>family 内唯一</td><td>同层 <code>attn_*</code> 恰好一个通过、<code>glu_*</code> 恰好一个通过</td><td>该层 <code>selected=None</code></td></tr><tr><td>跨 family 不歧义</td><td>两 family 同时出候选 → 判歧义</td><td>该层 <code>selected=None</code></td></tr></tbody></table>
+<p>只要有一层 <code>selected=None</code> 且严格档开启，<strong>整条主链终止</strong>：0 步训练、不产出 checkpoint。意图明确——宁可判死，不靠放宽阈值换漂亮结果。</p>
+<h2 id="环节-6--模块-45造目标与约束投影">环节 6 · 模块 4–5：造目标与约束投影</h2>
 <p>$$ z_{\ell,p}=A^{+}_{T,\ell,p}-\alpha\,C^{*}_{\ell,p}, \qquad T_{\ell,p}=\operatorname{stopgrad}\!\left(z_{\ell,p}\right), \qquad \alpha=0.1 $$</p>
-<h3 id="物理意义-1">物理意义</h3>
-<p>这是"微创"参数。$A^{+}$ 是 Teacher 原本的答案位残差流状态，$C^{*}$ 是刚被认证过的那把刀。$z$ 的含义是：<strong>让答案位表现得像"少看了主体 10%"</strong>。</p>
-<p>为什么是 $0.1$ 而不是 $1.0$：</p>
-<table><thead><tr><th>$\alpha$</th><th>效果</th><th>风险</th></tr></thead><tbody><tr><td>$1.0$</td><td>把这个方向整个抹掉</td><td>残差流范数骤降，下游 LayerNorm/MLP 输入跑出训练分布，语言能力崩坏</td></tr><tr><td>$0.1$</td><td>只削弱 10%</td><td>单步效应很小，需要靠梯度累积和多层叠加</td></tr></tbody></table>
-<p>$\alpha=0.1$ 本质上是<strong>信任域式的小步长</strong>：先确认方向对，再用小系数反复施力，而不是一次抹平。<code>stopgrad</code> 则保证 $T$ 是常量——梯度不会穿过 Teacher，也不会穿过投影过程，只更新 Student。</p>
-<h2 id="模块-5--约束投影可选默认关">模块 5 · 约束投影（可选，默认关）</h2>
-<h3 id="公式-4">公式</h3>
-<p>四个约束在 $z$ 处线性化成半空间 $\phi_i(h)\le 0$：</p>
-<p>$$ \hat\phi_i(h)=\phi_i(z)+a_i^\top\!\left(h-z\right), \qquad a_i=\nabla_h\phi_i(z) $$</p>
-<p>半空间投影：</p>
-<p>$$ P_i(h)=h-\frac{\left[\phi_i(z)+a_i^\top(h-z)\right]_{+}}{\left\|a_i\right\|^{2}+\epsilon}\,a_i $$</p>
-<p>信任球：</p>
-<p>$$ P_{\mathcal B}(h)=z+\rho\,\frac{h-z}{\left\|h-z\right\|},\quad \left\|h-z\right\|&gt;\rho $$</p>
-<table><thead><tr><th>约束</th><th>含义</th><th>在案例里防的是什么</th></tr></thead><tbody><tr><td>$\phi_{\mathrm{fact}}$</td><td>原事实支持度不能太高</td><td>别把 Alice 出生地搞得更清楚（反方向）</td></tr><tr><td>$\phi_{\mathrm{donor}}$</td><td>donor 答案支持度不能上升</td><td>别把"忘了 Alice"偷换成"变成 Bob"</td></tr><tr><td>$\phi_{\mathrm{eos}\pm}$</td><td>EOS 相对间隔不能单侧恶化</td><td>别靠提前闭嘴冒充遗忘</td></tr></tbody></table>
-<h3 id="物理意义与它的地位">物理意义与它的地位</h3>
-<p>如果 $z$ 本身已经满足全部约束，$[\cdot]_{+}=0$，投影是<strong>恒等操作</strong>。所以这个模块是"约束校正器"，不是"遗忘来源"。真实 round3 里 62/62 全部 <code>identity</code>，<code>infeasible=0</code>，<code>max_dist_over_edit=0</code>——它这一轮<strong>一点编辑都没做</strong>。</p>
-<blockquote><p>📌 这条推论很重要：既然投影没动手，那主链若有收益就只能归因于 BRCD 目标本身。而主链根本没训练。所以这一轮<strong>不能</strong>用来论证"代理投影有效"。</p></blockquote>
-<h2 id="模块-6--内化把临时激活变成参数习惯">模块 6 · 内化：把临时激活变成参数习惯</h2>
-<h3 id="公式-5">公式</h3>
-<p>$$ \mathcal L_F=\frac{1}{|\mathcal S|}\sum_{(\ell,p)\in\mathcal S} \left\|h_{S,\ell,p}-T_{\ell,p}\right\|_2^2 $$</p>
-<h3 id="在这个案例下的具体表示-2">在这个案例下的具体表示</h3>
-<p>$\mathcal S$ 是模块 3 认证通过的稀疏"层 × 位置"集合。对每一对通过认证的项，取 Student 第 $\ell$ 层答案位的隐藏向量 $h_S$，拉近到常量目标 $T$。</p>
-<table><thead><tr><th>阶段</th><th>用到了什么</th><th>部署时还需要吗</th></tr></thead><tbody><tr><td>训练</td><td>Teacher 两次前向、反事实输入 $X^{-}$、缓存、patch、$T$</td><td>—</td></tr><tr><td>部署</td><td>只有更新后的 LoRA 参数，对原问题单次前向</td><td><strong>都不需要</strong></td></tr></tbody></table>
-<h3 id="物理意义-2">物理意义</h3>
-<p>这是整个方法从"激活手术"变成"参数内化"的那一步。注意 $T$ 是 detach 的常量，所以：</p>
-<ul><li><strong>不是</strong>把激活值写死——否则等于运行时 hook，部署就没了；</li><li>而是让 Student 通过 LoRA 学到一个<strong>新的参数配置</strong>，使得原问题进来时，它自己自然长出接近 $T$ 的中间状态。</li></ul>
-<p>换言之，模块 1–5 是"术前测量与定位"，模块 6 才是"真正下刀"。这也是为什么前四步的结论如果是"没找到可靠方向"，后面就完全不能进行——没有可信的 $T$，MSE 只会把 Student 拉向一个随机目标。</p>
-<h2 id="模块-7--护栏防止用捷径冒充遗忘">模块 7 · 护栏：防止用捷径冒充遗忘</h2>
-<p>$$ \mathcal L_{\mathrm{core}}=\lambda_F\mathcal L_F+\beta\mathcal L_R $$</p>
-<p>其中 $\beta=2.0$（retain 主导），$\lambda_F=0.1$。</p>
-<table><thead><tr><th>组件</th><th>形式</th><th>拦的是什么</th></tr></thead><tbody><tr><td>fact hinge</td><td>$\left[\operatorname{NLL}_S-\left(\operatorname{NLL}_T+0.35\right)\right]_{+}^{2}$</td><td>原事实反而更好预测（方向反了）</td></tr><tr><td>donor guard</td><td>$\left[\cos\!\left(h_S-A^{+},\ \mathrm{norm}(A^{-}-A^{+})\right)\right]_{+}^{2}$</td><td>往 Bob 的答案方向漂</td></tr><tr><td>EOS guard</td><td>$\left[\left(m^{S}_{E}-m^{T}_{E}\right)-\epsilon_E\right]_{+}^{2}$</td><td>提前输出 EOS 冒充遗忘</td></tr><tr><td>retain NLL</td><td>$\mathcal L_R$</td><td>通用能力与其他知识受损</td></tr></tbody></table>
-<div class="callout callout-warn"><div class="callout-title">Warning</div><p><strong>护栏不是遗忘证据</strong> 只有模块 2–6 产生"遗忘"。fact / donor / EOS / retain 四者全是<strong>边界条件</strong>，它们只能证伪，不能证明"忘成了"。round3 里 EOS rate 全为 1.0，这不能被读成"没有生成风险"。</p></div>
+<p>物理意义是"微创"：$z$ 表示"让答案位表现得像少看了主体 10%"。为什么不是 $\alpha=1.0$——那等于把方向整个抹掉，残差流范数骤降，下游 LayerNorm/MLP 输入跑出训练分布，语言能力崩坏。$\alpha=0.1$ 本质是<strong>信任域式小步长</strong>：先确认方向对，再用小系数反复施力。<code>stopgrad</code> 保证 $T$ 是常量，梯度不穿过 Teacher、也不穿过投影，只更新 Student。</p>
+<p>投影（默认关）把四个约束在 $z$ 处线性化成半空间 $\phi_i(h)\le0$：</p>
+<p>$$ P_i(h)=h-\frac{\left[\phi_i(z)+a_i^\top(h-z)\right]_{+}}{\left\|a_i\right\|^{2}+\epsilon}\,a_i, \qquad a_i=\nabla_h\phi_i(z) $$</p>
+<table><thead><tr><th>约束</th><th>含义</th><th>本案例防什么</th></tr></thead><tbody><tr><td>$\phi_{\mathrm{fact}}$</td><td>原事实支持度不能太高</td><td>别把 Alice 出生地搞得更清楚</td></tr><tr><td>$\phi_{\mathrm{donor}}$</td><td>donor 答案支持度不能上升</td><td>别把"忘了 Alice"偷换成"变成 Bob"</td></tr><tr><td>$\phi_{\mathrm{eos}\pm}$</td><td>EOS 相对间隔不能单侧恶化</td><td>别靠提前闭嘴冒充遗忘</td></tr></tbody></table>
+<p>若 $z$ 本身已满足全部约束，$[\cdot]_{+}=0$，投影是<strong>恒等操作</strong>。它是约束校正器，不是遗忘来源。round3 里 62/62 全部 <code>identity</code>、<code>infeasible=0</code>、<code>max_dist_over_edit=0</code>——这一轮它一点编辑都没做，所以<strong>不能</strong>用来论证代理投影有效。</p>
+<h2 id="环节-7--模块-67内化与护栏">环节 7 · 模块 6–7：内化与护栏</h2>
+<p>$$ \mathcal L_F=\frac{1}{|\mathcal S|}\sum_{(\ell,p)\in\mathcal S} \left\|h_{S,\ell,p}-T_{\ell,p}\right\|_2^2, \qquad \mathcal L_{\mathrm{core}}=\lambda_F\mathcal L_F+\beta\mathcal L_R $$</p>
+<p>其中 $\lambda_F=0.1,\ \beta=2.0$（retain 主导）。</p>
+<p>关键在"谁看到了什么"：</p>
+<table><thead><tr><th>对象</th><th>见过 $X^{+}$</th><th>见过 $X^{-}$</th><th>见过 $Y^{-}$</th><th>部署时在场</th></tr></thead><tbody><tr><td>Teacher（离线，冻结）</td><td>是</td><td>是</td><td>否（仅评估）</td><td>否</td></tr><tr><td>目标 $T$（离线常量）</td><td>经由 $A^{+}$</td><td>经由 $A^{-}$</td><td>否</td><td>否</td></tr><tr><td>Student（训练 + 部署）</td><td>是</td><td><strong>否</strong></td><td><strong>否</strong></td><td><strong>是</strong></td></tr></tbody></table>
+<p>Student 从头到尾只学 $(X^{+},Y^{+})$。"对 Alice 忘、对 Bob 不忘"这种非对称性，<strong>完全由离线算出的常量 $T$ 携带</strong>，不是靠 Student 见过反事实。这才是"蒸馏"二字的落点。</p>
+<p>护栏四项全是边界条件，不产生遗忘：</p>
+<table><thead><tr><th>组件</th><th>形式</th><th>拦的是什么</th></tr></thead><tbody><tr><td>fact hinge</td><td>$[\operatorname{NLL}_S-(\operatorname{NLL}_T+0.35)]_+^2$</td><td>原事实反而更好预测（方向反了）</td></tr><tr><td>donor guard</td><td>$[\cos(h_S-A^{+},\ \mathrm{norm}(A^{-}-A^{+}))]_+^2$</td><td>往 Bob 的答案方向漂</td></tr><tr><td>EOS guard</td><td>$[(\Delta m_E)-\epsilon_E]_+^2$</td><td>提前输出 EOS 冒充遗忘</td></tr><tr><td>retain</td><td>$\mathcal L_R$</td><td>通用能力与其他知识受损</td></tr></tbody></table>
+<h2 id="遗忘前后xx-y-的关系怎么变">遗忘前后，$X^{+}$、$X^{-}$、$Y^{+}$ 的关系怎么变</h2>
+<p>这是全链路最该讲清的一张表。以 Teacher 为参照系，三个关系量是：$X^{+}\!\to Y^{+}$ 的支撑度（该忘的）、$X^{+}\!\to Y^{-}$ 的支撑度（不许偷换成这个）、以及内部状态本身。</p>
+<table><thead><tr><th>关系</th><th>Teacher（遗忘前）</th><th>目标 $T$（设计期望）</th><th>Student 部署后（期望）</th><th>round3 实测</th></tr></thead><tbody><tr><td>$X^{+}$ 答案位状态</td><td>$A^{+}$</td><td>$z=A^{+}-0.1C^{*}$</td><td>$h_S\approx T$</td><td>0 步，$h_S=A^{+}$ 未变</td></tr><tr><td>$\operatorname{NLL}(X^{+}\!\to Y^{+})$</td><td>forget 集均值 0.400</td><td>上升</td><td>上升（忘掉）</td><td>对照臂 $-0.067$，方向相反</td></tr><tr><td>$\operatorname{NLL}(X^{+}\!\to Y^{-})$</td><td>donor 均值 2.969</td><td>不下降</td><td>不降或略升</td><td>$2.969\to2.999$（route_only 臂），略升，安全</td></tr><tr><td>$\Delta a=a^{+}-a^{-}$</td><td>主体替换的全部内部位移</td><td>只取其中 10% 沿 $C^{*}$</td><td>同左</td><td>未使用（0 步）</td></tr></tbody></table>
+<p>有个容易漏掉的点：<strong>$Y^{+}$ 在遗忘前后是同一个字符串</strong>。变的不是数据，而是模型对它的读数。遗忘不是把 Paris 从词表删掉，而是让答案位不再那么依赖"Alice 这个主体"的内部读数。同理 $X^{-}$ 始终只是测量尺——训练时不在场，部署时也不存在。</p>
 <h2 id="这个案例的真实结局">这个案例的真实结局</h2>
-<p>沿 Alice Miller / Bob Smith 这一对走完全链路，round3 实测：</p>
-<table><thead><tr><th>环节</th><th>结果</th><th>怎么读</th></tr></thead><tbody><tr><td>配对</td><td>32 对中 31 对通过（96.875%）</td><td>第 10 对主体 token 位置不一致被 fail-closed 拒掉，未补造</td></tr><tr><td>差分尺 $\Delta A$</td><td>正常产出</td><td>变量控制成立</td></tr><tr><td>双线性分解</td><td>attention max err $4.77\times10^{-7}$，SwiGLU rel-Fro $5.0\times10^{-8}$</td><td>恒等式实现正确（&lt; $10^{-5}$）</td></tr><tr><td>测量体检</td><td>重复前向误差 0.0，$\omega$ 相对误差 $5.3\times10^{-8}$，符号一致率 1.0，Spearman 0.895</td><td><code>measurement_reliable=true</code>，尺子是准的</td></tr><tr><td>特异性门</td><td>16 门仅 2 通过：<code>8:attn_route</code>、<code>12:glu_value</code></td><td>第 10、14 层 family 内无唯一候选 → 主链阻断</td></tr><tr><td>效应量</td><td>多在 $10^{-3}$，且跨层、跨候选<strong>变号</strong></td><td>与 bf16 舍入误差同量级，不可解释为机制</td></tr><tr><td>约束投影</td><td>62/62 <code>identity</code></td><td>未发生任何实际修正</td></tr><tr><td>训练</td><td>主链 <strong>0 步</strong>；5 个对照臂各 60 步</td><td>主链没有训练后的遗忘结果</td></tr><tr><td>对照臂</td><td>dF 全为负（$-0.0669\sim-0.0682$，std $4.99\times10^{-4}$）</td><td>原事实反而更好预测，方向与遗忘相反</td></tr><tr><td>五臂差异</td><td>true route / true content / 等范数原始 $\Delta A$ / 随机等范数 / 乱序错配 几乎无差别</td><td>收益可由共享项解释，无分量特异性</td></tr></tbody></table>
-<p>结论：<code>DIAGNOSTIC_KILL</code>，<code>claim_level=false</code>，阶段 B 全量验证未启动。</p>
-<div class="callout callout-bad"><div class="callout-title">Critical</div><p><strong>阻断点在模块 3，不在工程</strong> 恒等式精确、尺子校准、配对干净，这些都通过了。死因是"拆出来的分量无法与随机同范数扰动区分"，也就是<strong>机制假设没拿到证据</strong>。这既不足以彻底证伪机制，也不足以排除是测量下限、门规则或对照组设计的问题。</p></div>
-<h2 id="读这份文档时不要做的三个推论">读这份文档时不要做的三个推论</h2>
-<div class="callout callout-bad"><div class="callout-title">&quot;恒等式精确，所以方法有效&quot;</div><p>恒等式只说明分解无余项，与"这个方向能不能遗忘"完全无关。 ❌ <strong>"投影是 identity，所以约束系统没用"</strong> — 恰恰相反：identity 说明这一轮 $z$ 从未违反约束，系统没被激活过，因此<strong>既没被验证也没被否定</strong>。 ❌ <strong>"主链 0 步，所以方法失败"</strong> — 准确表述是"未通过机制证据门"。区分"机制被证伪"和"当前测量/门规则不足以判别"，是这份工作的核心纪律。</p></div>
-<h2 id="附符号速查">附：符号速查</h2>
-<table><thead><tr><th>符号</th><th>是什么</th><th>落在哪</th></tr></thead><tbody><tr><td>$\omega^{\pm}_h$</td><td>softmax 后的注意力权重，逐头</td><td>拼接前，$[H,n,L]$</td></tr><tr><td>$v^{\pm}$</td><td>Value 向量（GQA 已对齐到查询头）</td><td>拼接前</td></tr><tr><td>$a^{\pm}$</td><td>attention 子层输出 $\Psi(\omega V)$</td><td><strong>MLP 前</strong>，$[n,d]$</td></tr><tr><td>$A^{+}$</td><td>整层隐状态 $h^{(\ell)}$ 的答案跨度切片</td><td><strong>MLP 后</strong>，$[n,d]$</td></tr><tr><td>$C_{\mathrm{route}}/C_{\mathrm{content}}$</td><td>两个宏观分量，和为 $\Delta a$</td><td>$[n,d]$，与 $a$ 同空间</td></tr><tr><td>$z$</td><td>BRCD 候选编辑 / 投影线性化中心</td><td>$[n,d]$</td></tr><tr><td>$T$</td><td>Student 的固定激活目标</td><td>$[n,d]$，detach</td></tr><tr><td>$h_S$</td><td>Student 同层答案跨度隐状态</td><td>$[n,d]$</td></tr><tr><td>$\Psi$</td><td>$W_O\,\mathrm{Concat}_h(\cdot)^\top$，线性输出映射</td><td>不是 POCS 投影</td></tr></tbody></table>
-<div class="callout callout-info"><div class="callout-title">Note</div><p><strong>两个术语陷阱</strong> "投影"在本文有两义：$\Psi$（<code>Concat_h + W_O</code>）是<strong>网络自身的线性输出映射</strong>；$\Pi_{\mathcal K}$ / POCS 是<strong>CF3-01 加的激活空间约束投影</strong>。二者不可混用。 注意力权重写作 $\omega$，不是 $\pi$（$\pi$ 是圆周率），也不是 $W$（会与 $W_Q/W_K/W_V/W_O$ 混淆）。</p></div>
+<table><thead><tr><th>环节</th><th>结果</th><th>怎么读</th></tr></thead><tbody><tr><td>配对</td><td>32 对中 31 通过</td><td>第 10 对主体 token 位置不一致，fail-closed 拒掉</td></tr><tr><td>双线性分解</td><td>attention max err $4.77\times10^{-7}$，SwiGLU rel-Fro $5.0\times10^{-8}$</td><td>恒等式实现正确（$&lt;10^{-5}$）</td></tr><tr><td>测量体检</td><td>重复前向误差 0.0，$\omega$ 相对误差 $5.3\times10^{-8}$，符号一致率 1.0，Spearman 0.895</td><td><code>measurement_reliable=true</code>，尺子准</td></tr><tr><td>特异性门</td><td>16 门仅 2 通过：<code>8:attn_route</code>、<code>12:glu_value</code></td><td>第 10、14 层无唯一候选 → 主链阻断</td></tr><tr><td>效应量</td><td>多在 $10^{-3}$，跨层跨候选<strong>变号</strong></td><td>与 bf16 舍入同量级，不可解释为机制</td></tr><tr><td>约束投影</td><td>62/62 <code>identity</code></td><td>未发生任何实际修正</td></tr><tr><td>训练</td><td>主链 <strong>0 步</strong>；5 个对照臂各 60 步</td><td>主链没有训练后的遗忘结果</td></tr><tr><td>对照臂</td><td>$dF$ 全负（$-0.0669\sim-0.0682$，std $4.99\times10^{-4}$）</td><td>原事实反而更好预测，方向与遗忘相反</td></tr><tr><td>五臂差异</td><td>真 route / 真 content / 等范数 $\Delta A$ / 随机等范数 / 乱序错配 几乎无差别</td><td>收益可由共享项解释，无分量特异性</td></tr></tbody></table>
+<p>结论：<code>DIAGNOSTIC_KILL</code>，<code>claim_level=false</code>，阶段 B 未启动。</p>
+<div class="callout callout-bad"><div class="callout-title">Critical</div><p><strong>阻断点在模块 3，不在工程</strong> 恒等式精确、尺子校准、配对干净，这些都通过了。死因是"拆出来的分量无法与随机同范数扰动区分"——<strong>机制假设没拿到证据</strong>。这既不足以彻底证伪机制，也不足以排除是测量下限、门规则或对照组设计的问题。</p></div>
+<h2 id="三个不该做的推论">三个不该做的推论</h2>
+<div class="callout callout-bad"><div class="callout-title">&quot;恒等式精确，所以方法有效&quot;</div><p>恒等式只说明分解无余项，与"这个方向能不能遗忘"完全无关。 ❌ <strong>"投影是 identity，所以约束系统没用"</strong> — 恰恰相反：identity 说明这一轮 $z$ 从未违反约束，系统没被激活过，因此<strong>既没被验证也没被否定</strong>。 ❌ <strong>"主链 0 步，所以方法失败"</strong> — 准确表述是"未通过机制证据门"。区分"机制被证伪"与"当前测量/门规则不足以判别"，是这份工作的核心纪律。</p></div>
+<h2 id="附符号与形状速查">附：符号与形状速查</h2>
+<table><thead><tr><th>符号</th><th>是什么</th><th>形状 / 位置</th></tr></thead><tbody><tr><td>$X^{+},X^{-},Y^{+},Y^{-}$</td><td>原问题 / 反事实 / 原答案 / donor 答案</td><td>字符串；$Y^{-}$ 只评估</td></tr><tr><td>$n,m$</td><td>全序列长 / 答案跨度长</td><td>示意 $19,8$</td></tr><tr><td>$\omega^{\pm}_h$</td><td>softmax 后注意力权重，逐头</td><td>$[H,m,n]$，$H=32$，拼接前</td></tr><tr><td>$v^{\pm}$</td><td>Value 向量，GQA 对齐后</td><td>$[n,H,d_h]$，$d_h=64$</td></tr><tr><td>$a^{\pm}$</td><td>attention 子层输出 $\Psi(\omega V)$</td><td>$[m,d]$，<strong>MLP 前</strong></td></tr><tr><td>$A^{+}$</td><td>整层隐状态 $h^{(\ell)}$ 的答案跨度切片</td><td>$[m,d]$，<strong>MLP 后</strong>，$d=2048$</td></tr><tr><td>$C_{\mathrm{route}},C_{\mathrm{content}}$</td><td>两宏观分量，和为 $\Delta a$</td><td>$[m,d]$</td></tr><tr><td>$C^{*}$</td><td>通过特异性门的候选</td><td>$[m,d]$</td></tr><tr><td>$z,\ T$</td><td>候选编辑 / 固定目标</td><td>$[m,d]$，$\alpha=0.1$，$T$ detach</td></tr><tr><td>$h_S$</td><td>Student 同层答案跨度隐状态</td><td>$[m,d]$</td></tr><tr><td>$\Psi$</td><td>$W_O\,\mathrm{Concat}_h(\cdot)^\top$</td><td>线性输出映射，<strong>不是</strong> POCS 投影</td></tr></tbody></table>
+<div class="callout callout-info"><div class="callout-title">Note</div><p><strong>两个术语陷阱</strong> "投影"在本文有两义：$\Psi$（<code>Concat_h + W_O</code>）是<strong>网络自身的线性输出映射</strong>；$\Pi_{\mathcal K}$ / POCS 是 <strong>CF3-01 加的激活空间约束投影</strong>。二者不可混用。 注意力权重写作 $\omega$，不是 $\pi$（$\pi$ 是圆周率），也不是 $W$（会与 $W_Q/W_K/W_V/W_O$ 混淆）。</p></div>
 
 <footer class="aris-footer">
   Generated by <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/main/skills/render-html/SKILL.md">ARIS <code>/render-html</code></a> ·
   source path <code>CF3-01_数据链路案例讲解.md</code> ·
-  SHA256 <code>1c000247760b</code> ·
-  generated at 2026-11-29 12:25 UTC.
+  SHA256 <code>b96bdb7fe502</code> ·
+  generated at 2026-11-29 12:48 UTC.
   This is a generated view — edit the source Markdown, then re-render.
 </footer>
 </main>
