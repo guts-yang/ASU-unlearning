@@ -4,7 +4,7 @@
 
 ## 实现版本
 
-- **默认（round3，同步自远程 `origin/Auto/20261122`）**：`method.py` 提供四个独立候选 `attn_route / attn_content / glu_gate / glu_value`，family 内唯一 + 跨 family 歧义诊断；候选由标准多头注意力的 `Concat_h + W_O`（线性输出投影）搬到宏观残差流宽度，二分的**定义**借用逐头注意力权重 `ω`（softmax，非圆周率 `π`、非权重矩阵 `W_*`）与 `V`；可选 SwiGLU 精确双线性分支；可选局部仿射半空间 POCS 代理（非线性 K 的可行点近似，不是精确 `Π_K`）；六个控制臂。`config.json` 默认关闭 GLU 与 POCS 约束投影，保持 attention-only 主链。**注意区分两个不同含义的"投影"**：MHA 的 `Concat_h+W_O` 线性映射 vs `Π_K`/POCS 约束投影。
+- **默认（round3，同步自远程 `origin/Auto/20261122`）**：`method.py` 提供四个独立候选 `attn_route / attn_content / glu_gate / glu_value`，family 内唯一 + 跨 family 歧义诊断；候选由标准多头注意力的 `Concat_h + W_O`（线性输出投影）搬到宏观残差流宽度，二分的**定义**借用逐头注意力权重 `Ω`（softmax，非圆周率 `π`、非权重矩阵 `W_*`）与 `V`；可选 SwiGLU 精确双线性分支；可选局部仿射半空间 POCS 代理（非线性 K 的可行点近似，不是精确 `Π_K`）；六个控制臂。`config.json` 默认关闭 GLU 与 POCS 约束投影，保持 attention-only 主链。**注意区分两个不同含义的"投影"**：MHA 的 `Concat_h+W_O` 线性映射 vs `Π_K`/POCS 约束投影。
 - **v1.1（测量优先，本轮新增，默认关闭）**：`measurement_protocol.py` + `run_stage_a.py` 实现 Stage A（噪声下限、全层扫描、等条件对照、原生 QK/V 因子干预、簇 bootstrap + 留出稀疏选择）；`method.py` / `runtime.py` / `config.json` 增加可选 Stage B 接口（稀疏目标、归一化 MSE、梯度诊断、相对 EOS 护栏、c_f fail-closed）。详见 `IMPLEMENTATION_v1.1.md`。
 
 ## 运行

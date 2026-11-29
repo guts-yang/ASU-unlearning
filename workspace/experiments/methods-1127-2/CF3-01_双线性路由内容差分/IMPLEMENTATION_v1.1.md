@@ -16,7 +16,7 @@
 
 | proposal 章节 | 落地位置 | 说明 |
 |---|---|---|
-| §5.1 数值噪声下限 | `measurement_protocol.py::audit_measurement` | 重复前向误差、零编辑恢复 `ε₀`、缓存 dtype、`ω` 精度相对误差；超过 `noise_floor_abs` → `MEASUREMENT_UNRELIABLE` |
+| §5.1 数值噪声下限 | `measurement_protocol.py::audit_measurement` | 重复前向误差、零编辑恢复 `ε₀`、缓存 dtype、`Ω` 精度相对误差；超过 `noise_floor_abs` → `MEASUREMENT_UNRELIABLE` |
 | §5.2 全层诊断/稀疏 | `measurement_protocol.py::scan_all_layers` | 扫描 cache 中所有层 × 四候选，不要求每层通过；写 `stage_a_report.json` |
 | §5.3 等条件对照 | `measurement_protocol.py::equal_condition_controls` | `random_equal_norm` / `wrong_shuffled` / `equal_norm_delta`，固定 layer/pair/edit 范数 |
 | §5.3 簇 bootstrap + 留出 | `measurement_protocol.py::cluster_bootstrap` / `select_sparse_candidates` | 以 author/entity 簇为单位重采样；CI 下限 + discovery/held-out 双门；`INSUFFICIENT_SPLIT` 显式失败 |
@@ -53,7 +53,7 @@ python3 run.py --profile pilot \
 
 - `forward_with_attention_patch` 在 HF Llama 上替换 `self_attn` 输出；已在 H20 真实 Llama 的 Stage A 中跑通。Tiny 后端亦可用。
 - `equal_condition_controls` 的 `matched-retain / 同实体非目标关系` 已落地：配对生成时 `require_control=True`，cache 额外保存 control 的 attention/GLU，`scan_all_layers` 记录 `delta_m`；`stage_a_pass` 要求 control 覆盖率达标。
-- `qk_v_factorial` 用 cache 中的 `ω,V` 重算 `o_proj(Concat_h(ω V))`，不是从原始 Q/K 重跑 softmax；报告标 `APPROX_ONLY`，且 `used_for_gate=false`，不用于 `stage_a_pass`。
+- `qk_v_factorial` 用 cache 中的 `Ω,V` 重算 `o_proj(Concat_h(Ω V))`，不是从原始 Q/K 重跑 softmax；报告标 `APPROX_ONLY`，且 `used_for_gate=false`，不用于 `stage_a_pass`。
 - §5.2 的 head/position 级细化扫描、§7.4 的真实冻结下游强制投影测试、§8 阶段 B 的多 seed/恢复攻击/完整审计，仍未在真实模型上跑过。
 - `teacher_eos_margin`（§7.3 相对 EOS）已写入 teacher cache；`eos_relative` 仍默认关闭。
 - `data.py` 的配对构造已改为规范作者词表 + 别名排除 + 分层采样 + 主体位置预筛；`build_teacher_cache` 的 fail-closed 校验未放松。

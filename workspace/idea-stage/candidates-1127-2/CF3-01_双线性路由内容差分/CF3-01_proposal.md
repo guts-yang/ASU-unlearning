@@ -60,7 +60,7 @@ implementation_status: 当前工作树为 attention-only；历史四候选/POCS 
 
 ### 2.1 “内容/关系”命名的边界
 
-本文的 route 指 $\pi$ 的计算角色，content 指 $V$ 的计算角色：
+本文的 route 指 $\Omega$ 的计算角色，content 指 $V$ 的计算角色：
 
 - route 可以描述“从哪里读、读多少”，但不能直接命名为“事实关系”。
 - content 可以描述“写入了什么向量”，但不能直接命名为“纯事实内容”。
@@ -204,17 +204,17 @@ $$
 对层 $\ell$、头 $h$、答案位置 $p$：
 
 $$
-O^\pm_{\ell,h,p}=\sum_q\pi^\pm_{\ell,h,p,q}v^\pm_{\ell,h,q},
+O^\pm_{\ell,h,p}=\sum_q\Omega^\pm_{\ell,h,p,q}v^\pm_{\ell,h,q},
 $$
 
 $$
 D^{\mathrm{attn}}_{\mathrm{route}}
-=\frac12\sum_q(\pi^+_q-\pi^-_q)(v^+_q+v^-_q),
+=\frac12\sum_q(\Omega^+_q-\Omega^-_q)(v^+_q+v^-_q),
 $$
 
 $$
 D^{\mathrm{attn}}_{\mathrm{content}}
-=\frac12\sum_q(\pi^+_q+\pi^-_q)(v^+_q-v^-_q).
+=\frac12\sum_q(\Omega^+_q+\Omega^-_q)(v^+_q-v^-_q).
 $$
 
 在 GQA 中先将共享 KV Value 头对齐到查询头。逐头分量经 Concat 和该层 `o_proj` 映回残差流：
@@ -260,7 +260,7 @@ $$
 
 ### 5.1 数值噪声下限先于机制解释
 
-当前历史实现的缓存曾将 $\pi,V$ 和完整序列隐藏状态转为 float16，而观测效应约为 $10^{-3}$。因此先做以下检查，不把该现象直接当成机制结论：
+当前历史实现的缓存曾将 $\Omega,V$ 和完整序列隐藏状态转为 float16，而观测效应约为 $10^{-3}$。因此先做以下检查，不把该现象直接当成机制结论：
 
 1. 同一输入重复前向，测重复读出误差。
 2. 用缓存隐藏状态做零编辑 patch，测与原始前向的读出差异：

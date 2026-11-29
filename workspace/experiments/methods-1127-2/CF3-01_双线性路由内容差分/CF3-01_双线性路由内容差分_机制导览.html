@@ -7,7 +7,7 @@
 
 <meta name="generator" content="ARIS render-html (academic, v1)">
 <meta name="aris:source-path" content="MECHANISM_GUIDE.md">
-<meta name="aris:source-sha256" content="e3cdf2be5254352ddef2bc52588d6885d4d92282dbd7481c6beae8322907aecb">
+<meta name="aris:source-sha256" content="c0f2307017949f7d7e168d5531760b432771d1f787b4d8efc664d8f6ce0f8fa3">
 <meta name="aris:generated-at" content="2026-11-29 08:15 UTC">
 
 <!-- MathJax 3 -->
@@ -482,7 +482,7 @@ body.aris-blog h2.aris-active-h2 {
 </li>
 <li><a href="#2-为什么不直接拿全部激活差来删">2. 为什么不直接拿&quot;全部激活差&quot;来删？</a>
 </li>
-<li><a href="#3-注意力入门路由-omega-与内容-v-在哪里">3. 注意力入门：路由 $\omega$ 与内容 $v$ 在哪里？</a>
+<li><a href="#3-注意力入门路由-omega-与内容-v-在哪里">3. 注意力入门：路由 $\Omega$ 与内容 $v$ 在哪里？</a>
 </li>
 <li><a href="#4-第一个关键计算把差值精确拆成两项">4. 第一个关键计算：把差值精确拆成两项</a>
 <ul>
@@ -582,12 +582,12 @@ body.aris-blog h2.aris-active-h2 {
 <p>它表示"把 Alice 换成 Bob 后，第 $\ell$ 层的状态变了多少"。但这个差值是个<strong>大杂烩</strong>：</p>
 <table><thead><tr><th>变化来源</th><th>直观含义</th><th>一定是目标事实吗？</th></tr></thead><tbody><tr><td>注意力路由</td><td>模型看了哪些 token、各看多少</td><td>否，可能只是名字 token 不同</td></tr><tr><td>Value 内容</td><td>从被看的 token 里读出了什么向量</td><td>否，可能是一般身份信息</td></tr><tr><td>无关上下文</td><td>词形、句法、位置、attention sink</td><td>否</td></tr><tr><td>目标事实相关计算</td><td>与"Paris"这个读出有关的信号</td><td>有可能，但要验证</td></tr></tbody></table>
 <p>所以 <strong>$\Delta A$ 大，不等于里面全是要删的事实</strong>。直接把整个向量压到 0 或整体反向，很可能把正常语言能力和其他人的知识一起破坏。CF3-01 的第一步不是训练，而是把这个混合差值拆得更清楚、并验证哪一部分真的有用。</p>
-<h2 id="3-注意力入门路由-omega-与内容-v-在哪里">3. 注意力入门：路由 $\omega$ 与内容 $v$ 在哪里？</h2>
+<h2 id="3-注意力入门路由-omega-与内容-v-在哪里">3. 注意力入门：路由 $\Omega$ 与内容 $v$ 在哪里？</h2>
 <p>在答案 token 位置 $p$，一个注意力头的输出是：</p>
-<p>$$ O_{p}=\sum_q \omega_{p,q}\,v_q . $$</p>
-<ul><li>$v_q$：第 $q$ 个输入位置的 <strong>Value 向量</strong>，可以理解为"那一页写着什么内容"；</li><li>$\omega_{p,q}$：注意力权重（softmax，$\sum_q\omega_{p,q}=1$），由 Query 与 Key 算出，决定"当前位置从 $q$ 读多少"；符号用 $\omega$ 而非 $\pi$（$\pi$ 是圆周率），也不用 $W$ 以免与 $W_Q,W_K,W_V,W_O$ 混淆；</li><li>对所有被读的位置 $q$ 加权求和，就是当前位置的注意力输出。</li></ul>
-<p>一个生活化比喻：<strong>路由 $\omega$ 决定"看哪几页、每页看多少"，内容 $v$ 是"每页实际写着什么"。</strong> 比喻只帮忙建立直觉，真正的计算仍然是矩阵乘法。</p>
-<p>CF3-01 用的是<strong>已经过 softmax 的 $\omega$</strong>，不是单独去改 Q 或 K。对于 Llama 的 GQA（分组查询注意力），代码会先把共享的 KV Value 头对齐到查询头，保证 $\omega$ 和 $v$ 能正确相乘。</p>
+<p>$$ O_{p}=\sum_q \Omega_{p,q}\,v_q . $$</p>
+<ul><li>$v_q$：第 $q$ 个输入位置的 <strong>Value 向量</strong>，可以理解为"那一页写着什么内容"；</li><li>$\Omega_{p,q}$：注意力权重（softmax，$\sum_q\Omega_{p,q}=1$），由 Query 与 Key 算出，决定"当前位置从 $q$ 读多少"；符号用 $\Omega$ 而非 $\pi$（$\pi$ 是圆周率），也不用 $W$ 以免与 $W_Q,W_K,W_V,W_O$ 混淆；</li><li>对所有被读的位置 $q$ 加权求和，就是当前位置的注意力输出。</li></ul>
+<p>一个生活化比喻：<strong>路由 $\Omega$ 决定"看哪几页、每页看多少"，内容 $v$ 是"每页实际写着什么"。</strong> 比喻只帮忙建立直觉，真正的计算仍然是矩阵乘法。</p>
+<p>CF3-01 用的是<strong>已经过 softmax 的 $\Omega$</strong>，不是单独去改 Q 或 K。对于 Llama 的 GQA（分组查询注意力），代码会先把共享的 KV Value 头对齐到查询头，保证 $\Omega$ 和 $v$ 能正确相乘。</p>
 <h2 id="4-第一个关键计算把差值精确拆成两项">4. 第一个关键计算：把差值精确拆成两项</h2>
 <p>先看最简单的逐元素乘法 $B(a,b)=a\odot b$。原输入给 $(a^+,b^+)$，反事实输入给 $(a^-,b^-)$，则有一个<strong>精确恒等式</strong>：</p>
 <p>$$ \boxed{ a^+\odot b^+-a^-\odot b^- = \underbrace{\tfrac12(a^+-a^-)\odot(b^++b^-)}_{D_{\mathrm{route}}\ \text{路由项}} + \underbrace{\tfrac12(a^++a^-)\odot(b^+-b^-)}_{D_{\mathrm{content}}\ \text{内容项}} } $$</p>
@@ -598,21 +598,21 @@ body.aris-blog h2.aris-active-h2 {
 <p>$$ D_{\mathrm{route}}=\tfrac12(0.8-0.2)(10+6)=4.8, \qquad D_{\mathrm{content}}=\tfrac12(0.8+0.2)(10-6)=2.0. $$</p>
 <p>$4.8+2.0=6.8$，严丝合缝。<strong>注意</strong>：这里的"路由"和"内容"只是<strong>计算角色</strong>，不是"事实关系"和"纯事实内容"。主体替换带来的差异里仍可能有身份、词形、词频、句法和 sink 效应。proposal 特意划清这条边界，不把 route/content 偷换成已经完成的"关系/事实解耦"。</p>
 <h3 id="41-放进注意力公式">4.1 放进注意力公式</h3>
-<p>把 $a$ 换成注意力权重 $\omega$、$b$ 换成 Value 向量 $v$，并对所有位置 $q$ 求和（逐头、拼接之前）：</p>
-<p>$$ D^{\mathrm{attn}}_{\mathrm{route}} =\frac12\sum_q(\omega^+_q-\omega^-_q)(v^+_q+v^-_q), $$</p>
-<p>$$ D^{\mathrm{attn}}_{\mathrm{content}} =\frac12\sum_q(\omega^+_q+\omega^-_q)(v^+_q-v^-_q). $$</p>
+<p>把 $a$ 换成注意力权重 $\Omega$、$b$ 换成 Value 向量 $v$，并对所有位置 $q$ 求和（逐头、拼接之前）：</p>
+<p>$$ D^{\mathrm{attn}}_{\mathrm{route}} =\frac12\sum_q(\Omega^+_q-\Omega^-_q)(v^+_q+v^-_q), $$</p>
+<p>$$ D^{\mathrm{attn}}_{\mathrm{content}} =\frac12\sum_q(\Omega^+_q+\Omega^-_q)(v^+_q-v^-_q). $$</p>
 <p>两项相加恰好恢复原来的注意力输出差：</p>
 <p>$$ D^{\mathrm{attn}}_{\mathrm{route}}+D^{\mathrm{attn}}_{\mathrm{content}}=O^+-O^-\quad(\text{逐头，拼接前}). $$</p>
 <p>代码随后按<strong>标准多头注意力的两步</strong>把逐头结果搬到残差流宽度：先 $\mathrm{Concat}_h$ 拼接各头，再乘该层输出投影 $W_O$（<code>o_proj</code>，线性、无偏置）。记 $\Psi(X)=W_O\,\mathrm{Concat}_h(X)^\top$，则两个候选分量是<strong>宏观张量</strong>（$\in\mathbb{R}^{n\times d}$，与 attention 子层输出同空间）：</p>
 <p>$$ C^{\mathrm{attn}}_k=\Psi\!\left(D^{\mathrm{attn}}_k\right)=W_O\,\mathrm{Concat}_h\!\left(D^{\mathrm{attn}}_k\right)^\top, \qquad k\in\{\mathrm{route,content}\}. $$</p>
-<p>因为 $\mathrm{Concat}$ 是固定重排、$W_O$ 是线性映射，$C_r+C_c=a^+-a^-=\Delta a$ 精确成立（$a$ 为 MLP 前的 attention 子层输出，见 §6 符号表）。<strong>注意</strong>：这里的"输出投影"是标准 MHA 的 $\mathrm{Concat}+W_O$ 线性映射，<strong>不是</strong>后文讨论的局部仿射半空间 / $\Pi_K$ POCS 约束投影，两者同名不同物、不可混用。二分的<strong>定义</strong>借用逐头 $\omega,V$，但 $C_r,C_c$ 本身已落在宏观空间；组件在 $A^+$（MLP 后整层隐状态）或 $a$（MLP 前）处做外部编辑。</p>
+<p>因为 $\mathrm{Concat}$ 是固定重排、$W_O$ 是线性映射，$C_r+C_c=a^+-a^-=\Delta a$ 精确成立（$a$ 为 MLP 前的 attention 子层输出，见 §6 符号表）。<strong>注意</strong>：这里的"输出投影"是标准 MHA 的 $\mathrm{Concat}+W_O$ 线性映射，<strong>不是</strong>后文讨论的局部仿射半空间 / $\Pi_K$ POCS 约束投影，两者同名不同物、不可混用。二分的<strong>定义</strong>借用逐头 $\Omega,V$，但 $C_r,C_c$ 本身已落在宏观空间；组件在 $A^+$（MLP 后整层隐状态）或 $a$（MLP 前）处做外部编辑。</p>
 <div class="callout callout-bad"><div class="callout-title">$\mathrm{Concat}_h+W_O$ 只解决&quot;写回哪个空间&quot;，不解决&quot;语义纯不纯&quot;。</div><p>恒等式保证加回去等于原 attention 输出差，但不保证某一项天然只含事实。所以接下来必须先做测量和筛选。</p></div>
 <h3 id="42-可选的-swiglu-分支本版不默认混用">4.2 可选的 SwiGLU 分支（本版不默认混用）</h3>
 <p>SwiGLU 神经元里实际参与乘法的是 $a=\operatorname{SiLU}(g)$ 和 $u$（$g,u$ 分别是 gate/up 投影输出）。对同一恒等式可得：</p>
 <p>$$ D_{\mathrm{gate}}=\tfrac12(a^+-a^-)\odot(u^++u^-), \qquad D_{\mathrm{value}}=\tfrac12(a^++a^-)\odot(u^+-u^-), $$</p>
 <p>经 <code>down_proj</code> 写回后，$C_{\mathrm{gate}}+C_{\mathrm{value}}$ 精确重构 SwiGLU 输出差。但 v1.1 规定<strong>首版主诊断保持 attention-only</strong>，GLU 是独立可选臂；两个 family 同时出现候选时标记 cross-family ambiguity，另做交互对照，不为迎合故事随便挑一个。</p>
 <h2 id="5-阶段-a-第一步先做噪声体检再谈机制">5. 阶段 A 第一步：先做"噪声体检"，再谈机制</h2>
-<p>这是 v1.1 相对旧版最重要的改动。历史 round3 里，缓存曾把 $\omega$、$V$ 和隐藏状态转成 float16，而观测到的效应只有约 $10^{-3}$ —— <strong>效应可能和舍入误差差不多大</strong>。如果测量本身不可靠，后面所有"筛选"都是在噪声里挑运气。</p>
+<p>这是 v1.1 相对旧版最重要的改动。历史 round3 里，缓存曾把 $\Omega$、$V$ 和隐藏状态转成 float16，而观测到的效应只有约 $10^{-3}$ —— <strong>效应可能和舍入误差差不多大</strong>。如果测量本身不可靠，后面所有"筛选"都是在噪声里挑运气。</p>
 <p>所以正式看机制之前，先做三件体检：</p>
 <ol><li><strong>重复前向</strong>：同一输入跑两次，测读出误差。</li><li><strong>零编辑 patch</strong>：把缓存的隐藏状态原封不动地"patch"回去（不做任何编辑），测它与原始前向的差：</li></ol>
 <p>$$ \epsilon_0= \left| \operatorname{NLL}_{\mathrm{cache\ no\ edit}} -\operatorname{NLL}_{\mathrm{original}} \right|. $$</p>
@@ -625,7 +625,7 @@ body.aris-blog h2.aris-active-h2 {
 <p><strong>第二遍：分量效应与五类对照。</strong> 对候选 $C$ 做冻结下游 patch（默认 block-output 路径：编辑 $A^+$，即 MLP 后整层隐状态的答案跨度；<code>forward_with_attention_patch</code> 则编辑 $a$，MLP 前）：</p>
 <p>$$ A^{\mathrm{patch}}=A^+-\alpha C,\qquad \widetilde H=A^+-\alpha C, $$</p>
 <p>其中 $A^+=H^+=h^{(\ell)}[\,\mathrm{answer\ span}\,]$ 为<strong>MLP 后整层输出</strong>的答案跨度切片（旧写法 $H^+$ 与本式 $A^+$ 同义，本版统一为 $A^+$）。符号表：</p>
-<table><thead><tr><th>符号</th><th>含义</th><th>形状 / 位置</th></tr></thead><tbody><tr><td>$\omega_h^\pm$</td><td>注意力权重（softmax），逐头</td><td>$[H,n,L]$，拼接前</td></tr><tr><td>$O_h^\pm=\omega_h^\pm V_h^\pm$</td><td>各头乘积结果，逐头</td><td>$[H,n,d_h]$，拼接前</td></tr><tr><td>$a^\pm=W_O\mathrm{Concat}_h(O_h^\pm)^\top$</td><td>attention 子层输出，<strong>MLP 前</strong></td><td>$[n,d]$</td></tr><tr><td>$A^+=h^{(\ell)}[\mathrm{span}]$</td><td><strong>MLP 后</strong>整层隐状态（= 旧 $H^+$）</td><td>$[n,d]$</td></tr><tr><td>$C_r,C_c$</td><td>两个宏观分量，$C_r+C_c=\Delta a$ 精确</td><td>$[n,d]$</td></tr><tr><td>$z=A^+-\alpha C^*$</td><td>BRCD 候选编辑 / 投影线性化中心</td><td>$[n,d]$</td></tr><tr><td>$T=\operatorname{stopgrad}(z)$</td><td>固定激活目标</td><td>$[n,d]$</td></tr><tr><td>$h_S$</td><td>Student 同层答案跨度隐状态</td><td>$[n,d]$</td></tr></tbody></table>
+<table><thead><tr><th>符号</th><th>含义</th><th>形状 / 位置</th></tr></thead><tbody><tr><td>$\Omega_h^\pm$</td><td>注意力权重（softmax），逐头</td><td>$[H,n,L]$，拼接前</td></tr><tr><td>$O_h^\pm=\Omega_h^\pm V_h^\pm$</td><td>各头乘积结果，逐头</td><td>$[H,n,d_h]$，拼接前</td></tr><tr><td>$a^\pm=W_O\mathrm{Concat}_h(O_h^\pm)^\top$</td><td>attention 子层输出，<strong>MLP 前</strong></td><td>$[n,d]$</td></tr><tr><td>$A^+=h^{(\ell)}[\mathrm{span}]$</td><td><strong>MLP 后</strong>整层隐状态（= 旧 $H^+$）</td><td>$[n,d]$</td></tr><tr><td>$C_r,C_c$</td><td>两个宏观分量，$C_r+C_c=\Delta a$ 精确</td><td>$[n,d]$</td></tr><tr><td>$z=A^+-\alpha C^*$</td><td>BRCD 候选编辑 / 投影线性化中心</td><td>$[n,d]$</td></tr><tr><td>$T=\operatorname{stopgrad}(z)$</td><td>固定激活目标</td><td>$[n,d]$</td></tr><tr><td>$h_S$</td><td>Student 同层答案跨度隐状态</td><td>$[n,d]$</td></tr></tbody></table>
 <p>每个公式都标注了"整句 / 答案跨度"与"MLP 前 / 后"，避免 $A^+$ 与 $a$ 混用。</p>
 <p>$$ \Delta_f(C)= \operatorname{NLL}_{\mathrm{patch}}-\operatorname{NLL}_{\mathrm{before}} . $$</p>
 <p>$\Delta_f&gt;0$ 表示原答案 NLL 上升（更难读出），但<strong>这本身还不等于选择性遗忘</strong>。真正的特异性要看真实分量与 null 分量的差：</p>
@@ -671,7 +671,7 @@ body.aris-blog h2.aris-active-h2 {
 <p>完整一次运行的数据流（对应实现）：</p>
 <pre><code class="language-text">同一预训练 checkpoint
    ├── 冻结 Teacher：两次前向 (X⁺,y⁺) 与 (X⁻,y⁺)
-   │      ├─ 缓存 ω、V、O/答案隐藏状态；噪声体检 ε₀ / 精度对照
+   │      ├─ 缓存 Ω、V、O/答案隐藏状态；噪声体检 ε₀ / 精度对照
    │      ├─ 双线性分解 → route/content（GLU 可选，默认不开）
    │      ├─ true/null/random/等范数ΔA/matched-retain patch
    │      ├─ 原生 QK/V 2×2 干预 + 簇 bootstrap + held-out
@@ -707,7 +707,7 @@ loss.backward()                        # 只更新 Student</code></pre>
 <table><thead><tr><th>观测</th><th>记录</th><th>说明</th></tr></thead><tbody><tr><td>层范围</td><td>只有 $[8,10,12,14]$</td><td>只覆盖后半，不能代表全 16 层</td></tr><tr><td>四候选门</td><td>16 门仅 <code>8:attn_route</code>、<code>12:glu_value</code> 通过</td><td>覆盖不足</td></tr><tr><td>主链</td><td>第 10/14 层无唯一候选 → <code>DIAGNOSTIC_KILL</code>，0 步</td><td>没有训练后的遗忘结果</td></tr><tr><td>效应量</td><td>多数约 $10^{-3}$，跨层/候选变号</td><td>需要噪声下限，不能直接解释成机制</td></tr><tr><td>五个对照臂</td><td>60 步，dF 全为负（约 $-0.0669\sim-0.0682$）</td><td>forget NLL 朝遗忘的反方向走</td></tr><tr><td>投影</td><td>62/62 为 <code>identity</code></td><td>本轮没有发生实际投影修正</td></tr></tbody></table>
 <p>这些结果支持"当前版本未通过机制证据门"，但<strong>既不足以证明机制被彻底证伪，也不足以排除测量、门规则或对照设计的问题</strong>。这正是 v1.1 选择"先修可判别性、再谈训练"的原因。三阶段协议（A 诊断 → B 条件内化 → C 全量与投稿证据）保证：<strong>没有阶段 A 的留出证据，就不进入 full 训练，也不把工程护栏当成方法贡献。</strong></p>
 <h2 id="12-五句话复述">12. 五句话复述</h2>
-<ol><li>用原问题与"只换主体、答案相同"的反事实问题，测模型内部哪些计算随主体改变。</li><li>利用注意力是"权重 $\omega$ × 内容 $v$"的结构，把变化精确拆成路由项与内容项（代数恒等式，不丢信息）。</li><li><strong>先做噪声体检、全层诊断、五类对照、QK/V 四组合和簇留出验证</strong>；只有稳定超过噪声和对照的方向才入选，否则停线。</li><li>让 Student 在原问题上的中间状态靠近"原状态减去少量该方向"，同时用 retain、donor、EOS、fact 护栏减少副作用。</li><li>训练后只部署 Student；是否真遗忘，必须靠保留能力、独立 probe、relearning 和生成行为来判断。</li></ol>
+<ol><li>用原问题与"只换主体、答案相同"的反事实问题，测模型内部哪些计算随主体改变。</li><li>利用注意力是"权重 $\Omega$ × 内容 $v$"的结构，把变化精确拆成路由项与内容项（代数恒等式，不丢信息）。</li><li><strong>先做噪声体检、全层诊断、五类对照、QK/V 四组合和簇留出验证</strong>；只有稳定超过噪声和对照的方向才入选，否则停线。</li><li>让 Student 在原问题上的中间状态靠近"原状态减去少量该方向"，同时用 retain、donor、EOS、fact 护栏减少副作用。</li><li>训练后只部署 Student；是否真遗忘，必须靠保留能力、独立 probe、relearning 和生成行为来判断。</li></ol>
 <h2 id="13-代码阅读索引">13. 代码阅读索引</h2>
 <table><thead><tr><th>想看的部分</th><th>实现位置</th></tr></thead><tbody><tr><td>正反事实对与 donor 来源</td><td><code>data.py::build_pairs</code></td></tr><tr><td>注意力/Value/答案跨度捕获</td><td><code>modeling.py::forward_model</code></td></tr><tr><td>精确双线性分解与 <code>Concat_h + W_O</code> 写回</td><td><code>method.py::bilinear_difference</code> / <code>_concat_heads</code> / <code>_output_projection</code> / <code>_attention_candidates</code></td></tr><tr><td>噪声下限、零编辑 $\epsilon_0$</td><td><code>measurement_protocol.py::audit_measurement</code></td></tr><tr><td>全层扫描、等条件对照、簇 bootstrap</td><td><code>measurement_protocol.py::scan_all_layers</code> / <code>equal_condition_controls</code> / <code>cluster_bootstrap</code></td></tr><tr><td>原生 QK/V 四组合</td><td><code>measurement_protocol.py::qk_v_factorial</code> + <code>modeling.py::forward_with_attention_patch</code></td></tr><tr><td>稀疏候选选择与条件内化</td><td><code>method.py::prepare</code>（<code>sparse_selection_file</code> 分支）/ <code>method.py::loss</code></td></tr><tr><td>梯度占比诊断</td><td><code>runtime.py::train</code>（<code>grad_diagnostics</code>）</td></tr><tr><td>Stage A 入口</td><td><code>run_stage_a.py</code></td></tr><tr><td>默认配置</td><td><code>config.json</code></td></tr></tbody></table>
 <hr />

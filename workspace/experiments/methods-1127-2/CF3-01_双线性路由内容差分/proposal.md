@@ -41,20 +41,20 @@ $$
 
 右侧相加精确等于左侧，不是一阶近似。该恒等式只提供计算分解，不自动赋予“事实”语义。
 
-对注意力头 $h$，令 $\omega$ 为注意力权重（softmax，$\pi$ 是圆周率故不用）、$v$ 为 value 向量，并对源位置 $q$ 求和（逐头、拼接前）：
+对注意力头 $h$，令 $\Omega$ 为注意力权重（softmax，$\pi$ 是圆周率故不用）、$v$ 为 value 向量，并对源位置 $q$ 求和（逐头、拼接前）：
 
 $$
-O^\pm_{\ell,h,p}=\sum_q \omega^\pm_{\ell,h,p,q}v^\pm_{\ell,h,q},
+O^\pm_{\ell,h,p}=\sum_q \Omega^\pm_{\ell,h,p,q}v^\pm_{\ell,h,q},
 $$
 
 $$
 D^{\mathrm{attn}}_{\mathrm{route}}
-=\frac12\sum_q(\omega^+_q-\omega^-_q)(v^+_q+v^-_q),
+=\frac12\sum_q(\Omega^+_q-\Omega^-_q)(v^+_q+v^-_q),
 $$
 
 $$
 D^{\mathrm{attn}}_{\mathrm{content}}
-=\frac12\sum_q(\omega^+_q+\omega^-_q)(v^+_q-v^-_q).
+=\frac12\sum_q(\Omega^+_q+\Omega^-_q)(v^+_q-v^-_q).
 $$
 
 对 SwiGLU 神经元，$a=g$ 为门控预激活、$b=u$ 为数值预激活，实际非线性为 $\operatorname{Swish}(g)\odot u$；此时对 $(\operatorname{Swish}(g),u)$ 使用同一恒等式，并经标准多头注意力的 $\mathrm{Concat}_h + W_O$（线性输出投影，非 POCS）映回残差流。

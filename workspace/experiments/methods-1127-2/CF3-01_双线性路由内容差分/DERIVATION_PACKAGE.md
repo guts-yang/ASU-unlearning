@@ -41,11 +41,11 @@ SwiGLU 分支可以作为精确代数恒等式实现。原始 `Π_K` 的事实�
 - `s_dj(h)`：原问题下第 j 个 donor 答案的读出支持度，越大表示越支持 donor。
 - `E(h)`：可微 EOS/提前结束代理相对参考状态的漂移；真实生成长度另行验收。
 - `φ_i(h) ≤ 0`：统一写法下第 i 个约束。
-- `omega`：注意力权重（softmax），逐头、拼接前；`pi` 是圆周率，不用；也不写作 `W`（与 W_Q/W_K/W_V/W_O 混淆）。
-- `a`：attention 子层输出 `W_O·Concat_h(omega V)`，**MLP 前**，`[n,d]`；`A+`：**MLP 后**整层隐状态 `h^(l)` 的答案跨度切片（= 旧 `H+`），`[n,d]`。
+- `Omega`（文档公式记作 $\Omega$，LaTeX `\Omega`）：注意力权重（softmax），逐头、拼接前；运行时代码与缓存字典键为 `omega`，二者同指一物；`pi` 是圆周率，不用；也不写作 `W`（与 W_Q/W_K/W_V/W_O 混淆）。
+- `a`：attention 子层输出 `W_O·Concat_h(Omega V)`，**MLP 前**，`[n,d]`；`A+`：**MLP 后**整层隐状态 `h^(l)` 的答案跨度切片（= 旧 `H+`），`[n,d]`。
 - `z`：当前局部线性化中心；首轮为 `A+ − αC*`（编辑 `A+`；`a` 为 MLP 前的另一种编辑锚点）。
 - `T = stopgrad(z)`：Student 固定激活目标；`h_S`：Student 同层答案跨度隐状态。
-- `C_r, C_c`：两个宏观分量（定义在逐头 omega,V，经 `Concat_h+W_O` 线性搬运到 `[n,d]`），`C_r+C_c = a+ − a− = Δa` 精确。
+- `C_r, C_c`：两个宏观分量（定义在逐头 Omega,V，经 `Concat_h+W_O` 线性搬运到 `[n,d]`），`C_r+C_c = a+ − a− = Δa` 精确。
 - `ρ`：局部信任域半径，限制代理投影离开线性化中心的距离。
 - 说明：全篇"投影"若指 `Concat_h+W_O` 是**线性输出映射**；若指 `Π_K`/POCS/`affine_project_to_k` 是**局部仿射约束投影**，二者互不复用地分开表述。
 

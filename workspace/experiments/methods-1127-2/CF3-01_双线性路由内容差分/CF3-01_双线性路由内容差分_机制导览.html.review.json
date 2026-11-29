@@ -1,7 +1,7 @@
 {
   "verdict": "REVIEW_UNAVAILABLE",
   "source": "workspace/experiments/methods-1127-2/CF3-01_双线性路由内容差分/MECHANISM_GUIDE.md",
-  "out": "workspace/experiments/methods-1127-2/CF3-01_双线性路由内容差分/MECHANISM_GUIDE.html",
+  "out": "workspace/experiments/methods-1127-2/CF3-01_双线性路由内容差分/CF3-01_双线性路由内容差分_机制导览.html",
   "template": "academic",
   "source_sha256": "e3cdf2be5254352ddef2bc52588d6885d4d92282dbd7481c6beae8322907aecb",
   "generated_at": "2026-11-29",
