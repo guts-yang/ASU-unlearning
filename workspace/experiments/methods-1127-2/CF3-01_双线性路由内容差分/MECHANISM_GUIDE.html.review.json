@@ -3,9 +3,9 @@
   "source": "workspace/experiments/methods-1127-2/CF3-01_双线性路由内容差分/MECHANISM_GUIDE.md",
   "out": "workspace/experiments/methods-1127-2/CF3-01_双线性路由内容差分/MECHANISM_GUIDE.html",
   "template": "academic",
-  "source_sha256": "5145fdcaee79...",
-  "generated_at": "2026-11-27",
-  "summary": "Re-rendered from a rewritten MECHANISM_GUIDE.md based on CF3-01 proposal v1.1-measurement-first. HTML is 41,484 bytes, 18 TOC entries, 14 H2 sections. Sanity checks passed: MathJax config loaded (inline $...$ / display $$...$$, processEscapes=true), 48 raw $$ delimiters (24 display math blocks), key LaTeX (D_{route}, epsilon_0) preserved, source SHA256 embedded. Per HTML Review Gate, academic template requires a fresh cross-model reviewer; no reviewer backend is available in this host, so NOT independently reviewed. Verdict REVIEW_UNAVAILABLE, not PASS. Render fidelity not independently audited; claim truthfulness is out of scope and remains 待验证 (claim_level=false upstream).",
+  "source_sha256": "e3cdf2be5254352ddef2bc52588d6885d4d92282dbd7481c6beae8322907aecb",
+  "generated_at": "2026-11-29",
+  "summary": "Re-rendered from MECHANISM_GUIDE.md after the omega/MHA-projection refactor (pi->omega, Concat_h+W_O named, A+/a symbol table, stale fn refs fixed). HTML 55755 bytes; source sha256 e3cdf2be5254... embedded. Academic-template cross-model reviewer backend unavailable on this host; verdict REVIEW_UNAVAILABLE (no PASS claim). claim_level=false upstream.",
   "blocking_issues": [],
   "warnings": [
     {
@@ -14,5 +14,6 @@
     }
   ],
   "reviewer_backend": "unavailable",
-  "independence_verified": false
+  "independence_verified": false,
+  "out_bytes": 55755
 }

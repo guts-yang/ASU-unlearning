@@ -45,3 +45,7 @@ hf_cache/
 
 # autoresearch runtime ledger (never commit)
 workspace/verification/results.tsv
+
+# drawio / editor temp backups
+.*.bkp
+*.bkp

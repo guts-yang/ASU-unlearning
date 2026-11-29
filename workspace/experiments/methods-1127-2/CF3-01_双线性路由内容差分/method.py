@@ -62,8 +62,8 @@ def _attention_candidates(item, layer, teacher):
     pp, pm = item["attention_plus"][layer], item["attention_minus"][layer]
     vp = pp["v"].float().permute(1, 0, 2)
     vm = pm["v"].float().permute(1, 0, 2)
-    route = 0.5 * torch.einsum("hat,htd->had", pp["pi"].float() - pm["pi"].float(), vp + vm)
-    content = 0.5 * torch.einsum("hat,htd->had", pp["pi"].float() + pm["pi"].float(), vp - vm)
+    route = 0.5 * torch.einsum("hat,htd->had", pp["omega"].float() - pm["omega"].float(), vp + vm)
+    content = 0.5 * torch.einsum("hat,htd->had", pp["omega"].float() + pm["omega"].float(), vp - vm)
     route = route.permute(1, 0, 2).reshape(route.shape[1], -1)
     content = content.permute(1, 0, 2).reshape(content.shape[1], -1)
     proj = decoder_layers(teacher)[layer - 1].self_attn.o_proj

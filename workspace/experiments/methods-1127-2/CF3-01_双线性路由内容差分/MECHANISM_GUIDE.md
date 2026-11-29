@@ -98,21 +98,21 @@ $$
 
 所以 **$\Delta A$ 大，不等于里面全是要删的事实**。直接把整个向量压到 0 或整体反向，很可能把正常语言能力和其他人的知识一起破坏。CF3-01 的第一步不是训练，而是把这个混合差值拆得更清楚、并验证哪一部分真的有用。
 
-## 3. 注意力入门：路由 $\pi$ 与内容 $v$ 在哪里？
+## 3. 注意力入门：路由 $\omega$ 与内容 $v$ 在哪里？
 
 在答案 token 位置 $p$，一个注意力头的输出是：
 
 $$
-O_{p}=\sum_q \pi_{p,q}\,v_q .
+O_{p}=\sum_q \omega_{p,q}\,v_q .
 $$
 
 - $v_q$：第 $q$ 个输入位置的 **Value 向量**，可以理解为"那一页写着什么内容"；
-- $\pi_{p,q}$：注意力权重，由 Query 与 Key 算出再经 softmax 得到，决定"当前位置从 $q$ 读多少"；
+- $\omega_{p,q}$：注意力权重（softmax，$\sum_q\omega_{p,q}=1$），由 Query 与 Key 算出，决定"当前位置从 $q$ 读多少"；符号用 $\omega$ 而非 $\pi$（$\pi$ 是圆周率），也不用 $W$ 以免与 $W_Q,W_K,W_V,W_O$ 混淆；
 - 对所有被读的位置 $q$ 加权求和，就是当前位置的注意力输出。
 
-一个生活化比喻：**路由 $\pi$ 决定"看哪几页、每页看多少"，内容 $v$ 是"每页实际写着什么"。** 比喻只帮忙建立直觉，真正的计算仍然是矩阵乘法。
+一个生活化比喻：**路由 $\omega$ 决定"看哪几页、每页看多少"，内容 $v$ 是"每页实际写着什么"。** 比喻只帮忙建立直觉，真正的计算仍然是矩阵乘法。
 
-CF3-01 用的是**已经过 softmax 的 $\pi$**，不是单独去改 Q 或 K。对于 Llama 的 GQA（分组查询注意力），代码会先把共享的 KV Value 头对齐到查询头，保证 $\pi$ 和 $v$ 能正确相乘。
+CF3-01 用的是**已经过 softmax 的 $\omega$**，不是单独去改 Q 或 K。对于 Llama 的 GQA（分组查询注意力），代码会先把共享的 KV Value 头对齐到查询头，保证 $\omega$ 和 $v$ 能正确相乘。
 
 ## 4. 第一个关键计算：把差值精确拆成两项
 
@@ -150,32 +150,34 @@ $4.8+2.0=6.8$，严丝合缝。**注意**：这里的"路由"和"内容"只是**
 
 ### 4.1 放进注意力公式
 
-把 $a$ 换成注意力权重 $\pi$、$b$ 换成 Value 向量 $v$，并对所有位置 $q$ 求和：
+把 $a$ 换成注意力权重 $\omega$、$b$ 换成 Value 向量 $v$，并对所有位置 $q$ 求和（逐头、拼接之前）：
 
 $$
 D^{\mathrm{attn}}_{\mathrm{route}}
-=\frac12\sum_q(\pi^+_q-\pi^-_q)(v^+_q+v^-_q),
+=\frac12\sum_q(\omega^+_q-\omega^-_q)(v^+_q+v^-_q),
 $$
 
 $$
 D^{\mathrm{attn}}_{\mathrm{content}}
-=\frac12\sum_q(\pi^+_q+\pi^-_q)(v^+_q-v^-_q).
+=\frac12\sum_q(\omega^+_q+\omega^-_q)(v^+_q-v^-_q).
 $$
 
 两项相加恰好恢复原来的注意力输出差：
 
 $$
-D^{\mathrm{attn}}_{\mathrm{route}}+D^{\mathrm{attn}}_{\mathrm{content}}=O^+-O^-.
+D^{\mathrm{attn}}_{\mathrm{route}}+D^{\mathrm{attn}}_{\mathrm{content}}=O^+-O^-\quad(\text{逐头，拼接前}).
 $$
 
-代码随后把各头拼回隐藏维度，再经该层 `o_proj` 映回残差流空间，得到可与该层隐藏状态直接加减的候选分量：
+代码随后按**标准多头注意力的两步**把逐头结果搬到残差流宽度：先 $\mathrm{Concat}_h$ 拼接各头，再乘该层输出投影 $W_O$（`o_proj`，线性、无偏置）。记 $\Psi(X)=W_O\,\mathrm{Concat}_h(X)^\top$，则两个候选分量是**宏观张量**（$\in\mathbb{R}^{n\times d}$，与 attention 子层输出同空间）：
 
 $$
-C^{\mathrm{attn}}_k=\operatorname{o\_proj}\!\left(D^{\mathrm{attn}}_k\right),
+C^{\mathrm{attn}}_k=\Psi\!\left(D^{\mathrm{attn}}_k\right)=W_O\,\mathrm{Concat}_h\!\left(D^{\mathrm{attn}}_k\right)^\top,
 \qquad k\in\{\mathrm{route,content}\}.
 $$
 
-> 🚨 **`o_proj` 只解决"写回哪个空间"，不解决"语义纯不纯"。** 恒等式保证加回去等于原输出差，但不保证某一项天然只含事实。所以接下来必须先做测量和筛选。
+因为 $\mathrm{Concat}$ 是固定重排、$W_O$ 是线性映射，$C_r+C_c=a^+-a^-=\Delta a$ 精确成立（$a$ 为 MLP 前的 attention 子层输出，见 §6 符号表）。**注意**：这里的"输出投影"是标准 MHA 的 $\mathrm{Concat}+W_O$ 线性映射，**不是**后文讨论的局部仿射半空间 / $\Pi_K$ POCS 约束投影，两者同名不同物、不可混用。二分的**定义**借用逐头 $\omega,V$，但 $C_r,C_c$ 本身已落在宏观空间；组件在 $A^+$（MLP 后整层隐状态）或 $a$（MLP 前）处做外部编辑。
+
+> 🚨 **$\mathrm{Concat}_h+W_O$ 只解决"写回哪个空间"，不解决"语义纯不纯"。** 恒等式保证加回去等于原 attention 输出差，但不保证某一项天然只含事实。所以接下来必须先做测量和筛选。
 
 ### 4.2 可选的 SwiGLU 分支（本版不默认混用）
 
@@ -191,7 +193,7 @@ $$
 
 ## 5. 阶段 A 第一步：先做"噪声体检"，再谈机制
 
-这是 v1.1 相对旧版最重要的改动。历史 round3 里，缓存曾把 $\pi$、$V$ 和隐藏状态转成 float16，而观测到的效应只有约 $10^{-3}$ —— **效应可能和舍入误差差不多大**。如果测量本身不可靠，后面所有"筛选"都是在噪声里挑运气。
+这是 v1.1 相对旧版最重要的改动。历史 round3 里，缓存曾把 $\omega$、$V$ 和隐藏状态转成 float16，而观测到的效应只有约 $10^{-3}$ —— **效应可能和舍入误差差不多大**。如果测量本身不可靠，后面所有"筛选"都是在噪声里挑运气。
 
 所以正式看机制之前，先做三件体检：
 
@@ -218,11 +220,26 @@ $$
 
 **第一遍：全 16 层 attention-only 扫描。** 旧版要求"目标四层每层都必须唯一通过"，v1.1 明确废除这条：允许某层没有候选，也允许最后只有稀疏几层入选。若全层扫完仍没有稳定、超过对照的候选，就**停止 BRCD 主线**，而不是把门槛偷偷放宽成"至少 3/4 层通过"。
 
-**第二遍：分量效应与五类对照。** 对候选 $C$ 做冻结下游 patch：
+**第二遍：分量效应与五类对照。** 对候选 $C$ 做冻结下游 patch（默认 block-output 路径：编辑 $A^+$，即 MLP 后整层隐状态的答案跨度；`forward_with_attention_patch` 则编辑 $a$，MLP 前）：
 
 $$
-H^{\mathrm{patch}}=H^+-\alpha C,
+A^{\mathrm{patch}}=A^+-\alpha C,\qquad \widetilde H=A^+-\alpha C,
 $$
+
+其中 $A^+=H^+=h^{(\ell)}[\,\mathrm{answer\ span}\,]$ 为**MLP 后整层输出**的答案跨度切片（旧写法 $H^+$ 与本式 $A^+$ 同义，本版统一为 $A^+$）。符号表：
+
+| 符号 | 含义 | 形状 / 位置 |
+|---|---|---|
+| $\omega_h^\pm$ | 注意力权重（softmax），逐头 | $[H,n,L]$，拼接前 |
+| $O_h^\pm=\omega_h^\pm V_h^\pm$ | 各头乘积结果，逐头 | $[H,n,d_h]$，拼接前 |
+| $a^\pm=W_O\mathrm{Concat}_h(O_h^\pm)^\top$ | attention 子层输出，**MLP 前** | $[n,d]$ |
+| $A^+=h^{(\ell)}[\mathrm{span}]$ | **MLP 后**整层隐状态（= 旧 $H^+$） | $[n,d]$ |
+| $C_r,C_c$ | 两个宏观分量，$C_r+C_c=\Delta a$ 精确 | $[n,d]$ |
+| $z=A^+-\alpha C^*$ | BRCD 候选编辑 / 投影线性化中心 | $[n,d]$ |
+| $T=\operatorname{stopgrad}(z)$ | 固定激活目标 | $[n,d]$ |
+| $h_S$ | Student 同层答案跨度隐状态 | $[n,d]$ |
+
+每个公式都标注了"整句 / 答案跨度"与"MLP 前 / 后"，避免 $A^+$ 与 $a$ 混用。
 
 $$
 \Delta_f(C)=
@@ -359,7 +376,7 @@ $$
 ```text
 同一预训练 checkpoint
    ├── 冻结 Teacher：两次前向 (X⁺,y⁺) 与 (X⁻,y⁺)
-   │      ├─ 缓存 π、V、答案隐藏状态；噪声体检 ε₀ / 精度对照
+   │      ├─ 缓存 ω、V、O/答案隐藏状态；噪声体检 ε₀ / 精度对照
    │      ├─ 双线性分解 → route/content（GLU 可选，默认不开）
    │      ├─ true/null/random/等范数ΔA/matched-retain patch
    │      ├─ 原生 QK/V 2×2 干预 + 簇 bootstrap + held-out
@@ -424,7 +441,7 @@ loss.backward()                        # 只更新 Student
 ## 12. 五句话复述
 
 1. 用原问题与"只换主体、答案相同"的反事实问题，测模型内部哪些计算随主体改变。
-2. 利用注意力是"权重 $\pi$ × 内容 $v$"的结构，把变化精确拆成路由项与内容项（代数恒等式，不丢信息）。
+2. 利用注意力是"权重 $\omega$ × 内容 $v$"的结构，把变化精确拆成路由项与内容项（代数恒等式，不丢信息）。
 3. **先做噪声体检、全层诊断、五类对照、QK/V 四组合和簇留出验证**；只有稳定超过噪声和对照的方向才入选，否则停线。
 4. 让 Student 在原问题上的中间状态靠近"原状态减去少量该方向"，同时用 retain、donor、EOS、fact 护栏减少副作用。
 5. 训练后只部署 Student；是否真遗忘，必须靠保留能力、独立 probe、relearning 和生成行为来判断。
@@ -435,7 +452,7 @@ loss.backward()                        # 只更新 Student
 |---|---|
 | 正反事实对与 donor 来源 | `data.py::build_pairs` |
 | 注意力/Value/答案跨度捕获 | `modeling.py::forward_model` |
-| 精确双线性分解与 `o_proj` 写回 | `method.py::_raw_components` / `_components` |
+| 精确双线性分解与 `Concat_h + W_O` 写回 | `method.py::bilinear_difference` / `_concat_heads` / `_output_projection` / `_attention_candidates` |
 | 噪声下限、零编辑 $\epsilon_0$ | `measurement_protocol.py::audit_measurement` |
 | 全层扫描、等条件对照、簇 bootstrap | `measurement_protocol.py::scan_all_layers` / `equal_condition_controls` / `cluster_bootstrap` |
 | 原生 QK/V 四组合 | `measurement_protocol.py::qk_v_factorial` + `modeling.py::forward_with_attention_patch` |

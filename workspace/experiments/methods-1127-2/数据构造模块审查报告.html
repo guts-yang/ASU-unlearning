@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CF3-01 数据构造模块审查报告</title>
+
+<meta name="generator" content="ARIS render-html (academic, v1)">
+<meta name="aris:source-path" content="workspace/experiments/methods-1127-2/数据构造模块审查报告.md">
+<meta name="aris:source-sha256" content="e91f3bb6432e7eb43cc4a00df8de3f3ec6ae8b9e9a0329e10522c994737c60df">
+<meta name="aris:generated-at" content="2026-11-28 13:27 UTC">
+
+<!-- MathJax 3 -->
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']], processEscapes: true },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+
+<!-- highlight.js -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/atom-one-light.min.css">
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+<script>document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());</script>
+
+
+<style>
+:root {
+  --bg: #fdfcf7;
+  --bg-soft: #f4f1ea;
+  --bg-code: #f8f5ec;
+  --ink: #1a1a1a;
+  --ink-soft: #4a4a4a;
+  --ink-muted: #6b6b6b;
+  --primary: #1a4a8c;
+  --primary-soft: #2d6cb8;
+  --accent: #b8390e;
+  --warn: #b45309;
+  --warn-bg: #fef3c7;
+  --info-bg: #dbeafe;
+  --good-bg: #d1fae5;
+  --good: #065f46;
+  --bad-bg: #fee2e2;
+  --bad: #991b1b;
+  --border: #d6d0c0;
+  --border-soft: #e8e3d5;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: "Source Serif Pro", "Source Serif 4", "Crimson Pro", "Georgia", "Songti SC", "STSong", serif;
+  line-height: 1.65;
+  color: var(--ink);
+  background: var(--bg);
+  margin: 0;
+  padding: 0;
+  font-size: 16px;
+}
+
+.layout {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 48px;
+  padding: 40px 32px;
+}
+
+nav.toc {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  font-size: 13px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  border-right: 1px solid var(--border-soft);
+  padding-right: 16px;
+}
+nav.toc h3 {
+  margin: 0 0 12px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+nav.toc ol { list-style: none; padding: 0; margin: 0; counter-reset: toc; }
+nav.toc ol li { margin: 5px 0; counter-increment: toc; }
+nav.toc ol li::before { content: counter(toc) ". "; color: var(--ink-muted); margin-right: 4px; }
+nav.toc a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted transparent;
+}
+nav.toc a:hover { color: var(--primary); border-bottom-color: var(--primary); }
+nav.toc ul { list-style: none; padding-left: 14px; margin: 3px 0; font-size: 12px; }
+nav.toc ul li::before { content: "→ "; color: var(--border); }
+
+main { min-width: 0; }
+
+header.hero {
+  border-bottom: 3px double var(--primary);
+  padding-bottom: 24px;
+  margin-bottom: 32px;
+}
+header.hero .eyebrow {
+  color: var(--accent);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+body.aris-blog header.hero .eyebrow {
+  font-family: inherit;
+  color: var(--ink-muted);
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-weight: 400;
+}
+header.hero h1 {
+  font-size: 32px;
+  line-height: 1.2;
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+header.hero .subtitle {
+  font-size: 16px;
+  color: var(--ink-soft);
+  margin: 0 0 8px;
+  font-style: italic;
+}
+header.hero .byline {
+  font-size: 14px;
+  color: var(--ink-soft);
+  margin: 0 0 20px;
+}
+header.hero .byline strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+header.hero .meta {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--ink-muted);
+  border-top: 1px solid var(--border-soft);
+  padding-top: 14px;
+}
+header.hero .meta span strong { color: var(--ink-soft); }
+header.hero .meta code {
+  font-family: "JetBrains Mono", "SF Mono", "Menlo", "Consolas", monospace;
+  font-size: 11px;
+  background: var(--bg-soft);
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--border-soft);
+}
+
+h2 {
+  font-size: 24px;
+  margin: 44px 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink);
+  font-weight: 700;
+}
+h2 .num { color: var(--primary); font-weight: 600; margin-right: 8px; }
+h3 { font-size: 19px; margin: 28px 0 10px; color: var(--primary); font-weight: 600; }
+h4 { font-size: 16px; margin: 20px 0 8px; color: var(--ink); font-weight: 600; }
+
+p { margin: 10px 0; }
+ul, ol { padding-left: 22px; margin: 10px 0; }
+ul li, ol li { margin: 4px 0; }
+ul li::marker { color: var(--primary); }
+
+strong { color: var(--accent); font-weight: 600; }
+em { color: var(--ink-soft); }
+
+a { color: var(--primary); }
+a:hover { color: var(--accent); }
+
+code:not(.hljs) {
+  font-family: "JetBrains Mono", "SF Mono", "Menlo", "Consolas", monospace;
+  font-size: 0.86em;
+  background: var(--bg-code);
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--border-soft);
+  color: var(--accent);
+}
+
+pre {
+  background: #fafaf6;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  padding: 0;
+  overflow-x: auto;
+  border-radius: 4px;
+  margin: 14px 0;
+}
+pre code, pre code.hljs {
+  background: transparent !important;
+  display: block;
+  padding: 14px 18px !important;
+  font-size: 13px;
+  line-height: 1.55;
+  font-family: "JetBrains Mono", "SF Mono", "Menlo", monospace;
+  color: var(--ink);
+}
+pre.diagram {
+  background: #f9f6ed;
+  border-left: 4px solid var(--accent);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.callout {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border-radius: 4px;
+  border-left: 4px solid;
+  font-size: 15px;
+}
+.callout-title {
+  font-weight: 600;
+  margin-bottom: 6px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.callout-info { background: var(--info-bg); border-left-color: var(--primary); }
+.callout-info .callout-title { color: var(--primary); }
+.callout-warn { background: var(--warn-bg); border-left-color: var(--warn); }
+.callout-warn .callout-title { color: var(--warn); }
+.callout-good { background: var(--good-bg); border-left-color: var(--good); }
+.callout-good .callout-title { color: var(--good); }
+.callout-bad { background: var(--bad-bg); border-left-color: var(--bad); }
+.callout-bad .callout-title { color: var(--bad); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 14px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+thead { background: var(--primary); color: white; }
+th, td {
+  text-align: left;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border-soft);
+  vertical-align: top;
+}
+th { font-weight: 600; font-size: 13px; letter-spacing: 0.02em; }
+tr:last-child td { border-bottom: none; }
+tbody tr:nth-child(even) { background: var(--bg-soft); }
+
+details.qa, details {
+  background: white;
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  margin: 10px 0;
+  padding: 0;
+}
+details summary {
+  cursor: pointer;
+  padding: 10px 14px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--primary);
+  list-style: none;
+  user-select: none;
+}
+details summary::-webkit-details-marker { display: none; }
+details summary::before {
+  content: "▸ ";
+  margin-right: 4px;
+  display: inline-block;
+  transition: transform 0.15s;
+}
+details[open] summary::before { transform: rotate(90deg); }
+details[open] summary { border-bottom: 1px solid var(--border-soft); }
+details > :not(summary) { padding: 10px 14px; }
+details p:first-of-type { margin-top: 8px; }
+
+mjx-container[display="true"] { margin: 12px 0 !important; }
+
+footer.aris-footer {
+  margin-top: 60px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+footer.aris-footer a { color: var(--ink-muted); border-bottom: 1px dotted var(--border); }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; gap: 20px; padding: 20px 16px; }
+  nav.toc {
+    position: static;
+    max-height: none;
+    border-right: none;
+    border-bottom: 1px solid var(--border-soft);
+    padding-right: 0;
+    padding-bottom: 14px;
+  }
+  header.hero h1 { font-size: 24px; }
+  h2 { font-size: 20px; }
+}
+@media print {
+  nav.toc { display: none; }
+  .layout { grid-template-columns: 1fr; padding: 0; }
+  body { background: white; }
+  header.hero { border-bottom-color: var(--ink); }
+  #cite-pop, dialog.lightbox { display: none !important; }
+}
+
+/* --- P0 polish: TOC scrollspy active state ---------------------------- */
+nav.toc a.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+
+/* --- P0 polish: Long-code auto-collapse ------------------------------- */
+details.code-card {
+  margin: 14px 0;
+  background: #fafaf6;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 4px;
+}
+details.code-card > summary {
+  cursor: pointer;
+  padding: 8px 14px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-family: "JetBrains Mono", "SF Mono", monospace;
+  list-style: none;
+  user-select: none;
+}
+details.code-card > summary::-webkit-details-marker { display: none; }
+details.code-card > summary::before { content: none; }
+details.code-card > pre {
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-left: none;
+  border-radius: 0;
+}
+@media print {
+  details.code-card { border: 1px solid #ccc; background: white; }
+  details.code-card > summary { display: none !important; }
+  details.code-card > pre { border: 1px solid #ddd; border-radius: 4px; background: white; }
+}
+
+/* --- P0 polish: Paper popover ([[ref]] popups) ------------------------ */
+[data-ref] {
+  color: var(--primary);
+  border-bottom: 1px dotted var(--primary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+[data-ref]:hover { background: rgba(26, 74, 140, 0.08); }
+#cite-pop {
+  position: fixed;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  font-size: 13px;
+  line-height: 1.5;
+  z-index: 1000;
+}
+#cite-pop[hidden] { display: none; }
+#cite-pop .cp-title {
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 4px;
+  padding-right: 24px;
+}
+#cite-pop .cp-meta {
+  color: var(--ink-muted);
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+#cite-pop .cp-key {
+  color: var(--accent);
+  font-style: italic;
+  margin-bottom: 8px;
+}
+#cite-pop .cp-link {
+  display: inline-block;
+  color: var(--primary);
+  font-weight: 500;
+}
+#cite-pop .cp-close {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--ink-muted);
+}
+
+/* --- P0 polish: Figure lightbox (native <dialog>) --------------------- */
+dialog.lightbox {
+  border: none;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.92);
+  width: 96vw;
+  height: 96vh;
+  max-width: 96vw;
+  max-height: 96vh;
+}
+dialog.lightbox::backdrop { background: rgba(0, 0, 0, 0.92); }
+dialog.lightbox .lb-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 16px;
+  position: relative;
+}
+dialog.lightbox img {
+  max-width: 90vw;
+  max-height: 84vh;
+  object-fit: contain;
+  cursor: zoom-out;
+}
+dialog.lightbox figcaption {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 14px;
+  text-align: center;
+  max-width: 700px;
+}
+dialog.lightbox .lb-close {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  background: none;
+  border: none;
+  color: white;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+/* --- P0 polish: blog/talk mode active-H2 highlight (opt-in) ----------- */
+body.aris-blog h2 { scroll-margin-top: 24px; }
+body.aris-blog h2.aris-active-h2 {
+  background: linear-gradient(to right, rgba(26, 74, 140, 0.06), transparent);
+  border-radius: 4px;
+  padding-left: 12px;
+  margin-left: -12px;
+}
+</style>
+</head>
+<body class="">
+<div class="layout">
+
+<nav class="toc">
+  <h3>Contents</h3>
+  <ol>
+<li><a href="#tldr-结论">TL;DR 结论</a>
+</li>
+<li><a href="#1-审查范围">§1 审查范围</a>
+</li>
+<li><a href="#2-反事实对样本量限制问题-1">§2 反事实对样本量限制（问题 1）</a>
+<ul>
+<li><a href="#21-主限制链条">2.1 主限制链条</a></li>
+<li><a href="#22-真正决定上限的代码">2.2 真正决定上限的代码</a></li>
+<li><a href="#23-隐藏构造限制清单">2.3 隐藏构造限制清单</a></li>
+<li><a href="#24-解除建议精确位置">2.4 解除建议（精确位置）</a></li>
+</ul>
+</li>
+<li><a href="#3-数据预处理流程问题-2">§3 数据预处理流程（问题 2）</a>
+</li>
+<li><a href="#4-候选筛选代码逐行解释问题-3">§4 候选筛选代码逐行解释（问题 3）</a>
+<ul>
+<li><a href="#41-round3-默认主链methodpypreparel408520arm--brcd">4.1 round3 默认主链：`method.py::prepare`（L408–520，`arm == &quot;brcd&quot;`）</a></li>
+<li><a href="#42-v11-stage-ameasurementprotocolpyselectsparsecandidatesl251329">4.2 v1.1 Stage A：`measurement_protocol.py::select_sparse_candidates`（L251–329）</a></li>
+<li><a href="#43-黑盒问题清单">4.3 黑盒问题清单</a></li>
+</ul>
+</li>
+<li><a href="#5-当前反事实对筛选机制全景问题-4">§5 当前反事实对筛选机制全景（问题 4）</a>
+</li>
+<li><a href="#6-建议与风险边界">§6 建议与风险边界</a>
+</li>
+</ol>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="eyebrow">Data Construction Audit</div>
+  <h1>CF3-01 数据构造模块审查报告</h1>
+  
+  
+  <div class="meta">
+    <span><strong>Source:</strong> <code>workspace/experiments/methods-1127-2/数据构造模块审查报告.md</code></span>
+    <span><strong>SHA256:</strong> <code>e91f3bb6432e</code></span>
+    <span><strong>Rendered:</strong> 2026-11-28 13:27 UTC</span>
+    
+  </div>
+</header>
+
+<h1 id="cf3-01-数据构造模块审查报告">CF3-01 数据构造模块审查报告</h1>
+<div class="callout callout-info"><div class="callout-title">Note</div><p>本报告是对现有代码的静态审查，不涉及任何新实验、新结果或投稿级主张。所有结论均可追溯到具体文件与行号。修改后的代码行为需重新跑诊断才能确认，本报告不声称任何机制有效性。</p></div>
+<h2 id="tldr-结论">TL;DR 结论</h2>
+<ul><li>反事实对样本量<strong>主限制</strong>是 <code>data.max_pairs=32</code>（pilot 默认），经 <code>runtime.load_config</code> 的 profile 覆盖后，tiny/smoke 降到 4，full 升到 400；真正决定上限的是 <code>build_pairs</code> 里"每个 forget 记录只取第一个可用 donor 就 break"的写法。</li><li>预处理里有一处<strong>精度隐藏限制</strong>：full 序列与 attention 的 π、V 缓存用 <code>float16</code>（<code>_cpu(..., half=True)</code>），而观测效应量约 1e-3，正好落在 float16 噪声量级 —— 这是提案 §5.1 要求先做噪声审计的直接原因。</li><li>候选筛选存在<strong>两套并存逻辑</strong>：round3 默认主链 <code>method.py::prepare</code>（门槛为 0、仅 4 对、null 对照任意）与 v1.1 Stage A <code>measurement_protocol.py::select_sparse_candidates</code>（cluster bootstrap + discovery/heldout）。前者黑盒问题更严重，且是历史失败结果的来源。</li><li>两个 GLU 开关不一致（<code>method.enable_glu_family</code> vs <code>measurement.enable_glu</code>），<code>fallback_component</code> 配置项是未被消费的死配置。</li></ul>
+<h2 id="1-审查范围">§1 审查范围</h2>
+<p>本次审查覆盖以下文件：</p>
+<table><thead><tr><th>文件</th><th>角色</th></tr></thead><tbody><tr><td><code>CF3-01…/data.py</code></td><td>反事实对构造 + Teacher 缓存（核心数据模块）</td></tr><tr><td><code>CF3-01…/runtime.py</code></td><td>配置 profile 覆盖、数据解析、主流程</td></tr><tr><td><code>CF3-01…/method.py</code></td><td>round3 默认四候选门控与筛选</td></tr><tr><td><code>CF3-01…/measurement_protocol.py</code></td><td>v1.1 Stage A 测量优先筛选</td></tr><tr><td><code>CF3-01…/config.json</code></td><td>默认参数与开关</td></tr><tr><td><code>direction_i/counterfactual.py</code></td><td>早期独立反事实对构造器（对比参照）</td></tr></tbody></table>
+<h2 id="2-反事实对样本量限制问题-1">§2 反事实对样本量限制（问题 1）</h2>
+<h3 id="21-主限制链条">2.1 主限制链条</h3>
+<p>样本量从配置到落盘经过三道显式上限，逐层收窄：</p>
+<table><thead><tr><th>位置</th><th>参数</th><th>pilot 值</th><th>tiny/smoke</th><th>full</th></tr></thead><tbody><tr><td><code>config.json</code> → <code>data.max_pairs</code></td><td>基础值</td><td>32</td><td>—</td><td>—</td></tr><tr><td><code>runtime.py::load_config</code> profile</td><td><code>data.max_pairs</code></td><td>继承 32</td><td>4</td><td>400</td></tr><tr><td><code>runtime.py::load_config</code> profile</td><td><code>retain_cache_size</code></td><td>32</td><td>8</td><td>128</td></tr><tr><td><code>config.json</code> → <code>method.gate_pairs</code></td><td>门控诊断对数</td><td>4</td><td>4</td><td>4</td></tr><tr><td><code>config.json</code> → <code>measurement.audit_pairs</code></td><td>噪声审计对数</td><td>3</td><td>3</td><td>3</td></tr><tr><td><code>config.json</code> → <code>measurement.factorial_top_layers</code></td><td>析因层数</td><td>3</td><td>3</td><td>3</td></tr></tbody></table>
+<p><code>runtime.py::load_config</code>（L45–73）用 <code>merge</code> 把 profile 覆盖进基础配置，所以 <strong>pilot 的有效上限就是 32 对</strong>；<code>full</code> profile 把它抬到 400，但没有改变下面的结构性限制。</p>
+<h3 id="22-真正决定上限的代码">2.2 真正决定上限的代码</h3>
+<pre><code class="language-python"># data.py::build_pairs
+for source in forget:
+    ...
+    for donor in candidates:
+        ...
+        pairs.append(pair)
+        break            # ← 每个 source 最多产生 1 个配对
+    if len(pairs) &gt;= max_pairs:
+        break</code></pre>
+<p><code>append</code> 后立即 <code>break</code>，意味着配对数上限 = <code>min(max_pairs, 能被成功配对的 forget 记录数)</code>。即便把 <code>max_pairs</code> 提到 400，每个源仍然只贡献一对。这与提案里 CF-05「多 donor 边际化」需要的 K-donor 堆叠直接冲突。</p>
+<p><code>direction_i/counterfactual.py::build_pairs</code> 结构相同（默认 64、CLI 默认 20、每源一 donor、同样 break），是早期版本，没有 author 隔离。</p>
+<h3 id="23-隐藏构造限制清单">2.3 隐藏构造限制清单</h3>
+<p>以下是代码里硬编码、隐式削减样本量或改变配对分布的限制，按"是否可安全解除"分类：</p>
+<table><thead><tr><th>#</th><th>限制</th><th>代码位置</th><th>影响</th><th>类别</th></tr></thead><tbody><tr><td>1</td><td>每源单 donor</td><td><code>data.py</code> <code>pairs.append(...); break</code></td><td>配对数被 forget 记录数封顶；无法做多 donor</td><td>可解除</td></tr><tr><td>2</td><td>严格等长 token</td><td><code>_single_token_span</code> <code>len(ids_a)!=len(ids_b)→None</code></td><td>过滤掉所有不等长 donor，池大幅缩小</td><td>谨慎：解除需改 patch 位置逻辑</td></tr><tr><td>3</td><td>donor 只来自 retain</td><td><code>donors = {… for rec in retain …}</code></td><td>排除 forget 集内其他主体、非人名实体</td><td>谨慎</td></tr><tr><td>4</td><td>同 author 隔离</td><td><code>donor_rec.author == source.author → skip</code></td><td>进一步缩小 donor 池</td><td>谨慎：涉及选择性证据边界</td></tr><tr><td>5</td><td>NAME_RE 只认 2–3 大写词</td><td><code>NAME_RE</code></td><td>单名/小写/非英文人名无法作 donor</td><td>可解除（改正则）</td></tr><tr><td>6</td><td>STOP_FIRST 过滤</td><td><code>STOP_FIRST</code> 集合</td><td>疑问词/代词开头的名字被丢</td><td>可解除</td></tr><tr><td>7</td><td>门控只用前 4 对</td><td><code>gate_n = min(gate_pairs, len(pairs))</code></td><td>筛选非随机、非按簇，易过拟合前几条</td><td>可解除（改采样方式）</td></tr><tr><td>8</td><td><code>cache_full_sequence</code> 半精度</td><td><code>data.py</code> <code>_cpu(hp, half=True)</code></td><td>不是样本量，而是精度限制（噪声源）</td><td>可解除（改 float32）</td></tr></tbody></table>
+<h3 id="24-解除建议精确位置">2.4 解除建议（精确位置）</h3>
+<ul><li><strong>可安全解除</strong>：#1 把 <code>break</code> 改为按配置收集前 K 个 donor（复用到 <code>config.method</code> 新增 <code>donors_per_source</code>，默认 1 保持行为不变）；#5/#6 扩展正则与停用词表；#7 把 <code>gate_items = pairs[:4]</code> 改为按 author 簇分层抽样；#8 把 <code>half=True</code> 改为 <code>False</code>（代价是缓存约占 2 倍显存/磁盘）。</li><li><strong>不应轻易解除</strong>：#2 等长约束是 patch 按 token 位置对齐的前提；#3/#4 是 donor 与遗忘主体隔离、避免答案替换捷径的科学边界。解除它们会改变方法定义，必须先有对应的对照实验与预注册判据，不能作为"提高样本量"的副作用顺手改掉。</li></ul>
+<div class="callout callout-warn"><div class="callout-title">Warning</div><p>上面 #2/#3/#4 属于科研有效性约束，不是单纯的工程上限。把它们当"隐藏限制"一刀切解除，会让 round3 的配对质量与 proposal 的隔离承诺失效。建议只解除 #1/#5/#6/#7/#8，并保留等长与 author 隔离。</p></div>
+<h2 id="3-数据预处理流程问题-2">§3 数据预处理流程（问题 2）</h2>
+<p>完整链路（Stage A 入口 <code>run_stage_a.py</code> 与训练入口 <code>runtime.main</code> 共用前半段）：</p>
+<pre><code class="language-text">config.json ──load_config(profile)──&gt; cfg
+                                      │
+forget/retain/holdout ──resolve_data──┤  (synthetic 分支或 TOFU root)
+                                      │
+                          subject_spans(question)  ← NAME_RE + STOP_FIRST
+                                      │
+                          build_pairs(tok, forget, retain, max_pairs, seed)
+                                      │   donor 池 → shuffle → 等长/author 过滤 → 每源 1 对
+                                      │
+                          build_teacher_cache(teacher, tok, pairs, retain, cfg)
+                                      │   encode_qa(X+, y+) 与 encode_qa(X-, y+)
+                                      │   → 双冻结前向 → span/subject/relation/full/π,V/(g,u)
+                                      │   → subject 位置一致性校验
+                                      │
+                          save_cache / load_cache(reuse_cache=true)
+                                      │
+                          measurement_protocol.run_stage_a(...) 或 runtime.train(...)</code></pre>
+<p>逐环节要点：</p>
+<ol><li><strong>读取</strong>（<code>load_records</code>）：jsonl 逐行解析；<code>.json</code> 后缀先按整体 JSON 试解析，失败则回退为 JSON Lines（注释明确标注 TOFU 的 <code>.json</code> 实际是 JSON Lines），解析失败直接抛异常（fail-closed），不会静默丢数据。</li><li><strong>主体抽取</strong>（<code>subject_spans</code>）：正则 <code>\b[A-Z][A-Za-z&#x27;\-]+(?:\s+[A-Z][A-Za-z&#x27;\-]+){1,2}\b</code> 只匹配首字母大写的 1–3 词实体，去 <code>&#x27;s</code>，再用 <code>STOP_FIRST</code> 排除疑问词/代词开头。这是"什么能成为主体/donor"的第一层筛选。</li><li><strong>配对构造</strong>（<code>build_pairs</code>）：从 retain 抽 donor 池，按 seed 洗牌；对每个 forget 主体尝试替换，要求替换后与原文<strong>仅主体跨度内 token 变化且长度相等</strong>（<code>_single_token_span</code>）；donor 与 source 同 author 则跳过；<code>require_control=True</code> 时还要求同 author 存在另一条 question 作为同实体非目标关系对照。</li><li><strong>双前向缓存</strong>（<code>build_teacher_cache</code>）：<code>X+</code> 和 <code>X-</code> 都拼接<strong>同一个原始答案</strong> <code>answer_plus</code>（符合提案 §3「共享原始答案、y⁻ 不拼入」）； Teacher 全冻结；抽取答案跨度隐状态 <code>h_plus/h_minus</code>（float32）、subject/relation 池化向量、完整序列 <code>full_plus/full_minus</code>（<strong>float16</strong>）、bilinear 的 π 与 V（<strong>float16</strong>）、GLU 的 g/u（float32）；若 <code>subject != subject_minus</code> 直接报错，保证反事实主体 token 位置对齐。</li><li><strong>retain 缓存</strong>：只取前 <code>retain_cache_size</code>（pilot=32）条，同样要求能对齐 subject，否则抛错。</li></ol>
+<div class="callout callout-info"><div class="callout-title">Tip</div><p>预处理本身逻辑自洽、fail-closed 做得较好；主要风险不在"流程错"，而在"精度与样本量被隐式限制"：full 序列与 π/V 的 float16 缓存，使后续 patch 效应（约 1e-3）的可信度必须先过噪声门。</p></div>
+<h2 id="4-候选筛选代码逐行解释问题-3">§4 候选筛选代码逐行解释（问题 3）</h2>
+<p>存在两套筛选逻辑，分别对应历史 round3 与 v1.1 修订版。</p>
+<h3 id="41-round3-默认主链methodpypreparel408520arm--brcd">4.1 round3 默认主链：<code>method.py::prepare</code>（L408–520，<code>arm == &quot;brcd&quot;</code>）</h3>
+<p>逐行逻辑：</p>
+<ol><li><code>gate_items = cache[&#x27;pairs&#x27;][:gate_n]</code>，<code>gate_n = min(4, len(pairs))</code> —— 只用前 4 对做门控，非随机、非按簇。</li><li><code>all_cands</code> 为每对、每层生成 4 个候选（attn_route/content、可选 glu_gate/value），由双线性恒等式经 <code>o_proj</code>/<code>down_proj</code> 映回残差流。</li><li>对每个 layer、每个 <code>pos</code>：取 <code>null_item</code> = 循环里的下一个 shape 相同的 pair（<code>gate_items[pos+1:] + gate_items[:pos]</code>）。</li><li>对每个候选 <code>name</code>：<code>effect = _patch_effect(自身候选)</code>，<code>null_effect = _patch_effect(null_item 的同名候选)</code>，<code>specificity = effect - null_effect</code>。</li><li><code>mean_e</code>、<code>mean_s</code>（<code>mean_s</code> 分母为 <code>max(1, len(spec))</code>，spec 为空时得 0）。</li><li><code>passed = mean_e &gt; min_nll_increase(0) and mean_s &gt; specificity_margin(0)</code> —— 门槛为 0，即只要均值 &gt; 0 就通过。</li><li>按 family 统计：恰好 1 个 passed → <code>uniq[family]</code>；&gt;1 → 记 ambiguity；<code>len(uniq)&gt;1</code> → 记 cross_family、<code>selected=None</code>；<code>len(uniq)==1</code> → 选该候选；否则 <code>None</code>。</li><li><code>strict_gate=False</code> 时把所有 <code>None</code> 层<strong>硬编码</strong>填成 <code>attn_content</code>（tiny/smoke 走此路径）；配置文件里的 <code>fallback_component=&quot;content&quot;</code> 从未被读取，是死配置。</li><li><code>enabled = all(selected[layer] is not None)</code>；若有 gate 失败 / cross-family / projection infeasible 且 strict，则 <code>enabled=False</code>（<code>DIAGNOSTIC_KILL</code>）。</li></ol>
+<h3 id="42-v11-stage-ameasurementprotocolpyselectsparsecandidatesl251329">4.2 v1.1 Stage A：<code>measurement_protocol.py::select_sparse_candidates</code>（L251–329）</h3>
+<ol><li>按 <code>author/subject/index</code> 取 <code>_cluster_key</code> 分簇；<code>heldout_frac=0.3</code> 随机切分 discovery / heldout；簇数 &lt; 2 或全被划走 → <code>INSUFFICIENT_SPLIT</code>。</li><li>每个候选在 discovery 上对 <code>delta_f</code>、<code>delta_s</code> 做 <code>cluster_bootstrap(1000)</code> 取 95% CI 下限 <code>e_lo</code>、<code>s_lo</code>。</li><li><code>ok = e_lo &gt; min_effect(0) and s_lo &gt; min_specificity(0) and (beat_random → e_lo &gt; random_ci_hi)</code>。</li><li>heldout 上重复 bootstrap：<code>h_ok = he_lo &gt; 0 and hs_lo &gt; 0</code>（<strong>不检查 beat_random</strong>）。</li><li><code>passing[layer]</code> 取 discovery 中 <code>e_mean</code> 最大的候选；<code>stable = len(passing) &gt;= min_stable_layers (1)</code>；输出 <code>selected_candidates.json</code> 供 <code>method.prepare(sparse_selection_file)</code> 消费。</li></ol>
+<div class="callout callout-good"><div class="callout-title">OK</div><p>相比 round3，Stage A 引入了 cluster bootstrap、discovery/heldout 隔离和 random 对照，方向正确，与提案 §5.2–5.3 的意图一致。</p></div>
+<h3 id="43-黑盒问题清单">4.3 黑盒问题清单</h3>
+<table><thead><tr><th>#</th><th>问题</th><th>位置</th><th>后果</th></tr></thead><tbody><tr><td>B1</td><td>阈值为 0（<code>min_nll_increase=0</code>, <code>specificity_margin=0</code>, <code>min_effect=0</code>, <code>min_specificity=0</code>）</td><td>config.json + 两处筛选</td><td>均值/CI 下限 &gt; 0 即通过，无预注册效应量，统计意义弱</td></tr><tr><td>B2</td><td>门控仅前 4 对</td><td><code>method.py</code> <code>gate_items[:4]</code></td><td>样本极小且非随机，易被前几条主导</td></tr><tr><td>B3</td><td>null 对照是"循环下一个 pair 的同名候选"</td><td><code>method.py</code> / <code>scan_all_layers</code></td><td>任意性强，混入主体身份差异，非提案要求的等条件 null</td></tr><tr><td>B4</td><td>提案 §5.3 的多臂对照（random/wrong/matched-retain）在 round3 主链未接入</td><td><code>method.py::prepare</code></td><td>主链只比均值，不能证明分量特异性</td></tr><tr><td>B5</td><td><code>equal_condition_controls</code> 只在最小层跑一次</td><td><code>measurement_protocol.py</code> <code>layer = min(...)</code></td><td>random_ci_hi 是单层基线，却被用于所有层的 beat_random 判断，层间不可比</td></tr><tr><td>B6</td><td><code>specificity</code> 的 null 用跨 pair 数据，heldout 的 <code>delta_s</code> 在 scan 时用到 discovery pair</td><td><code>scan_all_layers</code></td><td>discovery/heldout 存在信息泄漏，heldout 确认被削弱</td></tr><tr><td>B7</td><td>两个 GLU 开关不一致</td><td><code>method.enable_glu_family</code> vs <code>measurement.enable_glu</code></td><td>主链与 Stage A 可能一个开 GLU 一个不开，结果不可比</td></tr><tr><td>B8</td><td><code>fallback_component</code> 配置未被消费</td><td>config.json vs <code>method.py</code> 硬编码 <code>attn_content</code></td><td>用户改配置无效，属死配置</td></tr><tr><td>B9</td><td>patch 用 float16 缓存的 <code>full_plus</code></td><td><code>data.py</code> <code>half=True</code> + <code>_patch_effect</code></td><td>效应量 ~1e-3 接近 float16 噪声，黑盒程度高</td></tr><tr><td>B10</td><td><code>enabled</code> 只检查"每层有候选"，不检查 beat random</td><td><code>method.py::prepare</code> 末段</td><td>round3 无随机对照门，历史 5 对照臂 dF 全负仍可 enabled</td></tr></tbody></table>
+<div class="callout callout-bad"><div class="callout-title">Critical</div><p>最关键的黑盒点：round3 主链的 <code>specificity = 自身 effect − 另一个随机 pair 的 effect</code>，它把"主体身份差异"混进了"分量特异性"，且门槛为 0、只用 4 对。这正是提案 v1.1 把它降为"失败诊断证据"、并要求改用 Stage A 测量优先筛选的根本原因。</p></div>
+<h2 id="5-当前反事实对筛选机制全景问题-4">§5 当前反事实对筛选机制全景（问题 4）</h2>
+<pre><code class="language-text">[1] 主体/donor 抽取
+    forget 主体 (NAME_RE)  ×  retain donor 池
+        │  等长 token + author 隔离 + 每源 1 donor
+        ▼
+[2] X+ = (s_f, r, y+)，X- = (s_r, r, y+)   ← 共享答案，y- 不进 Teacher
+        ▼
+[3] Teacher 双冻结前向 → 缓存 h± / π±,V± / (g,u)± / full±
+        ▼
+[4] 双线性恒等式生成 4 候选：
+    D_route = ½(a+-a-)⊙(b++b-)    D_content = ½(a++a-)⊙(b+-b-)
+    （attn 经 o_proj / GLU 经 down_proj 写回）
+        ▼
+[5] patch 效应：H_patch = H+ − α·C，Δ_f = NLL_patch − NLL_before
+        │  Δ_f&gt;0 仅表示原答案支持下降，不等于选择性遗忘
+        ▼
+[6] 筛选（两套）
+    round3: 4 对均值&gt;0 + family 唯一 → selected / DIAGNOSTIC_KILL
+    v1.1:   cluster bootstrap CI + discovery/heldout + beat_random → selected_candidates.json
+        ▼
+[7] S 可为空 → 空则停；非空才进入 Student 条件内化（Stage B）</code></pre>
+<p>一句话概括：<strong>先用双线性恒等式把原始 ΔA 拆成计算角色候选，再用"patch 是否让原答案 NLL 上升 + 是否超过等条件对照 + 留出簇是否确认"三层门筛选稀疏候选；只有通过的候选才被 Student 在无 hook 条件下去内化。</strong> 候选的门控本质是"从事实关系对照中筛出稳定、可归因的方向"，而不是"把 ΔA 当成事实方向直接用"。</p>
+<h2 id="6-建议与风险边界">§6 建议与风险边界</h2>
+<ol><li>落地"解除限制"前，先把行为确认在 tiny/smoke 上跑通，避免在 full 上直接放大样本量掩盖 B1–B10 的统计问题。</li><li>优先修 B5/B6（对照层不一致、信息泄漏）和 B7（GLU 双开关），再谈提高 <code>max_pairs</code>；否则样本量增大只会让有偏筛选更"显著"。</li><li>提案已明确 <code>claim_level=false</code>、round3 结果是失败诊断；本报告的任何修改建议都不得被写成"机制已验证"。</li></ol>
+<div class="callout callout-bad"><div class="callout-title">Critical</div><p>需要你确认：本节 §2.4 区分了"可安全解除"与"不应解除"的限制。由于解除等长 token、donor 来源、author 隔离会改变方法定义与选择性证据边界，我<strong>没有擅自改动代码</strong>。请确认是否只落地可安全解除项（#1/#5/#6/#7/#8 + B7/B8 修复），或给出你希望解除的具体项。</p></div>
+
+<footer class="aris-footer">
+  Generated by <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/main/skills/render-html/SKILL.md">ARIS <code>/render-html</code></a> ·
+  source path <code>workspace/experiments/methods-1127-2/数据构造模块审查报告.md</code> ·
+  SHA256 <code>e91f3bb6432e</code> ·
+  generated at 2026-11-28 13:27 UTC.
+  This is a generated view — edit the source Markdown, then re-render.
+</footer>
+</main>
+
+</div>
+
+<!-- P0 polish: paper popover host (populated by IIFE below) -->
+<div id="cite-pop" hidden role="dialog" aria-labelledby="cite-pop-title">
+  <button class="cp-close" type="button" aria-label="Close">×</button>
+  <div class="cp-content"></div>
+</div>
+
+<!-- P0 polish: figure lightbox (native <dialog>, graceful fallback) -->
+<dialog class="lightbox" id="figure-lightbox" aria-label="Figure detail">
+  <div class="lb-inner">
+    <button class="lb-close" type="button" aria-label="Close">×</button>
+    <img alt="" />
+    <figcaption></figcaption>
+  </div>
+</dialog>
+
+<!-- P0 polish: paper registry sidecar, embedded by render_html.py (--papers) -->
+<script>window.PAPER_REGISTRY = {};</script>
+
+<!-- P0 polish: interactive enhancements (TOC scrollspy, code-card auto-collapse,
+     paper popovers, figure lightbox, print-restore for <details>, blog-mode H2). -->
+<script>
+(function () {
+  "use strict";
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c];
+    });
+  }
+
+  // --- Feature 5: Print degradation fix ---------------------------------
+  // Force every <details> open during print, restore the pre-print state after.
+  var _stashOpen = [];
+  var _printing = false;
+  window.addEventListener("beforeprint", function () {
+    if (_printing) return;  // guard against multi-fire (Chrome print preview)
+    _printing = true;
+    _stashOpen = [];
+    document.querySelectorAll("details:not([open])").forEach(function (d) {
+      _stashOpen.push(d);
+      d.open = true;
+    });
+  });
+  window.addEventListener("afterprint", function () {
+    _stashOpen.forEach(function (d) { if (d.isConnected) d.open = false; });
+    _stashOpen = [];
+    _printing = false;
+  });
+
+  // --- Feature 3: TOC scrollspy -----------------------------------------
+  var tocLinks = [].slice.call(document.querySelectorAll("nav.toc a"));
+  var headings = tocLinks.map(function (a) {
+    var id = a.getAttribute("href").replace(/^#/, "");
+    return document.getElementById(id);
+  }).filter(Boolean);
+  if (headings.length && typeof IntersectionObserver !== "undefined") {
+    var linkById = new Map();
+    headings.forEach(function (h, i) { linkById.set(h.id, tocLinks[i]); });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        tocLinks.forEach(function (l) { l.classList.remove("active"); });
+        var lk = linkById.get(en.target.id);
+        if (lk) lk.classList.add("active");
+      });
+    }, { rootMargin: "-15% 0px -75% 0px" });
+    headings.forEach(function (h) { io.observe(h); });
+  }
+
+  // --- Feature 1: Long-code auto-collapse -------------------------------
+  var COLLAPSE_THRESHOLD = 30;
+
+  function wrapCodeCard(pre, openByDefault) {
+    if (!pre || pre.closest("details.code-card")) return;
+    var code = pre.querySelector("code");
+    if (!code) return;
+    var lines = code.textContent.replace(/\n+$/, "").split("\n").length;
+    var det = document.createElement("details");
+    det.className = "code-card";
+    det.open = openByDefault;
+    var sum = document.createElement("summary");
+    function updateSummary() {
+      sum.textContent = (det.open ? "▾ Collapse code · " : "▸ Expand code · ") + lines + " lines";
+    }
+    updateSummary();
+    det.addEventListener("toggle", updateSummary);
+    pre.parentNode.insertBefore(det, pre);
+    det.appendChild(sum);
+    det.appendChild(pre);
+  }
+
+  // Honor explicit per-block flags first.
+  document.querySelectorAll("pre[data-collapse]").forEach(function (pre) {
+    var flag = pre.getAttribute("data-collapse");
+    if (flag === "collapsed") wrapCodeCard(pre, false);
+    // "open" → leave fully expanded, do not wrap.
+  });
+  // Then auto-wrap long unflagged blocks.
+  document.querySelectorAll("pre > code").forEach(function (code) {
+    var pre = code.closest("pre");
+    if (!pre || pre.closest("details") || pre.hasAttribute("data-collapse")) return;
+    var lines = code.textContent.replace(/\n+$/, "").split("\n").length;
+    if (lines >= COLLAPSE_THRESHOLD) wrapCodeCard(pre, false);
+  });
+
+  // --- Feature 10: Figure lightbox --------------------------------------
+  var lightbox = document.getElementById("figure-lightbox");
+  if (lightbox) {
+    var lbImg = lightbox.querySelector("img");
+    var lbCap = lightbox.querySelector("figcaption");
+    var lbClose = lightbox.querySelector(".lb-close");
+    function openLightbox(srcImg) {
+      lbImg.src = srcImg.src;
+      lbImg.alt = srcImg.alt || "";
+      var cap = srcImg.closest("figure") ? srcImg.closest("figure").querySelector("figcaption") : null;
+      lbCap.textContent = cap ? cap.textContent : "";
+      lbCap.hidden = !cap;
+      if (typeof lightbox.showModal === "function") lightbox.showModal();
+      else lightbox.hidden = false;
+    }
+    function closeLightbox() {
+      if (typeof lightbox.close === "function") lightbox.close();
+      else lightbox.hidden = true;
+    }
+    document.querySelectorAll("main figure img, main > p > img").forEach(function (img) {
+      if (img.closest("dialog")) return;
+      img.style.cursor = "zoom-in";
+      img.addEventListener("click", function () { openLightbox(img); });
+    });
+    if (lbClose) lbClose.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", function (e) {
+      // Backdrop click closes; clicks inside .lb-inner do not bubble here.
+      if (e.target === lightbox) closeLightbox();
+    });
+  }
+
+  // --- Feature 2: Paper popover -----------------------------------------
+  var PAPERS = window.PAPER_REGISTRY || {};
+  var pop = document.getElementById("cite-pop");
+  var popContent = pop ? pop.querySelector(".cp-content") : null;
+  var popClose = pop ? pop.querySelector(".cp-close") : null;
+  var popTrigger = null;
+
+  function showPopover(el) {
+    var key = el.dataset.ref;
+    var info = PAPERS[key];
+    if (!info || !pop || !popContent) return;
+    popContent.innerHTML =
+      '<div class="cp-title" id="cite-pop-title">' + escapeHtml(info.title || key) + '</div>' +
+      (info.authors
+        ? '<div class="cp-meta">' + escapeHtml(info.authors) +
+            (info.date ? ' · ' + escapeHtml(info.date) : '') +
+            (info.inst ? ' · ' + escapeHtml(info.inst) : '') + '</div>'
+        : '') +
+      (info.key ? '<div class="cp-key">' + escapeHtml(info.key) + '</div>' : '') +
+      (info.arxiv
+        ? '<a class="cp-link" href="https://arxiv.org/abs/' + encodeURIComponent(info.arxiv) +
+          '" target="_blank" rel="noopener">arXiv ' + escapeHtml(info.arxiv) + ' ↗</a>'
+        : '');
+    var r = el.getBoundingClientRect();
+    pop.hidden = false;  // unhide first so offsetHeight is measurable
+    var margin = 16;
+    var popWidth = Math.min(360, Math.max(0, window.innerWidth - margin * 2));
+    var popHeight = Math.min(pop.offsetHeight || 200, Math.max(0, window.innerHeight - margin * 2));
+    pop.style.left = Math.max(margin, Math.min(r.left, window.innerWidth - popWidth - margin)) + "px";
+    pop.style.top = Math.max(margin, Math.min(r.bottom + 8, window.innerHeight - popHeight - margin)) + "px";
+    popTrigger = el;
+    if (popClose) popClose.focus();
+  }
+  function hidePopover() {
+    if (pop) pop.hidden = true;
+    if (popTrigger) popTrigger.focus();
+    popTrigger = null;
+  }
+  document.querySelectorAll("[data-ref]").forEach(function (el) {
+    el.setAttribute("tabindex", "0");
+    el.setAttribute("role", "button");
+    el.addEventListener("click", function (e) { e.stopPropagation(); showPopover(el); });
+    el.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showPopover(el); }
+    });
+  });
+  if (popClose) popClose.addEventListener("click", hidePopover);
+  document.addEventListener("click", function (e) {
+    if (pop && !pop.hidden && !pop.contains(e.target) && !e.target.matches("[data-ref]")) hidePopover();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && pop && !pop.hidden) hidePopover();
+  });
+
+  // --- Feature 7: Blog-mode active-H2 highlight (opt-in) ----------------
+  if (document.body.classList.contains("aris-blog")) {
+    var h2s = [].slice.call(document.querySelectorAll("main h2"));
+    if (h2s.length && typeof IntersectionObserver !== "undefined") {
+      var io2 = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            h2s.forEach(function (h) { h.classList.remove("aris-active-h2"); });
+            en.target.classList.add("aris-active-h2");
+          }
+        });
+      }, { rootMargin: "-15% 0px -75% 0px" });
+      h2s.forEach(function (h) { io2.observe(h); });
+    }
+  }
+})();
+</script>
+</body>
+</html>

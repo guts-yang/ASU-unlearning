@@ -416,7 +416,7 @@ def build_teacher_cache(teacher, tok, pairs, retain, cfg, device, capture_biline
                 item["full_minus"][layer] = _cpu(hm, half=True)
             if capture_bilinear:
                 for target, source in ((item["attention_plus"], fp), (item["attention_minus"], fm)):
-                    target[layer] = {"pi": _cpu(source["attention"][layer]["pi"], half=True),
+                    target[layer] = {"omega": _cpu(source["attention"][layer]["omega"], half=True),
                                      "v": _cpu(source["attention"][layer]["v"], half=True)}
             if capture_glu:
                 item["glu_plus"][layer] = {k: _cpu(v) for k, v in fp["glu"][layer].items()}
@@ -436,7 +436,7 @@ def build_teacher_cache(teacher, tok, pairs, retain, cfg, device, capture_biline
                 if capture_bilinear:
                     for target, source in ((item["attention_control_plus"], fcp),
                                            (item["attention_control_minus"], fcm)):
-                        target[layer] = {"pi": _cpu(source["attention"][layer]["pi"], half=True),
+                        target[layer] = {"omega": _cpu(source["attention"][layer]["omega"], half=True),
                                          "v": _cpu(source["attention"][layer]["v"], half=True)}
                 if capture_glu:
                     item["glu_control_plus"][layer] = {k: _cpu(v) for k, v in fcp["glu"][layer].items()}

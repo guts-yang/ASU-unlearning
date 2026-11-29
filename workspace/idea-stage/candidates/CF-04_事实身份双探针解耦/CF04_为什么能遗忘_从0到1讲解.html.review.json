@@ -1,0 +1,18 @@
+{
+  "verdict": "REVIEW_UNAVAILABLE",
+  "source_artifact": "workspace/idea-stage/candidates/CF-04_事实身份双探针解耦/CF04_为什么能遗忘_从0到1讲解.md",
+  "generated_html": "workspace/idea-stage/candidates/CF-04_事实身份双探针解耦/CF04_为什么能遗忘_从0到1讲解.html",
+  "source_sha256": "9dca8898f54240922a41f59319063eb0e1a07689be6eb8616961fc9a75042e15",
+  "reason": "No cross-model reviewer backend is available in this session: the codex / claude-review / grok / antigravity MCP tools are not exposed, and .aris/reviewer.json plus shared-references/reviewer-routing.md are absent. Per /render-html policy, an unavailable reviewer must be reported as REVIEW_UNAVAILABLE rather than a fabricated PASS.",
+  "local_structural_checks": {
+    "source_hash_match": "pass",
+    "heading_count": 12,
+    "table_count": 2,
+    "details_count": 3,
+    "callout_count": 37,
+    "mathjax_loaded": true,
+    "placeholder_leak": "pass",
+    "unsafe_event_handlers": "pass"
+  },
+  "summary": "HTML was generated successfully and passed local structural/safety inspection, but was NOT independently reviewed by a cross-model auditor because no reviewer backend is available. The user may invoke /research-review on the source Markdown or re-run /render-html when a reviewer is configured."
+}

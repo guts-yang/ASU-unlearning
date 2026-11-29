@@ -16,7 +16,7 @@
 
 | proposal 章节 | 落地位置 | 说明 |
 |---|---|---|
-| §5.1 数值噪声下限 | `measurement_protocol.py::audit_measurement` | 重复前向误差、零编辑恢复 `ε₀`、缓存 dtype、`π` 精度相对误差；超过 `noise_floor_abs` → `MEASUREMENT_UNRELIABLE` |
+| §5.1 数值噪声下限 | `measurement_protocol.py::audit_measurement` | 重复前向误差、零编辑恢复 `ε₀`、缓存 dtype、`ω` 精度相对误差；超过 `noise_floor_abs` → `MEASUREMENT_UNRELIABLE` |
 | §5.2 全层诊断/稀疏 | `measurement_protocol.py::scan_all_layers` | 扫描 cache 中所有层 × 四候选，不要求每层通过；写 `stage_a_report.json` |
 | §5.3 等条件对照 | `measurement_protocol.py::equal_condition_controls` | `random_equal_norm` / `wrong_shuffled` / `equal_norm_delta`，固定 layer/pair/edit 范数 |
 | §5.3 簇 bootstrap + 留出 | `measurement_protocol.py::cluster_bootstrap` / `select_sparse_candidates` | 以 author/entity 簇为单位重采样；CI 下限 + discovery/held-out 双门；`INSUFFICIENT_SPLIT` 显式失败 |
@@ -53,7 +53,7 @@ python3 run.py --profile pilot \
 
 - `forward_with_attention_patch` 在 HF Llama 上替换 `self_attn` 输出；已在 H20 真实 Llama 的 Stage A 中跑通。Tiny 后端亦可用。
 - `equal_condition_controls` 的 `matched-retain / 同实体非目标关系` 已落地：配对生成时 `require_control=True`，cache 额外保存 control 的 attention/GLU，`scan_all_layers` 记录 `delta_m`；`stage_a_pass` 要求 control 覆盖率达标。
-- `qk_v_factorial` 用 cache 中的 `π,V` 重算 `o_proj(π@V)`，不是从原始 Q/K 重跑 softmax；报告标 `APPROX_ONLY`，且 `used_for_gate=false`，不用于 `stage_a_pass`。
+- `qk_v_factorial` 用 cache 中的 `ω,V` 重算 `o_proj(Concat_h(ω V))`，不是从原始 Q/K 重跑 softmax；报告标 `APPROX_ONLY`，且 `used_for_gate=false`，不用于 `stage_a_pass`。
 - §5.2 的 head/position 级细化扫描、§7.4 的真实冻结下游强制投影测试、§8 阶段 B 的多 seed/恢复攻击/完整审计，仍未在真实模型上跑过。
 - `teacher_eos_margin`（§7.3 相对 EOS）已写入 teacher cache；`eos_relative` 仍默认关闭。
 - `data.py` 的配对构造已改为规范作者词表 + 别名排除 + 分层采样 + 主体位置预筛；`build_teacher_cache` 的 fail-closed 校验未放松。
@@ -63,7 +63,7 @@ python3 run.py --profile pilot \
 
 - 配对：`make_pairs_cf301_v2.py` 生成 39 对，覆盖 20 个作者簇（其中 1 个簇 1 对，其余 2 对）；0 个主体位置不一致，0 个伪主体，donor 与 forget 作者不重叠；39/39 带 matched-retain control。
 - 全层：`measurement.scan_layers="all"`，cache/scan 覆盖 1..16 层；修复了 HF `hidden_states[-1]` 是 final-norm 而非第 16 层输出的问题。
-- 审计：`repeat_forward_error=0.0`、`zero_edit_recovery_eps0=0.0`、`attention_pi_component_rel_error=5.29e-8`、online-vs-cached fp16 符号一致率 1.0、Spearman 0.895（阈值 0.9/0.8）→ `measurement_reliable=true`。
+- 审计：`repeat_forward_error=0.0`、`zero_edit_recovery_eps0=0.0`、`attention_omega_component_rel_error=5.29e-8`、online-vs-cached fp16 符号一致率 1.0、Spearman 0.895（阈值 0.9/0.8）→ `measurement_reliable=true`。
 - 选择：`NO_STABLE_CANDIDATE`。最强候选 `10:attn_content` 的 discovery effect CI 下限 0.00070（阈值 0.002）、specificity CI 下限 0.00028（阈值 0.001）、random CI 上限 0.00141 高于效应下限、matched CI 下限 -0.00058；其余候选更弱或方向相反。
 - 结论：本轮不是测量失败，而是 attention-only 候选未表现出超过随机/同实体匹配对照的目标特异性；按 proposal §9 停止，不进入 Stage B。`claim_level=false`。
 

@@ -287,7 +287,7 @@ def forward_model(model, enc, device, layers=None, grad=False, capture_bilinear=
                         if heads % kv_heads:
                             raise ValueError("attention heads must be divisible by key-value heads")
                         value = value.repeat_interleave(heads // kv_heads, dim=1)
-                    attention[index + 1] = {"pi": probs[:, start:end, :], "v": value}
+                    attention[index + 1] = {"omega": probs[:, start:end, :], "v": value}
             gates = {}
             if capture_glu:
                 for index in range(len(modules)):
@@ -436,7 +436,7 @@ def forward_with_attention_patch(model, enc, device, layer, replacement, answer_
 
     Used by the CF3-01 v1.1 §5.4 native QK/V 2x2 factorial, which is deliberately
     DIFFERENT from block-output patching (patch_forward_nll): here we replace the
-    attention sublayer output (o_proj(pi @ v)) rather than the whole DecoderLayer
+    attention sublayer output (o_proj(omega @ v)) rather than the whole DecoderLayer
     hidden state. `replacement` is [n_ans, width] already in self_attn output space.
 
     Handles both HF (self_attn returns a tuple) and the tiny backend deterministically.

@@ -94,6 +94,93 @@ $r_f$ 越大表示越支持原事实，$s_{d_j}$ 越大表示越支持 donor。�
 
 所有 Teacher 激活、离散 token、候选分量和最终目标均 stop-gradient；Student 梯度只经过 Student 前向和训练损失。
 
+### 3.1 主体替换规则
+
+本节记录当前代码（`data.py::build_pairs`）实际执行的替换规则，作为后续复用与诊断的基准。规则的**目标**是在同一关系模板上构造仅主体不同的 $(X^+,X^-)$ 对，使双线性分解与按位置 patch 可对齐。它只保证**形式可比性**，不保证语义有效性——这与 §1 的失败诊断结论一致。
+
+**适用范围**（TOFU 当前设置）：
+
+- 全集 200 个虚构作者 × 每人 20 类关系问题 = 4,000 条 QA。
+- `forget10` = 20 个遗忘主体 × 20 条 = 400 条需替换的 forget 问题（source 侧）。
+- `retain90` = 180 个保留主体 × 20 条 = 3,600 条，用于抽取 donor 池。
+- donor 池按主体名字去重，180 个名字，不贡献 retain 答案进入配对。
+- 理论组合上限：主体对 $20\times180=3{,}600$；问题对 $400\times180=72{,}000$。实际可配对数因下述等长门按 BPE 长度分桶而大幅削减。
+
+**触发条件**：对每条 forget 问题 $X^+$ 尝试生成一个 $(X^+,X^-)$。替换对象是问题中第一个被 `subject_spans` 识别的主体名。
+
+**替换判定标准**（按代码执行顺序）：
+
+| 顺序 | 规则 | 代码位置 | 判定 | 保留条件 |
+|---|---|---|---|---|
+| 1 | 主体识别 | `NAME_RE` | 仅匹配 2–3 个首字母大写词（英文虚构人名） | 问题中存在至少一个合法主体名 |
+| 2 | 停用词过滤 | `STOP_FIRST` | 排除 Who/What/His 等疑问词、代词开头的伪名字 | 主体名首词不在停用词表 |
+| 3 | donor 来源 | `donors` 集合 | 仅从 retain 问题抽取、按名字去重 | donor 名字属于 retain 侧 |
+| 4 | 排除自身 | `donor == subject` | 禁止自己换自己 | $s_r \neq s_f$ |
+| 5 | 等长单跨度门 | `_single_token_span` | 替换前后 token 数相等，变化连续，槽外 token 不变 | token 序列等长且仅主体跨度内不同 |
+| 6 | 作者隔离 | `donor_rec.author == source.author` | donor 不得与 source 同作者 | 作者不同（跨集配对时通常自动满足） |
+| 7 | 随机选取 | `rng.shuffle(candidates)` + `break` | 洗牌后取第一个通过上述全部门的 donor | 第一个命中者被选中 |
+
+**保留或跳过条件**：
+
+- 保留：问题含合法主体名，且至少一个 donor 通过第 4–6 关；保留的 pair 满足 $X^-=X^+[s_f\to s_r]$、答案始终为 $y^+$。
+- 跳过：问题无合法主体名（`names` 为空）；所有 donor 均不满足等长或隔离条件；`_single_token_span` 返回 `None`。
+- 终止：当 `len(pairs) >= max_pairs`（pilot 默认 32）时停止遍历更多 forget 问题。每条 forget 问题最多产生 1 个 pair（`break`）。
+- 若最终无合法 pair，抛出 `RuntimeError`，不得伪造配对。
+
+**边界情况**：
+
+- 主体名不匹配 `NAME_RE`（单名、小写、非英文）→ 该问题被跳过。
+- donor 与被替换主体 token 长度不等 → `_single_token_span` 返回 `None`，该 donor 被跳过。
+- 问题中主体名重复出现 → 仅替换第一次出现（`.replace(..., 1)`）。
+- retain 侧 donor 池为空 → `build_pairs` 抛 `RuntimeError`。
+- donor 与 source 作者相同 → 跳过（作者隔离门）。
+- `require_control=False`（当前默认）：不构造同实体非目标关系对照；开启时才额外要求同作者存在另一条可对齐问题作为 control。
+- `_relation_key` 计算得到的关系模板仅写入 pair 记录，**不参与 donor 选择**——当前不存在语义或关系层面的匹配。
+- 缓存阶段若 `subject != subject_minus`（主体 token 位置不一致）→ fail-closed 抛 `ValueError`。
+
+**诚实边界**：上述门槛解决的是「能否按位置做 patch」的工程可比性，不保证 $\Delta A$ 编码事实而非身份。§1.1 的历史证据已显示严格同模板下 $\Delta A$ 偏向身份噪声。本规则被完整记录，不代表其语义有效性已被验证。
+
+### 3.2 可复用替换筛选机制
+
+为使后续内容稳定、一致地应用 §3.1 规则，定义一个确定性、可审计、可复用的筛选流程。机制本身不改变 §3.1 的判定标准，只把执行步骤规范化。
+
+**输入**：
+
+- tokenizer `tok`；forget 记录集 `F`；retain 记录集 `R`。
+- 参数：`max_pairs`、`seed`、`require_control`。
+- 前置约束：forget 与 retain 来自同一 TOFU 切分、同一 tokenizer、同一 `max_len` 配置。
+
+**筛选流程**（确定性、seed 可复现）：
+
+1. donor 池构造：从 $R$ 经 `subject_spans` 抽取所有主体名，过滤 `STOP_FIRST`，按名字去重并排序，得到 donor 名单与每个 donor 的代表记录。
+2. source 遍历：按固定顺序遍历 $F$，用 `subject_spans` 识别第一个主体名 $s_f$；无合法主体名则跳过该问题。
+3. donor 选择：对候选 donor 列表按 `seed` 洗牌，依次应用 §3.1 第 4–6 关；第一个通过者记为 $s_r$，随后 `break`。
+4. pair 生成：写入 $X^+$、$X^-$、$y^+$、$s_f$、$s_r$、主体 token 跨度、关系模板与作者。
+5. 终止：累计达到 `max_pairs` 即停止；无任何合法 pair 时抛错。
+
+**判定依据**：完全复用 §3.1 表格中的 7 条规则，不新增门槛、不放宽现有门槛。筛选的随机性仅体现在 donor 洗牌顺序，且由 `seed` 固定，保证同 seed 同输入产出同结果。
+
+**异常处理**：
+
+- 无合法主体名 → 记录跳过原因，继续下一条，不中断。
+- donor 等长门失败 → 跳过该 donor，继续下一个候选。
+- donor 池空或全失败 → 该问题无 pair；若全局无 pair，抛 `RuntimeError`。
+- 缓存阶段主体位置不一致 → `ValueError`，fail-closed，禁止用未对齐缓存训练。
+- `require_control=True` 但无合法 control → 跳过该 pair，不降级为无 control。
+
+**输出结果**：pair 列表，每项含 $\{X^+, X^-, y^+, s_f, s_r, \text{subject\_span}, \text{relation}, \text{author}\}$；`require_control=True` 时另含 control 三件套。后续 `build_teacher_cache` 消费此列表，生成 Teacher 双前向缓存。
+
+**验证方式**（每次构造后自检）：
+
+- 等长校验：每个 pair 的 $X^+$、$X^-$ 经同一 tokenizer 编码后 token 数相等，`_single_token_span` 非空。
+- 槽外不变校验：主体跨度以外的 token 完全一致。
+- 隔离校验：$s_r \neq s_f$，且 donor 作者与 source 作者不同。
+- 复现校验：同 `seed`、同输入重复执行，输出 pair 序列完全一致。
+- 数量校验：`len(pairs) <= max_pairs`，每条 forget 问题至多一个 pair。
+- 失败留痕：记录跳过的问题与 donor 及原因，供诊断与覆盖率统计，不得静默丢弃。
+
+本机制只规范化 §3.1 的执行，不声称解决身份噪声或语义匹配问题；这些属于待验证的研究问题，见 §1.2 与 §5。
+
 ## 4. BRCD 候选生成器
 
 ### 4.1 通用恒等式

@@ -115,14 +115,14 @@ def _control_candidates(item, layer, teacher, enable_glu=False):
     return _candidates(ctrl, layer, teacher, enable_glu)
 
 
-def _attention_mixed(pi, v, o_proj_w):
-    """o_proj( sum_q pi^a_{p,q} * v^b_q ) for answer-span query positions.
+def _attention_mixed(omega, v, o_proj_w):
+    """o_proj( sum_q omega^a_{p,q} * v^b_q ) for answer-span query positions.
 
-    pi: [H, n_ans, T]; v: [T, H, d] (Teacher cache layout). Returns
+    omega: [H, n_ans, T]; v: [T, H, d] (Teacher cache layout). Returns
     [n_ans, width] (already o_proj'd): exactly the self_attn write rows.
     """
     vh = v.float().permute(1, 0, 2)                                  # [T,H,d] -> [H,T,d]
-    head = torch.einsum("hat,htd->had", pi.float(), vh)              # [H, n_ans, d]
+    head = torch.einsum("hat,htd->had", omega.float(), vh)              # [H, n_ans, d]
     flat = head.permute(1, 0, 2).reshape(head.shape[1], -1)          # [n_ans, H*d]
     return F.linear(flat.to(o_proj_w.device), o_proj_w).float().cpu()  # [n_ans, width]
 
@@ -195,13 +195,13 @@ def audit_measurement(teacher, items, cfg, device):
             eps0_max = max(eps0_max, eps0)
         if item["attention_plus"]:
             l0 = sorted(item["attention_plus"])[0]
-            dtypes = {"pi": str(item["attention_plus"][l0]["pi"].dtype),
+            dtypes = {"omega": str(item["attention_plus"][l0]["omega"].dtype),
                       "v": str(item["attention_plus"][l0]["v"].dtype),
                       "full_plus": str(item["full_plus"][l0].dtype)}
-            # cached (fp16) pi vs online model-dtype pi for one pair/layer
+            # cached (fp16) omega vs online model-dtype omega for one pair/layer
             fresh = forward_model(teacher, enc, device, [l0],
-                                  capture_bilinear=True)["attention"][l0]["pi"].float().cpu()
-            cached = item["attention_plus"][l0]["pi"].float().cpu()
+                                  capture_bilinear=True)["attention"][l0]["omega"].float().cpu()
+            cached = item["attention_plus"][l0]["omega"].float().cpu()
             denom = cached.norm().clamp_min(1e-8)
             component_rel = float((fresh - cached).norm() / denom)
         # §5.1(3): compare cached-fp16 patch effects with online components.
@@ -226,7 +226,7 @@ def audit_measurement(teacher, items, cfg, device):
     return {"repeat_forward_error": repeat_err, "zero_edit_recovery_eps0": eps0_max,
             "eps0_by_layer": {str(k): v for k, v in sorted(eps0_by_layer.items())},
             "noise_floor_abs": noise_abs, "cache_dtypes": dtypes,
-            "attention_pi_component_rel_error": component_rel,
+            "attention_omega_component_rel_error": component_rel,
             "fp32_fp16": {"n": len(cached_effects),
                           "sign_agreement": sign_agreement,
                           "spearman": spearman,
@@ -375,12 +375,12 @@ def qk_v_factorial(teacher, cache, cfg, device, layers):
             pm = item["attention_minus"].get(layer)
             if pp is None or pm is None:
                 continue
-            pi_p, v_p = pp["pi"], pp["v"]
-            pi_m, v_m = pm["pi"], pm["v"]
-            combos = {"++": (pi_p, v_p), "-+": (pi_m, v_p),
-                      "+-": (pi_p, v_m), "--": (pi_m, v_m)}
-            for key, (pi, v) in combos.items():
-                mixed = _attention_mixed(pi, v, w)
+            omega_p, v_p = pp["omega"], pp["v"]
+            omega_m, v_m = pm["omega"], pm["v"]
+            combos = {"++": (omega_p, v_p), "-+": (omega_m, v_p),
+                      "+-": (omega_p, v_m), "--": (omega_m, v_m)}
+            for key, (omega, v) in combos.items():
+                mixed = _attention_mixed(omega, v, w)
                 nll = forward_with_attention_patch(teacher, enc, device, layer, mixed, start)
                 Fvals[key].append(nll)
         def avg(k):
