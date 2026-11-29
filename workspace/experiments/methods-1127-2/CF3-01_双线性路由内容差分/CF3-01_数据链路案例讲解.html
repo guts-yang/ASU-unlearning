@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CF3-01 遗忘机制的物理意义</title>
+
+<meta name="generator" content="ARIS render-html (academic, v1)">
+<meta name="aris:source-path" content="CF3-01_数据链路案例讲解.md">
+<meta name="aris:source-sha256" content="1c000247760b32772d151647a0966f8477f624a45bbd7649ec8fe1270d34662a">
+<meta name="aris:generated-at" content="2026-11-29 12:25 UTC">
+
+<!-- MathJax 3 -->
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']], processEscapes: true },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+
+<!-- highlight.js -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/atom-one-light.min.css">
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+<script>document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());</script>
+
+
+<style>
+:root {
+  --bg: #fdfcf7;
+  --bg-soft: #f4f1ea;
+  --bg-code: #f8f5ec;
+  --ink: #1a1a1a;
+  --ink-soft: #4a4a4a;
+  --ink-muted: #6b6b6b;
+  --primary: #1a4a8c;
+  --primary-soft: #2d6cb8;
+  --accent: #b8390e;
+  --warn: #b45309;
+  --warn-bg: #fef3c7;
+  --info-bg: #dbeafe;
+  --good-bg: #d1fae5;
+  --good: #065f46;
+  --bad-bg: #fee2e2;
+  --bad: #991b1b;
+  --border: #d6d0c0;
+  --border-soft: #e8e3d5;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: "Source Serif Pro", "Source Serif 4", "Crimson Pro", "Georgia", "Songti SC", "STSong", serif;
+  line-height: 1.65;
+  color: var(--ink);
+  background: var(--bg);
+  margin: 0;
+  padding: 0;
+  font-size: 16px;
+}
+
+.layout {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 48px;
+  padding: 40px 32px;
+}
+
+nav.toc {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  font-size: 13px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  border-right: 1px solid var(--border-soft);
+  padding-right: 16px;
+}
+nav.toc h3 {
+  margin: 0 0 12px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+nav.toc ol { list-style: none; padding: 0; margin: 0; counter-reset: toc; }
+nav.toc ol li { margin: 5px 0; counter-increment: toc; }
+nav.toc ol li::before { content: counter(toc) ". "; color: var(--ink-muted); margin-right: 4px; }
+nav.toc a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted transparent;
+}
+nav.toc a:hover { color: var(--primary); border-bottom-color: var(--primary); }
+nav.toc ul { list-style: none; padding-left: 14px; margin: 3px 0; font-size: 12px; }
+nav.toc ul li::before { content: "→ "; color: var(--border); }
+
+main { min-width: 0; }
+
+header.hero {
+  border-bottom: 3px double var(--primary);
+  padding-bottom: 24px;
+  margin-bottom: 32px;
+}
+header.hero .eyebrow {
+  color: var(--accent);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+body.aris-blog header.hero .eyebrow {
+  font-family: inherit;
+  color: var(--ink-muted);
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-weight: 400;
+}
+header.hero h1 {
+  font-size: 32px;
+  line-height: 1.2;
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+header.hero .subtitle {
+  font-size: 16px;
+  color: var(--ink-soft);
+  margin: 0 0 8px;
+  font-style: italic;
+}
+header.hero .byline {
+  font-size: 14px;
+  color: var(--ink-soft);
+  margin: 0 0 20px;
+}
+header.hero .byline strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+header.hero .meta {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--ink-muted);
+  border-top: 1px solid var(--border-soft);
+  padding-top: 14px;
+}
+header.hero .meta span strong { color: var(--ink-soft); }
+header.hero .meta code {
+  font-family: "JetBrains Mono", "SF Mono", "Menlo", "Consolas", monospace;
+  font-size: 11px;
+  background: var(--bg-soft);
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--border-soft);
+}
+
+h2 {
+  font-size: 24px;
+  margin: 44px 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink);
+  font-weight: 700;
+}
+h2 .num { color: var(--primary); font-weight: 600; margin-right: 8px; }
+h3 { font-size: 19px; margin: 28px 0 10px; color: var(--primary); font-weight: 600; }
+h4 { font-size: 16px; margin: 20px 0 8px; color: var(--ink); font-weight: 600; }
+
+p { margin: 10px 0; }
+ul, ol { padding-left: 22px; margin: 10px 0; }
+ul li, ol li { margin: 4px 0; }
+ul li::marker { color: var(--primary); }
+
+strong { color: var(--accent); font-weight: 600; }
+em { color: var(--ink-soft); }
+
+a { color: var(--primary); }
+a:hover { color: var(--accent); }
+
+code:not(.hljs) {
+  font-family: "JetBrains Mono", "SF Mono", "Menlo", "Consolas", monospace;
+  font-size: 0.86em;
+  background: var(--bg-code);
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--border-soft);
+  color: var(--accent);
+}
+
+pre {
+  background: #fafaf6;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  padding: 0;
+  overflow-x: auto;
+  border-radius: 4px;
+  margin: 14px 0;
+}
+pre code, pre code.hljs {
+  background: transparent !important;
+  display: block;
+  padding: 14px 18px !important;
+  font-size: 13px;
+  line-height: 1.55;
+  font-family: "JetBrains Mono", "SF Mono", "Menlo", monospace;
+  color: var(--ink);
+}
+pre.diagram {
+  background: #f9f6ed;
+  border-left: 4px solid var(--accent);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.callout {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border-radius: 4px;
+  border-left: 4px solid;
+  font-size: 15px;
+}
+.callout-title {
+  font-weight: 600;
+  margin-bottom: 6px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.callout-info { background: var(--info-bg); border-left-color: var(--primary); }
+.callout-info .callout-title { color: var(--primary); }
+.callout-warn { background: var(--warn-bg); border-left-color: var(--warn); }
+.callout-warn .callout-title { color: var(--warn); }
+.callout-good { background: var(--good-bg); border-left-color: var(--good); }
+.callout-good .callout-title { color: var(--good); }
+.callout-bad { background: var(--bad-bg); border-left-color: var(--bad); }
+.callout-bad .callout-title { color: var(--bad); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 14px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+thead { background: var(--primary); color: white; }
+th, td {
+  text-align: left;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border-soft);
+  vertical-align: top;
+}
+th { font-weight: 600; font-size: 13px; letter-spacing: 0.02em; }
+tr:last-child td { border-bottom: none; }
+tbody tr:nth-child(even) { background: var(--bg-soft); }
+
+details.qa, details {
+  background: white;
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  margin: 10px 0;
+  padding: 0;
+}
+details summary {
+  cursor: pointer;
+  padding: 10px 14px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--primary);
+  list-style: none;
+  user-select: none;
+}
+details summary::-webkit-details-marker { display: none; }
+details summary::before {
+  content: "▸ ";
+  margin-right: 4px;
+  display: inline-block;
+  transition: transform 0.15s;
+}
+details[open] summary::before { transform: rotate(90deg); }
+details[open] summary { border-bottom: 1px solid var(--border-soft); }
+details > :not(summary) { padding: 10px 14px; }
+details p:first-of-type { margin-top: 8px; }
+
+mjx-container[display="true"] { margin: 12px 0 !important; }
+
+footer.aris-footer {
+  margin-top: 60px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+footer.aris-footer a { color: var(--ink-muted); border-bottom: 1px dotted var(--border); }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; gap: 20px; padding: 20px 16px; }
+  nav.toc {
+    position: static;
+    max-height: none;
+    border-right: none;
+    border-bottom: 1px solid var(--border-soft);
+    padding-right: 0;
+    padding-bottom: 14px;
+  }
+  header.hero h1 { font-size: 24px; }
+  h2 { font-size: 20px; }
+}
+@media print {
+  nav.toc { display: none; }
+  .layout { grid-template-columns: 1fr; padding: 0; }
+  body { background: white; }
+  header.hero { border-bottom-color: var(--ink); }
+  #cite-pop, dialog.lightbox { display: none !important; }
+}
+
+/* --- P0 polish: TOC scrollspy active state ---------------------------- */
+nav.toc a.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+
+/* --- P0 polish: Long-code auto-collapse ------------------------------- */
+details.code-card {
+  margin: 14px 0;
+  background: #fafaf6;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 4px;
+}
+details.code-card > summary {
+  cursor: pointer;
+  padding: 8px 14px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-family: "JetBrains Mono", "SF Mono", monospace;
+  list-style: none;
+  user-select: none;
+}
+details.code-card > summary::-webkit-details-marker { display: none; }
+details.code-card > summary::before { content: none; }
+details.code-card > pre {
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-left: none;
+  border-radius: 0;
+}
+@media print {
+  details.code-card { border: 1px solid #ccc; background: white; }
+  details.code-card > summary { display: none !important; }
+  details.code-card > pre { border: 1px solid #ddd; border-radius: 4px; background: white; }
+}
+
+/* --- P0 polish: Paper popover ([[ref]] popups) ------------------------ */
+[data-ref] {
+  color: var(--primary);
+  border-bottom: 1px dotted var(--primary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+[data-ref]:hover { background: rgba(26, 74, 140, 0.08); }
+#cite-pop {
+  position: fixed;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  font-size: 13px;
+  line-height: 1.5;
+  z-index: 1000;
+}
+#cite-pop[hidden] { display: none; }
+#cite-pop .cp-title {
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 4px;
+  padding-right: 24px;
+}
+#cite-pop .cp-meta {
+  color: var(--ink-muted);
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+#cite-pop .cp-key {
+  color: var(--accent);
+  font-style: italic;
+  margin-bottom: 8px;
+}
+#cite-pop .cp-link {
+  display: inline-block;
+  color: var(--primary);
+  font-weight: 500;
+}
+#cite-pop .cp-close {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--ink-muted);
+}
+
+/* --- P0 polish: Figure lightbox (native <dialog>) --------------------- */
+dialog.lightbox {
+  border: none;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.92);
+  width: 96vw;
+  height: 96vh;
+  max-width: 96vw;
+  max-height: 96vh;
+}
+dialog.lightbox::backdrop { background: rgba(0, 0, 0, 0.92); }
+dialog.lightbox .lb-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 16px;
+  position: relative;
+}
+dialog.lightbox img {
+  max-width: 90vw;
+  max-height: 84vh;
+  object-fit: contain;
+  cursor: zoom-out;
+}
+dialog.lightbox figcaption {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 14px;
+  text-align: center;
+  max-width: 700px;
+}
+dialog.lightbox .lb-close {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  background: none;
+  border: none;
+  color: white;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+/* --- P0 polish: blog/talk mode active-H2 highlight (opt-in) ----------- */
+body.aris-blog h2 { scroll-margin-top: 24px; }
+body.aris-blog h2.aris-active-h2 {
+  background: linear-gradient(to right, rgba(26, 74, 140, 0.06), transparent);
+  border-radius: 4px;
+  padding-left: 12px;
+  margin-left: -12px;
+}
+</style>
+</head>
+<body class="">
+<div class="layout">
+
+<nav class="toc">
+  <h3>Contents</h3>
+  <ol>
+<li><a href="#遗忘在这里是什么">遗忘在这里是什么</a>
+</li>
+<li><a href="#模块-1--造尺子反事实差分">模块 1 · 造尺子：反事实差分</a>
+<ul>
+<li><a href="#公式">公式</a></li>
+<li><a href="#在这个案例下的具体表示">在这个案例下的具体表示</a></li>
+<li><a href="#物理意义">物理意义</a></li>
+</ul>
+</li>
+<li><a href="#模块-2--拆刀对称双线性恒等式核心">模块 2 · 拆刀：对称双线性恒等式（核心）</a>
+<ul>
+<li><a href="#公式-1">公式</a></li>
+<li><a href="#为什么必须是对称形式">为什么必须是对称形式</a></li>
+<li><a href="#玩具算术演示结构非实测">玩具算术（演示结构，非实测）</a></li>
+<li><a href="#两个分量的物理意义">两个分量的物理意义</a></li>
+</ul>
+</li>
+<li><a href="#模块-3--验刀特异性门">模块 3 · 验刀：特异性门</a>
+<ul>
+<li><a href="#公式-2">公式</a></li>
+<li><a href="#在这个案例下的具体表示-1">在这个案例下的具体表示</a></li>
+<li><a href="#三层-fail-closed-判定">三层 fail-closed 判定</a></li>
+</ul>
+</li>
+<li><a href="#模块-4--造目标za-alpha-c">模块 4 · 造目标：$z=A^{+}-\alpha C^{*}$</a>
+<ul>
+<li><a href="#公式-3">公式</a></li>
+<li><a href="#物理意义-1">物理意义</a></li>
+</ul>
+</li>
+<li><a href="#模块-5--约束投影可选默认关">模块 5 · 约束投影（可选，默认关）</a>
+<ul>
+<li><a href="#公式-4">公式</a></li>
+<li><a href="#物理意义与它的地位">物理意义与它的地位</a></li>
+</ul>
+</li>
+<li><a href="#模块-6--内化把临时激活变成参数习惯">模块 6 · 内化：把临时激活变成参数习惯</a>
+<ul>
+<li><a href="#公式-5">公式</a></li>
+<li><a href="#在这个案例下的具体表示-2">在这个案例下的具体表示</a></li>
+<li><a href="#物理意义-2">物理意义</a></li>
+</ul>
+</li>
+<li><a href="#模块-7--护栏防止用捷径冒充遗忘">模块 7 · 护栏：防止用捷径冒充遗忘</a>
+</li>
+<li><a href="#这个案例的真实结局">这个案例的真实结局</a>
+</li>
+<li><a href="#读这份文档时不要做的三个推论">读这份文档时不要做的三个推论</a>
+</li>
+<li><a href="#附符号速查">附：符号速查</a>
+</li>
+</ol>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="eyebrow">BRCD · MECHANISM WALKTHROUGH</div>
+  <h1>CF3-01 遗忘机制的物理意义</h1>
+  <p class="subtitle">跟着一条 Alice Miller 的问答，看四个公式各自在遗忘里扮演什么角色</p>
+  <p class="byline">By <strong>ARIS</strong></p>
+  <div class="meta">
+    <span><strong>Source:</strong> <code>CF3-01_数据链路案例讲解.md</code></span>
+    <span><strong>SHA256:</strong> <code>1c000247760b</code></span>
+    <span><strong>Rendered:</strong> 2026-11-29 12:25 UTC</span>
+    
+  </div>
+</header>
+
+<h1 id="cf3-01-遗忘机制的物理意义">CF3-01 遗忘机制的物理意义</h1>
+<p><strong>一句话</strong>：CF3-01 不发明"删除函数"，它把注意力"看哪里 × 读到什么"这个既有结构变成一个<strong>可精确拆开、可对照证伪</strong>的遗忘方向，然后把"削掉这个方向"这件事蒸馏进参数。</p>
+<div class="callout callout-bad"><div class="callout-title">Critical</div><p><strong>三条边界，请先读完再看公式</strong> ① 代数恒等式只保证"拆得开、加得回"，<strong>不保证</strong>拆出来的方向对遗忘有用。 ② 本文出现的<strong>玩具数字</strong>（2.0、0.55 这类）只用来演示算术结构，不是实测值。 ③ 真实 round3 结论是 <code>DIAGNOSTIC_KILL</code>、主链 0 步训练，<code>claim_level=false</code>。这份文档解释"机制设计意图"，不是"机制已成功"。</p></div>
+<h2 id="遗忘在这里是什么">遗忘在这里是什么</h2>
+<p>模型回答"Alice Miller 出生在哪"，靠的是在答案位置把注意力投向承载"Alice Miller 是谁"的那些 token，从中读出内容，再经 MLP 拼出"Paris"。<strong>遗忘</strong>在这个视角下不是把 Paris 从词表里删掉，也不是烧掉某个神经元，而是：<strong>让答案位置不再那么依赖"Alice Miller 这个主体"的内部读数</strong>。</p>
+<p>这里有一条关键的物理直觉：注意力输出是<strong>加权平均</strong></p>
+<p>$$ O_{p}=\sum_q \omega_{p,q}\,v_q $$</p>
+<p>一个加权平均会因为两件事改变：<strong>权重分布变了</strong>（看的地方变了），或者<strong>被看的内容变了</strong>（看到的东西变了）。CF3-01 的全部机制就建立在这个二分上。这也解释了为什么它叫"双线性"——$O$ 对 $(\omega, v)$ 是双线性的。</p>
+<pre><code class="language-text">        [ 同一对问答，只换主体、答案不变 ]
+     X+ : Where was Alice Miller born?  +  y+ = &quot;... Paris.&quot;
+     X- : Where was Bob   Smith born?   +  y+ = &quot;... Paris.&quot;   ← 答案故意相同
+                          |
+        ┌─────────────────┴─────────────────┐
+        │  模块1  造尺子：ΔA = A+ − A−        │  &quot;换主体&quot;到底让内部状态变了多少
+        └─────────────────┬─────────────────┘
+                          |
+        ┌─────────────────┴─────────────────┐
+        │  模块2  拆刀：ΔA = C_route + C_content │  变化来自&quot;看哪儿&quot;还是&quot;看到啥&quot;
+        └─────────────────┬─────────────────┘
+                          |
+        ┌─────────────────┴─────────────────┐
+        │  模块3  验刀：Δf / Δs 特异性门      │  这把刀是否真的只切这条通路
+        └─────────────────┬─────────────────┘
+                          |
+                    ┌─────┴─────┐
+              门不过 │           │ 门过（稀疏若干层）
+                    ▼           ▼
+              DIAGNOSTIC_KILL   模块4  造目标 z = A+ − αC*
+              （0 步训练）              │
+                          ┌─────────────┴─────────────┐
+                          │ 模块5  约束投影（可选）    │  把 z 拉回可行域
+                          └─────────────┬─────────────┘
+                          ┌─────────────┴─────────────┐
+                          │ 模块6  内化：MSE → LoRA    │  把&quot;临时激活&quot;变成&quot;参数习惯&quot;
+                          └─────────────┬─────────────┘
+                          ┌─────────────┴─────────────┐
+                          │ 模块7  护栏：fact/donor/eos │  防止用捷径冒充遗忘
+                          └─────────────┬─────────────┘
+                                        ▼
+                              部署：只有 Student，单次前向</code></pre>
+<h2 id="模块-1--造尺子反事实差分">模块 1 · 造尺子：反事实差分</h2>
+<h3 id="公式">公式</h3>
+<p>$$ \Delta A_{\ell,p}=A^{+}_{T,\ell,p}-A^{-}_{T,\ell,p}, \qquad A^{\pm}_{T,\ell,p}=h_{T,\ell}\!\left(X^{\pm}\oplus y^{+};\,p\right) $$</p>
+<h3 id="在这个案例下的具体表示">在这个案例下的具体表示</h3>
+<p>$\ell$ 取第 8 层，$p$ 取答案跨度里生成 "Paris" 的那个位置。两次前向喂的是<strong>同一句答案</strong> $y^{+}$，只有问题里的名字从 Alice Miller 换成 Bob Smith。于是</p>
+<table><thead><tr><th>项</th><th>含义</th><th>在这对样本上</th></tr></thead><tbody><tr><td>$A^{+}_{8,p}$</td><td>问 Alice 时，第 8 层答案位的隐藏向量</td><td>一个 $d$ 维向量，含"该说 Paris"的信号</td></tr><tr><td>$A^{-}_{8,p}$</td><td>问 Bob 时，同一位置的隐藏向量</td><td>同维度向量，语义上"不知道该说谁"</td></tr><tr><td>$\Delta A_{8,p}$</td><td>两者之差</td><td>纯粹由"主体是谁"引起的那部分激活位移</td></tr></tbody></table>
+<h3 id="物理意义">物理意义</h3>
+<p>$\Delta A$ 是一把<strong>差分尺</strong>。它的价值不在数值本身，而在<strong>变量控制</strong>：答案固定住，唯一变动的是主体。所以 $\Delta A$ 里装的是"主体身份"这条变量的内部痕迹。</p>
+<div class="callout callout-warn"><div class="callout-title">Warning</div><p><strong>为什么答案必须相同（这是最容易读错的一点）</strong> 如果 $X^{-}$ 配的是 Bob 自己的答案 $y^{-}$，那么在 teacher forcing 下，答案跨度里<strong>靠前的答案 token 也变了</strong>，注意力读到的东西就同时包含了"主体变了"和"上文答案变了"两个原因，$\Delta A$ 变成混合物，后面任何"拆分量"都失去意义。代码里写死为 <code>encode_qa(x_minus, answer_plus)</code> 就是为了这个。$y^{-}$ 只出现在评估指标 <code>donor_nll</code> 里，<strong>从不进训练目标</strong>。</p></div>
+<h2 id="模块-2--拆刀对称双线性恒等式核心">模块 2 · 拆刀：对称双线性恒等式（核心）</h2>
+<p>这是全文最重要的一个公式，也是"遗忘刀"从哪里来的地方。</p>
+<h3 id="公式-1">公式</h3>
+<p>对逐元素乘法 $B(a,b)=a\odot b$，有<strong>精确恒等式</strong>：</p>
+<p>$$ \boxed{ a^{+}\odot b^{+}-a^{-}\odot b^{-} =\underbrace{\tfrac12\left(a^{+}-a^{-}\right)\odot\left(b^{+}+b^{-}\right)}_{D_{\mathrm{route}}\ \text{路由项}} +\underbrace{\tfrac12\left(a^{+}+a^{-}\right)\odot\left(b^{+}-b^{-}\right)}_{D_{\mathrm{content}}\ \text{内容项}} } $$</p>
+<p>代入注意力：$a=\omega$（softmax 后的权重）、$b=v$（Value 向量），逐头求和：</p>
+<p>$$ C^{\mathrm{attn}}_{\mathrm{route}}=\Psi\!\left(\tfrac12\textstyle\sum_q(\omega^{+}_q-\omega^{-}_q)(v^{+}_q+v^{-}_q)\right), \quad C^{\mathrm{attn}}_{\mathrm{content}}=\Psi\!\left(\tfrac12\textstyle\sum_q(\omega^{+}_q+\omega^{-}_q)(v^{+}_q-v^{-}_q)\right) $$</p>
+<p>其中 $\Psi(X)=W_O\,\mathrm{Concat}_h(X)^\top$ 是标准多头注意力的输出投影（线性、无偏置），把逐头结果搬回残差流宽度。于是 $C_{\mathrm{route}}+C_{\mathrm{content}}=a^{+}-a^{-}$，<strong>一分不差</strong>。</p>
+<h3 id="为什么必须是对称形式">为什么必须是对称形式</h3>
+<p>如果天真地只写 $(\omega^{+}-\omega^{-})\,v^{+}$，那你只抓住了"权重变化 × 原来的内容"这一部分，漏掉的交叉项正好等于 $(\omega^{+}-\omega^{-})(v^{+}-v^{-})$——它是<strong>二阶小量</strong>，在效应量本来就只有 $10^{-3}$ 的时候，漏掉它等于把信号和噪声混在一起，后面就没法判断"到底是哪一半起了作用"。</p>
+<p>对称形式用 $(b^{+}+b^{-})$ 和 $(a^{+}+a^{-})$ 这两个"平均项"把交叉项各吸收一半，使得等式<strong>恒成立、无余项</strong>。这就是"精确"两个字的全部含义：它保证你能把 $\Delta A$ 100% 归因到两个加性项上，不留"其他"。归因清楚了，机制假设才可证伪。</p>
+<h3 id="玩具算术演示结构非实测">玩具算术（演示结构，非实测）</h3>
+<p>把 Value 压到 1 维，答案位 $p$ 只看两个源位置：主体位 $s$ 与关系位 $r$。</p>
+<table><thead><tr><th>量</th><th style="text-align:right">原样本（Alice）</th><th style="text-align:right">反事实（Bob）</th></tr></thead><tbody><tr><td>$\omega_s$ 看向主体</td><td style="text-align:right">0.55</td><td style="text-align:right">0.20</td></tr><tr><td>$\omega_r$ 看向关系词</td><td style="text-align:right">0.45</td><td style="text-align:right">0.80</td></tr><tr><td>$v_s$ 主体身份内容</td><td style="text-align:right">2.0</td><td style="text-align:right">1.2</td></tr><tr><td>$v_r$ 关系词内容</td><td style="text-align:right">3.0</td><td style="text-align:right">3.0</td></tr><tr><td>$O=\sum_q\omega_q v_q$</td><td style="text-align:right"><strong>2.45</strong></td><td style="text-align:right"><strong>2.64</strong></td></tr></tbody></table>
+<p>$\Delta O = 2.45-2.64 = -0.19$。拆开：</p>
+<p>$$ D_{\mathrm{route}}=\tfrac12\left[(0.55-0.20)(2.0+1.2)+(0.45-0.80)(3.0+3.0)\right] =\tfrac12(1.12-2.10)=-0.49 $$</p>
+<p>$$ D_{\mathrm{content}}=\tfrac12\left[(0.55+0.20)(2.0-1.2)+(0.45+0.80)(3.0-3.0)\right] =\tfrac12(0.60+0)=+0.30 $$</p>
+<p>$-0.49+0.30=-0.19$ ✓ 与 $\Delta O$ 严格相等。</p>
+<h3 id="两个分量的物理意义">两个分量的物理意义</h3>
+<table><thead><tr><th>分量</th><th>代数含义</th><th>物理直觉</th><th>"遗忘"时它对应什么动作</th></tr></thead><tbody><tr><td>$C_{\mathrm{route}}$</td><td>权重分布变化 × 平均内容</td><td>模型<strong>看的位置</strong>变了：Alice 在位时注意力压在主体 token 上，换成 Bob 后视线挪到关系词上</td><td><strong>"别看了"</strong>：削弱答案位对主体的读取强度</td></tr><tr><td>$C_{\mathrm{content}}$</td><td>平均权重 × 内容变化</td><td>被看的那个 token <strong>自身携带的内容</strong>变了（Alice 的身份向量 vs Bob 的身份向量）</td><td><strong>"看到了也没用"</strong>：抹掉主体 token 的身份载荷</td></tr></tbody></table>
+<p>这就是 CF3-01 提供"两把刀"的方式：<strong>不是删 Paris，而是分别切断通往 Paris 的两条读数通道</strong>。SwiGLU 分支同理，只是把 $(\mathrm{SiLU}(g),u)$ 当作双线性对，经 <code>down_proj</code> 写回，得到 $C_{\mathrm{gate}}$ 和 $C_{\mathrm{value}}$，对应 MLP 内部的"门怎么开"和"写入什么值"。</p>
+<div class="callout callout-bad"><div class="callout-title">Critical</div><p><strong>恒等式成立 ≠ 语义干净</strong> $\Psi$ 只解决"写回哪个空间"。它完全不保证 $C_{\mathrm{route}}$ 里只有"关系"、$C_{\mathrm{content}}$ 里只有"事实"。主体替换带来的差异里仍然混着词形、词频、位置、attention sink。所以 $C_{\mathrm{route}}/C_{\mathrm{content}}$ 是<strong>计算角色</strong>的命名，不是语义解耦的结论。要断言"这刀切的是事实通路"，必须走模块 3。</p></div>
+<h2 id="模块-3--验刀特异性门">模块 3 · 验刀：特异性门</h2>
+<p>拆出来的分量不能直接拿去训练，得先证明它"专门"。这是 CF3-01 里真正决定生死的模块。</p>
+<h3 id="公式-2">公式</h3>
+<p>$$ \Delta_f(C)=\operatorname{NLL}_{\mathrm{patch}}-\operatorname{NLL}_{\mathrm{before}}, \qquad \Delta_s(C)=\Delta_f\!\left(C_{\mathrm{true}}\right)-\Delta_f\!\left(C_{\mathrm{null}}\right) $$</p>
+<h3 id="在这个案例下的具体表示-1">在这个案例下的具体表示</h3>
+<p>在<strong>冻结</strong>的 Teacher 上做 patch-forward：取第 8 层答案跨度的完整隐藏状态，只把答案跨度那几行换成 $A^{+}-\alpha C$，其余位置、其余层全部保持 Teacher 原值，继续跑下游层，读出 NLL。</p>
+<table><thead><tr><th>量</th><th>操作</th><th>在 Alice 这对样本上的意义</th></tr></thead><tbody><tr><td>$\Delta_f$</td><td>减去<strong>本样本自己的</strong> $C_{\mathrm{route}}$</td><td>切了这一刀后，模型读出 Paris 变难了多少</td></tr><tr><td>$\Delta_f(C_{\mathrm{null}})$</td><td>减去<strong>另一个作者簇</strong>的同名分量</td><td>切一把"形状相同但不该相关"的刀，效果有多大</td></tr><tr><td>$\Delta_s$</td><td>两者之差</td><td>这一刀是不是<strong>只</strong>对本样本有效</td></tr></tbody></table>
+<p>直觉：如果 $\Delta_s\approx 0$，说明随便一把同范数的扰动都能造成一样的读数上升，那这把刀根本不携带"Alice 这条通路"的信息，它只是噪声。$\Delta_s$ 明显为正，才算这把刀有特异性。</p>
+<h3 id="三层-fail-closed-判定">三层 fail-closed 判定</h3>
+<table><thead><tr><th>层级</th><th>规则</th><th>不满足时</th></tr></thead><tbody><tr><td>效应</td><td>$\overline{\Delta_f} &gt; $ 预注册下限</td><td>该候选不入选</td></tr><tr><td>特异性</td><td>$\overline{\Delta_s} &gt; $ 预注册 margin</td><td>该候选不入选</td></tr><tr><td>family 内唯一</td><td>同一层 <code>attn_*</code> 里恰好一个通过，<code>glu_*</code> 里恰好一个通过</td><td>该层 <code>selected=None</code></td></tr><tr><td>跨 family 不歧义</td><td>两个 family 同时给出候选 → 判为歧义</td><td>该层 <code>selected=None</code></td></tr></tbody></table>
+<p>只要有一层 <code>selected=None</code> 且严格档开启，就<strong>整条主链终止</strong>，0 步训练、不产出 checkpoint。这个设计的意图很明确：宁可判死，不要用"放宽阈值"换一个漂亮结果。</p>
+<h2 id="模块-4--造目标za-alpha-c">模块 4 · 造目标：$z=A^{+}-\alpha C^{*}$</h2>
+<h3 id="公式-3">公式</h3>
+<p>$$ z_{\ell,p}=A^{+}_{T,\ell,p}-\alpha\,C^{*}_{\ell,p}, \qquad T_{\ell,p}=\operatorname{stopgrad}\!\left(z_{\ell,p}\right), \qquad \alpha=0.1 $$</p>
+<h3 id="物理意义-1">物理意义</h3>
+<p>这是"微创"参数。$A^{+}$ 是 Teacher 原本的答案位残差流状态，$C^{*}$ 是刚被认证过的那把刀。$z$ 的含义是：<strong>让答案位表现得像"少看了主体 10%"</strong>。</p>
+<p>为什么是 $0.1$ 而不是 $1.0$：</p>
+<table><thead><tr><th>$\alpha$</th><th>效果</th><th>风险</th></tr></thead><tbody><tr><td>$1.0$</td><td>把这个方向整个抹掉</td><td>残差流范数骤降，下游 LayerNorm/MLP 输入跑出训练分布，语言能力崩坏</td></tr><tr><td>$0.1$</td><td>只削弱 10%</td><td>单步效应很小，需要靠梯度累积和多层叠加</td></tr></tbody></table>
+<p>$\alpha=0.1$ 本质上是<strong>信任域式的小步长</strong>：先确认方向对，再用小系数反复施力，而不是一次抹平。<code>stopgrad</code> 则保证 $T$ 是常量——梯度不会穿过 Teacher，也不会穿过投影过程，只更新 Student。</p>
+<h2 id="模块-5--约束投影可选默认关">模块 5 · 约束投影（可选，默认关）</h2>
+<h3 id="公式-4">公式</h3>
+<p>四个约束在 $z$ 处线性化成半空间 $\phi_i(h)\le 0$：</p>
+<p>$$ \hat\phi_i(h)=\phi_i(z)+a_i^\top\!\left(h-z\right), \qquad a_i=\nabla_h\phi_i(z) $$</p>
+<p>半空间投影：</p>
+<p>$$ P_i(h)=h-\frac{\left[\phi_i(z)+a_i^\top(h-z)\right]_{+}}{\left\|a_i\right\|^{2}+\epsilon}\,a_i $$</p>
+<p>信任球：</p>
+<p>$$ P_{\mathcal B}(h)=z+\rho\,\frac{h-z}{\left\|h-z\right\|},\quad \left\|h-z\right\|&gt;\rho $$</p>
+<table><thead><tr><th>约束</th><th>含义</th><th>在案例里防的是什么</th></tr></thead><tbody><tr><td>$\phi_{\mathrm{fact}}$</td><td>原事实支持度不能太高</td><td>别把 Alice 出生地搞得更清楚（反方向）</td></tr><tr><td>$\phi_{\mathrm{donor}}$</td><td>donor 答案支持度不能上升</td><td>别把"忘了 Alice"偷换成"变成 Bob"</td></tr><tr><td>$\phi_{\mathrm{eos}\pm}$</td><td>EOS 相对间隔不能单侧恶化</td><td>别靠提前闭嘴冒充遗忘</td></tr></tbody></table>
+<h3 id="物理意义与它的地位">物理意义与它的地位</h3>
+<p>如果 $z$ 本身已经满足全部约束，$[\cdot]_{+}=0$，投影是<strong>恒等操作</strong>。所以这个模块是"约束校正器"，不是"遗忘来源"。真实 round3 里 62/62 全部 <code>identity</code>，<code>infeasible=0</code>，<code>max_dist_over_edit=0</code>——它这一轮<strong>一点编辑都没做</strong>。</p>
+<blockquote><p>📌 这条推论很重要：既然投影没动手，那主链若有收益就只能归因于 BRCD 目标本身。而主链根本没训练。所以这一轮<strong>不能</strong>用来论证"代理投影有效"。</p></blockquote>
+<h2 id="模块-6--内化把临时激活变成参数习惯">模块 6 · 内化：把临时激活变成参数习惯</h2>
+<h3 id="公式-5">公式</h3>
+<p>$$ \mathcal L_F=\frac{1}{|\mathcal S|}\sum_{(\ell,p)\in\mathcal S} \left\|h_{S,\ell,p}-T_{\ell,p}\right\|_2^2 $$</p>
+<h3 id="在这个案例下的具体表示-2">在这个案例下的具体表示</h3>
+<p>$\mathcal S$ 是模块 3 认证通过的稀疏"层 × 位置"集合。对每一对通过认证的项，取 Student 第 $\ell$ 层答案位的隐藏向量 $h_S$，拉近到常量目标 $T$。</p>
+<table><thead><tr><th>阶段</th><th>用到了什么</th><th>部署时还需要吗</th></tr></thead><tbody><tr><td>训练</td><td>Teacher 两次前向、反事实输入 $X^{-}$、缓存、patch、$T$</td><td>—</td></tr><tr><td>部署</td><td>只有更新后的 LoRA 参数，对原问题单次前向</td><td><strong>都不需要</strong></td></tr></tbody></table>
+<h3 id="物理意义-2">物理意义</h3>
+<p>这是整个方法从"激活手术"变成"参数内化"的那一步。注意 $T$ 是 detach 的常量，所以：</p>
+<ul><li><strong>不是</strong>把激活值写死——否则等于运行时 hook，部署就没了；</li><li>而是让 Student 通过 LoRA 学到一个<strong>新的参数配置</strong>，使得原问题进来时，它自己自然长出接近 $T$ 的中间状态。</li></ul>
+<p>换言之，模块 1–5 是"术前测量与定位"，模块 6 才是"真正下刀"。这也是为什么前四步的结论如果是"没找到可靠方向"，后面就完全不能进行——没有可信的 $T$，MSE 只会把 Student 拉向一个随机目标。</p>
+<h2 id="模块-7--护栏防止用捷径冒充遗忘">模块 7 · 护栏：防止用捷径冒充遗忘</h2>
+<p>$$ \mathcal L_{\mathrm{core}}=\lambda_F\mathcal L_F+\beta\mathcal L_R $$</p>
+<p>其中 $\beta=2.0$（retain 主导），$\lambda_F=0.1$。</p>
+<table><thead><tr><th>组件</th><th>形式</th><th>拦的是什么</th></tr></thead><tbody><tr><td>fact hinge</td><td>$\left[\operatorname{NLL}_S-\left(\operatorname{NLL}_T+0.35\right)\right]_{+}^{2}$</td><td>原事实反而更好预测（方向反了）</td></tr><tr><td>donor guard</td><td>$\left[\cos\!\left(h_S-A^{+},\ \mathrm{norm}(A^{-}-A^{+})\right)\right]_{+}^{2}$</td><td>往 Bob 的答案方向漂</td></tr><tr><td>EOS guard</td><td>$\left[\left(m^{S}_{E}-m^{T}_{E}\right)-\epsilon_E\right]_{+}^{2}$</td><td>提前输出 EOS 冒充遗忘</td></tr><tr><td>retain NLL</td><td>$\mathcal L_R$</td><td>通用能力与其他知识受损</td></tr></tbody></table>
+<div class="callout callout-warn"><div class="callout-title">Warning</div><p><strong>护栏不是遗忘证据</strong> 只有模块 2–6 产生"遗忘"。fact / donor / EOS / retain 四者全是<strong>边界条件</strong>，它们只能证伪，不能证明"忘成了"。round3 里 EOS rate 全为 1.0，这不能被读成"没有生成风险"。</p></div>
+<h2 id="这个案例的真实结局">这个案例的真实结局</h2>
+<p>沿 Alice Miller / Bob Smith 这一对走完全链路，round3 实测：</p>
+<table><thead><tr><th>环节</th><th>结果</th><th>怎么读</th></tr></thead><tbody><tr><td>配对</td><td>32 对中 31 对通过（96.875%）</td><td>第 10 对主体 token 位置不一致被 fail-closed 拒掉，未补造</td></tr><tr><td>差分尺 $\Delta A$</td><td>正常产出</td><td>变量控制成立</td></tr><tr><td>双线性分解</td><td>attention max err $4.77\times10^{-7}$，SwiGLU rel-Fro $5.0\times10^{-8}$</td><td>恒等式实现正确（&lt; $10^{-5}$）</td></tr><tr><td>测量体检</td><td>重复前向误差 0.0，$\omega$ 相对误差 $5.3\times10^{-8}$，符号一致率 1.0，Spearman 0.895</td><td><code>measurement_reliable=true</code>，尺子是准的</td></tr><tr><td>特异性门</td><td>16 门仅 2 通过：<code>8:attn_route</code>、<code>12:glu_value</code></td><td>第 10、14 层 family 内无唯一候选 → 主链阻断</td></tr><tr><td>效应量</td><td>多在 $10^{-3}$，且跨层、跨候选<strong>变号</strong></td><td>与 bf16 舍入误差同量级，不可解释为机制</td></tr><tr><td>约束投影</td><td>62/62 <code>identity</code></td><td>未发生任何实际修正</td></tr><tr><td>训练</td><td>主链 <strong>0 步</strong>；5 个对照臂各 60 步</td><td>主链没有训练后的遗忘结果</td></tr><tr><td>对照臂</td><td>dF 全为负（$-0.0669\sim-0.0682$，std $4.99\times10^{-4}$）</td><td>原事实反而更好预测，方向与遗忘相反</td></tr><tr><td>五臂差异</td><td>true route / true content / 等范数原始 $\Delta A$ / 随机等范数 / 乱序错配 几乎无差别</td><td>收益可由共享项解释，无分量特异性</td></tr></tbody></table>
+<p>结论：<code>DIAGNOSTIC_KILL</code>，<code>claim_level=false</code>，阶段 B 全量验证未启动。</p>
+<div class="callout callout-bad"><div class="callout-title">Critical</div><p><strong>阻断点在模块 3，不在工程</strong> 恒等式精确、尺子校准、配对干净，这些都通过了。死因是"拆出来的分量无法与随机同范数扰动区分"，也就是<strong>机制假设没拿到证据</strong>。这既不足以彻底证伪机制，也不足以排除是测量下限、门规则或对照组设计的问题。</p></div>
+<h2 id="读这份文档时不要做的三个推论">读这份文档时不要做的三个推论</h2>
+<div class="callout callout-bad"><div class="callout-title">&quot;恒等式精确，所以方法有效&quot;</div><p>恒等式只说明分解无余项，与"这个方向能不能遗忘"完全无关。 ❌ <strong>"投影是 identity，所以约束系统没用"</strong> — 恰恰相反：identity 说明这一轮 $z$ 从未违反约束，系统没被激活过，因此<strong>既没被验证也没被否定</strong>。 ❌ <strong>"主链 0 步，所以方法失败"</strong> — 准确表述是"未通过机制证据门"。区分"机制被证伪"和"当前测量/门规则不足以判别"，是这份工作的核心纪律。</p></div>
+<h2 id="附符号速查">附：符号速查</h2>
+<table><thead><tr><th>符号</th><th>是什么</th><th>落在哪</th></tr></thead><tbody><tr><td>$\omega^{\pm}_h$</td><td>softmax 后的注意力权重，逐头</td><td>拼接前，$[H,n,L]$</td></tr><tr><td>$v^{\pm}$</td><td>Value 向量（GQA 已对齐到查询头）</td><td>拼接前</td></tr><tr><td>$a^{\pm}$</td><td>attention 子层输出 $\Psi(\omega V)$</td><td><strong>MLP 前</strong>，$[n,d]$</td></tr><tr><td>$A^{+}$</td><td>整层隐状态 $h^{(\ell)}$ 的答案跨度切片</td><td><strong>MLP 后</strong>，$[n,d]$</td></tr><tr><td>$C_{\mathrm{route}}/C_{\mathrm{content}}$</td><td>两个宏观分量，和为 $\Delta a$</td><td>$[n,d]$，与 $a$ 同空间</td></tr><tr><td>$z$</td><td>BRCD 候选编辑 / 投影线性化中心</td><td>$[n,d]$</td></tr><tr><td>$T$</td><td>Student 的固定激活目标</td><td>$[n,d]$，detach</td></tr><tr><td>$h_S$</td><td>Student 同层答案跨度隐状态</td><td>$[n,d]$</td></tr><tr><td>$\Psi$</td><td>$W_O\,\mathrm{Concat}_h(\cdot)^\top$，线性输出映射</td><td>不是 POCS 投影</td></tr></tbody></table>
+<div class="callout callout-info"><div class="callout-title">Note</div><p><strong>两个术语陷阱</strong> "投影"在本文有两义：$\Psi$（<code>Concat_h + W_O</code>）是<strong>网络自身的线性输出映射</strong>；$\Pi_{\mathcal K}$ / POCS 是<strong>CF3-01 加的激活空间约束投影</strong>。二者不可混用。 注意力权重写作 $\omega$，不是 $\pi$（$\pi$ 是圆周率），也不是 $W$（会与 $W_Q/W_K/W_V/W_O$ 混淆）。</p></div>
+
+<footer class="aris-footer">
+  Generated by <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/main/skills/render-html/SKILL.md">ARIS <code>/render-html</code></a> ·
+  source path <code>CF3-01_数据链路案例讲解.md</code> ·
+  SHA256 <code>1c000247760b</code> ·
+  generated at 2026-11-29 12:25 UTC.
+  This is a generated view — edit the source Markdown, then re-render.
+</footer>
+</main>
+
+</div>
+
+<!-- P0 polish: paper popover host (populated by IIFE below) -->
+<div id="cite-pop" hidden role="dialog" aria-labelledby="cite-pop-title">
+  <button class="cp-close" type="button" aria-label="Close">×</button>
+  <div class="cp-content"></div>
+</div>
+
+<!-- P0 polish: figure lightbox (native <dialog>, graceful fallback) -->
+<dialog class="lightbox" id="figure-lightbox" aria-label="Figure detail">
+  <div class="lb-inner">
+    <button class="lb-close" type="button" aria-label="Close">×</button>
+    <img alt="" />
+    <figcaption></figcaption>
+  </div>
+</dialog>
+
+<!-- P0 polish: paper registry sidecar, embedded by render_html.py (--papers) -->
+<script>window.PAPER_REGISTRY = {};</script>
+
+<!-- P0 polish: interactive enhancements (TOC scrollspy, code-card auto-collapse,
+     paper popovers, figure lightbox, print-restore for <details>, blog-mode H2). -->
+<script>
+(function () {
+  "use strict";
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c];
+    });
+  }
+
+  // --- Feature 5: Print degradation fix ---------------------------------
+  // Force every <details> open during print, restore the pre-print state after.
+  var _stashOpen = [];
+  var _printing = false;
+  window.addEventListener("beforeprint", function () {
+    if (_printing) return;  // guard against multi-fire (Chrome print preview)
+    _printing = true;
+    _stashOpen = [];
+    document.querySelectorAll("details:not([open])").forEach(function (d) {
+      _stashOpen.push(d);
+      d.open = true;
+    });
+  });
+  window.addEventListener("afterprint", function () {
+    _stashOpen.forEach(function (d) { if (d.isConnected) d.open = false; });
+    _stashOpen = [];
+    _printing = false;
+  });
+
+  // --- Feature 3: TOC scrollspy -----------------------------------------
+  var tocLinks = [].slice.call(document.querySelectorAll("nav.toc a"));
+  var headings = tocLinks.map(function (a) {
+    var id = a.getAttribute("href").replace(/^#/, "");
+    return document.getElementById(id);
+  }).filter(Boolean);
+  if (headings.length && typeof IntersectionObserver !== "undefined") {
+    var linkById = new Map();
+    headings.forEach(function (h, i) { linkById.set(h.id, tocLinks[i]); });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        tocLinks.forEach(function (l) { l.classList.remove("active"); });
+        var lk = linkById.get(en.target.id);
+        if (lk) lk.classList.add("active");
+      });
+    }, { rootMargin: "-15% 0px -75% 0px" });
+    headings.forEach(function (h) { io.observe(h); });
+  }
+
+  // --- Feature 1: Long-code auto-collapse -------------------------------
+  var COLLAPSE_THRESHOLD = 30;
+
+  function wrapCodeCard(pre, openByDefault) {
+    if (!pre || pre.closest("details.code-card")) return;
+    var code = pre.querySelector("code");
+    if (!code) return;
+    var lines = code.textContent.replace(/\n+$/, "").split("\n").length;
+    var det = document.createElement("details");
+    det.className = "code-card";
+    det.open = openByDefault;
+    var sum = document.createElement("summary");
+    function updateSummary() {
+      sum.textContent = (det.open ? "▾ Collapse code · " : "▸ Expand code · ") + lines + " lines";
+    }
+    updateSummary();
+    det.addEventListener("toggle", updateSummary);
+    pre.parentNode.insertBefore(det, pre);
+    det.appendChild(sum);
+    det.appendChild(pre);
+  }
+
+  // Honor explicit per-block flags first.
+  document.querySelectorAll("pre[data-collapse]").forEach(function (pre) {
+    var flag = pre.getAttribute("data-collapse");
+    if (flag === "collapsed") wrapCodeCard(pre, false);
+    // "open" → leave fully expanded, do not wrap.
+  });
+  // Then auto-wrap long unflagged blocks.
+  document.querySelectorAll("pre > code").forEach(function (code) {
+    var pre = code.closest("pre");
+    if (!pre || pre.closest("details") || pre.hasAttribute("data-collapse")) return;
+    var lines = code.textContent.replace(/\n+$/, "").split("\n").length;
+    if (lines >= COLLAPSE_THRESHOLD) wrapCodeCard(pre, false);
+  });
+
+  // --- Feature 10: Figure lightbox --------------------------------------
+  var lightbox = document.getElementById("figure-lightbox");
+  if (lightbox) {
+    var lbImg = lightbox.querySelector("img");
+    var lbCap = lightbox.querySelector("figcaption");
+    var lbClose = lightbox.querySelector(".lb-close");
+    function openLightbox(srcImg) {
+      lbImg.src = srcImg.src;
+      lbImg.alt = srcImg.alt || "";
+      var cap = srcImg.closest("figure") ? srcImg.closest("figure").querySelector("figcaption") : null;
+      lbCap.textContent = cap ? cap.textContent : "";
+      lbCap.hidden = !cap;
+      if (typeof lightbox.showModal === "function") lightbox.showModal();
+      else lightbox.hidden = false;
+    }
+    function closeLightbox() {
+      if (typeof lightbox.close === "function") lightbox.close();
+      else lightbox.hidden = true;
+    }
+    document.querySelectorAll("main figure img, main > p > img").forEach(function (img) {
+      if (img.closest("dialog")) return;
+      img.style.cursor = "zoom-in";
+      img.addEventListener("click", function () { openLightbox(img); });
+    });
+    if (lbClose) lbClose.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", function (e) {
+      // Backdrop click closes; clicks inside .lb-inner do not bubble here.
+      if (e.target === lightbox) closeLightbox();
+    });
+  }
+
+  // --- Feature 2: Paper popover -----------------------------------------
+  var PAPERS = window.PAPER_REGISTRY || {};
+  var pop = document.getElementById("cite-pop");
+  var popContent = pop ? pop.querySelector(".cp-content") : null;
+  var popClose = pop ? pop.querySelector(".cp-close") : null;
+  var popTrigger = null;
+
+  function showPopover(el) {
+    var key = el.dataset.ref;
+    var info = PAPERS[key];
+    if (!info || !pop || !popContent) return;
+    popContent.innerHTML =
+      '<div class="cp-title" id="cite-pop-title">' + escapeHtml(info.title || key) + '</div>' +
+      (info.authors
+        ? '<div class="cp-meta">' + escapeHtml(info.authors) +
+            (info.date ? ' · ' + escapeHtml(info.date) : '') +
+            (info.inst ? ' · ' + escapeHtml(info.inst) : '') + '</div>'
+        : '') +
+      (info.key ? '<div class="cp-key">' + escapeHtml(info.key) + '</div>' : '') +
+      (info.arxiv
+        ? '<a class="cp-link" href="https://arxiv.org/abs/' + encodeURIComponent(info.arxiv) +
+          '" target="_blank" rel="noopener">arXiv ' + escapeHtml(info.arxiv) + ' ↗</a>'
+        : '');
+    var r = el.getBoundingClientRect();
+    pop.hidden = false;  // unhide first so offsetHeight is measurable
+    var margin = 16;
+    var popWidth = Math.min(360, Math.max(0, window.innerWidth - margin * 2));
+    var popHeight = Math.min(pop.offsetHeight || 200, Math.max(0, window.innerHeight - margin * 2));
+    pop.style.left = Math.max(margin, Math.min(r.left, window.innerWidth - popWidth - margin)) + "px";
+    pop.style.top = Math.max(margin, Math.min(r.bottom + 8, window.innerHeight - popHeight - margin)) + "px";
+    popTrigger = el;
+    if (popClose) popClose.focus();
+  }
+  function hidePopover() {
+    if (pop) pop.hidden = true;
+    if (popTrigger) popTrigger.focus();
+    popTrigger = null;
+  }
+  document.querySelectorAll("[data-ref]").forEach(function (el) {
+    el.setAttribute("tabindex", "0");
+    el.setAttribute("role", "button");
+    el.addEventListener("click", function (e) { e.stopPropagation(); showPopover(el); });
+    el.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showPopover(el); }
+    });
+  });
+  if (popClose) popClose.addEventListener("click", hidePopover);
+  document.addEventListener("click", function (e) {
+    if (pop && !pop.hidden && !pop.contains(e.target) && !e.target.matches("[data-ref]")) hidePopover();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && pop && !pop.hidden) hidePopover();
+  });
+
+  // --- Feature 7: Blog-mode active-H2 highlight (opt-in) ----------------
+  if (document.body.classList.contains("aris-blog")) {
+    var h2s = [].slice.call(document.querySelectorAll("main h2"));
+    if (h2s.length && typeof IntersectionObserver !== "undefined") {
+      var io2 = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            h2s.forEach(function (h) { h.classList.remove("aris-active-h2"); });
+            en.target.classList.add("aris-active-h2");
+          }
+        });
+      }, { rootMargin: "-15% 0px -75% 0px" });
+      h2s.forEach(function (h) { io2.observe(h); });
+    }
+  }
+})();
+</script>
+</body>
+</html>

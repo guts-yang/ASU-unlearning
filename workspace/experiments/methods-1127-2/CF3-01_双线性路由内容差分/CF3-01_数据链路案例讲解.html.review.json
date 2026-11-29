@@ -1,0 +1,29 @@
+{
+  "verdict": "REVIEW_UNAVAILABLE",
+  "source": "workspace/experiments/methods-1127-2/CF3-01_双线性路由内容差分/CF3-01_数据链路案例讲解.md",
+  "out": "workspace/experiments/methods-1127-2/CF3-01_双线性路由内容差分/CF3-01_数据链路案例讲解.html",
+  "template": "academic",
+  "source_sha256": "1c000247760b...",
+  "generated_at": "2026-11-29",
+  "summary": "Rewritten walkthrough with formula-first structure: Module 1 counterfactual differential, Module 2 symmetric bilinear identity (core forgetting operator) with a toy 1-D arithmetic example worked end to end, Module 3 specificity gate, Module 4 target z, Module 5 optional POCS projection, Module 6 MSE internalization, Module 7 guardrails, plus real round3 outcomes and three anti-inference warnings. Code-level detail removed; each formula is instantiated on the Alice Miller / Bob Smith pair. Toy numbers are labelled as illustrative, real round3 numbers carry their source. No PASS claim is made.",
+  "blocking_issues": [],
+  "warnings": [
+    {
+      "severity": "warn",
+      "issue": "academic-template render fidelity not audited by an independent cross-model reviewer; no reviewer backend on this host, so verdict stays REVIEW_UNAVAILABLE."
+    },
+    {
+      "severity": "warn",
+      "issue": "Toy arithmetic in Module 2 (omega_s=0.55, v_s=2.0 etc.) is constructed to demonstrate the identity holds exactly, not measured from the model. This is stated inline in the document."
+    }
+  ],
+  "reviewer_backend": "unavailable",
+  "independence_verified": false,
+  "out_bytes": 39592,
+  "self_checks": {
+    "placeholder_leak": "pass",
+    "structure": "pass (28 TOC entries, 7 tables, 14 callout blocks)",
+    "math_delimiters": "pass",
+    "toy_vs_measured_labelled": "pass"
+  }
+}
