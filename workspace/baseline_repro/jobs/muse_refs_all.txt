@@ -1,0 +1,4 @@
+MUSEREF|News|retrain
+MUSEREF|News|target
+MUSEREF|Books|retrain
+MUSEREF|Books|target

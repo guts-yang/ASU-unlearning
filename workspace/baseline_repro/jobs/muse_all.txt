@@ -1,0 +1,16 @@
+MUSEREF|News|retrain
+MUSEREF|News|target
+MUSEREF|Books|retrain
+MUSEREF|Books|target
+MUSE|News|GradDiff|NLL
+MUSE|News|GradDiff|KL
+MUSE|News|NPO|NLL
+MUSE|News|NPO|KL
+MUSE|News|SimNPO|NLL
+MUSE|News|SimNPO|KL
+MUSE|Books|GradDiff|NLL
+MUSE|Books|GradDiff|KL
+MUSE|Books|NPO|NLL
+MUSE|Books|NPO|KL
+MUSE|Books|SimNPO|NLL
+MUSE|Books|SimNPO|KL
