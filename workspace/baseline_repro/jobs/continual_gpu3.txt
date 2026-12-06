@@ -1,0 +1,9 @@
+CONT|NPO+GD|forget01
+CONT|DPO+GD|forget01
+CONT|ME+GD|forget01
+CONT|NPO+GD|forget05
+CONT|DPO+GD|forget05
+CONT|ME+GD|forget05
+CONT|NPO+GD|forget10
+CONT|DPO+GD|forget10
+CONT|ME+GD|forget10

@@ -1,0 +1,9 @@
+CONT|GA+GD|forget01
+CONT|IDK+GD|forget01
+CONT|IDK+AP|forget01
+CONT|GA+GD|forget05
+CONT|IDK+GD|forget05
+CONT|IDK+AP|forget05
+CONT|GA+GD|forget10
+CONT|IDK+GD|forget10
+CONT|IDK+AP|forget10

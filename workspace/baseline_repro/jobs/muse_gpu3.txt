@@ -1,0 +1,6 @@
+MUSE|News|GradDiff|KL
+MUSE|News|NPO|KL
+MUSE|News|SimNPO|KL
+MUSE|Books|GradDiff|KL
+MUSE|Books|NPO|KL
+MUSE|Books|SimNPO|KL

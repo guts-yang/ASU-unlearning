@@ -1,0 +1,15 @@
+TOFU|NPO+GD|forget05
+TOFU|IDK+GD|forget01
+TOFU|IDK+GD|forget10
+TOFU|DPO+GD|forget05
+TOFU|GA+KL|forget01
+TOFU|GA+KL|forget10
+TOFU|NPO+KL|forget05
+TOFU|IDK+KL|forget01
+TOFU|IDK+KL|forget10
+TOFU|DPO+KL|forget05
+TOFU|IDK+AP|forget01
+TOFU|IDK+AP|forget10
+TOFU|ME+GD|forget05
+TOFU|ME+KL|forget01
+TOFU|ME+KL|forget10
