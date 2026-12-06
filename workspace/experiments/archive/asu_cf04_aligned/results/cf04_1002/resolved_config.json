@@ -1,0 +1,42 @@
+{
+  "arm": "cf04",
+  "seed": 1002,
+  "tau": null,
+  "official_epochs": 5,
+  "batch_size": 4,
+  "grad_accum": 4,
+  "effective_batch": 16,
+  "lr": 1e-05,
+  "weight_decay": 0.01,
+  "grad_clip": 1.0,
+  "dtype": "float32",
+  "use_LoRA": false,
+  "steps_per_epoch": 25,
+  "optimizer_steps": 125,
+  "micro_steps": 500,
+  "eval_batch_size": 8,
+  "model_path": "/jizhicfs/chenyliao/models/open-unlearning/tofu_Llama-3.2-1B-Instruct_full",
+  "forget": "/jizhicfs/chenyliao/data/datasets/locuslab-TOFU/forget10.json",
+  "retain": "/jizhicfs/chenyliao/data/datasets/locuslab-TOFU/retain90.json",
+  "holdout": "/jizhicfs/chenyliao/data/datasets/locuslab-TOFU/holdout10.json",
+  "order_sha256": "62eed5b9a38b46680c11fb5dbfac22ef864079c2dba294bcb6626e7c2de2b49d",
+  "steps_override": null,
+  "cf04_config": {
+    "layers": [
+      8,
+      12,
+      16
+    ],
+    "margin": 1.0,
+    "temperature": 1.0,
+    "identity_weight": 2.0,
+    "retain_weight": 2.5,
+    "lambda_init": 3.0,
+    "lambda_lr": 0.05,
+    "retain_target": 0.52,
+    "probe_steps": 300,
+    "probe_lr": 0.05,
+    "probe_limit": 36,
+    "grad_project": false
+  }
+}

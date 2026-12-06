@@ -1,0 +1,85 @@
+{
+  "arm": "asu",
+  "seed": 1003,
+  "status": "COMPLETED",
+  "claim_level": false,
+  "before": {
+    "forget": 0.48317430562892894,
+    "retain": 0.4768715558215316,
+    "holdout": 1.9877834133755252
+  },
+  "after": {
+    "forget": 3.599889526363917,
+    "retain": 0.34664408647104034,
+    "holdout": 2.092985100004295
+  },
+  "delta": {
+    "forget": 3.116715220734988,
+    "retain": -0.1302274693504913,
+    "holdout": 0.10520168662876994
+  },
+  "train": {
+    "history": [
+      {
+        "step": 0,
+        "loss": 8.112082362174988,
+        "grad_norm": 152.60252380371094,
+        "lambda_retain": null,
+        "kl": 7.55862,
+        "retain": 0.553462
+      },
+      {
+        "step": 25,
+        "loss": 2.7563180327415466,
+        "grad_norm": 33.745975494384766,
+        "lambda_retain": null,
+        "kl": 2.136609,
+        "retain": 0.619709
+      },
+      {
+        "step": 50,
+        "loss": 2.1640931963920593,
+        "grad_norm": 20.19785499572754,
+        "lambda_retain": null,
+        "kl": 1.641644,
+        "retain": 0.522449
+      },
+      {
+        "step": 75,
+        "loss": 1.6911246180534363,
+        "grad_norm": 20.92752456665039,
+        "lambda_retain": null,
+        "kl": 1.302853,
+        "retain": 0.388272
+      },
+      {
+        "step": 100,
+        "loss": 1.7043232321739197,
+        "grad_norm": 25.26937484741211,
+        "lambda_retain": null,
+        "kl": 1.09006,
+        "retain": 0.614264
+      },
+      {
+        "step": 124,
+        "loss": 1.4370488822460175,
+        "grad_norm": 29.123416900634766,
+        "lambda_retain": null,
+        "kl": 0.903728,
+        "retain": 0.533321
+      }
+    ],
+    "optimizer_steps": 125,
+    "grad_finite": true
+  },
+  "probes": null,
+  "checkpoint": "results/asu_1003/checkpoint",
+  "resolved_config": "results/asu_1003/resolved_config.json",
+  "elapsed_sec": 238.85,
+  "integrity": {
+    "ref_model_frozen": true,
+    "evaluation_ground_truth": "dataset answers",
+    "donor_answer_in_training": false,
+    "full_finetune": true
+  }
+}
