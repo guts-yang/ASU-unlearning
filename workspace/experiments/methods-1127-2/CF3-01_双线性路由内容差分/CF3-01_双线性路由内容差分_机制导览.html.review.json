@@ -3,9 +3,9 @@
   "source": "workspace/experiments/methods-1127-2/CF3-01_双线性路由内容差分/MECHANISM_GUIDE.md",
   "out": "workspace/experiments/methods-1127-2/CF3-01_双线性路由内容差分/CF3-01_双线性路由内容差分_机制导览.html",
   "template": "academic",
-  "source_sha256": "e3cdf2be5254352ddef2bc52588d6885d4d92282dbd7481c6beae8322907aecb",
-  "generated_at": "2026-11-29",
-  "summary": "Re-rendered from MECHANISM_GUIDE.md after the omega/MHA-projection refactor (pi->omega, Concat_h+W_O named, A+/a symbol table, stale fn refs fixed). HTML 55755 bytes; source sha256 e3cdf2be5254... embedded. Academic-template cross-model reviewer backend unavailable on this host; verdict REVIEW_UNAVAILABLE (no PASS claim). claim_level=false upstream.",
+  "source_sha256": "6a1ca16144df7838954586e1d2a4eef733b3e7475628091a9bc13896d3855699",
+  "generated_at": "2026-12-06",
+  "summary": "Re-rendered from MECHANISM_GUIDE.md after the DR/DC refactor: added §4.0 physical-meaning section (d_r = route-difference candidate, NOT direction/knowledge-to-forget; d_c = content-difference candidate, NOT content-to-forget; decoupling is a design hypothesis, round3 DIAGNOSTIC_KILL), and aligned §13 code index with the real method.py helpers (_concat_heads / _output_projection, _linear_map kept as alias). HTML 58631 bytes; source sha256 6a1ca16144df... embedded. Academic-template cross-model reviewer backend unavailable on this host; verdict REVIEW_UNAVAILABLE (no PASS claim). claim_level=false upstream.",
   "blocking_issues": [],
   "warnings": [
     {
@@ -15,5 +15,5 @@
   ],
   "reviewer_backend": "unavailable",
   "independence_verified": false,
-  "out_bytes": 55755
+  "out_bytes": 58631
 }

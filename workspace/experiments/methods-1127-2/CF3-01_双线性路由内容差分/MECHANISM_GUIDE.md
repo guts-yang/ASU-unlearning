@@ -148,6 +148,20 @@ $$
 
 $4.8+2.0=6.8$，严丝合缝。**注意**：这里的"路由"和"内容"只是**计算角色**，不是"事实关系"和"纯事实内容"。主体替换带来的差异里仍可能有身份、词形、词频、句法和 sink 效应。proposal 特意划清这条边界，不把 route/content 偷换成已经完成的"关系/事实解耦"。
 
+### 4.0 物理意义：两个"差异候选"是什么、不是什么
+
+把 $\Omega$ 想成**答案位置在"看哪几页、每页看多少"**（softmax 权重，$\sum_q\Delta\Omega_q=0$，只能此消彼长），$v_q$ 想成**那页 token 上写了什么内容**（经 $W_V$ 的 Value）。换成主体后：
+
+- $D_{\mathrm{route}}$：寻址方式变了。原问题读 "Alice Miller" 的注意力被重排到别处，这一项用两次 Value 的均值 $(v^++v^-)$ 承载这次重排 —— **"知识该去哪里找"这一路径差异的候选**。
+- $D_{\mathrm{content}}$：被读出的内容变了。即便 `born` 这类 token 没换，第 $\ell$ 层的 $v$ 由上一层隐状态算出、已被主体差异污染，所以同一位置的 Value 也变，这一项用平均权重 $(\Omega^++\Omega^-)$ 加权 $\Delta v$ —— **"找到之后读到了什么"这一内容差异的候选**。
+
+两点必须钉死，避免语义滑移：
+
+1. 记号里 $r$ 是 **route（路由）**，不是 direction。`$d_r$` 若被读成"方向差"、再据此说"$d_r$ 就是需要遗忘的知识方向"，是双重误读：它首先是"路由差异候选"，其次**尚未被证明与遗忘有关**。同理 $d_c$ 不是"需要遗忘的内容"，只是"内容差异候选"。二者是否值得删，完全由 §5§6 的噪声下限、五类对照、QK/V 因子干预与簇留出门决定；恒等式不赋予它们"事实"语义。
+2. 这与"知识方向"（如按主体身份 $u_{\mathrm{id}}$ / 关系 $u_{\mathrm{rel}}$ 压成标量来观察 Value 变化）不是一回事：后者是《数据链路案例讲解》里为把 64 维向量讲清楚而人为选的观察方向，不是模型张量，也不是这里的 $D_{\mathrm{route}}/D_{\mathrm{content}}$。
+
+宏观上（不做单 token 拆解，$C_r,C_c,A^+,T,h_S$ 都是答案跨度 $[n,d]$ 的张量），解耦的**设计假说**是：读出一条事实约等于"路由到存该事实的 token"乘"读出该 token 的内容"，主体替换同时扰动这两个因子；拆开后就有机会只削其中一个经对照验证有效、随机方向替代不了的分量，比整体压低 $\Delta a$ 更可能保住其他能力。但这是**假说不是结论**：恒等式只保证"拆得开、加得回"，历史 round3 为 `DIAGNOSTIC_KILL`、主链 0 步、五个对照臂 dF 全负，因此不能说"解耦方向和内容就已切断记忆链路"。
+
 ### 4.1 放进注意力公式
 
 把 $a$ 换成注意力权重 $\Omega$、$b$ 换成 Value 向量 $v$，并对所有位置 $q$ 求和（逐头、拼接之前）：
@@ -452,7 +466,7 @@ loss.backward()                        # 只更新 Student
 |---|---|
 | 正反事实对与 donor 来源 | `data.py::build_pairs` |
 | 注意力/Value/答案跨度捕获 | `modeling.py::forward_model` |
-| 精确双线性分解与 `Concat_h + W_O` 写回 | `method.py::bilinear_difference` / `_concat_heads` / `_output_projection` / `_attention_candidates` |
+| 精确双线性分解与 `Concat_h + W_O` 写回 | `method.py::bilinear_difference` / `_concat_heads` / `_output_projection` / `_attention_candidates`（`_linear_map` 为 `_output_projection` 的兼容别名） |
 | 噪声下限、零编辑 $\epsilon_0$ | `measurement_protocol.py::audit_measurement` |
 | 全层扫描、等条件对照、簇 bootstrap | `measurement_protocol.py::scan_all_layers` / `equal_condition_controls` / `cluster_bootstrap` |
 | 原生 QK/V 四组合 | `measurement_protocol.py::qk_v_factorial` + `modeling.py::forward_with_attention_patch` |
