@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CF3-01 双线性路由—内容差分：机制导览</title>
+<title>CF3-01 双线性路由—内容差分（BRCD）</title>
 
 <meta name="generator" content="ARIS render-html (academic, v1)">
 <meta name="aris:source-path" content="MECHANISM_GUIDE.md">
-<meta name="aris:source-sha256" content="c0f2307017949f7d7e168d5531760b432771d1f787b4d8efc664d8f6ce0f8fa3">
-<meta name="aris:generated-at" content="2026-11-29 08:15 UTC">
+<meta name="aris:source-sha256" content="6a1ca16144df7838954586e1d2a4eef733b3e7475628091a9bc13896d3855699">
+<meta name="aris:generated-at" content="2026-12-06 02:52 UTC">
 
 <!-- MathJax 3 -->
 <script>
@@ -486,6 +486,7 @@ body.aris-blog h2.aris-active-h2 {
 </li>
 <li><a href="#4-第一个关键计算把差值精确拆成两项">4. 第一个关键计算：把差值精确拆成两项</a>
 <ul>
+<li><a href="#40-物理意义两个差异候选是什么不是什么">4.0 物理意义：两个&quot;差异候选&quot;是什么、不是什么</a></li>
 <li><a href="#41-放进注意力公式">4.1 放进注意力公式</a></li>
 <li><a href="#42-可选的-swiglu-分支本版不默认混用">4.2 可选的 SwiGLU 分支（本版不默认混用）</a></li>
 </ul>
@@ -520,13 +521,13 @@ body.aris-blog h2.aris-active-h2 {
 <main>
 <header class="hero">
   
-  <h1>CF3-01 双线性路由—内容差分：机制导览</h1>
+  <h1>CF3-01 双线性路由—内容差分（BRCD）</h1>
   
   
   <div class="meta">
     <span><strong>Source:</strong> <code>MECHANISM_GUIDE.md</code></span>
-    <span><strong>SHA256:</strong> <code>e3cdf2be5254</code></span>
-    <span><strong>Rendered:</strong> 2026-11-29 08:15 UTC</span>
+    <span><strong>SHA256:</strong> <code>6a1ca16144df</code></span>
+    <span><strong>Rendered:</strong> 2026-12-06 02:52 UTC</span>
     
   </div>
 </header>
@@ -597,6 +598,12 @@ body.aris-blog h2.aris-active-h2 {
 <p>总差为 $8-1.2=6.8$。代进公式：</p>
 <p>$$ D_{\mathrm{route}}=\tfrac12(0.8-0.2)(10+6)=4.8, \qquad D_{\mathrm{content}}=\tfrac12(0.8+0.2)(10-6)=2.0. $$</p>
 <p>$4.8+2.0=6.8$，严丝合缝。<strong>注意</strong>：这里的"路由"和"内容"只是<strong>计算角色</strong>，不是"事实关系"和"纯事实内容"。主体替换带来的差异里仍可能有身份、词形、词频、句法和 sink 效应。proposal 特意划清这条边界，不把 route/content 偷换成已经完成的"关系/事实解耦"。</p>
+<h3 id="40-物理意义两个差异候选是什么不是什么">4.0 物理意义：两个"差异候选"是什么、不是什么</h3>
+<p>把 $\Omega$ 想成<strong>答案位置在"看哪几页、每页看多少"</strong>（softmax 权重，$\sum_q\Delta\Omega_q=0$，只能此消彼长），$v_q$ 想成<strong>那页 token 上写了什么内容</strong>（经 $W_V$ 的 Value）。换成主体后：</p>
+<ul><li>$D_{\mathrm{route}}$：寻址方式变了。原问题读 "Alice Miller" 的注意力被重排到别处，这一项用两次 Value 的均值 $(v^++v^-)$ 承载这次重排 —— <strong>"知识该去哪里找"这一路径差异的候选</strong>。</li><li>$D_{\mathrm{content}}$：被读出的内容变了。即便 <code>born</code> 这类 token 没换，第 $\ell$ 层的 $v$ 由上一层隐状态算出、已被主体差异污染，所以同一位置的 Value 也变，这一项用平均权重 $(\Omega^++\Omega^-)$ 加权 $\Delta v$ —— <strong>"找到之后读到了什么"这一内容差异的候选</strong>。</li></ul>
+<p>两点必须钉死，避免语义滑移：</p>
+<ol><li>记号里 $r$ 是 <strong>route（路由）</strong>，不是 direction。<code>$d_r$</code> 若被读成"方向差"、再据此说"$d_r$ 就是需要遗忘的知识方向"，是双重误读：它首先是"路由差异候选"，其次<strong>尚未被证明与遗忘有关</strong>。同理 $d_c$ 不是"需要遗忘的内容"，只是"内容差异候选"。二者是否值得删，完全由 §5§6 的噪声下限、五类对照、QK/V 因子干预与簇留出门决定；恒等式不赋予它们"事实"语义。</li><li>这与"知识方向"（如按主体身份 $u_{\mathrm{id}}$ / 关系 $u_{\mathrm{rel}}$ 压成标量来观察 Value 变化）不是一回事：后者是《数据链路案例讲解》里为把 64 维向量讲清楚而人为选的观察方向，不是模型张量，也不是这里的 $D_{\mathrm{route}}/D_{\mathrm{content}}$。</li></ol>
+<p>宏观上（不做单 token 拆解，$C_r,C_c,A^+,T,h_S$ 都是答案跨度 $[n,d]$ 的张量），解耦的<strong>设计假说</strong>是：读出一条事实约等于"路由到存该事实的 token"乘"读出该 token 的内容"，主体替换同时扰动这两个因子；拆开后就有机会只削其中一个经对照验证有效、随机方向替代不了的分量，比整体压低 $\Delta a$ 更可能保住其他能力。但这是<strong>假说不是结论</strong>：恒等式只保证"拆得开、加得回"，历史 round3 为 <code>DIAGNOSTIC_KILL</code>、主链 0 步、五个对照臂 dF 全负，因此不能说"解耦方向和内容就已切断记忆链路"。</p>
 <h3 id="41-放进注意力公式">4.1 放进注意力公式</h3>
 <p>把 $a$ 换成注意力权重 $\Omega$、$b$ 换成 Value 向量 $v$，并对所有位置 $q$ 求和（逐头、拼接之前）：</p>
 <p>$$ D^{\mathrm{attn}}_{\mathrm{route}} =\frac12\sum_q(\Omega^+_q-\Omega^-_q)(v^+_q+v^-_q), $$</p>
@@ -709,15 +716,15 @@ loss.backward()                        # 只更新 Student</code></pre>
 <h2 id="12-五句话复述">12. 五句话复述</h2>
 <ol><li>用原问题与"只换主体、答案相同"的反事实问题，测模型内部哪些计算随主体改变。</li><li>利用注意力是"权重 $\Omega$ × 内容 $v$"的结构，把变化精确拆成路由项与内容项（代数恒等式，不丢信息）。</li><li><strong>先做噪声体检、全层诊断、五类对照、QK/V 四组合和簇留出验证</strong>；只有稳定超过噪声和对照的方向才入选，否则停线。</li><li>让 Student 在原问题上的中间状态靠近"原状态减去少量该方向"，同时用 retain、donor、EOS、fact 护栏减少副作用。</li><li>训练后只部署 Student；是否真遗忘，必须靠保留能力、独立 probe、relearning 和生成行为来判断。</li></ol>
 <h2 id="13-代码阅读索引">13. 代码阅读索引</h2>
-<table><thead><tr><th>想看的部分</th><th>实现位置</th></tr></thead><tbody><tr><td>正反事实对与 donor 来源</td><td><code>data.py::build_pairs</code></td></tr><tr><td>注意力/Value/答案跨度捕获</td><td><code>modeling.py::forward_model</code></td></tr><tr><td>精确双线性分解与 <code>Concat_h + W_O</code> 写回</td><td><code>method.py::bilinear_difference</code> / <code>_concat_heads</code> / <code>_output_projection</code> / <code>_attention_candidates</code></td></tr><tr><td>噪声下限、零编辑 $\epsilon_0$</td><td><code>measurement_protocol.py::audit_measurement</code></td></tr><tr><td>全层扫描、等条件对照、簇 bootstrap</td><td><code>measurement_protocol.py::scan_all_layers</code> / <code>equal_condition_controls</code> / <code>cluster_bootstrap</code></td></tr><tr><td>原生 QK/V 四组合</td><td><code>measurement_protocol.py::qk_v_factorial</code> + <code>modeling.py::forward_with_attention_patch</code></td></tr><tr><td>稀疏候选选择与条件内化</td><td><code>method.py::prepare</code>（<code>sparse_selection_file</code> 分支）/ <code>method.py::loss</code></td></tr><tr><td>梯度占比诊断</td><td><code>runtime.py::train</code>（<code>grad_diagnostics</code>）</td></tr><tr><td>Stage A 入口</td><td><code>run_stage_a.py</code></td></tr><tr><td>默认配置</td><td><code>config.json</code></td></tr></tbody></table>
+<table><thead><tr><th>想看的部分</th><th>实现位置</th></tr></thead><tbody><tr><td>正反事实对与 donor 来源</td><td><code>data.py::build_pairs</code></td></tr><tr><td>注意力/Value/答案跨度捕获</td><td><code>modeling.py::forward_model</code></td></tr><tr><td>精确双线性分解与 <code>Concat_h + W_O</code> 写回</td><td><code>method.py::bilinear_difference</code> / <code>_concat_heads</code> / <code>_output_projection</code> / <code>_attention_candidates</code>（<code>_linear_map</code> 为 <code>_output_projection</code> 的兼容别名）</td></tr><tr><td>噪声下限、零编辑 $\epsilon_0$</td><td><code>measurement_protocol.py::audit_measurement</code></td></tr><tr><td>全层扫描、等条件对照、簇 bootstrap</td><td><code>measurement_protocol.py::scan_all_layers</code> / <code>equal_condition_controls</code> / <code>cluster_bootstrap</code></td></tr><tr><td>原生 QK/V 四组合</td><td><code>measurement_protocol.py::qk_v_factorial</code> + <code>modeling.py::forward_with_attention_patch</code></td></tr><tr><td>稀疏候选选择与条件内化</td><td><code>method.py::prepare</code>（<code>sparse_selection_file</code> 分支）/ <code>method.py::loss</code></td></tr><tr><td>梯度占比诊断</td><td><code>runtime.py::train</code>（<code>grad_diagnostics</code>）</td></tr><tr><td>Stage A 入口</td><td><code>run_stage_a.py</code></td></tr><tr><td>默认配置</td><td><code>config.json</code></td></tr></tbody></table>
 <hr />
 <div class="callout callout-info"><div class="callout-title">一句话总结全文</div><p>CF3-01 的核心不是"又发明了一个删除函数"，而是把"注意力权重 × 内容"这个已知结构变成一个<strong>可精确拆开、可对照验证、可条件内化</strong>的遗忘方向管线；它的成败不由代数恒等式保证，而由阶段 A 能否证明"这个方向真的提供了随机方向替代不了的信号"来决定。本文只讲机制与数据流，不宣称效果；所有论文级 claim 仍待验证。</p></div>
 
 <footer class="aris-footer">
   Generated by <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/main/skills/render-html/SKILL.md">ARIS <code>/render-html</code></a> ·
   source path <code>MECHANISM_GUIDE.md</code> ·
-  SHA256 <code>e3cdf2be5254</code> ·
-  generated at 2026-11-29 08:15 UTC.
+  SHA256 <code>6a1ca16144df</code> ·
+  generated at 2026-12-06 02:52 UTC.
   This is a generated view — edit the source Markdown, then re-render.
 </footer>
 </main>

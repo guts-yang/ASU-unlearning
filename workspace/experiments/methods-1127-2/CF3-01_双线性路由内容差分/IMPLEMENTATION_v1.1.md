@@ -58,6 +58,7 @@ python3 run.py --profile pilot \
 - `teacher_eos_margin`（§7.3 相对 EOS）已写入 teacher cache；`eos_relative` 仍默认关闭。
 - `data.py` 的配对构造已改为规范作者词表 + 别名排除 + 分层采样 + 主体位置预筛；`build_teacher_cache` 的 fail-closed 校验未放松。
 - 本轮运行了 GPU0 的 Stage A 诊断（不训练）；未改远程代码、未 push、未把 Tiny smoke 当作机制证据。
+- 代码具名化（零数值改动）：`method.py` 把原 `_linear_map` 具名为 `_output_projection`，新增 `_concat_heads`，二者即标准 MHA 的 $\mathrm{Concat}_h + W^O$ 输出映射（`o_proj`）；`_linear_map` 保留为兼容别名。`bilinear_difference` / `_attention_candidates` 补注释说明"逐头、拼接前、精确无余项"。这里的"输出投影"是网络自身的线性映射，**不是** $\Pi_K$/POCS 局部仿射约束投影（`affine_project_to_k`，默认关），二者不可混用；`d_r` 的 `r` 是 route（路由差异候选）非 direction，与 `d_c`（内容差异候选）都不预设为需遗忘的知识/内容。
 
 ## 6. 2026-11-28 P0 修复与 Stage A 实测
 

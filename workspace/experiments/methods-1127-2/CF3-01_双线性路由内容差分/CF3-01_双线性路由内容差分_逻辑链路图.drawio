@@ -1,6 +1,6 @@
 <mxfile host="Electron" agent="WorkBuddy">
   <diagram id="llama-asu-layered-forward-loss" name="CF3-01 BRCD 底层实现逻辑链路图">
-    <mxGraphModel dx="1245" dy="821" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2750" pageHeight="900" math="1" shadow="0">
+    <mxGraphModel dx="1353" dy="642" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2750" pageHeight="900" math="1" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -16,22 +16,22 @@
         <mxCell id="lossPanel" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FBFAF7;strokeColor=#B7B5AC;arcSize=10;" value="" vertex="1">
           <mxGeometry height="333" width="1106" x="1617" y="83" as="geometry" />
         </mxCell>
-        <mxCell id="teacherTitle" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontStyle=1;fontColor=#534AB7;" value="Teacher：冻结参考模型；严格反事实配对 (X⁺,y⁺)/(X⁻,y⁺) 双前向" vertex="1">
+        <mxCell id="teacherTitle" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontStyle=1;fontColor=#534AB7;" value="&lt;b&gt;Teacher 模型（冻结）：仅处理正事实对 (X⁺,y⁺)；只提取中间缓存，参数不更新&lt;/b&gt;" vertex="1">
           <mxGeometry height="22" width="800" x="42" y="90" as="geometry" />
         </mxCell>
-        <mxCell id="studentTitle" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontStyle=1;fontColor=#185FA5;" value="Student：同一 checkpoint + LoRA（r=16, α=32）；仅原始 forget / retain 前向；仅更新 LoRA" vertex="1">
+        <mxCell id="studentTitle" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontStyle=1;fontColor=#185FA5;" value="&lt;b&gt;Student 模型（独立训练框）：同初始 checkpoint + LoRA；仅原始 forget / retain 前向；只更新 LoRA&lt;/b&gt;" vertex="1">
           <mxGeometry height="22" width="900" x="42" y="248" as="geometry" />
         </mxCell>
-        <mxCell id="lossTitle" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=#5F5E5A;" value="激活目标 → 局部损失 → 总损失 → 统一反向传播" vertex="1">
+        <mxCell id="lossTitle" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=#5F5E5A;" value="&lt;b&gt;⑧ 激活内化与保留损失 → ⑨ 统一反向传播（ΔV=0 仅作未实现候选注释）&lt;/b&gt;" vertex="1">
           <mxGeometry height="24" width="900" x="1642" y="92" as="geometry" />
         </mxCell>
-        <mxCell id="tInput" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEEDFE;strokeColor=#534AB7;fontSize=11;fontColor=#26215C;arcSize=10;" value="&lt;b&gt;反事实配对&lt;/b&gt;&lt;br&gt;&lt;font style=&#39;font-size:9px;color:#526079&#39;&gt;(X⁺,y⁺)/(X⁻,y⁺)&lt;/font&gt;" vertex="1">
+        <mxCell id="tInput" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEEDFE;strokeColor=#534AB7;fontSize=11;fontColor=#26215C;arcSize=10;" value="&lt;b&gt;① 正事实输入&lt;/b&gt;&lt;br&gt;(X⁺,y⁺)&lt;br&gt;&lt;font style='font-size:8px;color:#526079'&gt;原问题 + 原答案&lt;/font&gt;" vertex="1">
           <mxGeometry height="55" width="82" x="42" y="152.5" as="geometry" />
         </mxCell>
         <mxCell id="tEmbed" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1EFE8;strokeColor=#5F5E5A;fontSize=11;fontColor=#2C2C2A;arcSize=10;" value="&lt;b&gt;Embedding&lt;/b&gt;&lt;br&gt;$$\mathbf{h}^{(0)}=E[\mathrm{ids}]$$" vertex="1">
           <mxGeometry height="70" width="115" x="142" y="145" as="geometry" />
         </mxCell>
-        <mxCell id="tMiddle" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAEEDA;strokeColor=#BA7517;strokeWidth=2;fontSize=11;fontColor=#633806;arcSize=10;" value="LLaMA 解码层 共 16 层，每层均采用下方结构&lt;br&gt;&lt;font style=&quot;font-size: 9px; color: rgb(82, 96, 121);&quot;&gt;冻结 Teacher ×2 双前向；读取/缓存 Ω、V、A、H⁺ 与 NLL_T(y⁺|X⁺)&lt;/font&gt;" vertex="1">
+        <mxCell id="tMiddle" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAEEDA;strokeColor=#BA7517;strokeWidth=2;fontSize=11;fontColor=#633806;arcSize=10;" value="&lt;b&gt;LLaMA 解码层 · 共 16 层&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#526079'&gt;② Teacher 正事实单次冻结前向；只读 Ω⁺、V⁺、A⁺、H⁺&lt;/font&gt;" vertex="1">
           <mxGeometry height="64" width="704" x="320" y="140" as="geometry" />
         </mxCell>
         <mxCell id="tFinal" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1EFE8;strokeColor=#5F5E5A;fontSize=11;fontColor=#2C2C2A;arcSize=10;" value="&lt;b&gt;Final RMSNorm&lt;/b&gt;&lt;br&gt;$$z=\operatorname{RMSNorm}(h^{(N)})$$" vertex="1">
@@ -40,24 +40,16 @@
         <mxCell id="tHead" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1EFE8;strokeColor=#5F5E5A;fontSize=11;fontColor=#2C2C2A;arcSize=10;" value="&lt;b&gt;LM Head&lt;/b&gt;&lt;br&gt;$$Z=zW_{LM}$$" vertex="1">
           <mxGeometry height="82" width="130" x="1212" y="139" as="geometry" />
         </mxCell>
-        <mxCell id="tPred" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF3DE;strokeColor=#3B6D11;fontSize=10;fontColor=#173404;arcSize=10;" value="Teacher 缓存$$\Omega^\pm,V^\pm,A^\pm,H^+$$&lt;font style=&quot;font-size: 8px; color: rgb(82, 96, 121);&quot;&gt;原答案 NLL_T 与主体槽位&lt;/font&gt;" vertex="1">
+        <mxCell id="tPred" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF3DE;strokeColor=#3B6D11;fontSize=10;fontColor=#173404;arcSize=10;" value="&lt;b&gt;② Teacher 正事实缓存&lt;/b&gt;&lt;br&gt;$$\Omega^+,V^+,A^+,H^+,NLL_T$$&lt;font style='font-size:8px;color:#526079'&gt;只读 / stop-gradient；主体槽位&lt;/font&gt;" vertex="1">
           <mxGeometry height="64" width="190" x="1392" y="148" as="geometry" />
         </mxCell>
-        <mxCell id="sInput" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F1FB;strokeColor=#185FA5;fontSize=11;fontColor=#042C53;arcSize=10;" value="&lt;b&gt;输入&lt;/b&gt;&lt;br&gt;&lt;font style=&#39;font-size:9px;color:#526079&#39;&gt;forget (X⁺,y⁺)&lt;br&gt;+ retain (X_R,y_R)&lt;/font&gt;" vertex="1">
-          <mxGeometry height="55" width="82" x="42" y="311" as="geometry" />
+        <mxCell id="sInput" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F1FB;strokeColor=#185FA5;fontSize=11;fontColor=#042C53;arcSize=10;" value="&lt;b&gt;⑦ Student 输入&lt;/b&gt;&lt;br&gt;forget (X⁺,y⁺)&lt;br&gt;retain (X_R,y_R)&lt;br&gt;&lt;font style='font-size:8px;color:#526079'&gt;不接收 X⁻&lt;/font&gt;" vertex="1">
+          <mxGeometry height="55" width="95" x="42" y="300.5" as="geometry" />
         </mxCell>
         <mxCell id="sEmbed" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1EFE8;strokeColor=#5F5E5A;fontSize=11;fontColor=#2C2C2A;arcSize=10;" value="&lt;b&gt;Embedding&lt;/b&gt;&lt;br&gt;$$\mathbf{h}^{(0)}=E[\mathrm{ids}]$$" vertex="1">
-          <mxGeometry height="70" width="115" x="142" y="301" as="geometry" />
+          <mxGeometry height="70" width="115" x="155" y="293" as="geometry" />
         </mxCell>
-        <mxCell id="evDqB6XLGpq_kgqXfnr7-6" edge="1" parent="1" source="tMiddle" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="evDqB6XLGpq_kgqXfnr7-5" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="672" y="358" />
-              <mxPoint x="672" y="358" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="sMiddle" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAEEDA;strokeColor=#BA7517;strokeWidth=2;fontSize=11;fontColor=#633806;arcSize=10;" value="LLaMA 解码层 共 16 层，每层均采用下方结构&lt;br&gt;&lt;font style=&#39;font-size:9px;color:#526079&#39;&gt;Student 单次前向、LoRA 可训练；在选定层答案跨度取 h_S⁺ 对齐固定目标&lt;/font&gt;" vertex="1">
+        <mxCell id="sMiddle" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAEEDA;strokeColor=#BA7517;strokeWidth=2;fontSize=11;fontColor=#633806;arcSize=10;" value="&lt;b&gt;LLaMA 解码层 · 共 16 层&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#526079'&gt;⑦ Student 单次前向；选定层答案跨度读取 h_S⁺；LoRA 可训练&lt;/font&gt;" vertex="1">
           <mxGeometry height="64" width="701" x="323" y="296" as="geometry" />
         </mxCell>
         <mxCell id="sFinal" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1EFE8;strokeColor=#5F5E5A;fontSize=11;fontColor=#2C2C2A;arcSize=10;" value="&lt;b&gt;Final RMSNorm&lt;/b&gt;&lt;br&gt;$$z=\operatorname{RMSNorm}(h^{(N)})$$" vertex="1">
@@ -66,74 +58,62 @@
         <mxCell id="sHead" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1EFE8;strokeColor=#5F5E5A;fontSize=11;fontColor=#2C2C2A;arcSize=10;" value="&lt;b&gt;LM Head&lt;/b&gt;&lt;br&gt;$$Z=zW_{LM}$$" vertex="1">
           <mxGeometry height="82" width="130" x="1212" y="295" as="geometry" />
         </mxCell>
-        <mxCell id="sPredF" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF3DE;strokeColor=#3B6D11;fontSize=10;fontColor=#173404;arcSize=10;" value="forget 输出&lt;br&gt;&lt;font style=&#39;font-size:9px;color:#526079&#39;&gt;答案跨度 h_S⁺、logits、NLL_S&lt;/font&gt;" vertex="1">
+        <mxCell id="sPredF" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF3DE;strokeColor=#3B6D11;fontSize=10;fontColor=#173404;arcSize=10;" value="&lt;b&gt;⑦ forget 输出&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#526079'&gt;h_S⁺、logits、NLL_S&lt;/font&gt;" vertex="1">
           <mxGeometry height="48" width="190" x="1392" y="283" as="geometry" />
         </mxCell>
-        <mxCell id="sPredR" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF3DE;strokeColor=#3B6D11;fontSize=10;fontColor=#173404;arcSize=10;" value="retain 输出&lt;br&gt;&lt;font style=&quot;font-size: 9px; color: rgb(82, 96, 121);&quot;&gt;原答案 NLL_S(y_R|X_R)&lt;/font&gt;" vertex="1">
+        <mxCell id="sPredR" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF3DE;strokeColor=#3B6D11;fontSize=10;fontColor=#173404;arcSize=10;" value="&lt;b&gt;⑦ retain 输出&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#526079'&gt;原答案 NLL_S(y_R|X_R)&lt;/font&gt;" vertex="1">
           <mxGeometry height="48" width="190" x="1392" y="351" as="geometry" />
         </mxCell>
-        <mxCell id="lossF" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEEDFE;strokeColor=#534AB7;fontSize=11;fontColor=#26215C;arcSize=10;" value="激活内化（遗忘主损失）&lt;br&gt;$$\mathcal{L}_{BRCD}=MSE(h_S^+,\ T)$$&lt;br&gt;&lt;font style=&#39;font-size:9px;color:#526079&#39;&gt;仅选定层 × 答案跨度；T = stopgrad(A⁺−αC*)&lt;/font&gt;" vertex="1">
+        <mxCell id="lossF" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEEDFE;strokeColor=#534AB7;fontSize=11;fontColor=#26215C;arcSize=10;" value="&lt;b&gt;⑧ 远离原始锚点 A⁺的内化&lt;/b&gt;&lt;br&gt;$$\mathcal{L}_{BRCD}=MSE(h_S^+,T)$$&lt;br&gt;&lt;font style='font-size:9px;color:#526079'&gt;沿 −αC* 离开 A⁺，逼近 T=stopgrad(A⁺−αC*)；不是远离全部 Teacher 缓存&lt;/font&gt;" vertex="1">
           <mxGeometry height="90" width="270" x="1647" y="138" as="geometry" />
         </mxCell>
-        <mxCell id="lossR" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F1FB;strokeColor=#185FA5;fontSize=11;fontColor=#042C53;arcSize=10;" value="保留损失&lt;br&gt;$$\mathcal{L}_R=-\log p_{S,R}(y_{t+1}\mid y_{\le t})$$&lt;br&gt;&lt;font style=&#39;font-size:9px;color:#526079&#39;&gt;忽略 -100 标签位；权重 2.0&lt;/font&gt;" vertex="1">
+        <mxCell id="lossR" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F1FB;strokeColor=#185FA5;fontSize=11;fontColor=#042C53;arcSize=10;" value="保留损失&lt;br&gt;$$\mathcal{L}_R=-\log p_{S,R}(y_{t+1}\mid y_{\le t})$$&lt;br&gt;&lt;font style='font-size:9px;color:#526079'&gt;忽略 -100 标签位；权重 2.0&lt;/font&gt;" vertex="1">
           <mxGeometry height="90" width="270" x="1647" y="276" as="geometry" />
         </mxCell>
-        <mxCell id="total" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAEEDA;strokeColor=#854F0B;fontSize=12;fontColor=#633806;arcSize=10;" value="总损失&lt;br&gt;$$\mathcal{L}=0.1\mathcal{L}_{BRCD}+0.1\mathcal{L}_{neutral}+2.0\mathcal{L}_R$$&lt;font style=&quot;font-size: 8px; color: rgb(82, 96, 121);&quot;&gt;$$\mathcal{L}_{neutral}=\mathcal{L}_{fact}+0.1\mathcal{L}_{donor}+0.01\mathcal{L}_{EOS}$$&lt;/font&gt;&lt;font style=&quot;font-size: 8px; color: rgb(82, 96, 121);&quot;&gt;$$\mathcal{L}_{fact}=ReLU[NLL_S-(NLL_T+0.35)]^2$$&lt;/font&gt;" vertex="1">
+        <mxCell id="total" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAEEDA;strokeColor=#854F0B;fontSize=12;fontColor=#633806;arcSize=10;" value="&lt;b&gt;⑧ 总损失&lt;/b&gt;&lt;br&gt;$$\mathcal{L}=0.1\mathcal{L}_{BRCD}+0.1\mathcal{L}_{neutral}+2.0\mathcal{L}_R$$&lt;br&gt;$$\mathcal{L}_{neutral}=\mathcal{L}_{fact}+0.1\mathcal{L}_{donor}+0.01\mathcal{L}_{EOS}$$&lt;br&gt;&lt;font style='font-size:8px;color:#526079'&gt;当前实现不含 ΔV=0&lt;/font&gt;" vertex="1">
           <mxGeometry height="104" width="250" x="2019" y="192" as="geometry" />
         </mxCell>
-        <mxCell id="back" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF3DE;strokeColor=#3B6D11;fontSize=11;fontColor=#173404;arcSize=10;" value="统一反向传播&lt;br&gt;$$\nabla_{\theta_S}\mathcal{L}$$&lt;font style=&quot;font-size: 8px; color: rgb(82, 96, 121);&quot;&gt;仅更新 Student LoRA；&lt;/font&gt;" vertex="1">
+        <mxCell id="back" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF3DE;strokeColor=#3B6D11;fontSize=11;fontColor=#173404;arcSize=10;" value="&lt;b&gt;⑨ 统一反向传播&lt;/b&gt;&lt;br&gt;$$\nabla_{\theta_S}\mathcal{L}$$&lt;br&gt;&lt;font style='font-size:8px;color:#526079'&gt;仅更新 Student LoRA&lt;/font&gt;" vertex="1">
           <mxGeometry height="95" width="137" x="2377" y="197" as="geometry" />
         </mxCell>
-        <mxCell id="detailTeacherPanel" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FBFAFF;strokeColor=#AFA9EC;arcSize=10;" value="" vertex="1">
+        <mxCell id="detailTeacherPanel" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F4FAF0;strokeColor=#7BAF5D;arcSize=10;" value="" vertex="1">
           <mxGeometry height="175" width="2696" x="25" y="475" as="geometry" />
         </mxCell>
         <mxCell id="detailStudentPanel" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FBFF;strokeColor=#85B7EB;arcSize=10;" value="" vertex="1">
           <mxGeometry height="211" width="2696" x="32" y="650" as="geometry" />
         </mxCell>
-        <mxCell id="detailTeacherTitle" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontStyle=1;fontColor=#534AB7;" value="共享 Llama DecoderLayer 层内拓扑（Teacher / Student 相同；eager attention 无温度）" vertex="1">
+        <mxCell id="detailTeacherTitle" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontStyle=1;fontColor=#3B6D11;" value="&lt;b&gt;冻结模型（非 Teacher）：独立反事实输入与冻结前向；与 Teacher 同初始 checkpoint、权重相同，参数不更新&lt;/b&gt;" vertex="1">
           <mxGeometry height="23" width="2662" x="42" y="471" as="geometry" />
         </mxCell>
-        <mxCell id="detailStudentTitle" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontStyle=1;fontColor=#185FA5;" value="BRCD 核心：缓存 → 逐头精确分解 → Concat_h+W_O 线性搬到宏观 → 两分量 C_r,C_c → 固定目标 → 损失反传" vertex="1">
+        <mxCell id="detailStudentTitle" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontStyle=1;fontColor=#185FA5;" value="&lt;b&gt;BRCD 外部旁路与 Student 内化：双缓存 → 提取 d_r/d_c → 旁路相减 → Δ_f 门控 → 固定目标 → 损失反传 → 部署&lt;/b&gt;" vertex="1">
           <mxGeometry height="23" width="2662" x="44" y="657" as="geometry" />
         </mxCell>
-        <mxCell id="tDInput" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1EFE8;strokeColor=#5F5E5A;fontSize=11;fontColor=#2C2C2A;arcSize=10;" value="&lt;b&gt;输入隐状态&lt;/b&gt;&lt;br&gt;$$\mathbf{h}^{(\ell-1)}$$" vertex="1">
+        <mxCell id="tDInput" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1EFE8;strokeColor=#5F5E5A;fontSize=11;fontColor=#2C2C2A;arcSize=10;" value="&lt;b&gt;① 反事实输入&lt;/b&gt;&lt;br&gt;(X⁻,y⁺)&lt;br&gt;&lt;font style='font-size:8px;color:#526079'&gt;只换主体；仍用原答案 y⁺&lt;/font&gt;" vertex="1">
           <mxGeometry height="90" width="135" x="42" y="504" as="geometry" />
         </mxCell>
-        <mxCell id="tDNormA" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CECBF6;strokeColor=#534AB7;fontSize=10;fontColor=#26215C;arcSize=10;" value="&lt;b&gt;RMSNorm&lt;/b&gt;&lt;br&gt;Attention 前&lt;br&gt;$$y=\frac{x\odot g}{\sqrt{\operatorname{mean}(x^2)+\epsilon}}$$" vertex="1">
+        <mxCell id="tDNormA" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF3DE;strokeColor=#3B6D11;fontSize=10;fontColor=#173404;arcSize=10;" value="&lt;b&gt;Embedding + RMSNorm&lt;/b&gt;&lt;br&gt;③ 冻结前向&lt;br&gt;&lt;font style='font-size:8px;color:#526079'&gt;进入多头注意力&lt;/font&gt;" vertex="1">
           <mxGeometry height="90" width="160" x="197" y="504" as="geometry" />
         </mxCell>
-        <mxCell id="tDQKV" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CECBF6;strokeColor=#534AB7;fontSize=10;fontColor=#26215C;arcSize=10;" value="&lt;b&gt;Q / K / V 投影&lt;/b&gt;&lt;br&gt;$$Q=XW_Q,\ K=XW_K,\ V=XW_V$$" vertex="1">
-          <mxGeometry height="90" width="180" x="377" y="504" as="geometry" />
+        <mxCell id="tDAttn" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF3DE;strokeColor=#3B6D11;strokeWidth=2;fontSize=10;fontColor=#173404;arcSize=10;" value="&lt;b&gt;多头注意力处理 → 输出 O&lt;/b&gt;&lt;br&gt;$$O=\Omega V$$&lt;br&gt;&lt;font style='font-size:9px;color:#526079'&gt;O = 各头加权 Value 后的表示（非概率分布）&lt;/font&gt;&lt;br&gt;&lt;font style='font-size:9px;color:#526079'&gt;只读缓存 Ω⁻、V⁻；不拆画 Q/K/V&lt;/font&gt;" vertex="1">
+          <mxGeometry height="90" width="695" x="397" y="504" as="geometry" />
         </mxCell>
-        <mxCell id="tDRope" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CECBF6;strokeColor=#534AB7;fontSize=10;fontColor=#26215C;arcSize=10;" value="&lt;b&gt;RoPE&lt;/b&gt;&lt;br&gt;$$\tilde q_m=R(m\theta_j)q$$$$\tilde k_n=R(n\theta_j)k$$" vertex="1">
-          <mxGeometry height="90" width="180" x="577" y="504" as="geometry" />
-        </mxCell>
-        <mxCell id="tDAttn" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CECBF6;strokeColor=#534AB7;strokeWidth=2;fontSize=10;fontColor=#26215C;arcSize=10;" value="Attention&lt;br&gt;$$\Omega=\operatorname{softmax}(QK^\top/\sqrt{d_k}+M),\ O=\Omega V$$&lt;br&gt;&lt;font style=&quot;font-size: 9px; color: rgb(82, 96, 121);&quot;&gt;Teacher 缓存 Ω / V 供 BRCD 分解&lt;/font&gt;" vertex="1">
-          <mxGeometry height="90" width="330" x="777" y="504" as="geometry" />
-        </mxCell>
-        <mxCell id="tDO" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CECBF6;strokeColor=#534AB7;fontSize=10;fontColor=#26215C;arcSize=10;" value="&lt;b&gt;O 投影&lt;/b&gt;&lt;br&gt;$$O=\operatorname{Concat}(h_i)W_O$$" vertex="1">
+        <mxCell id="tDO" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF3DE;strokeColor=#3B6D11;fontSize=10;fontColor=#173404;arcSize=10;" value="&lt;b&gt;Concat + W_O&lt;/b&gt;&lt;br&gt;写回残差流" vertex="1">
           <mxGeometry height="90" width="165" x="1127" y="504" as="geometry" />
         </mxCell>
-        <mxCell id="tDResA" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CECBF6;strokeColor=#534AB7;fontSize=10;fontColor=#26215C;arcSize=10;" value="&lt;b&gt;残差相加 ①&lt;/b&gt;&lt;br&gt;$$h&#39;=h+\operatorname{Attn}(h)$$" vertex="1">
+        <mxCell id="tDResA" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF3DE;strokeColor=#3B6D11;fontSize=10;fontColor=#173404;arcSize=10;" value="&lt;b&gt;残差相加 ①&lt;/b&gt;&lt;br&gt;$$h'=h+\operatorname{Attn}(h)$$" vertex="1">
           <mxGeometry height="90" width="205" x="1312" y="504" as="geometry" />
         </mxCell>
-        <mxCell id="tDNormB" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CECBF6;strokeColor=#534AB7;fontSize=10;fontColor=#26215C;arcSize=10;" value="&lt;b&gt;RMSNorm&lt;/b&gt;&lt;br&gt;MLP 前&lt;br&gt;$$y=\frac{x\odot g}{\sqrt{\operatorname{mean}(x^2)+\epsilon}}$$" vertex="1">
+        <mxCell id="tDNormB" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF3DE;strokeColor=#3B6D11;fontSize=10;fontColor=#173404;arcSize=10;" value="&lt;b&gt;RMSNorm&lt;/b&gt;&lt;br&gt;MLP 前&lt;br&gt;$$y=\frac{x\odot g}{\sqrt{\operatorname{mean}(x^2)+\epsilon}}$$" vertex="1">
           <mxGeometry height="90" width="160" x="1537" y="504" as="geometry" />
         </mxCell>
-        <mxCell id="tDGate" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CECBF6;strokeColor=#534AB7;fontSize=10;fontColor=#26215C;arcSize=10;" value="&lt;b&gt;Gate / Up 投影&lt;/b&gt;&lt;br&gt;$$g=XW_g,\ u=XW_u$$" vertex="1">
-          <mxGeometry height="90" width="180" x="1717" y="504" as="geometry" />
+        <mxCell id="tDGate" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF3DE;strokeColor=#3B6D11;fontSize=10;fontColor=#173404;arcSize=10;" value="&lt;b&gt;MLP / SwiGLU&lt;/b&gt;&lt;br&gt;$$\operatorname{SiLU}(g)\odot u\;\rightarrow\;Down$$&lt;br&gt;&lt;font style='font-size:8px;color:#526079'&gt;合并 Gate / Up / Down&lt;/font&gt;" vertex="1">
+          <mxGeometry height="90" width="450" x="1717" y="504" as="geometry" />
         </mxCell>
-        <mxCell id="tDSwi" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CECBF6;strokeColor=#534AB7;fontSize=10;fontColor=#26215C;arcSize=10;" value="&lt;b&gt;SwiGLU&lt;/b&gt;&lt;br&gt;$$f=\operatorname{SiLU}(g)\odot u$$" vertex="1">
-          <mxGeometry height="90" width="126" x="1917" y="504" as="geometry" />
-        </mxCell>
-        <mxCell id="tDDown" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CECBF6;strokeColor=#534AB7;fontSize=10;fontColor=#26215C;arcSize=10;" value="&lt;b&gt;Down 投影&lt;/b&gt;&lt;br&gt;$$o=fW_d$$" vertex="1">
-          <mxGeometry height="90" width="97" x="2070" y="504" as="geometry" />
-        </mxCell>
-        <mxCell id="tDResM" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CECBF6;strokeColor=#534AB7;fontSize=10;fontColor=#26215C;arcSize=10;" value="&lt;b&gt;残差相加 ②&lt;/b&gt;&lt;br&gt;$$h^{(\ell)}=h&#39;+\operatorname{MLP}(h&#39;)$$" vertex="1">
+        <mxCell id="tDResM" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF3DE;strokeColor=#3B6D11;fontSize=10;fontColor=#173404;arcSize=10;" value="&lt;b&gt;残差相加 ②&lt;/b&gt;&lt;br&gt;$$h^{(\ell)}=h'+\operatorname{MLP}(h')$$" vertex="1">
           <mxGeometry height="90" width="174" x="2186" y="504" as="geometry" />
         </mxCell>
-        <mxCell id="tDOut" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF3DE;strokeColor=#3B6D11;fontSize=10;fontColor=#173404;arcSize=10;" value="&lt;b&gt;层输出隐状态&lt;/b&gt;&lt;br&gt;$$\mathbf{h}^{(\ell)}$$" vertex="1">
-          <mxGeometry height="90" width="87" x="2379" y="504" as="geometry" />
+        <mxCell id="tDOut" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF3DE;strokeColor=#3B6D11;fontSize=10;fontColor=#173404;arcSize=10;" value="&lt;b&gt;③ 冻结 / 原样输出&lt;/b&gt;&lt;br&gt;$$h^-$$&lt;br&gt;&lt;font style='font-size:8px;color:#526079'&gt;主链不被旁路打断；读取 A⁻&lt;/font&gt;" vertex="1">
+          <mxGeometry height="90" width="140" x="2379" y="504" as="geometry" />
         </mxCell>
         <mxCell id="t0" edge="1" parent="1" source="tInput" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#534AB7;strokeWidth=1.5;fontSize=9;endArrow=block;endFill=1;" target="tEmbed">
           <mxGeometry relative="1" as="geometry" />
@@ -186,94 +166,58 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="tToLossF" edge="1" parent="1" source="tPred" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#534AB7;strokeWidth=1.4;fontSize=10;endArrow=block;endFill=1;fontColor=#534AB7;exitX=1;exitY=0.5;entryX=0;entryY=0.4;" target="lossF" value="固定目标 T">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1607" y="172" />
-              <mxPoint x="1607" y="174" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="sForgetToLossF" edge="1" parent="1" source="sPredF" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#534AB7;strokeWidth=1.4;fontSize=10;endArrow=block;endFill=1;fontColor=#534AB7;exitX=1;exitY=0.5;entryX=0;entryY=0.8;" target="lossF" value="h_S⁺">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1597" y="307" />
-              <mxPoint x="1597" y="210" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="sRetainToLossR" edge="1" parent="1" source="sPredR" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#185FA5;strokeWidth=1.4;fontSize=10;endArrow=block;endFill=1;fontColor=#185FA5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="lossR" value="retain NLL">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1597" y="375" />
-              <mxPoint x="1597" y="321" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="lossFToTotal" edge="1" parent="1" source="lossF" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#534AB7;strokeWidth=1.5;fontSize=11;endArrow=block;endFill=1;fontColor=#534AB7;exitX=1;exitY=0.55;entryX=0;entryY=0.25;" target="total" value="$$0.1\mathcal{L}_{BRCD}$$">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1957" y="187.5" />
-              <mxPoint x="1957" y="218" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="lossRToTotal" edge="1" parent="1" source="lossR" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#185FA5;strokeWidth=1.5;fontSize=11;endArrow=block;endFill=1;fontColor=#185FA5;exitX=1;exitY=0.5;entryX=0;entryY=0.75;" target="total" value="$$2.0\mathcal{L}_R$$">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1977" y="321" />
-              <mxPoint x="1977" y="271" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="totalToBack" edge="1" parent="1" source="total" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#854F0B;strokeWidth=1.8;fontSize=10;endArrow=block;endFill=1;" target="back">
+        <mxCell id="tToLossF" edge="1" parent="1" source="tPred" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#534AB7;strokeWidth=1.4;fontSize=10;endArrow=block;endFill=1;fontColor=#534AB7;exitX=1;exitY=0.5;entryX=0;entryY=0.4;" target="lossF" value="② A⁺ / H⁺（供目标构造）">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="tDF0" edge="1" parent="1" source="tDInput" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#534AB7;strokeWidth=1.3;fontSize=9;endArrow=block;endFill=1;" target="tDNormA">
+        <mxCell id="sForgetToLossF" edge="1" parent="1" source="sPredF" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#534AB7;strokeWidth=1.4;fontSize=10;endArrow=block;endFill=1;fontColor=#534AB7;exitX=1;exitY=0.5;entryX=0;entryY=0.8;" target="lossF" value="⑦ h_S⁺">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="tDF1" edge="1" parent="1" source="tDNormA" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#534AB7;strokeWidth=1.3;fontSize=9;endArrow=block;endFill=1;" target="tDQKV">
+        <mxCell id="sRetainToLossR" edge="1" parent="1" source="sPredR" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#185FA5;strokeWidth=1.4;fontSize=10;endArrow=block;endFill=1;fontColor=#185FA5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="lossR" value="⑦ retain NLL">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="tDF2" edge="1" parent="1" source="tDQKV" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#534AB7;strokeWidth=1.3;fontSize=9;endArrow=block;endFill=1;" target="tDRope">
+        <mxCell id="lossFToTotal" edge="1" parent="1" source="lossF" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#534AB7;strokeWidth=1.5;fontSize=11;endArrow=block;endFill=1;fontColor=#534AB7;exitX=1;exitY=0.55;entryX=0;entryY=0.25;" target="total" value="⑧ 0.1 L_BRCD">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="tDF3" edge="1" parent="1" source="tDRope" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#534AB7;strokeWidth=1.3;fontSize=9;endArrow=block;endFill=1;" target="tDAttn">
+        <mxCell id="lossRToTotal" edge="1" parent="1" source="lossR" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#185FA5;strokeWidth=1.5;fontSize=11;endArrow=block;endFill=1;fontColor=#185FA5;exitX=1;exitY=0.5;entryX=0;entryY=0.75;" target="total" value="⑧ 2.0 L_R">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="tDF4" edge="1" parent="1" source="tDAttn" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#534AB7;strokeWidth=1.3;fontSize=9;endArrow=block;endFill=1;" target="tDO">
+        <mxCell id="totalToBack" edge="1" parent="1" source="total" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#854F0B;strokeWidth=1.8;fontSize=10;endArrow=block;endFill=1;" target="back" value="⑨">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="tDF5" edge="1" parent="1" source="tDO" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#534AB7;strokeWidth=1.3;fontSize=9;endArrow=block;endFill=1;" target="tDResA">
+        <mxCell id="tDF0" edge="1" parent="1" source="tDInput" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#3B6D11;strokeWidth=1.3;fontSize=9;endArrow=block;endFill=1;" target="tDNormA">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="tDF6" edge="1" parent="1" source="tDResA" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#534AB7;strokeWidth=1.3;fontSize=9;endArrow=block;endFill=1;" target="tDNormB">
+        <mxCell id="tDF1" edge="1" parent="1" source="tDNormA" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#3B6D11;strokeWidth=1.3;fontSize=9;endArrow=block;endFill=1;" target="tDAttn" value="③">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="tDF7" edge="1" parent="1" source="tDNormB" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#534AB7;strokeWidth=1.3;fontSize=9;endArrow=block;endFill=1;" target="tDGate">
+        <mxCell id="tDF4" edge="1" parent="1" source="tDAttn" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#3B6D11;strokeWidth=1.3;fontSize=9;endArrow=block;endFill=1;" target="tDO">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="tDF8" edge="1" parent="1" source="tDGate" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#534AB7;strokeWidth=1.3;fontSize=9;endArrow=block;endFill=1;" target="tDSwi">
+        <mxCell id="tDF5" edge="1" parent="1" source="tDO" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#3B6D11;strokeWidth=1.3;fontSize=9;endArrow=block;endFill=1;" target="tDResA">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="tDF9" edge="1" parent="1" source="tDSwi" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#534AB7;strokeWidth=1.3;fontSize=9;endArrow=block;endFill=1;" target="tDDown">
+        <mxCell id="tDF6" edge="1" parent="1" source="tDResA" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#3B6D11;strokeWidth=1.3;fontSize=9;endArrow=block;endFill=1;" target="tDNormB">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="tDF10" edge="1" parent="1" source="tDDown" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#534AB7;strokeWidth=1.3;fontSize=9;endArrow=block;endFill=1;" target="tDResM">
+        <mxCell id="tDF7" edge="1" parent="1" source="tDNormB" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#3B6D11;strokeWidth=1.3;fontSize=9;endArrow=block;endFill=1;" target="tDGate">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="tDF11" edge="1" parent="1" source="tDResM" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#534AB7;strokeWidth=1.3;fontSize=9;endArrow=block;endFill=1;" target="tDOut">
+        <mxCell id="tDF10" edge="1" parent="1" source="tDGate" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#3B6D11;strokeWidth=1.3;fontSize=9;endArrow=block;endFill=1;" target="tDResM">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="tSkip1" edge="1" parent="1" source="tDInput" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#534AB7;strokeWidth=1;fontSize=10;endArrow=block;endFill=1;fontColor=#534AB7;dashed=1;dashPattern=6 4;exitX=0.5;exitY=1;entryX=0.25;entryY=1;entryDx=0;entryDy=0;" target="tDResA" value="残差支路 ①">
-          <mxGeometry relative="1" x="0.0399" as="geometry">
+        <mxCell id="tDF11" edge="1" parent="1" source="tDResM" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#3B6D11;strokeWidth=1.3;fontSize=9;endArrow=block;endFill=1;" target="tDOut" value="③ 原样输出">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tSkip1" edge="1" parent="1" source="tDInput" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#3B6D11;strokeWidth=1;fontSize=10;endArrow=block;endFill=1;fontColor=#534AB7;dashed=1;dashPattern=6 4;exitX=0.5;exitY=1;entryX=0.25;entryY=1;entryDx=0;entryDy=0;" target="tDResA" value="残差支路 ①">
+          <mxGeometry relative="1" x="0.1657" as="geometry">
+            <mxPoint as="offset" />
             <Array as="points">
               <mxPoint x="109.5" y="621" />
               <mxPoint x="1363.3" y="621" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="tSkip2" edge="1" parent="1" source="tDResA" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#534AB7;strokeWidth=1;fontSize=10;endArrow=block;endFill=1;fontColor=#534AB7;dashed=1;dashPattern=6 4;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" target="tDResM" value="残差支路 ②">
+        <mxCell id="tSkip2" edge="1" parent="1" source="tDResA" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#3B6D11;strokeWidth=1;fontSize=10;endArrow=block;endFill=1;fontColor=#534AB7;dashed=1;dashPattern=6 4;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" target="tDResM" value="残差支路 ②">
           <mxGeometry relative="1" x="0.4356" as="geometry">
             <Array as="points">
               <mxPoint x="1414.5" y="621.7" />
@@ -281,63 +225,135 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="evDqB6XLGpq_kgqXfnr7-5" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=20;fontStyle=1;fontColor=#26215C;" value="单个 DecoderLayer 设计 · 选定层上的 BRCD 分解" vertex="1">
-          <mxGeometry height="32" width="254" x="535" y="410" as="geometry" />
-        </mxCell>
-        <mxCell id="evDqB6XLGpq_kgqXfnr7-7" edge="1" parent="1" source="evDqB6XLGpq_kgqXfnr7-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.236;entryY=0.014;entryDx=0;entryDy=0;entryPerimeter=0;" target="detailTeacherPanel">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="teacherNote" parent="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=#526079;fontSize=10;fontFamily=Helvetica;" value="配对约束：单主体替换、token 等长、槽位对齐；donor y⁻ 仅作单边约束测量、不作训练目标；Teacher 全冻结、无注意力温度（eager）；缓存选定层（默认 8/10/12/14）状态。" vertex="1">
+        <mxCell id="teacherNote" parent="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=#526079;fontSize=10;fontFamily=Helvetica;" value="② 正事实独立前向；与反事实冻结模型同初始 checkpoint、权重相同、角色独立；无注意力温度（eager）；donor y⁻ 不进入训练目标。" vertex="1">
           <mxGeometry height="22" width="1490" x="42" y="114" as="geometry" />
         </mxCell>
-        <mxCell id="brcdDecompose" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAEEDA;strokeColor=#BA7517;strokeWidth=1.3;fontColor=#17243B;fontSize=10;spacing=2;align=left;verticalAlign=middle;" value="&lt;b&gt;S1 · 双线性分解（Ω·V，逐头/拼接前）&lt;/b&gt;&lt;br&gt;$$\begin{aligned}D_r&amp;amp;=\tfrac12\sum_q(\Omega^+_q-\Omega^-_q)(v^+_q+v^-_q)\\D_c&amp;amp;=\tfrac12\sum_q(\Omega^+_q+\Omega^-_q)(v^+_q-v^-_q)\\D_r+D_c&amp;amp;=O^+-O^-\end{aligned}$$&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#526079&quot;&gt;二分定义借用逐头 Ω,V；输出经 S2 线性搬运到宏观&lt;/font&gt;" vertex="1">
-          <mxGeometry height="121.5" width="200" x="360" y="694.75" as="geometry" />
+        <mxCell id="brcdDecompose" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAEEDA;strokeColor=#BA7517;strokeWidth=1.3;fontColor=#17243B;fontSize=10;spacing=2;align=left;verticalAlign=middle;" value="&lt;b&gt;④ 外部提取 d_r / d_c&lt;/b&gt;&lt;br&gt;$$\d_r=\tfrac12\sum_q(\Omega^+_q-\Omega^-_q)(v^+_q+v^-_q)$$&lt;br&gt;$$\d_c=\tfrac12\sum_q(\Omega^+_q+\Omega^-_q)(v^+_q-v^-_q)$$&lt;br&gt;&lt;font style='font-size:8px;color:#526079'&gt;r=route（路由）非 direction；d_r=路由差异候选、d_c=内容差异候选，均不预设为需遗忘的知识/内容或纯事实&lt;/font&gt;" vertex="1">
+          <mxGeometry height="121.5" width="240" x="420" y="694.75" as="geometry" />
         </mxCell>
-        <mxCell id="brcdGate" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAEEDA;strokeColor=#BA7517;strokeWidth=1.3;fontColor=#17243B;fontSize=10;spacing=2;align=left;verticalAlign=middle;" value="&lt;b&gt;S3 ·&amp;nbsp; 分量&lt;/b&gt;&lt;br&gt;输入：C∈{C_r,C_c} [n×d]，H⁺，NLL_T，α=0.1&lt;br&gt;$$\begin{aligned}\widetilde H&amp;amp;=H^+-\alpha C,\quad \Delta_e(C)=NLL(\widetilde H)-NLL_T\\s(C)&amp;amp;=\Delta_e(C)-\Delta_e(C_{\mathrm{null}})\\\mathrm{passed}&amp;amp;=[\overline{\Delta_e}&amp;gt;0]\wedge[\overline{s}&amp;gt;0]\end{aligned}$$&lt;br&gt;输出：family 内恰一项过 → C*；都过/都不过/跨族 → ∅（严格档不启动）" vertex="1">
-          <mxGeometry height="113.44" width="275" x="957" y="698.7799999999999" as="geometry" />
+        <mxCell id="brcdGate" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAEEDA;strokeColor=#BA7517;strokeWidth=1.3;fontColor=#17243B;fontSize=10;spacing=2;align=left;verticalAlign=middle;" value="&lt;b&gt;⑥ Δ_f &amp;gt; 0？&lt;/b&gt;&lt;br&gt;是：保留该层候选&lt;br&gt;否：跳过该层&lt;br&gt;&lt;font style='font-size:8px;color:#526079'&gt;代码还需 s&amp;gt;0、family 内唯一；严格失败 DIAGNOSTIC_KILL&lt;/font&gt;" vertex="1">
+          <mxGeometry height="120" width="180" x="1100" y="697" as="geometry" />
         </mxCell>
-        <mxCell id="brcdTarget" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAEEDA;strokeColor=#BA7517;strokeWidth=1.3;fontColor=#17243B;fontSize=10;spacing=2;align=left;verticalAlign=middle;" value="&lt;b&gt;S4 · 固定激活目标&lt;/b&gt;&lt;br&gt;$$T=A^+-\alpha C^*$$&lt;div&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
-          <mxGeometry height="67.94" width="105.5" x="1297" y="721.5299999999999" as="geometry" />
+        <mxCell id="brcdTarget" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAEEDA;strokeColor=#BA7517;strokeWidth=1.3;fontColor=#17243B;fontSize=10;spacing=2;align=left;verticalAlign=middle;" value="&lt;b&gt;⑥ 固定编辑目标&lt;/b&gt;&lt;br&gt;$$T=\operatorname{stopgrad}(A^+-\alpha C^*)$$&lt;br&gt;&lt;font style='font-size:8px;color:#526079'&gt;A⁺ = 原始锚点&lt;/font&gt;" vertex="1">
+          <mxGeometry height="95" width="125" x="1310" y="710" as="geometry" />
         </mxCell>
-        <mxCell id="brcdE1" edge="1" parent="1" source="brcdGate" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#BA7517;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#BA7517;fontSize=10;fontFamily=Helvetica;" target="brcdTarget" value="C* [n×d]">
+        <mxCell id="brcdE1" edge="1" parent="1" source="brcdGate" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#BA7517;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#BA7517;fontSize=10;fontFamily=Helvetica;" target="brcdTarget" value="是：C*">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="brcdS0" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAEEDA;strokeColor=#BA7517;strokeWidth=1.3;fontColor=#17243B;fontSize=10;spacing=2;align=left;verticalAlign=middle;" value="&lt;b&gt;S0 · Teacher 缓存入口&lt;/b&gt;&lt;br&gt;输入：X⁺/X⁻ 各一次前向，选定层 S&lt;br&gt;$$\Omega^\pm,\ V^\pm,\ A^+,\ H^+,\ NLL_T$$" vertex="1">
+        <mxCell id="brcdS0" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAEEDA;strokeColor=#BA7517;strokeWidth=1.3;fontColor=#17243B;fontSize=10;spacing=2;align=left;verticalAlign=middle;" value="&lt;b&gt;② 正事实缓存&lt;/b&gt;&lt;br&gt;$$\Omega^+,V^+,A^+,H^+,NLL_T$$&lt;br&gt;&lt;font style='font-size:8px;color:#526079'&gt;Teacher 只读 / stop-gradient&lt;/font&gt;" vertex="1">
           <mxGeometry height="90" width="156" x="49" y="710.5" as="geometry" />
         </mxCell>
-        <mxCell id="brcdS2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAEEDA;strokeColor=#BA7517;strokeWidth=1.3;fontColor=#17243B;fontSize=10;spacing=2;align=left;verticalAlign=middle;" value="&lt;b&gt;S2 · o_proj 映回残差流&lt;/b&gt;&lt;br&gt;$$\begin{aligned}C_r&amp;amp;=W_O\,\mathrm{Concat}_h(D_r)\\C_c&amp;amp;=W_O\,\mathrm{Concat}_h(D_c)\\C_r+C_c&amp;amp;=\Delta\mathrm{AttnWrite}_\ell\end{aligned}$$" vertex="1">
-          <mxGeometry height="79.13" width="165" x="693" y="715" as="geometry" />
+        <mxCell id="brcdS2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAEEDA;strokeColor=#BA7517;strokeWidth=1.3;fontColor=#17243B;fontSize=10;spacing=2;align=left;verticalAlign=middle;" value="&lt;b&gt;④ o_proj 映回残差流&lt;/b&gt;&lt;br&gt;$$C_r=W_O\,\mathrm{Concat}_h(d_r)$$&lt;br&gt;$$C_c=W_O\,\mathrm{Concat}_h(d_c)$$&lt;br&gt;&lt;font style='font-size:8px;color:#526079'&gt;C_r/C_c = 可 patch 分量&lt;/font&gt;" vertex="1">
+          <mxGeometry height="100" width="165" x="693" y="705" as="geometry" />
         </mxCell>
-        <mxCell id="brcdS5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAEEDA;strokeColor=#BA7517;strokeWidth=1.3;fontColor=#17243B;fontSize=10;spacing=2;align=left;verticalAlign=middle;" value="&lt;b&gt;S5 · 激活内化损失与梯度反传&lt;/b&gt;&lt;br&gt;输入：h_S⁺ [n×d]（Student 单次前向），T [n×d]&lt;br&gt;$$\begin{aligned}\mathcal{L}_{BRCD}&amp;amp;=\mathrm{MSE}(h_S^+,T)=\tfrac1n\sum_p\|h^+_{S,p}-T_p\|^2\\\frac{\partial\mathcal{L}}{\partial h^+_{S,\ell}}&amp;amp;=\tfrac2n(h^+_{S,\ell}-T_\ell)\\\nabla_{\theta_S}\mathcal{L}&amp;amp;\Rightarrow \mathrm{LoRA}(q/k/v/o\_proj)\end{aligned}$$" vertex="1">
-          <mxGeometry height="141.94" width="244" x="1453" y="683.5999999999999" as="geometry" />
+        <mxCell id="brcdS5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAEEDA;strokeColor=#BA7517;strokeWidth=1.3;fontColor=#17243B;fontSize=10;spacing=2;align=left;verticalAlign=middle;" value="&lt;b&gt;⑧⑨ Student 激活内化与反传&lt;/b&gt;&lt;br&gt;沿 −αC* 远离原始锚点 A⁺，逼近编辑目标 T&lt;br&gt;$$\mathcal{L}_{BRCD}=\mathrm{MSE}(h_S^+,T)$$&lt;br&gt;&lt;font style='font-size:8px;color:#526079'&gt;仅选定层 × 答案跨度；只更新 Student LoRA&lt;/font&gt;" vertex="1">
+          <mxGeometry height="135" width="260" x="1465" y="690" as="geometry" />
         </mxCell>
-        <mxCell id="brcdFlow0" edge="1" parent="1" source="brcdS0" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#BA7517;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#BA7517;fontSize=10;fontFamily=Helvetica;" target="brcdDecompose" value="Ω±, V± [H×n×L] / [L×H×d_h]">
+        <mxCell id="brcdFlow0" edge="1" parent="1" source="brcdS0" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#BA7517;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#BA7517;fontSize=9;fontFamily=Helvetica;entryX=0;entryY=0.35;entryDx=0;entryDy=0;" target="brcdDecompose" value="② Ω⁺,V⁺">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="brcdFlow1" edge="1" parent="1" source="brcdDecompose" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#BA7517;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#BA7517;fontSize=10;fontFamily=Helvetica;" target="brcdS2" value="D_r, D_c [n×H·d_h]">
+        <mxCell id="brcdFlow1" edge="1" parent="1" source="brcdDecompose" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#BA7517;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#BA7517;fontSize=10;fontFamily=Helvetica;" target="brcdS2" value="④ d_r,d_c">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="brcdFlow2" edge="1" parent="1" source="brcdS2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#BA7517;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#BA7517;fontSize=10;fontFamily=Helvetica;" target="brcdGate" value="C_r, C_c [n×d]">
+        <mxCell id="brcdFlow2" edge="1" parent="1" source="brcdS2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#BA7517;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#BA7517;fontSize=10;fontFamily=Helvetica;" target="brcdPatch" value="④ C_r,C_c">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="brcdFlow4" edge="1" parent="1" source="brcdTarget" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#BA7517;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#BA7517;fontSize=10;fontFamily=Helvetica;" target="brcdS5" value="T [n×d]">
+        <mxCell id="brcdFlow4" edge="1" parent="1" source="brcdTarget" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#BA7517;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#BA7517;fontSize=10;fontFamily=Helvetica;" target="brcdS5" value="⑥ T">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="EMwoLCWx5fO0WbYxm1HD-14" parent="1" style="swimlane;startSize=0;strokeColor=#FF0808;strokeWidth=5;" value="" vertex="1">
-          <mxGeometry height="121.5" width="547" x="1380" y="123" as="geometry">
-            <mxRectangle height="44" width="50" x="1380" y="123" as="alternateBounds" />
-          </mxGeometry>
+        <mxCell id="brcdS0Minus" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAEEDA;strokeColor=#BA7517;strokeWidth=1.3;fontColor=#17243B;fontSize=10;spacing=2;align=left;verticalAlign=middle;" value="&lt;b&gt;③ 反事实缓存&lt;/b&gt;&lt;br&gt;$$\Omega^-,V^-,A^-$$&lt;br&gt;&lt;font style='font-size:8px;color:#526079'&gt;非 Teacher 冻结模型只读&lt;/font&gt;" vertex="1">
+          <mxGeometry height="90" width="156" x="224" y="710.5" as="geometry" />
         </mxCell>
-        <mxCell id="F8cmC8Dgg72ofWX8FJ63-1" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.554;entryY=0.002;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;strokeColor=light-dark(#e70808, #ededed);strokeWidth=3;">
-          <mxGeometry relative="1" x="0.0003" as="geometry">
+        <mxCell id="brcdPatch" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAEEDA;strokeColor=#BA7517;strokeWidth=1.3;fontColor=#17243B;fontSize=10;spacing=2;align=left;verticalAlign=middle;" value="&lt;b&gt;⑤ 旁路相减（冻结诊断）&lt;/b&gt;&lt;br&gt;$$\widetilde H=H^+-\alpha C$$&lt;br&gt;$$\Delta_f=NLL(\widetilde H)-NLL_T$$&lt;br&gt;&lt;font style='font-size:8px;color:#526079'&gt;Δ_f&amp;gt;0 仅表示原答案支持下降；主链保持原样&lt;/font&gt;" vertex="1">
+          <mxGeometry height="120" width="180" x="895" y="697" as="geometry" />
+        </mxCell>
+        <mxCell id="deployOut" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF3DE;strokeColor=#3B6D11;strokeWidth=1.3;fontSize=11;fontColor=#173404;arcSize=10;" value="&lt;b&gt;⑩ Student 输出（遗忘后的模型）&lt;/b&gt;&lt;br&gt;部署仅保留 Student，正常单次前向&lt;br&gt;&lt;font style='font-size:9px;color:#526079'&gt;无 Teacher、无 X⁻、无运行时 patch&lt;/font&gt;" vertex="1">
+          <mxGeometry height="110" width="300" x="1770" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="skipNote" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#993C1D;" value="&lt;b&gt;否：跳过该层，不生成 T&lt;/b&gt;" vertex="1">
+          <mxGeometry height="25" width="180" x="1100" y="824" as="geometry" />
+        </mxCell>
+        <mxCell id="brcdFlow0Minus" edge="1" parent="1" source="brcdS0Minus" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#BA7517;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#BA7517;fontSize=9;fontFamily=Helvetica;entryX=0;entryY=0.65;entryDx=0;entryDy=0;" target="brcdDecompose" value="③ Ω⁻,V⁻">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="brcdFlow3" edge="1" parent="1" source="brcdPatch" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#BA7517;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#BA7517;fontSize=9;fontFamily=Helvetica;" target="brcdGate" value="⑤ Δ_f">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="brcdSkip" edge="1" parent="1" source="brcdGate" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#993C1D;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#993C1D;fontSize=9;fontFamily=Helvetica;dashed=1;dashPattern=6 4;" target="skipNote" value="否">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="deployEdge" edge="1" parent="1" source="brcdS5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#3B6D11;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#3B6D11;fontSize=9;fontFamily=Helvetica;" target="deployOut" value="⑩ 保存 / 部署">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="plusCacheEdge" edge="1" parent="1" source="tPred" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#534AB7;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#534AB7;fontSize=9;fontFamily=Helvetica;dashed=1;dashPattern=6 4;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" target="brcdS0" value="② 正事实缓存">
+          <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1625.1200000000001" y="244.08" />
-              <mxPoint x="1625.1200000000001" y="446.88" />
-              <mxPoint x="1532.02" y="446.88" />
+              <mxPoint x="1608" y="180" />
+              <mxPoint x="1608" y="440" />
+              <mxPoint x="18" y="440" />
+              <mxPoint x="18" y="680" />
+              <mxPoint x="127" y="680" />
             </Array>
-            <mxPoint x="1659.9199999999996" y="244.08" as="sourcePoint" />
-            <mxPoint x="1532.004" y="650.0019999999998" as="targetPoint" />
           </mxGeometry>
+        </mxCell>
+        <mxCell id="minusCacheEdge" edge="1" parent="1" source="tDAttn" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#3B6D11;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#3B6D11;fontSize=9;fontFamily=Helvetica;dashed=1;dashPattern=6 4;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="brcdS0Minus" value="③ O 旁路只读：Ω⁻,V⁻；A⁻ 由层输出补入">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="744" y="630" />
+              <mxPoint x="302" y="630" />
+              <mxPoint x="302" y="690" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="deltaVNote" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCECEC;strokeColor=#C03535;strokeWidth=1.2;dashed=1;dashPattern=6 4;fontSize=10;fontColor=#6B1F1F;arcSize=10;" value="&lt;b&gt;新方向候选约束（未接入现有代码）&lt;/b&gt;&lt;br&gt;$$\Delta V=0$$&lt;br&gt;&lt;font style='font-size:9px;color:#993C1D'&gt;若定义为 V⁺−V⁻=0，则 d_c=0，内容差分支消失；需先明确新定义，不能冒充当前损失。&lt;/font&gt;" vertex="1">
+          <mxGeometry height="70" width="495" x="2019" y="318" as="geometry" />
+        </mxCell>
+        <mxCell id="brcdS0Minus" parent="1" value="&lt;b&gt;③ 反事实缓存&lt;/b&gt;&lt;br&gt;$$\Omega^-,V^-,A^-$$&lt;br&gt;&lt;font style='font-size:8px;color:#526079'&gt;非 Teacher 冻结模型只读&lt;/font&gt;" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAEEDA;strokeColor=#BA7517;strokeWidth=1.3;fontColor=#17243B;fontSize=10;spacing=2;align=left;verticalAlign=middle;">
+          <mxGeometry x="224" y="710.5" width="156" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="brcdPatch" parent="1" value="&lt;b&gt;⑤ 旁路相减（冻结诊断）&lt;/b&gt;&lt;br&gt;$$\widetilde H=H^+-\alpha C$$&lt;br&gt;$$\Delta_f=NLL(\widetilde H)-NLL_T$$&lt;br&gt;&lt;font style='font-size:8px;color:#526079'&gt;Δ_f&amp;gt;0 仅表示原答案支持下降；主链保持原样&lt;/font&gt;" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAEEDA;strokeColor=#BA7517;strokeWidth=1.3;fontColor=#17243B;fontSize=10;spacing=2;align=left;verticalAlign=middle;">
+          <mxGeometry x="895" y="697" width="180" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="deployOut" parent="1" value="&lt;b&gt;⑩ Student 输出（遗忘后的模型）&lt;/b&gt;&lt;br&gt;部署仅保留 Student，正常单次前向&lt;br&gt;&lt;font style='font-size:9px;color:#526079'&gt;无 Teacher、无 X⁻、无运行时 patch&lt;/font&gt;" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF3DE;strokeColor=#3B6D11;strokeWidth=1.3;fontSize=11;fontColor=#173404;arcSize=10;">
+          <mxGeometry x="1770" y="700" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="skipNote" parent="1" value="&lt;b&gt;否：跳过该层，不生成 T&lt;/b&gt;" vertex="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#993C1D;">
+          <mxGeometry x="1100" y="824" width="180" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="brcdFlow0Minus" parent="1" source="brcdS0Minus" target="brcdDecompose" value="③ Ω⁻,V⁻" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#BA7517;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#BA7517;fontSize=9;fontFamily=Helvetica;entryX=0;entryY=0.65;entryDx=0;entryDy=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="brcdFlow3" parent="1" source="brcdPatch" target="brcdGate" value="⑤ Δ_f" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#BA7517;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#BA7517;fontSize=9;fontFamily=Helvetica;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="brcdSkip" parent="1" source="brcdGate" target="skipNote" value="否" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#993C1D;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#993C1D;fontSize=9;fontFamily=Helvetica;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="deployEdge" parent="1" source="brcdS5" target="deployOut" value="⑩ 保存 / 部署" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#3B6D11;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#3B6D11;fontSize=9;fontFamily=Helvetica;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="plusCacheEdge" parent="1" source="tPred" target="brcdS0" value="② 正事实缓存" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#534AB7;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#534AB7;fontSize=9;fontFamily=Helvetica;dashed=1;dashPattern=6 4;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1608" y="180" />
+              <mxPoint x="1608" y="440" />
+              <mxPoint x="18" y="440" />
+              <mxPoint x="18" y="680" />
+              <mxPoint x="127" y="680" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="minusCacheEdge" parent="1" source="tDAttn" target="brcdS0Minus" value="③ O 旁路只读：Ω⁻,V⁻；A⁻ 由层输出补入" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#3B6D11;strokeWidth=1.4;endArrow=block;endFill=1;fontColor=#3B6D11;fontSize=9;fontFamily=Helvetica;dashed=1;dashPattern=6 4;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="744" y="630" />
+              <mxPoint x="302" y="630" />
+              <mxPoint x="302" y="690" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="deltaVNote" parent="1" value="&lt;b&gt;新方向候选约束（未接入现有代码）&lt;/b&gt;&lt;br&gt;$$\Delta V=0$$&lt;br&gt;&lt;font style='font-size:9px;color:#993C1D'&gt;若定义为 V⁺−V⁻=0，则 d_c=0，内容差分支消失；需先明确新定义，不能冒充当前损失。&lt;/font&gt;" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCECEC;strokeColor=#C03535;strokeWidth=1.2;dashed=1;dashPattern=6 4;fontSize=10;fontColor=#6B1F1F;arcSize=10;">
+          <mxGeometry x="2019" y="318" width="495" height="70" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

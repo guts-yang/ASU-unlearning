@@ -42,14 +42,43 @@ _WEIGHT_CACHE = {}
 
 
 def bilinear_difference(a_plus, a_minus, b_plus, b_minus):
-    """Exact symmetric identity: a+*b+ - a-*b- = route + content."""
+    """Exact symmetric identity: a+*b+ - a-*b- = route + content.
+
+    Applies elementwise; for attention it is used PER-HEAD and BEFORE Concat_h
+    (a = Omega softmax weights, b = V Value).  Expanding the RHS recovers the
+    LHS exactly, so the split has NO residual / is not a first-order Taylor
+    approximation.  Each output is still a per-head tensor; _concat_heads and
+    _output_projection lift it to residual width afterwards.
+    """
     route = 0.5 * (a_plus - a_minus) * (b_plus + b_minus)
     content = 0.5 * (a_plus + a_minus) * (b_plus - b_minus)
     return route, content
 
 
-def _linear_map(component, module):
-    """Map a component back to residual width in fp32 (bf16 F.linear SIGFPEs here)."""
+def _concat_heads(component):
+    """Step 2 of MHA output: fixed regrouping [H, n, d_v] -> [n, H*d_v].
+
+    This is exactly Concat(head_1, ..., head_H) in
+    MultiHead(Q,K,V) = Concat(...) W^O (Vaswani et al., 2017).  It is a pure
+    permutation/reshape, so linearity through the following W^O is preserved.
+    Inputs here are per-head tensors BEFORE concatenation.
+    """
+    return component.permute(1, 0, 2).reshape(component.shape[1], -1)
+
+
+def _output_projection(component, module):
+    """Step 3 of MHA output: map Concat_h(.) back to residual width with W^O.
+
+    Psi(X) = W^O Concat_h(X)^T, where W^O = self_attn.o_proj.weight (linear,
+    no bias).  Kept in fp32 because bf16 F.linear SIGFPEs here; cache the
+    detached weight once.  For the GLU family the same helper applies
+    mlp.down_proj, i.e. the SwiGLU output projection, by the same linearity.
+
+    NOTE: this is the network's OWN MHA output projection (Concat_h + W^O),
+    NOT the local affine half-space / Pi_K POCS constraint projection
+    (affine_project_to_k) discussed in the derivation package.  The two are
+    never the same object and must not be conflated.
+    """
     key = id(module)
     if key not in _WEIGHT_CACHE:
         w = module.weight if hasattr(module, "weight") else module.base_layer.weight
@@ -58,16 +87,39 @@ def _linear_map(component, module):
     return F.linear(component.to(w.device).float(), w).float().cpu()
 
 
+# Backwards-compatible alias: old name was too generic, kept so external
+# callers (e.g. historical notebooks / replication scripts) do not break.
+_linear_map = _output_projection
+
+
 def _attention_candidates(item, layer, teacher):
+    """Exact route/content split of the per-head attention output difference.
+
+    Step 1 (per-head, BEFORE Concat): with a=Omega (post-softmax attn weights)
+    and b=V (Value), the exact symmetric identity gives
+
+        D_route   = 1/2 (Omega+ - Omega-) (V+ + V-)
+        D_content = 1/2 (Omega+ + Omega-) (V+ - V-)
+        D_route + D_content = O+ - O- = Delta O_h   (exact, no residual)
+
+    Omega is the softmax attention weight (code cache key "omega"), NOT pi;
+    V is the per-head Value.  Summation over source positions q is the
+    "hat,htd->had" einsum.  The two components are still per-head here;
+    Steps 2-3 (Concat_h + W^O) lift them to the macroscopic residual width
+    [n, d_model], where C_route + C_content = a+ - a- = Delta a exactly.
+    The DEFINITION borrows per-head Omega,V, but C_r,C_c themselves are
+    already macroscopic tensors in the same space as the attention sublayer
+    output, so they can be added/subtracted with A+ directly.
+    """
     pp, pm = item["attention_plus"][layer], item["attention_minus"][layer]
     vp = pp["v"].float().permute(1, 0, 2)
     vm = pm["v"].float().permute(1, 0, 2)
     route = 0.5 * torch.einsum("hat,htd->had", pp["omega"].float() - pm["omega"].float(), vp + vm)
     content = 0.5 * torch.einsum("hat,htd->had", pp["omega"].float() + pm["omega"].float(), vp - vm)
-    route = route.permute(1, 0, 2).reshape(route.shape[1], -1)
-    content = content.permute(1, 0, 2).reshape(content.shape[1], -1)
+    route = _concat_heads(route)
+    content = _concat_heads(content)
     proj = decoder_layers(teacher)[layer - 1].self_attn.o_proj
-    return {"attn_route": _linear_map(route, proj), "attn_content": _linear_map(content, proj)}
+    return {"attn_route": _output_projection(route, proj), "attn_content": _output_projection(content, proj)}
 
 
 def _glu_candidates(item, layer, teacher):
