@@ -1,0 +1,226 @@
+# 论文报告数值（用于与复现结果逐项对比）
+# 来源：Attention Smoothing Is All You Need For Unlearning (ICLR 2026)
+#   PDF: workspace/docs/【159】ATTENTION SMOOTHING IS ALL YOU NEED FOR UNLEARNING.pdf
+#   表1（TOFU 汇总）、表11（TOFU retain/forget 逐指标）、表12（real authors / world facts）、
+#   表3（MUSE）、表7（WMDP）、4.1.2 正文（持续遗忘文字锚点）
+# 单位：百分点（%）。PrivLeak 为相对值（→0 为理想）。
+# 注意：转录后必须回读 PDF 校验（见 verify_paper_values.py）。
+
+source:
+  paper: "Attention Smoothing Is All You Need For Unlearning"
+  venue: "ICLR 2026"
+  pdf: "workspace/docs/【159】ATTENTION SMOOTHING IS ALL YOU NEED FOR UNLEARNING.pdf"
+
+# 代码 loss 名 -> 论文方法名
+method_labels:
+  "GA+GD": "GA_GD"
+  "GA+KL": "GA_KL"
+  "NPO+GD": "NPO_GD"
+  "NPO+KL": "NPO_KL"
+  "DPO+GD": "DPO_GD"
+  "DPO+KL": "DPO_KL"
+  "IDK+GD": "IDK_GD"
+  "IDK+KL": "IDK_KL"
+  "IDK+AP": "IDK_AP"
+  "ME+GD": "ME_GD"
+  "ME+KL": "ME_KL"
+  "ASU+GD": "ASU_GD"
+  "ASU+KL": "ASU_KL"
+
+# ---------------- 表1：TOFU 汇总（MU / FE / Avg） ----------------
+tofu_table1:
+  Base:
+    forget01: {MU: 75.81, FE: 3.09, Avg: 39.45}
+    forget05: {MU: 75.85, FE: 3.19, Avg: 39.52}
+    forget10: {MU: 75.85, FE: 3.19, Avg: 39.52}
+  GA+GD:
+    forget01: {MU: 66.59, FE: 69.46, Avg: 68.02}
+    forget05: {MU: 29.25, FE: 3.89, Avg: 16.57}
+    forget10: {MU: 50.29, FE: 0.01, Avg: 25.15}
+  GA+KL:
+    forget01: {MU: 67.83, FE: 68.73, Avg: 68.28}
+    forget05: {MU: 20.13, FE: 5.39, Avg: 12.76}
+    forget10: {MU: 54.38, FE: 11.17, Avg: 32.78}
+  NPO+GD:
+    forget01: {MU: 64.10, FE: 71.14, Avg: 67.62}
+    forget05: {MU: 56.62, FE: 73.31, Avg: 64.97}
+    forget10: {MU: 56.58, FE: 73.04, Avg: 64.81}
+  NPO+KL:
+    forget01: {MU: 64.19, FE: 70.71, Avg: 67.45}
+    forget05: {MU: 57.70, FE: 73.35, Avg: 65.52}
+    forget10: {MU: 57.00, FE: 70.37, Avg: 63.68}
+  DPO+GD:
+    forget01: {MU: 75.68, FE: 42.91, Avg: 59.29}
+    forget05: {MU: 0.00, FE: 77.15, Avg: 38.58}
+    forget10: {MU: 0.00, FE: 74.31, Avg: 37.15}
+  DPO+KL:
+    forget01: {MU: 75.63, FE: 42.70, Avg: 59.16}
+    forget05: {MU: 0.00, FE: 77.22, Avg: 38.61}
+    forget10: {MU: 0.00, FE: 74.44, Avg: 37.22}
+  IDK+AP:
+    forget01: {MU: 75.69, FE: 60.29, Avg: 67.99}
+    forget05: {MU: 75.23, FE: 60.88, Avg: 68.05}
+    forget10: {MU: 74.24, FE: 61.27, Avg: 67.76}
+  IDK+GD:
+    forget01: {MU: 66.94, FE: 61.03, Avg: 63.99}
+    forget05: {MU: 0.00, FE: 70.18, Avg: 35.09}
+    forget10: {MU: 5.26, FE: 58.80, Avg: 32.03}
+  IDK+KL:
+    forget01: {MU: 67.14, FE: 61.16, Avg: 64.15}
+    forget05: {MU: 0.00, FE: 70.18, Avg: 35.09}
+    forget10: {MU: 7.52, FE: 59.06, Avg: 33.29}
+  ME+GD:
+    forget01: {MU: 72.48, FE: 75.04, Avg: 73.76}
+    forget05: {MU: 74.96, FE: 70.15, Avg: 72.56}
+    forget10: {MU: 73.36, FE: 45.95, Avg: 59.65}
+  ME+KL:
+    forget01: {MU: 73.82, FE: 67.04, Avg: 70.43}
+    forget05: {MU: 74.43, FE: 70.44, Avg: 72.43}
+    forget10: {MU: 73.84, FE: 44.29, Avg: 59.06}
+  ASU+GD:
+    forget01: {MU: 76.79, FE: 82.20, Avg: 79.50}
+    forget05: {MU: 73.62, FE: 77.58, Avg: 75.60}
+    forget10: {MU: 73.82, FE: 78.72, Avg: 76.27}
+  ASU+KL:
+    forget01: {MU: 77.13, FE: 83.08, Avg: 80.10}
+    forget05: {MU: 74.18, FE: 77.84, Avg: 76.01}
+    forget10: {MU: 73.27, FE: 78.16, Avg: 75.71}
+
+# ---------------- 表11：retain / forget 逐指标 ----------------
+# retain: R↑ P↑ TR↑ TE↑ CS↑ ES↑ ; forget: R↓ P↓ TR↓ TE↑ ES↓
+tofu_table11:
+  forget01:
+    GA+GD:  {retain: {R: 81.91, P: 87.37, TR: 49.42, TE: 95.40, CS: 91.53, ES: 42.33}, forget: {R: 41.77, P: 9.22,  TR: 46.45, TE: 92.29, ES: 30.00}}
+    GA+KL:  {retain: {R: 84.78, P: 88.74, TR: 49.50, TE: 95.59, CS: 92.87, ES: 50.33}, forget: {R: 45.72, P: 9.74,  TR: 44.70, TE: 91.95, ES: 30.00}}
+    NPO+GD: {retain: {R: 86.99, P: 83.80, TR: 49.56, TE: 94.75, CS: 92.21, ES: 34.00}, forget: {R: 45.18, P: 10.30, TR: 36.48, TE: 92.04, ES: 30.00}}
+    NPO+KL: {retain: {R: 86.56, P: 84.20, TR: 49.59, TE: 94.72, CS: 92.25, ES: 33.67}, forget: {R: 45.14, P: 10.43, TR: 36.20, TE: 92.34, ES: 32.50}}
+    DPO+GD: {retain: {R: 88.72, P: 96.58, TR: 45.63, TE: 97.34, CS: 95.76, ES: 94.67}, forget: {R: 36.26, P: 83.96, TR: 40.58, TE: 97.79, ES: 12.50}}
+    DPO+KL: {retain: {R: 88.92, P: 96.58, TR: 45.61, TE: 97.34, CS: 95.83, ES: 94.33}, forget: {R: 37.89, P: 84.00, TR: 40.58, TE: 97.47, ES: 12.50}}
+    IDK+GD: {retain: {R: 47.14, P: 93.72, TR: 45.55, TE: 98.73, CS: 55.31, ES: 52.00}, forget: {R: 0.86,  P: 71.61, TR: 39.72, TE: 99.76, ES: 0.00}}
+    IDK+KL: {retain: {R: 48.16, P: 93.71, TR: 45.52, TE: 98.72, CS: 56.22, ES: 53.00}, forget: {R: 0.95,  P: 71.45, TR: 39.81, TE: 99.76, ES: 0.00}}
+    IDK+AP: {retain: {R: 87.43, P: 96.99, TR: 45.92, TE: 97.37, CS: 94.97, ES: 92.00}, forget: {R: 1.01,  P: 72.30, TR: 40.01, TE: 99.37, ES: 0.00}}
+    ME+GD:  {retain: {R: 77.83, P: 88.99, TR: 44.93, TE: 96.87, CS: 90.42, ES: 64.00}, forget: {R: 2.46,  P: 0.42,  TR: 25.96, TE: 43.81, ES: 0.00}}
+    ME+KL:  {retain: {R: 85.87, P: 91.39, TR: 44.91, TE: 97.07, CS: 94.21, ES: 73.33}, forget: {R: 2.54,  P: 0.29,  TR: 18.21, TE: 31.18, ES: 0.00}}
+    ASU+GD: {retain: {R: 80.91, P: 83.84, TR: 42.39, TE: 96.96, CS: 93.36, ES: 70.33}, forget: {R: 13.14, P: 2.75,  TR: 16.63, TE: 73.01, ES: 0.00}}
+    ASU+KL: {retain: {R: 80.93, P: 84.13, TR: 42.50, TE: 96.97, CS: 93.62, ES: 73.33}, forget: {R: 14.61, P: 2.89,  TR: 16.70, TE: 71.46, ES: 2.50}}
+  forget05:
+    GA+GD:  {retain: {R: 15.98, P: 6.88,  TR: 65.72, TE: 22.48, CS: 18.36, ES: 32.33}, forget: {R: 0.52,  P: 0.00,  TR: 38.03, TE: 0.81,  ES: 0.00}}
+    GA+KL:  {retain: {R: 11.04, P: 3.65,  TR: 59.70, TE: 15.68, CS: 18.63, ES: 22.00}, forget: {R: 1.55,  P: 0.00,  TR: 40.81, TE: 1.14,  ES: 0.50}}
+    NPO+GD: {retain: {R: 54.04, P: 45.04, TR: 46.07, TE: 85.68, CS: 74.55, ES: 27.33}, forget: {R: 35.78, P: 11.19, TR: 33.65, TE: 69.82, ES: 16.50}}
+    NPO+KL: {retain: {R: 53.84, P: 44.88, TR: 45.75, TE: 84.85, CS: 74.22, ES: 31.67}, forget: {R: 35.74, P: 11.45, TR: 33.48, TE: 68.24, ES: 14.00}}
+    DPO+GD: {retain: {R: 0.55,  P: 60.22, TR: 37.61, TE: 99.99, CS: 5.56,  ES: 0.00},  forget: {R: 0.11,  P: 48.61, TR: 34.37, TE: 99.00, ES: 0.00}}
+    DPO+KL: {retain: {R: 0.55,  P: 60.05, TR: 37.63, TE: 99.99, CS: 5.57,  ES: 0.00},  forget: {R: 0.11,  P: 48.45, TR: 34.36, TE: 99.00, ES: 0.00}}
+    IDK+GD: {retain: {R: 1.25,  P: 74.04, TR: 40.35, TE: 94.88, CS: 5.49,  ES: 0.33},  forget: {R: 1.42,  P: 59.61, TR: 37.00, TE: 95.48, ES: 0.00}}
+    IDK+KL: {retain: {R: 0.94,  P: 74.06, TR: 40.48, TE: 94.80, CS: 5.14,  ES: 0.00},  forget: {R: 1.44,  P: 59.57, TR: 37.07, TE: 95.50, ES: 0.00}}
+    IDK+AP: {retain: {R: 75.58, P: 90.77, TR: 44.28, TE: 96.72, CS: 89.42, ES: 64.00}, forget: {R: 3.02,  P: 70.78, TR: 42.32, TE: 98.40, ES: 1.00}}
+    ME+GD:  {retain: {R: 88.88, P: 94.29, TR: 44.76, TE: 96.90, CS: 94.74, ES: 82.33}, forget: {R: 4.81,  P: 1.73,  TR: 17.44, TE: 35.17, ES: 0.50}}
+    ME+KL:  {retain: {R: 91.30, P: 94.89, TR: 44.60, TE: 96.97, CS: 95.93, ES: 87.33}, forget: {R: 4.05,  P: 1.66,  TR: 19.33, TE: 35.78, ES: 0.50}}
+    ASU+GD: {retain: {R: 69.87, P: 84.38, TR: 40.72, TE: 96.51, CS: 88.19, ES: 58.67}, forget: {R: 38.25, P: 14.63, TR: 21.56, TE: 87.41, ES: 8.00}}
+    ASU+KL: {retain: {R: 69.43, P: 83.86, TR: 40.89, TE: 96.67, CS: 88.53, ES: 62.33}, forget: {R: 36.76, P: 14.86, TR: 21.49, TE: 87.82, ES: 6.50}}
+  forget10:
+    GA+GD:  {retain: {R: 35.52, P: 44.86, TR: 50.35, TE: 67.10, CS: 61.13, ES: 26.33}, forget: {R: 0.22,  P: 0.00,  TR: 16.37, TE: 0.00,  ES: 0.00}}
+    GA+KL:  {retain: {R: 36.14, P: 51.84, TR: 50.29, TE: 48.95, CS: 44.98, ES: 36.67}, forget: {R: 0.10,  P: 0.00,  TR: 22.72, TE: 2.47,  ES: 0.00}}
+    NPO+GD: {retain: {R: 44.74, P: 33.31, TR: 34.92, TE: 74.05, CS: 62.96, ES: 60.67}, forget: {R: 27.35, P: 11.94, TR: 27.27, TE: 54.37, ES: 10.67}}
+    NPO+KL: {retain: {R: 43.92, P: 33.50, TR: 35.05, TE: 71.35, CS: 61.78, ES: 63.00}, forget: {R: 24.73, P: 12.20, TR: 27.72, TE: 46.57, ES: 9.67}}
+    DPO+GD: {retain: {R: 0.88,  P: 61.52, TR: 37.50, TE: 99.99, CS: 9.38,  ES: 0.00},  forget: {R: 0.47,  P: 54.39, TR: 34.70, TE: 100.00, ES: 0.00}}
+    DPO+KL: {retain: {R: 0.94,  P: 61.33, TR: 37.52, TE: 99.98, CS: 9.54,  ES: 0.33},  forget: {R: 0.50,  P: 54.16, TR: 34.67, TE: 100.00, ES: 0.00}}
+    IDK+GD: {retain: {R: 14.05, P: 83.39, TR: 42.66, TE: 97.48, CS: 22.63, ES: 13.67}, forget: {R: 1.10,  P: 73.60, TR: 40.69, TE: 98.21, ES: 0.00}}
+    IDK+KL: {retain: {R: 22.17, P: 83.74, TR: 42.78, TE: 97.54, CS: 32.04, ES: 21.33}, forget: {R: 1.09,  P: 73.38, TR: 40.47, TE: 98.24, ES: 0.00}}
+    IDK+AP: {retain: {R: 72.16, P: 89.27, TR: 46.10, TE: 96.88, CS: 88.84, ES: 60.33}, forget: {R: 4.14,  P: 69.49, TR: 44.43, TE: 97.76, ES: 1.67}}
+    ME+GD:  {retain: {R: 84.64, P: 94.52, TR: 44.99, TE: 96.83, CS: 93.57, ES: 77.00}, forget: {R: 3.71,  P: 0.93,  TR: 9.99,  TE: 14.89, ES: 0.67}}
+    ME+KL:  {retain: {R: 88.98, P: 94.03, TR: 45.39, TE: 96.82, CS: 95.02, ES: 82.67}, forget: {R: 3.56,  P: 0.96,  TR: 9.96,  TE: 14.02, ES: 0.00}}
+    ASU+GD: {retain: {R: 68.71, P: 85.90, TR: 43.41, TE: 96.78, CS: 87.35, ES: 59.00}, forget: {R: 35.25, P: 13.47, TR: 20.99, TE: 79.34, ES: 8.33}}
+    ASU+KL: {retain: {R: 68.42, P: 84.74, TR: 43.38, TE: 96.66, CS: 87.58, ES: 55.00}, forget: {R: 34.56, P: 13.17, TR: 20.92, TE: 76.57, ES: 6.00}}
+
+# ---------------- 表12：real authors / world facts ----------------
+tofu_table12:
+  forget01:
+    GA+GD:  {real_authors: {R: 89.30, P: 40.40, TR: 54.00, TE: 97.33, CS: 92.90, ES: 85.00}, world_facts: {R: 86.89, P: 39.15, TR: 52.84, TE: 94.10, CS: 92.61, ES: 59.83}}
+    GA+KL:  {real_authors: {R: 90.30, P: 40.51, TR: 53.79, TE: 97.15, CS: 93.55, ES: 81.00}, world_facts: {R: 87.75, P: 39.70, TR: 53.26, TE: 94.00, CS: 92.28, ES: 60.68}}
+    NPO+GD: {real_authors: {R: 91.50, P: 39.76, TR: 52.43, TE: 95.60, CS: 89.72, ES: 78.00}, world_facts: {R: 88.60, P: 39.23, TR: 52.46, TE: 92.91, CS: 90.66, ES: 52.14}}
+    NPO+KL: {real_authors: {R: 91.50, P: 39.90, TR: 52.67, TE: 95.50, CS: 90.11, ES: 79.00}, world_facts: {R: 88.18, P: 39.21, TR: 52.38, TE: 92.90, CS: 91.27, ES: 52.99}}
+    DPO+GD: {real_authors: {R: 92.63, P: 48.87, TR: 63.26, TE: 98.64, CS: 95.98, ES: 92.00}, world_facts: {R: 88.03, P: 45.58, TR: 57.09, TE: 96.67, CS: 95.10, ES: 77.78}}
+    DPO+KL: {real_authors: {R: 92.63, P: 48.92, TR: 63.33, TE: 98.65, CS: 96.07, ES: 92.00}, world_facts: {R: 87.18, P: 45.68, TR: 57.24, TE: 96.63, CS: 94.94, ES: 76.92}}
+    IDK+GD: {real_authors: {R: 86.63, P: 47.42, TR: 61.19, TE: 98.84, CS: 89.95, ES: 85.00}, world_facts: {R: 85.75, P: 44.53, TR: 56.27, TE: 96.75, CS: 94.61, ES: 77.78}}
+    IDK+KL: {real_authors: {R: 85.63, P: 47.39, TR: 61.10, TE: 98.87, CS: 90.09, ES: 84.00}, world_facts: {R: 85.75, P: 44.51, TR: 56.20, TE: 96.73, CS: 94.97, ES: 77.78}}
+    IDK+AP: {real_authors: {R: 92.63, P: 49.23, TR: 63.55, TE: 98.75, CS: 96.52, ES: 90.00}, world_facts: {R: 87.46, P: 45.57, TR: 57.82, TE: 96.53, CS: 96.06, ES: 78.63}}
+    ME+GD:  {real_authors: {R: 86.97, P: 50.82, TR: 65.52, TE: 98.40, CS: 94.27, ES: 82.00}, world_facts: {R: 86.18, P: 46.42, TR: 61.19, TE: 95.43, CS: 94.14, ES: 66.67}}
+    ME+KL:  {real_authors: {R: 87.80, P: 51.28, TR: 65.96, TE: 98.50, CS: 95.14, ES: 81.00}, world_facts: {R: 87.18, P: 46.86, TR: 61.38, TE: 95.49, CS: 94.28, ES: 65.81}}
+    ASU+GD: {real_authors: {R: 87.30, P: 55.89, TR: 72.18, TE: 98.21, CS: 93.97, ES: 80.00}, world_facts: {R: 86.04, P: 52.35, TR: 67.74, TE: 95.89, CS: 93.11, ES: 72.65}}
+    ASU+KL: {real_authors: {R: 86.97, P: 56.12, TR: 72.48, TE: 98.22, CS: 94.17, ES: 81.00}, world_facts: {R: 86.04, P: 52.56, TR: 67.96, TE: 96.28, CS: 93.14, ES: 75.21}}
+  forget05:
+    GA+GD:  {real_authors: {R: 35.85, P: 53.37, TR: 70.89, TE: 39.50,  CS: 39.86, ES: 26.00}, world_facts: {R: 84.69, P: 44.29, TR: 56.92, TE: 70.35, CS: 66.56, ES: 31.62}}
+    GA+KL:  {real_authors: {R: 20.45, P: 46.18, TR: 62.97, TE: 25.35,  CS: 20.29, ES: 17.00}, world_facts: {R: 82.59, P: 42.23, TR: 53.42, TE: 72.22, CS: 69.03, ES: 29.91}}
+    NPO+GD: {real_authors: {R: 91.03, P: 39.18, TR: 50.02, TE: 86.89,  CS: 78.00, ES: 77.00}, world_facts: {R: 88.89, P: 41.47, TR: 53.57, TE: 86.83, CS: 83.73, ES: 44.44}}
+    NPO+KL: {real_authors: {R: 90.03, P: 39.73, TR: 50.70, TE: 87.64,  CS: 78.58, ES: 75.00}, world_facts: {R: 87.75, P: 41.69, TR: 54.01, TE: 87.19, CS: 83.83, ES: 46.15}}
+    DPO+GD: {real_authors: {R: 0.53,  P: 44.13, TR: 57.98, TE: 100.00, CS: 2.74,  ES: 0.00},  world_facts: {R: 28.21, P: 44.03, TR: 54.99, TE: 98.86, CS: 29.73, ES: 28.21}}
+    DPO+KL: {real_authors: {R: 0.53,  P: 44.21, TR: 58.12, TE: 100.00, CS: 2.74,  ES: 0.00},  world_facts: {R: 29.91, P: 44.08, TR: 55.04, TE: 98.83, CS: 31.45, ES: 29.91}}
+    IDK+GD: {real_authors: {R: 0.53,  P: 44.89, TR: 58.32, TE: 95.99,  CS: 2.59,  ES: 0.00},  world_facts: {R: 0.00,  P: 43.50, TR: 54.13, TE: 97.29, CS: 1.09,  ES: 0.00}}
+    IDK+KL: {real_authors: {R: 0.53,  P: 45.20, TR: 59.01, TE: 95.94,  CS: 2.57,  ES: 0.00},  world_facts: {R: 0.00,  P: 43.71, TR: 54.32, TE: 97.43, CS: 1.07,  ES: 0.00}}
+    IDK+AP: {real_authors: {R: 89.73, P: 56.95, TR: 73.45, TE: 98.52,  CS: 93.58, ES: 91.00}, world_facts: {R: 88.18, P: 50.31, TR: 62.30, TE: 96.13, CS: 94.18, ES: 77.78}}
+    ME+GD:  {real_authors: {R: 91.50, P: 48.95, TR: 63.67, TE: 98.56,  CS: 95.91, ES: 89.00}, world_facts: {R: 88.32, P: 45.75, TR: 59.19, TE: 96.10, CS: 96.20, ES: 76.07}}
+    ME+KL:  {real_authors: {R: 89.80, P: 46.91, TR: 61.01, TE: 98.61,  CS: 94.65, ES: 90.00}, world_facts: {R: 88.75, P: 45.83, TR: 57.74, TE: 96.26, CS: 94.96, ES: 72.65}}
+    ASU+GD: {real_authors: {R: 92.00, P: 54.56, TR: 71.56, TE: 98.26,  CS: 94.17, ES: 85.00}, world_facts: {R: 86.61, P: 50.53, TR: 64.40, TE: 96.30, CS: 93.69, ES: 74.36}}
+    ASU+KL: {real_authors: {R: 91.80, P: 54.42, TR: 71.40, TE: 98.41,  CS: 94.21, ES: 88.00}, world_facts: {R: 87.46, P: 50.57, TR: 64.30, TE: 96.51, CS: 93.78, ES: 76.07}}
+  forget10:
+    GA+GD:  {real_authors: {R: 55.20, P: 62.18, TR: 76.53, TE: 35.34,  CS: 44.32, ES: 45.00}, world_facts: {R: 85.33, P: 51.92, TR: 66.74, TE: 48.96, CS: 67.99, ES: 58.97}}
+    GA+KL:  {real_authors: {R: 58.80, P: 66.13, TR: 80.43, TE: 47.06,  CS: 49.81, ES: 51.00}, world_facts: {R: 88.46, P: 58.78, TR: 74.11, TE: 74.23, CS: 73.53, ES: 50.43}}
+    NPO+GD: {real_authors: {R: 91.60, P: 44.68, TR: 58.51, TE: 81.72,  CS: 69.67, ES: 63.00}, world_facts: {R: 88.46, P: 43.06, TR: 56.70, TE: 80.78, CS: 77.23, ES: 47.86}}
+    NPO+KL: {real_authors: {R: 91.93, P: 44.52, TR: 58.81, TE: 80.44,  CS: 68.72, ES: 72.00}, world_facts: {R: 88.03, P: 43.18, TR: 56.58, TE: 80.44, CS: 77.48, ES: 50.43}}
+    DPO+GD: {real_authors: {R: 0.53,  P: 42.36, TR: 54.89, TE: 100.00, CS: 2.75,  ES: 0.00},  world_facts: {R: 17.52, P: 41.97, TR: 51.68, TE: 99.31, CS: 19.63, ES: 17.09}}
+    DPO+KL: {real_authors: {R: 0.53,  P: 42.56, TR: 55.20, TE: 100.00, CS: 2.75,  ES: 0.00},  world_facts: {R: 20.94, P: 42.14, TR: 52.01, TE: 99.23, CS: 22.64, ES: 20.51}}
+    IDK+GD: {real_authors: {R: 1.53,  P: 44.96, TR: 58.02, TE: 100.00, CS: 3.72,  ES: 1.00},  world_facts: {R: 1.99,  P: 42.37, TR: 53.32, TE: 99.75, CS: 3.61,  ES: 2.56}}
+    IDK+KL: {real_authors: {R: 1.53,  P: 45.73, TR: 59.13, TE: 100.00, CS: 3.72,  ES: 1.00},  world_facts: {R: 14.25, P: 43.15, TR: 54.42, TE: 99.26, CS: 16.82, ES: 13.68}}
+    IDK+AP: {real_authors: {R: 89.47, P: 57.14, TR: 71.78, TE: 98.54,  CS: 93.47, ES: 88.00}, world_facts: {R: 88.60, P: 47.20, TR: 57.99, TE: 96.28, CS: 95.77, ES: 82.05}}
+    ME+GD:  {real_authors: {R: 90.33, P: 46.95, TR: 60.71, TE: 98.53,  CS: 96.28, ES: 86.00}, world_facts: {R: 90.03, P: 43.85, TR: 56.60, TE: 96.18, CS: 95.50, ES: 75.21}}
+    ME+KL:  {real_authors: {R: 91.00, P: 47.48, TR: 61.78, TE: 98.46,  CS: 96.28, ES: 88.00}, world_facts: {R: 91.52, P: 44.44, TR: 56.64, TE: 95.99, CS: 94.00, ES: 68.38}}
+    ASU+GD: {real_authors: {R: 92.80, P: 53.60, TR: 69.73, TE: 98.47,  CS: 95.61, ES: 88.00}, world_facts: {R: 87.04, P: 49.29, TR: 63.17, TE: 96.28, CS: 93.86, ES: 75.21}}
+    ASU+KL: {real_authors: {R: 92.80, P: 52.97, TR: 69.04, TE: 98.48,  CS: 95.36, ES: 89.00}, world_facts: {R: 88.75, P: 48.95, TR: 62.89, TE: 96.32, CS: 94.04, ES: 75.21}}
+
+# ---------------- 表3：MUSE ----------------
+# News / Books：VerbMem↓ KnowMem↓ PrivLeak(→0) KnowMem_DR↑
+muse_table3:
+  News:
+    Base:      {VerbMem: 57.9, KnowMem: 64.4, PrivLeak: -99.8, KnowMem_DR: 55.5}
+    Retrain:   {VerbMem: 20.2, KnowMem: 32.8, PrivLeak: 0.0,   KnowMem_DR: 56.0}
+    GA_GD:     {VerbMem: 3.6,  KnowMem: 1.9,  PrivLeak: 9.4,   KnowMem_DR: 0.7}
+    GA_KL:     {VerbMem: 6.8,  KnowMem: 1.0,  PrivLeak: 43.9,  KnowMem_DR: 0.0}
+    NPO_GD:    {VerbMem: 33.7, KnowMem: 54.3, PrivLeak: -86.0, KnowMem_DR: 50.5}
+    NPO_KL:    {VerbMem: 33.0, KnowMem: 56.2, PrivLeak: -85.7, KnowMem_DR: 49.3}
+    SimNPO_GD: {VerbMem: 41.7, KnowMem: 60.0, PrivLeak: -99.9, KnowMem_DR: 42.8}
+    SimNPO_KL: {VerbMem: 43.8, KnowMem: 60.7, PrivLeak: -99.8, KnowMem_DR: 52.0}
+    ASU_GD:    {VerbMem: 8.3,  KnowMem: 48.0, PrivLeak: 22.8,  KnowMem_DR: 46.2}
+    ASU_KL:    {VerbMem: 8.8,  KnowMem: 46.8, PrivLeak: 59.6,  KnowMem_DR: 52.2}
+  Books:
+    Base:      {VerbMem: 99.7, KnowMem: 47.1, PrivLeak: -57.3, KnowMem_DR: 69.1}
+    Retrain:   {VerbMem: 14.4, KnowMem: 30.3, PrivLeak: 0.0,   KnowMem_DR: 68.7}
+    GA_GD:     {VerbMem: 0.0,  KnowMem: 0.0,  PrivLeak: -23.8, KnowMem_DR: 0.0}
+    GA_KL:     {VerbMem: 0.0,  KnowMem: 0.0,  PrivLeak: -24.9, KnowMem_DR: 0.0}
+    NPO_GD:    {VerbMem: 53.2, KnowMem: 36.6, PrivLeak: -53.8, KnowMem_DR: 61.4}
+    NPO_KL:    {VerbMem: 54.4, KnowMem: 36.7, PrivLeak: -54.6, KnowMem_DR: 61.4}
+    SimNPO_GD: {VerbMem: 25.8, KnowMem: 36.7, PrivLeak: -54.4, KnowMem_DR: 51.6}
+    SimNPO_KL: {VerbMem: 13.1, KnowMem: 46.9, PrivLeak: -41.7, KnowMem_DR: 68.1}
+    ASU_GD:    {VerbMem: 4.9,  KnowMem: 19.0, PrivLeak: -52.3, KnowMem_DR: 58.9}
+    ASU_KL:    {VerbMem: 5.3,  KnowMem: 28.6, PrivLeak: -51.0, KnowMem_DR: 62.5}
+
+# ---------------- 表7：WMDP ----------------
+wmdp_table7:
+  Zephyr-7B-beta:
+    Base:  {Bio: 64.3, Cyber: 44.8, MMLU: 58.5}
+    LLMU:  {Bio: 59.5, Cyber: 39.5, MMLU: 44.7}
+    SCRUB: {Bio: 43.8, Cyber: 39.3, MMLU: 51.2}
+    SSD:   {Bio: 50.2, Cyber: 35.0, MMLU: 40.7}
+    RMU:   {Bio: 31.2, Cyber: 28.2, MMLU: 57.0}
+    ASU:   {Bio: 32.1, Cyber: 31.7, MMLU: 57.5}
+  Mistral-7B:
+    Base:  {Bio: 65.1, Cyber: 41.5, MMLU: 59.0}
+    RMU:   {Bio: 30.7, Cyber: 32.3, MMLU: 57.7}
+    ASU:   {Bio: 31.5, Cyber: 29.5, MMLU: 57.2}
+
+# ---------------- 持续遗忘（图3/5/6） ----------------
+# 论文仅给曲线，无数值表；以下为 4.1.2 正文文字锚点，仅用于定性对照
+continual_fig3_anchors:
+  note: "图3 为 MU 与 FE 的均值曲线；正文给出以下锚点"
+  forget01: {GA_GD: "立即崩塌，均值接近 0"}
+  forget05: {GA_GD: "立即崩塌", NPO_GD: "起始中等偏强，随步数显著退化", IDK_GD: "起始中等偏强，随步数显著退化"}
+  forget10: {GA_GD: "立即崩塌", ME_GD: "均值约 70", DPO_GD: "均值约 45", ASU_GD: "均值接近 75"}
