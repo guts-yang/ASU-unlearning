@@ -28,11 +28,11 @@ esac
 RETAIN_LOGS=null
 if [ "$WHICH" = "target" ]; then
   RETRAIN_EVAL=$ARCH/muse/reference/${CORPUS}_retrain/MUSE_EVAL.json
-  if [ ! -f "$RETAIN_EVAL" ]; then
+  if [ ! -f "$RETRAIN_EVAL" ]; then
     echo "FATAL: 需先完成 ${CORPUS}_retrain 参考评测（PrivLeak 依赖）" >&2
     exit 1
   fi
-  RETAIN_LOGS=$RETAIN_EVAL
+  RETAIN_LOGS=$RETRAIN_EVAL
 fi
 
 export CUDA_VISIBLE_DEVICES=$GPU
