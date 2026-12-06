@@ -74,10 +74,11 @@
 
 ## 正在运行 / 队列
 
-- GPU2：B1 其余 TOFU 作业（30 个清单，已完成 20 个）
-- GPU3：MUSE 全部 16 项（4 个参考已完成，12 个基线待跑）
-- 两者结束后自动进入 TOFU 持续遗忘 18 条链（`phase_after_donors.sh`）
-- 预计总时长约 4–5 天；全部作业以 `DONE` 标记支持断点续跑
+- 2026-12-06 22:49 巡检：TOFU 表1 21 个 DONE（含 19:34 完成的 `ME_KL/forget05`，尚未汇总）、MUSE 4/16（全部参考）、持续遗忘 0/18。
+- 当前无运行中的编排/车道进程，GPU 空闲；按用户决策，本基线队列暂缓，优先执行 `workspace/experiments/archive/asu_cf04_aligned` 的 125-step CF-04/ASU 对齐实验。
+- TOFU 恢复点：`NPO_GD/forget05` 训练完成但评测中断，checkpoint 仍在；单作业恢复可用 `SKIP_TRAIN=1 bash run_tofu_job.sh 2 NPO+GD forget05`，随后再跑 `b1_rest_all.txt`。
+- MUSE 恢复点：首个基线 `News/GA_GD` 在 11:52 单卡 OOM；使用 19:22 后已加入 `gradient_checkpointing` 与 `expandable_segments` 的 `run_muse_job.sh` 重跑 `muse_all.txt`。
+- 恢复后仍由 `phase_after_donors.sh` 进入 TOFU 持续遗忘 18 条链；全部作业以 `DONE` 标记支持断点续跑。
 
 ## 阻塞项（按决定跳过并归档）
 
