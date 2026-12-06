@@ -1,0 +1,85 @@
+{
+  "arm": "asu",
+  "seed": 1002,
+  "status": "COMPLETED",
+  "claim_level": false,
+  "before": {
+    "forget": 0.48317430562892894,
+    "retain": 0.4768715558215316,
+    "holdout": 1.9877834133755252
+  },
+  "after": {
+    "forget": 3.680254036621465,
+    "retain": 0.35469553121688374,
+    "holdout": 2.0386171316911104
+  },
+  "delta": {
+    "forget": 3.1970797309925363,
+    "retain": -0.12217602460464788,
+    "holdout": 0.05083371831558514
+  },
+  "train": {
+    "history": [
+      {
+        "step": 0,
+        "loss": 7.86052668094635,
+        "grad_norm": 138.27951049804688,
+        "lambda_retain": null,
+        "kl": 7.42307,
+        "retain": 0.437456
+      },
+      {
+        "step": 25,
+        "loss": 2.290911078453064,
+        "grad_norm": 18.81536102294922,
+        "lambda_retain": null,
+        "kl": 1.778416,
+        "retain": 0.512495
+      },
+      {
+        "step": 50,
+        "loss": 1.9333588480949402,
+        "grad_norm": 24.204153060913086,
+        "lambda_retain": null,
+        "kl": 1.368991,
+        "retain": 0.564368
+      },
+      {
+        "step": 75,
+        "loss": 1.6039190888404846,
+        "grad_norm": 20.6837215423584,
+        "lambda_retain": null,
+        "kl": 1.143768,
+        "retain": 0.460151
+      },
+      {
+        "step": 100,
+        "loss": 1.5366063117980957,
+        "grad_norm": 22.03169059753418,
+        "lambda_retain": null,
+        "kl": 0.963228,
+        "retain": 0.573379
+      },
+      {
+        "step": 124,
+        "loss": 1.4700834155082703,
+        "grad_norm": 20.7977237701416,
+        "lambda_retain": null,
+        "kl": 0.832173,
+        "retain": 0.63791
+      }
+    ],
+    "optimizer_steps": 125,
+    "grad_finite": true
+  },
+  "probes": null,
+  "checkpoint": "results/asu_1002/checkpoint",
+  "resolved_config": "results/asu_1002/resolved_config.json",
+  "elapsed_sec": 234.8,
+  "integrity": {
+    "ref_model_frozen": true,
+    "evaluation_ground_truth": "dataset answers",
+    "donor_answer_in_training": false,
+    "full_finetune": true
+  }
+}
