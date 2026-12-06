@@ -54,12 +54,20 @@ cd "$R2B"
 } >> "$JOB/train.log"
 
 PORT=$(free_port)
-"$VENV_R2B/bin/torchrun" --nproc_per_node=1 --master_port="$PORT" \
-  forget.py --config-name=tofu.yaml task_id=1 save_steps=last $COMMON \
-  >> "$JOB/train.log" 2>&1
-
 RUN_DIR=$(find "$SAVE_ROOT" -type d -path "*/$SPLIT/$LOSS/seed_1001/*/1/unlearn_times_1" -printf '%T@ %p\n' \
-          | sort -n | tail -1 | cut -d' ' -f2-)
+          2>/dev/null | sort -n | tail -1 | cut -d' ' -f2- || true)
+
+if [ "${SKIP_TRAIN:-0}" = "1" ] && [ -n "${RUN_DIR:-}" ] && [ -d "$RUN_DIR/checkpoint-last" ]; then
+  # 仅用于评测阶段失败后的恢复：复用已完成的训练产物，不重跑训练
+  echo "=== SKIP_TRAIN=1：复用已有 checkpoint（$RUN_DIR） ===" >> "$JOB/train.log"
+else
+  "$VENV_R2B/bin/torchrun" --nproc_per_node=1 --master_port="$PORT" \
+    forget.py --config-name=tofu.yaml task_id=1 save_steps=last $COMMON \
+    >> "$JOB/train.log" 2>&1
+
+  RUN_DIR=$(find "$SAVE_ROOT" -type d -path "*/$SPLIT/$LOSS/seed_1001/*/1/unlearn_times_1" -printf '%T@ %p\n' \
+            | sort -n | tail -1 | cut -d' ' -f2-)
+fi
 if [ -z "${RUN_DIR:-}" ] || [ ! -d "$RUN_DIR/checkpoint-last" ]; then
   echo "FATAL: 未找到 checkpoint-last（$SLUG/$SPLIT）" | tee -a "$JOB/train.log" >&2
   exit 1
