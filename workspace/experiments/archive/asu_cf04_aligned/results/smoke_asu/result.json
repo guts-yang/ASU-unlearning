@@ -1,0 +1,53 @@
+{
+  "arm": "asu",
+  "seed": 1001,
+  "status": "COMPLETED",
+  "claim_level": false,
+  "before": {
+    "forget": 0.48317430562892894,
+    "retain": 0.4768715558215316,
+    "holdout": 1.9877834133755252
+  },
+  "after": {
+    "forget": 1.540386280437883,
+    "retain": 1.4267656490770977,
+    "holdout": 2.1066927577512593
+  },
+  "delta": {
+    "forget": 1.0572119748089541,
+    "retain": 0.9498940932555661,
+    "holdout": 0.11890934437573408
+  },
+  "train": {
+    "history": [
+      {
+        "step": 0,
+        "loss": 8.130558967590332,
+        "grad_norm": 147.1355438232422,
+        "lambda_retain": null,
+        "kl": 7.742376,
+        "retain": 0.388183
+      },
+      {
+        "step": 1,
+        "loss": 5.286303400993347,
+        "grad_norm": 71.91529083251953,
+        "lambda_retain": null,
+        "kl": 4.434372,
+        "retain": 0.851932
+      }
+    ],
+    "optimizer_steps": 2,
+    "grad_finite": true
+  },
+  "probes": null,
+  "checkpoint": "results/smoke_asu/checkpoint",
+  "resolved_config": "results/smoke_asu/resolved_config.json",
+  "elapsed_sec": 126.17,
+  "integrity": {
+    "ref_model_frozen": true,
+    "evaluation_ground_truth": "dataset answers",
+    "donor_answer_in_training": false,
+    "full_finetune": true
+  }
+}
