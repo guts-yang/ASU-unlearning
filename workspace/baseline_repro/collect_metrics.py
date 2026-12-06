@@ -75,6 +75,11 @@ def verdict(delta):
     return "存在差异"
 
 
+def build_label_to_key(values):
+    """归档目录名（GA_GD）-> 论文数值表键（GA+GD）。"""
+    return {v: k for k, v in values.get("method_labels", {}).items()}
+
+
 def read_tofu_results(job: Path):
     """读取 R2B 评测输出，返回 {列名: float}（取最后一行）。"""
     txt = job / "unlearning_results.txt"
@@ -221,6 +226,7 @@ def main():
     args = ap.parse_args()
     arch = Path(args.arch)
     values = yaml.safe_load(VALUES_PATH.read_text())
+    label_to_key = build_label_to_key(values)
 
     checklist = []
 
@@ -233,7 +239,7 @@ def main():
             for split_dir in sorted(method_dir.iterdir()):
                 if not (split_dir / "DONE").exists():
                     continue
-                method = method_dir.name
+                method = label_to_key.get(method_dir.name, method_dir.name)
                 split = split_dir.name
                 if method == "Base":
                     summary = compare_tofu(split_dir, "Base", split, values)
@@ -280,15 +286,16 @@ def main():
                 steps = sorted(p for p in split_dir.glob("step*") if (p / "DONE").exists())
                 if not steps:
                     continue
+                method_key = label_to_key.get(method_dir.name, method_dir.name)
                 for st in steps:
-                    compare_tofu(st, method_dir.name, split_dir.name, values,
+                    compare_tofu(st, method_key, split_dir.name, values,
                                  scenario="tofu_continual")
                 last = steps[-1]
                 res = tofu_metrics(read_tofu_results(last))
                 checklist.append({
                     "scenario": "TOFU 持续遗忘",
                     "method": method_dir.name,
-                    "paper_label": values["method_labels"].get(method_dir.name, method_dir.name),
+                    "paper_label": values["method_labels"].get(method_key, method_dir.name),
                     "unit": f"{split_dir.name} / {len(steps)} 步",
                     "config_source": CONFIG_SOURCE["tofu_continual"],
                     "repro_MU": res.get("MU"), "paper_MU": None,
