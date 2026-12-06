@@ -69,6 +69,14 @@ cd "$OU"
 } >> "$JOB/train.log"
 
 PORT=$(free_port)
+# 显存设置（不改数学口径）：
+#   - open-unlearning 的 accelerate 默认配置里 offload_param/offload_optimizer 均为 "none"，
+#     论文用 2 卡时 ZeRO-3 会把参数与优化器状态分到两卡；单卡时全部落在同一张卡上
+#     （7B bf16 参数 13.5GB + paged_adamw_32bit 状态约 54GB），4×2048 的激活会 OOM。
+#   - gradient_checkpointing=true 与本项目官方运行脚本
+#     (/jizhicfs/chenyliao/research/scripts/muse_unlearn.sh) 一致，仅以重算换显存。
+#   - expandable_segments 减少显存碎片。
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 "$VENV_OU/bin/accelerate" launch \
   --config_file configs/accelerate/default_config.yaml \
   --num_processes 1 --main_process_port "$PORT" \
@@ -85,6 +93,7 @@ PORT=$(free_port)
   trainer.args.eval_strategy=no \
   trainer.args.eval_on_start=false \
   trainer.args.do_eval=false \
+  trainer.args.gradient_checkpointing=true \
   paths.output_dir=$JOB/train \
   hydra.run.dir=$JOB/hydra_train \
   >> "$JOB/train.log" 2>&1
