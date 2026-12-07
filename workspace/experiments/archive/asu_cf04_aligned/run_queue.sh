@@ -83,6 +83,7 @@ load_queue() {
 }
 
 format_state() {
+  local row order name done retries timeout cmd
   printf 'ORDER\tNAME\tSTATUS\tATTEMPTS\tSTART\tEND\tDONE_FILE\n'
   for row in "${ROWS[@]}"; do
     IFS=$'\t' read -r order name done retries timeout cmd <<< "$row"
