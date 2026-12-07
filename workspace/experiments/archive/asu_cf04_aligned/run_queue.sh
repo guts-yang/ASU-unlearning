@@ -21,7 +21,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$HERE"
 
 QUEUE="${QUEUE_FILE:-$HERE/queue.tsv}"
-STATE_DIR="$HERE/results/queue"
+STATE_DIR="${STATE_DIR:-$HERE/results/queue}"
 LOG="$STATE_DIR/queue.log"
 STATE="$STATE_DIR/state.tsv"
 LOCK="$STATE_DIR/queue.lock"
