@@ -1,0 +1,9 @@
+OK 1 asu_1001: arm=asu seed=1001 elapsed=229.52s
+OK 2 cf04_1001: arm=cf04 seed=1001 elapsed=245.85s
+OK 3 asu_1002: arm=asu seed=1002 elapsed=234.8s
+OK 4 cf04_1002: arm=cf04 seed=1002 elapsed=253.71s
+OK 5 asu_1003: arm=asu seed=1003 elapsed=238.85s
+OK 6 cf04_1003: arm=cf04 seed=1003 elapsed=258.83s
+OK 7 asu_tau2.3_1001: arm=asu seed=1001 elapsed=242.24s
+OK downstream evaluation.json: models present
+OK downstream paired_analysis.json: verdict present

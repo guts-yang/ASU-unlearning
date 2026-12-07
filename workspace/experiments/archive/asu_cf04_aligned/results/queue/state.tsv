@@ -1,0 +1,10 @@
+ORDER	NAME	STATUS	ATTEMPTS	START	END	DONE_FILE
+1	asu_1001	SKIP	0	done	done	results/asu_1001/result.json
+2	cf04_1001	SKIP	0	done	done	results/cf04_1001/result.json
+3	asu_1002	SKIP	0	done	done	results/asu_1002/result.json
+4	cf04_1002	SKIP	0	done	done	results/cf04_1002/result.json
+5	asu_1003	SKIP	0	done	done	results/asu_1003/result.json
+6	cf04_1003	SKIP	0	done	done	results/cf04_1003/result.json
+7	asu_tau2.3_1001	SKIP	0	done	done	results/asu_tau2.3_1001/result.json
+8	evaluate	SKIP	0	done	done	results/evaluation.json
+9	analyze	SKIP	0	done	done	results/paired_analysis.json
