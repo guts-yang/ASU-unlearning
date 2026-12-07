@@ -35,8 +35,10 @@ import torch
 import torch.nn.functional as F
 
 from modeling import (answer_nll, decoder_layers, forward_model,
-                      forward_with_attention_patch, patch_forward_nll)
-from method import CANDIDATES, _candidates, _control_component, _patch_effect
+                      forward_with_attention_patch, patch_forward_nll,
+                      patch_forward_output_multi)
+from method import (CANDIDATES, _candidates, _control_component, _patch_effect,
+                    calibrate_c_f_independent)
 
 
 # ---------------------------------------------------------------------------
@@ -205,7 +207,8 @@ def audit_measurement(teacher, items, cfg, device):
             denom = cached.norm().clamp_min(1e-8)
             component_rel = float((fresh - cached).norm() / denom)
         # §5.1(3): compare cached-fp16 patch effects with online components.
-        for layer in (layers[0], layers[-1]):
+        # All scanned layers are audited; a first/last-only sample hid drift.
+        for layer in layers:
             if layer not in item["attention_plus"]:
                 continue
             cached_c = _candidates(item, layer, teacher, False)
@@ -220,8 +223,10 @@ def audit_measurement(teacher, items, cfg, device):
                     fresh_effects.append(float(e_fresh))
     sign_agreement = _sign_agreement(cached_effects, fresh_effects)
     spearman = _spearman(cached_effects, fresh_effects)
-    precision_ok = (sign_agreement is None or sign_agreement >= min_sign) and \
-                   (spearman is None or spearman >= min_spearman)
+    # A missing precision sample is NOT a pass: absence of evidence is not
+    # evidence of fp32/fp16 stability.
+    precision_ok = (sign_agreement is not None and spearman is not None and
+                    sign_agreement >= min_sign and spearman >= min_spearman)
     reliable = (repeat_err <= noise_abs) and (eps0_max <= noise_abs) and precision_ok
     return {"repeat_forward_error": repeat_err, "zero_edit_recovery_eps0": eps0_max,
             "eps0_by_layer": {str(k): v for k, v in sorted(eps0_by_layer.items())},
@@ -521,14 +526,19 @@ def projection_calibration_check(cfg):
     pc = cfg.get("projection", {})
     mode = str(pc.get("c_f_mode", "discovery_z_max"))
     fixed = pc.get("c_f_fixed", None)
-    if mode == "independent_reference":
-        if fixed is None:
-            return {"status": "C_F_UNCALIBRATED",
-                    "recommendation": "disable projection (§7.2 fail-closed)"}
-        return {"status": "INDEPENDENT_REFERENCE", "c_f": float(fixed)}
-    return {"status": "C_F_UNCALIBRATED", "circular": True,
-            "note": "discovery_z_max is circular: max(-NLL(z))+margin makes every z satisfy "
-                    "phi_fact<=0 by construction; not usable as projection evidence (§7.2)"}
+    if mode != "independent_reference" or fixed is None:
+        return {"status": "C_F_UNCALIBRATED", "circular": mode != "independent_reference",
+                "recommendation": "disable projection (§7.2 fail-closed)"}
+    try:
+        calib = calibrate_c_f_independent(cfg)
+    except Exception as exc:
+        return {"status": "C_F_UNCALIBRATED",
+                "reason": f"{type(exc).__name__}: {exc}",
+                "recommendation": "regenerate independent reference; keep projection off"}
+    return {"status": "INDEPENDENT_REFERENCE", "c_f": calib["c_f"],
+            "reference_hash": calib["reference_hash"],
+            "n_reference": calib["n_discovery"],
+            "source": calib["source"]}
 
 
 def forced_projection_selfcheck():
@@ -547,6 +557,106 @@ def forced_projection_selfcheck():
 # ---------------------------------------------------------------------------
 # orchestrator
 # ---------------------------------------------------------------------------
+
+def refine_head_position(teacher, cache, cfg, device, alpha, layers,
+                         max_layers=2, max_pairs=6, head_top_k=4, max_positions=6):
+    """Diagnostic head x answer-position refinement on candidate layers.
+
+    Sampling caps are explicit in the report: this is a coverage diagnostic,
+    NOT a new gate and NOT a replacement for the pre-registered layer-level
+    thresholds.  Every (head, position) patch is compared with a random
+    equal-norm control at the same location.
+    """
+    from method import _patch_effect
+    n_boot = int(cfg.get("measurement", {}).get("n_boot", 1000))
+    seed = int(cfg["seed"])
+    rng = random.Random(seed + 91)
+    out = {"diagnostic_only": True,
+           "caps": {"max_layers": max_layers, "max_pairs": max_pairs,
+                    "head_top_k": head_top_k, "max_positions": max_positions},
+           "layers": {}}
+    items = [it for it in cache["pairs"] if it.get("attention_plus")][:max_pairs]
+    for layer in layers[:max_layers]:
+        w = _o_proj_weight(teacher, layer)
+        head_rows = {}
+        for item in items:
+            pp, pm = item["attention_plus"][layer], item["attention_minus"][layer]
+            om_p, om_m = pp["omega"].float(), pm["omega"].float()
+            vp = pp["v"].float().permute(1, 0, 2)
+            vm = pm["v"].float().permute(1, 0, 2)
+            route_h = 0.5 * torch.einsum("hat,htd->had", om_p - om_m, vp + vm)
+            H, n_ans, d = route_h.shape
+            n_use = min(n_ans, max_positions)
+            scores = route_h[:, :n_use].norm(dim=(1, 2))
+            top_heads = sorted(range(H), key=lambda h: float(scores[h]), reverse=True)[:head_top_k]
+            for h in top_heads:
+                for pos in range(n_use):
+                    flat = torch.zeros(n_ans, H * d)
+                    flat[pos, h * d:(h + 1) * d] = route_h[h, pos]
+                    projector = F.linear(flat.to(w.device), w).float().cpu()
+                    comp = projector[pos]
+                    eff = _patch_effect(teacher, item, layer, comp.unsqueeze(0), device, alpha)
+                    if eff is None:
+                        continue
+                    noise = torch.randn_like(comp)
+                    noise = noise / noise.norm().clamp_min(1e-8) * comp.norm()
+                    ctrl = _patch_effect(teacher, item, layer, noise.unsqueeze(0), device, alpha)
+                    key = f"h{h}:p{pos}"
+                    head_rows.setdefault(key, []).append({
+                        "cluster": _cluster_key(item),
+                        "delta": eff - ctrl if ctrl is not None else None,
+                    })
+        per = {}
+        for key, rows in head_rows.items():
+            vals = [r["delta"] for r in rows if r["delta"] is not None]
+            if not vals:
+                continue
+            mean, lo, hi = cluster_bootstrap(_group_rows(rows, "delta"), n_boot, seed)
+            per[key] = {"n": len(vals), "mean": mean, "ci_low": lo, "ci_high": hi}
+        ranked = sorted(per.items(), key=lambda kv: kv[1]["ci_low"], reverse=True)[:8]
+        out["layers"][str(layer)] = {"cells": dict(ranked), "n_cells": len(per)}
+    return out
+
+
+def forced_projection_integration_check(teacher, tok, cache, cfg, device):
+    """Real one-item check that a violated constraint ACTUALLY moves the target.
+
+    The pure-math selfcheck is not enough: round3's 62/62 identity was used as
+    if it validated projection.  Here c_f is deliberately tightened by 0.1 nats
+    on a real frozen downstream readout, then affine_project_to_k must return
+    a moved target and pass the real re-check.
+    """
+    from method import _candidates, affine_project_to_k
+    item = cache["pairs"][0]
+    layer = sorted(item["h_plus"])[0]
+    alpha = float(cfg["method"].get("alpha", 0.1))
+    cands = _candidates(item, layer, teacher, False)
+    name = "attn_route" if "attn_route" in cands else sorted(cands)[0]
+    comp = cands[name]
+    hp = item["h_plus"][layer].float()
+    n = min(hp.shape[0], comp.shape[0])
+    z = hp[:n] - alpha * comp[:n]
+    enc = item["enc_plus"]
+    start = int(enc["answer_start"])
+    full = item["full_plus"][layer].clone().float().to(device)
+    full[start:start + n] = z.to(device)
+    with torch.no_grad():
+        out = patch_forward_output_multi(teacher, enc, device, {layer - 1: full}, layers=None)
+        nll = float(answer_nll(out["logits"], enc["labels"].to(device)))
+    violated_c_f = -nll - 0.1
+    target, rep = affine_project_to_k(teacher, item, layer, tok, cfg, device,
+                                      z, comp[:n], alpha, violated_c_f)
+    moved = rep.get("status") != "identity" and float(rep.get("dist_from_z", 0.0)) > 0.0
+    accepted = (rep.get("status") == "accepted" and target is not None
+                and float(rep.get("dist_from_z", 0.0)) > 0.0
+                and all(float(v) <= float(cfg["projection"]["tolerance"])
+                        for v in rep.get("real_phis", [])))
+    return {"status": "OK" if accepted else "NOT_ACCEPTED",
+            "projection_activated": moved, "accepted": accepted,
+            "dist_from_z": rep.get("dist_from_z"), "dist_over_edit": rep.get("dist_over_edit"),
+            "real_phis": rep.get("real_phis"), "reason": rep.get("reason"),
+            "note": "c_f tightened by 0.1 nats on a real frozen downstream readout"}
+
 
 def run_stage_a(teacher, tok, cache, cfg, device, out_dir, audit_only=False):
     mcfg = cfg.get("measurement", {})
@@ -597,9 +707,20 @@ def run_stage_a(teacher, tok, cache, cfg, device, out_dir, audit_only=False):
         if len(top_layers) >= int(mcfg.get("factorial_top_layers", 3)):
             break
     report["qkv_factorial"] = qk_v_factorial(teacher, cache, cfg, device, top_layers)
+    refine_layers = []
+    for key, _ in ranked:
+        layer = int(key.split(":")[0])
+        if layer not in refine_layers:
+            refine_layers.append(layer)
+        if len(refine_layers) >= 2:
+            break
+    report["head_position_refinement"] = refine_head_position(
+        teacher, cache, cfg, device, alpha, refine_layers)
     report["selection"] = select_sparse_candidates(report["scan"], report["controls"], cache, cfg)
     report["projection_calibration"] = report["c_f_calibration"]
     report["forced_projection_selfcheck"] = forced_projection_selfcheck()
+    report["forced_projection_integration"] = forced_projection_integration_check(
+        teacher, tok, cache, cfg, device)
 
     total_rows = sum(len(v["rows"]) for v in report["scan"].values())
     control_rows = sum(v["control_count"] for v in report["scan"].values())
@@ -614,8 +735,13 @@ def run_stage_a(teacher, tok, cache, cfg, device, out_dir, audit_only=False):
     meas_ok = report["measurement"]["measurement_reliable"]
     thresholds_ok = (report["thresholds"]["min_effect"] > 0 and
                      report["thresholds"]["min_specificity"] > 0)
-    report["stage_a_pass"] = bool(sel_ok and meas_ok and matched_ok and thresholds_ok)
+    # v1.1 §7.2: an uncalibrated c_f is a hard failure, even when projection is
+    # currently disabled -- a later Stage B must not inherit a circular value.
+    calib_ok = report["c_f_calibration"]["status"] == "INDEPENDENT_REFERENCE"
+    report["stage_a_pass"] = bool(sel_ok and meas_ok and matched_ok and thresholds_ok and calib_ok)
     reasons = []
+    if not calib_ok:
+        reasons.append("C_F_UNCALIBRATED")
     if not meas_ok:
         reasons.append("MEASUREMENT_UNRELIABLE")
     if not thresholds_ok:
@@ -628,6 +754,34 @@ def run_stage_a(teacher, tok, cache, cfg, device, out_dir, audit_only=False):
         reasons.append("MATCHED_RETAIN_MISSING")
     report["stage_a_reasons"] = reasons
 
+    # Single structured verdict (priority order).  QK/V factorial stays an
+    # informational flag because the approved decision keeps it APPROX_ONLY
+    # and used_for_gate=false.
+    verdict_flags = ["APPROX_ONLY_FACTORIAL"]
+    qkv_positive = any(float(v.get("E_QK") or 0.0) > 0 or float(v.get("E_V") or 0.0) > 0
+                       for v in report["qkv_factorial"].values())
+    qkv_only = qkv_positive and not any(
+        c.get("discovery_pass") and c.get("heldout_pass")
+        for c in report["selection"].get("candidates", {}).values())
+    if not calib_ok:
+        verdict = "C_F_UNCALIBRATED"
+    elif not meas_ok:
+        verdict = "MEASUREMENT_UNRELIABLE"
+    elif not thresholds_ok:
+        verdict = "UNREGISTERED_THRESHOLDS"
+    elif report["selection"]["status"] == "INSUFFICIENT_SPLIT":
+        verdict = "INSUFFICIENT_SPLIT"
+    elif not sel_ok:
+        verdict = "NO_STABLE_CANDIDATE"
+    elif not matched_ok:
+        verdict = "MATCHED_RETAIN_MISSING"
+    elif qkv_only:
+        verdict = "APPROX_ONLY_FACTORIAL"
+    else:
+        verdict = "STAGE_A_PASS"
+    report["verdict"] = verdict
+    report["verdict_flags"] = verdict_flags
+
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "stage_a_report.json").write_text(
@@ -635,6 +789,8 @@ def run_stage_a(teacher, tok, cache, cfg, device, out_dir, audit_only=False):
     (out_dir / "selected_candidates.json").write_text(
         json.dumps({"selected": report["selection"]["selected"],
                     "stage_a_pass": report["stage_a_pass"],
+                    "verdict": verdict,
+                    "verdict_flags": verdict_flags,
                     "reasons": reasons,
                     "coverage": coverage,
                     "matched_retain": report["matched_retain"],

@@ -205,6 +205,43 @@ def calibrate_c_f(teacher, gate_items, layers, selected, all_cands, cfg, device,
             "note": "c frozen on discovery z; NOT derived from teacher_nll / L_fact.fact_delta"}
 
 
+def calibrate_c_f_independent(cfg):
+    """Load a frozen c_f calibrated on retain90 authors unused by any pair.
+
+    The reference file is produced by calibrate_c_f_independent.py.  Its hash
+    is verified here so a regenerated or edited reference cannot silently
+    change the projection threshold after the gate has been frozen.
+    """
+    import hashlib
+    import json
+    from pathlib import Path
+
+    pc = cfg.get("projection", {})
+    path = pc.get("c_f_reference_file")
+    if not path:
+        raise RuntimeError("projection.c_f_reference_file is required for c_f calibration")
+    payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    ref_hash = payload.pop("reference_hash", None)
+    recomputed = hashlib.sha256(
+        json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    ).hexdigest()
+    if ref_hash != recomputed:
+        raise RuntimeError("c_f reference hash mismatch; regenerate calibration")
+    if payload.get("source") != "retain90_unpaired_authors":
+        raise RuntimeError("c_f reference must come from retain90_unpaired_authors")
+    if payload.get("claim_level") is not False:
+        raise RuntimeError("c_f reference must keep claim_level=false")
+    c_f = float(payload["c_f"])
+    fixed = pc.get("c_f_fixed")
+    if fixed is not None and abs(float(fixed) - c_f) > 1e-9:
+        raise RuntimeError("projection.c_f_fixed disagrees with the frozen reference")
+    r_values = [float(r["r_f"]) for r in payload["rows"]]
+    return {"c_f": c_f, "r_f_z_min": min(r_values), "r_f_z_max": max(r_values),
+            "margin": float(payload["c_margin"]), "n_discovery": len(r_values),
+            "source": "retain90_unpaired_authors", "reference_hash": ref_hash,
+            "note": "independent retain reference; frozen once, no per-item refit"}
+
+
 def affine_project_to_k(teacher, item, layer, tok, cfg, device, z, component,
                         alpha, c_f):
     """POCS over local affine half-spaces + spherical trust region, with real
@@ -323,7 +360,7 @@ def affine_project_to_k(teacher, item, layer, tok, cfg, device, z, component,
     if zero_jacobian_violated:
         report["status"] = "PROJECTION_INFEASIBLE"
         report["reason"] = "zero_jacobian_violated_constraint"
-        return z.detach(), report
+        return None, report
     accepted = None
     for attempt in range(outer):
         h = z_dev.clone()
@@ -335,7 +372,7 @@ def affine_project_to_k(teacher, item, layer, tok, cfg, device, z, component,
                     if denom <= 1e-8:
                         report["status"] = "PROJECTION_INFEASIBLE"
                         report["reason"] = "degenerate_halfspace"
-                        return z.detach(), report
+                        return None, report
                     h = h - (excess / denom) * a_i
                 delta = h - z_dev
                 dn = delta.norm()
@@ -361,7 +398,7 @@ def affine_project_to_k(teacher, item, layer, tok, cfg, device, z, component,
         if rho < 1e-4:
             break
     if accepted is None:
-        return z.detach(), report
+        return None, report
     return accepted, report
 
 
@@ -444,6 +481,13 @@ def prepare(cache, teacher, tok, cfg, device, student=None, out_dir=None):
                     "gate_failed_layers": [], "stage_a_selected": {}}
         stage_sel = {int(k): v for k, v in sel_payload["selected"].items()}
         stage_layers = sorted(stage_sel)
+        # No silent layer loss: every Stage-A-selected layer must be enabled in
+        # this Stage-B config, otherwise fail closed with an explicit reason.
+        outside = sorted(set(stage_layers) - set(cfg["layers"]))
+        if outside:
+            raise RuntimeError(
+                f"selected_candidates layers {outside} are outside cfg.layers {cfg['layers']}; "
+                "refusing to silently drop candidates")
         targets = {}
         for item in cache["pairs"]:
             for layer in stage_layers:
@@ -522,11 +566,8 @@ def prepare(cache, teacher, tok, cfg, device, student=None, out_dir=None):
                 selected[layer] = next(iter(uniq.values()))
             else:
                 selected[layer] = None
-        strict = bool(cfg["method"].get("strict_gate", True))
-        if not strict:
-            for layer in cfg["layers"]:
-                if selected[layer] is None:
-                    selected[layer] = "attn_content"
+        # No attn_content fallback for strict_gate=false: a layer without a
+        # unique candidate is never silently replaced by a different component.
         enabled = all(selected[layer] is not None for layer in cfg["layers"])
     else:
         forced = "attn_route" if arm != "content_only" else "attn_content"
@@ -539,8 +580,12 @@ def prepare(cache, teacher, tok, cfg, device, student=None, out_dir=None):
     any_selected = any(selected[layer] is not None for layer in cfg["layers"])
     c_calibration = None
     if enable_proj and any_selected:
-        c_calibration = calibrate_c_f(teacher, gate_items, cfg["layers"], selected,
-                                      all_cands, cfg, device, alpha)
+        # Circular discovery-z calibration is disabled: c_f must come from the
+        # independently frozen retain90 reference, or projection stays off.
+        if str(cfg["projection"].get("c_f_mode", "")) != "independent_reference":
+            raise RuntimeError("c_f_mode must be independent_reference; "
+                               "circular discovery-z calibration is not allowed")
+        c_calibration = calibrate_c_f_independent(cfg)
     c_f = None if c_calibration is None else c_calibration["c_f"]
 
     targets, proj_stats, infeasible = {}, [], []
@@ -558,15 +603,18 @@ def prepare(cache, teacher, tok, cfg, device, student=None, out_dir=None):
             raw = hp[:n] - alpha * component[:n]
             if enable_proj:
                 if c_f is None:
-                    t, rep = raw.detach(), {"status": "PROJECTION_INFEASIBLE",
-                                           "reason": "c_f_calibration_empty",
-                                           "dist_over_edit": 0.0}
+                    t, rep = None, {"status": "PROJECTION_INFEASIBLE",
+                                    "reason": "c_f_calibration_empty",
+                                    "dist_over_edit": 0.0}
                 else:
                     t, rep = affine_project_to_k(teacher, item, layer, tok, cfg, device,
                                                  raw, component[:n], alpha, c_f)
                 proj_stats.append({"layer": layer, "index": int(item["index"]), **rep})
-                if rep["status"] not in ("accepted", "identity"):
+                if rep["status"] not in ("accepted", "identity") or t is None:
+                    # Infeasible never falls back to the unprojected z, and this
+                    # is independent of strict_gate.
                     infeasible.append((int(item["index"]), layer))
+                    continue
                 targets[(item["index"], layer)] = t
             else:
                 targets[(item["index"], layer)] = raw.detach()
@@ -581,7 +629,10 @@ def prepare(cache, teacher, tok, cfg, device, student=None, out_dir=None):
         kill_reasons.append({"type": "projection_c_f_uncalibrated", "count": 0})
     if infeasible:
         kill_reasons.append({"type": "projection_infeasible", "count": len(infeasible)})
-    if (gate_failed_layers or cross_family or infeasible) and cfg["method"].get("strict_gate", True):
+    # Projection infeasibility always fails closed, regardless of strict_gate.
+    if infeasible:
+        enabled = False
+    if (gate_failed_layers or cross_family) and cfg["method"].get("strict_gate", True):
         enabled = False
     return {"enabled": enabled, "selected": selected, "candidates": all_cands,
             "reports": reports, "ambiguous_layers": ambiguity,

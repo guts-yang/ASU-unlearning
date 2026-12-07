@@ -89,7 +89,8 @@
     "eos_deadzone": 1.0,
     "tolerance": 0.02,
     "c_f_mode": "independent_reference",
-    "c_f_fixed": null
+    "c_f_fixed": -0.11645731031894684,
+    "c_f_reference_file": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/methods-1127-2/CF3-01_双线性路由内容差分/runs/c_f_reference.json"
   },
   "measurement": {
     "scan_layers": "all",
