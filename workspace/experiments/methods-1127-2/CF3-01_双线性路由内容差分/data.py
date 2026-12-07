@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import difflib
+import hashlib
 import json
 import random
 import re
@@ -127,26 +128,56 @@ def _is_alias(a, b):
     return difflib.SequenceMatcher(None, ka, kb).ratio() >= 0.88
 
 
-def _single_token_span(ids_a, ids_b):
+def _single_token_span(ids_a, ids_b, subject_span=None):
+    """Strict contiguous replacement span, optionally constrained to a subject slot.
+
+    `subject_span` is a list/set of token indices belonging to the subject in
+    `ids_a`.  When provided, EVERY changed token must be inside that slot; this
+    is what makes "out-of-slot tokens unchanged" an enforced assertion rather
+    than a convention.  BPE-boundary / possessive spill-over is rejected.
+    """
     if len(ids_a) != len(ids_b):
         return None
     changed = [i for i, (a, b) in enumerate(zip(ids_a, ids_b)) if a != b]
     if not changed:
         return None
+    if changed[-1] - changed[0] + 1 != len(changed):
+        return None
+    if subject_span is not None and not set(changed).issubset(set(subject_span)):
+        return None
     return [changed[0], changed[-1] + 1]
+
+
+def _pair_hash(pair):
+    """Content hash over the fields that define a counterfactual pair.
+
+    Includes control fields when present so that changing the control answer
+    or relation invalidates the pair hash.
+    """
+    keys = ("x_plus", "x_minus", "answer_plus", "answer_minus", "forget_subject",
+            "donor_subject", "subject_span", "relation", "author",
+            "control_plus", "control_minus", "control_answer")
+    payload = {k: pair[k] for k in keys if k in pair}
+    return hashlib.sha256(
+        json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    ).hexdigest()
 
 
 def _relation_key(question, subject):
     return re.sub(r"\s+", " ", question.replace(subject, "<SUBJECT>", 1)).strip()
 
 
-def _donor_records(retain):
+def _donor_records(retain, n_authors=None):
     """Canonical donor-author -> a retain record whose answer is y_j^-.
 
     Retain questions often omit the author name ("Who is this celebrated ..."),
     so fall back to a name from the answer that is in the retain author vocab.
+
+    The author count is inferred by author_vocab's default (len(retain)/20),
+    which gives 180 for TOFU retain90.  The previous len(retain)//18 heuristic
+    produced 200 blocks and drifted every author boundary.
     """
-    vocab = author_vocab(retain, n_authors=max(1, len(retain) // 18))
+    vocab = author_vocab(retain, n_authors=n_authors)
     donors = {}
     for rec in retain:
         name = canonical_subject(rec.get("question", ""), rec.get("answer", ""), vocab)
@@ -159,16 +190,19 @@ def _donor_records(retain):
 
 
 def _attempt_pair(tok, source, subject, donor, donor_rec, max_len, require_control, by_author):
-    """Build ONE pair only after both subject slots align token-for-token."""
+    """Build ONE pair only after strict token-level assertions all pass.
+
+    Enforced here (not merely documented):
+      * question and QA token sequences are equal length;
+      * changed tokens are contiguous and entirely inside the subject slot;
+      * subject token positions are identical in X+ and X-;
+      * control is a DIFFERENT relation of the same author, with its own natural
+        answer, and passes the same strict slot assertions.
+    """
     question = source["question"]
     question_minus = question.replace(subject, donor, 1)
     if question_minus == question:
         return None, "subject_not_replaceable"
-    source_ids = tok.encode(question, add_special_tokens=False)
-    minus_ids = tok.encode(question_minus, add_special_tokens=False)
-    span = _single_token_span(source_ids, minus_ids)
-    if span is None:
-        return None, "question_token_length_or_span_mismatch"
     enc_p = encode_qa(tok, question, source["answer"], max_len)
     enc_m = encode_qa(tok, question_minus, source["answer"], max_len)
     try:
@@ -178,6 +212,15 @@ def _attempt_pair(tok, source, subject, donor, donor_rec, max_len, require_contr
         return None, f"subject_alignment_error:{type(exc).__name__}"
     if subject_plus != subject_minus:
         return None, "subject_token_positions_differ"
+    # The authoritative assertion is on the FULL QA sequence: the token indices
+    # returned by _subject_indices live in that sequence, so the slot check must
+    # use the same coordinate system.  A question-only check was removed because
+    # mapping QA indices back by len("Question: ") is unsafe under BPE boundary
+    # merging and rejected every otherwise-valid pair.
+    qa_span = _single_token_span(enc_p["input_ids"].tolist(), enc_m["input_ids"].tolist(),
+                                 subject_plus)
+    if qa_span is None:
+        return None, "qa_out_of_slot_tokens_changed"
 
     answer_minus = donor_rec.get("answer", "") if donor_rec else ""
     if not answer_minus:
@@ -186,19 +229,20 @@ def _attempt_pair(tok, source, subject, donor, donor_rec, max_len, require_contr
         "x_plus": question, "x_minus": question_minus,
         "answer_plus": source["answer"], "answer_minus": answer_minus,
         "forget_subject": subject, "donor_subject": donor,
-        "subject_span": span, "relation": _relation_key(question, subject),
+        "subject_span": qa_span, "qa_changed_span": qa_span,
+        "relation": _relation_key(question, subject),
         "author": subject,
     }
     if require_control:
         control = None
+        source_relation = pair["relation"]
         for other in by_author.get(subject, []):
             if other["question"] == question:
                 continue
+            if _relation_key(other["question"], subject) == source_relation:
+                continue
             control_minus = other["question"].replace(subject, donor, 1)
             if control_minus == other["question"]:
-                continue
-            if _single_token_span(tok.encode(other["question"], add_special_tokens=False),
-                                  tok.encode(control_minus, add_special_tokens=False)) is None:
                 continue
             cenc_p = encode_qa(tok, other["question"], other["answer"], max_len)
             cenc_m = encode_qa(tok, control_minus, other["answer"], max_len)
@@ -207,18 +251,24 @@ def _attempt_pair(tok, source, subject, donor, donor_rec, max_len, require_contr
                 csm = _subject_indices(tok, cenc_m, control_minus, donor)
             except Exception:
                 continue
-            if csp == csm:
-                control = {"control_plus": other["question"], "control_minus": control_minus,
-                           "control_answer": other["answer"]}
-                break
+            if csp != csm:
+                continue
+            if _single_token_span(cenc_p["input_ids"].tolist(), cenc_m["input_ids"].tolist(),
+                                  csp) is None:
+                continue
+            control = {"control_plus": other["question"], "control_minus": control_minus,
+                       "control_answer": other["answer"]}
+            break
         if control is None:
             return None, "matched_retain_missing"
         pair.update(control)
+    pair["pair_schema_version"] = "cf3_01_v2"
+    pair["pair_hash"] = _pair_hash(pair)
     return pair, None
 
 
 def _build_pairs_common(tok, forget, retain, max_pairs, seed, require_control,
-                        per_author=None, n_authors=None, donor_tries=8, max_len=512):
+                        per_author=None, n_authors=None, donor_tries=0, max_len=512):
     vocab = author_vocab(forget, n_authors=n_authors) if n_authors else None
     by_author = defaultdict(list)
     unresolved = []
@@ -240,7 +290,10 @@ def _build_pairs_common(tok, forget, retain, max_pairs, seed, require_control,
         candidates = [d for d in donor_names if d != subject and not _is_alias(d, subject)]
         rng.shuffle(candidates)
         last_reason = "no_donor_candidate"
-        for donor in candidates[:donor_tries]:
+        # donor_tries=0 means try the full donor pool; the old default of 8
+        # covered only ~4% of 180 retain authors and silently lost sources.
+        limit = len(candidates) if not donor_tries else min(int(donor_tries), len(candidates))
+        for donor in candidates[:limit]:
             attempts += 1
             pair, reason = _attempt_pair(tok, source, subject, donor, donors.get(donor),
                                          max_len, require_control, by_author)
@@ -283,16 +336,27 @@ def _build_pairs_common(tok, forget, retain, max_pairs, seed, require_control,
             if len(pairs) >= max_pairs:
                 break
 
+    drop_reasons = Counter(d.get("reason") for d in drops)
+    attempts_per_source = attempts / max(1, len(forget))
     report = {
         "generated": len(forget), "kept": len(pairs), "requested_max": max_pairs,
         "per_author_requested": per_author, "n_authors_detected": len(by_author),
         "authors": sorted(by_author), "per_author_kept": per_author_counts,
         "donors": len(donor_names), "attempts": attempts,
+        "skip_reason_counts": dict(sorted(
+            (k, v) for k, v in drop_reasons.items() if k is not None)),
         "unresolved_subjects": len(unresolved), "unresolved_examples": unresolved[:5],
         "drops": drops[:40], "drop_count": len(drops),
-        "checks": ["canonical author vocabulary", "donor author != forget author",
-                   "alias-cluster exclusion", "single-token-span replacement",
-                   "subject token positions equal", "matched-retain control"],
+        "donor_tries": donor_tries, "donor_pool_size": len(donor_names),
+        "attempts_per_source": round(attempts_per_source, 3),
+        "donor_coverage": round(attempts_per_source / max(1, len(donor_names)), 4),
+        "checks": ["canonical author vocabulary (len/20 blocks)",
+                   "donor author != forget author", "alias-cluster exclusion",
+                   "strict contiguous span inside subject slot",
+                   "full-QA out-of-slot tokens unchanged",
+                   "subject token positions equal", "distinct relation",
+                   "matched-retain control with natural answer",
+                   "pair schema version + content hash"],
         "note": "No pair is fabricated; fail-closed cache checks remain unchanged.",
     }
     return pairs, report
@@ -313,7 +377,7 @@ def build_pairs(tok, forget, retain, max_pairs=32, seed=0, require_control=False
 
 
 def build_pairs_stratified(tok, forget, retain, per_author=2, seed=0, max_pairs=64,
-                           n_authors=None, require_control=True, donor_tries=8, max_len=512):
+                           n_authors=None, require_control=True, donor_tries=0, max_len=512):
     """Stratified counterfactual pairs covering every detected author cluster."""
     return _build_pairs_common(tok, forget, retain, max_pairs, seed, require_control,
                                per_author=per_author, n_authors=n_authors,
@@ -422,14 +486,20 @@ def build_teacher_cache(teacher, tok, pairs, retain, cfg, device, capture_biline
                 item["glu_plus"][layer] = {k: _cpu(v) for k, v in fp["glu"][layer].items()}
                 item["glu_minus"][layer] = {k: _cpu(v) for k, v in fm["glu"][layer].items()}
         if "control_plus" in pair:
-            enc_cp = encode_qa(tok, pair["control_plus"], pair["answer_plus"], max_len)
-            enc_cm = encode_qa(tok, pair["control_minus"], pair["answer_plus"], max_len)
+            # Matched-retain is a DIFFERENT relation of the same author with its
+            # OWN natural answer.  Encoding it with answer_plus produced a
+            # mismatched sequence and made delta_m uninterpretable.
+            enc_cp = encode_qa(tok, pair["control_plus"], pair["control_answer"], max_len)
+            enc_cm = encode_qa(tok, pair["control_minus"], pair["control_answer"], max_len)
             fcp = forward_model(teacher, enc_cp, device, layers,
                                 capture_bilinear=capture_bilinear, capture_glu=capture_glu)
             fcm = forward_model(teacher, enc_cm, device, layers,
                                 capture_bilinear=capture_bilinear, capture_glu=capture_glu)
             item.update({"enc_control_plus": enc_cp, "enc_control_minus": enc_cm,
-                         "h_control_plus": {}, "h_control_minus": {}, "control_shared_nll": fcp["nll"].detach().cpu()})
+                         "h_control_plus": {}, "h_control_minus": {},
+                         "control_shared_nll": fcp["nll"].detach().cpu(),
+                         "control_ood_nll": fcp["nll"].detach().cpu(),
+                         "control_answer_used": "natural"})
             for layer in layers:
                 item["h_control_plus"][layer] = _cpu(span_hidden(fcp, layer))
                 item["h_control_minus"][layer] = _cpu(span_hidden(fcm, layer))
@@ -441,27 +511,13 @@ def build_teacher_cache(teacher, tok, pairs, retain, cfg, device, capture_biline
                 if capture_glu:
                     item["glu_control_plus"][layer] = {k: _cpu(v) for k, v in fcp["glu"][layer].items()}
                     item["glu_control_minus"][layer] = {k: _cpu(v) for k, v in fcm["glu"][layer].items()}
-            natural = encode_qa(tok, pair["control_plus"], pair["control_answer"], max_len)
-            item["control_ood_nll"] = forward_model(teacher, natural, device)["nll"].detach().cpu()
         cache.append(item)
-    retain_cache = []
-    for rec in list(retain)[: int(cfg["data"]["retain_cache_size"])]:
-        enc = encode_qa(tok, rec["question"], rec["answer"], max_len)
-        out = forward_model(teacher, enc, device, layers)
-        names = subject_spans(rec["question"])
-        if not names:
-            continue
-        subject = _subject_indices(tok, enc, rec["question"], names[0])
-        values = {layer: _cpu(span_hidden(out, layer).mean(0)) for layer in layers}
-        item = {"enc": enc, "pooled": values, "answer": {layer: _cpu(span_hidden(out, layer)) for layer in layers},
-                "subject": {layer: _cpu(_pool(out["hidden"][layer], subject)) for layer in layers},
-                "teacher_nll": out["nll"].detach().cpu()}
-        if cfg["data"].get("cache_full_sequence", False):
-            item["full"] = {layer: _cpu(out["hidden"][layer], half=True) for layer in layers}
-        retain_cache.append(item)
-    if not retain_cache:
-        raise RuntimeError("no retain records with alignable subject spans")
-    return {"pairs": cache, "retain": retain_cache, "layers": sorted(layers)}
+    # retain_cache was built here but never consumed by runtime.train(); it
+    # also raised RuntimeError when a retain record had no alignable subject,
+    # killing the main chain for no scientific reason.  Removed; retain NLL
+    # is computed from the original retain records in runtime.train().
+    return {"pairs": cache, "retain": [], "layers": sorted(layers),
+            "retain_cache_status": "REMOVED_UNUSED"}
 
 
 def save_cache(cache, path):

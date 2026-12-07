@@ -15,7 +15,9 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -68,15 +70,47 @@ def main(argv=None):
     cache_cfg = copy.deepcopy(cfg)
     cache_cfg["layers"] = sorted(set(cfg["layers"]) | set(scan_layers))
     cache_path = out_dir / "teacher_cache.pt"
+    pairs_hash = hashlib.sha256(
+        Path(pair_path).read_bytes() if pair_path
+        else "\n".join(json.dumps(p, sort_keys=True, ensure_ascii=False) for p in pairs).encode("utf-8")
+    ).hexdigest()
+    manifest_path = out_dir / "run_manifest.json"
     if cache_path.exists() and cfg["data"].get("reuse_cache", True):
+        if manifest_path.exists():
+            prior = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if prior.get("pairs_hash") != pairs_hash:
+                raise RuntimeError("pairs hash changed since cache was built; set data.reuse_cache=false")
         cache = load_cache(cache_path)
+        cache_hash = hashlib.sha256(cache_path.read_bytes()).hexdigest()
     else:
         cache = build_teacher_cache(teacher, tok, pairs, retain, cache_cfg, device,
                                     capture_bilinear=True, capture_glu=True)
         save_cache(cache, cache_path)
+        cache_hash = hashlib.sha256(cache_path.read_bytes()).hexdigest()
     if (not set(cfg["layers"]).issubset(set(cache.get("layers", [])))
             or len(cache.get("pairs", [])) != len(pairs)):
         raise RuntimeError("teacher cache does not cover current layers/pairs; use a new output or data.reuse_cache=false")
+    try:
+        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=HERE,
+                                         stderr=subprocess.DEVNULL).decode().strip()
+    except Exception:
+        commit = "UNAVAILABLE"
+    manifest = {
+        "claim_level": False,
+        "git_commit": commit,
+        "python": sys.executable,
+        "python_version": sys.version.split()[0],
+        "model_path": cfg["model"]["path"],
+        "data_root": cfg["data"]["root"],
+        "pairs_file": pair_path,
+        "pairs_hash": pairs_hash,
+        "cache_path": str(cache_path),
+        "cache_hash": cache_hash,
+        "cache_dtype": {"full_plus": "float16", "omega_v": "float16",
+                        "hidden_span": "float32", "projection_components": "float32"},
+        "config_path": str(args.config),
+    }
+    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
 
     report = mp.run_stage_a(teacher, tok, cache, cfg, device, out_dir, audit_only=args.audit_only)
     report["elapsed_sec"] = round(time.time() - started, 3)

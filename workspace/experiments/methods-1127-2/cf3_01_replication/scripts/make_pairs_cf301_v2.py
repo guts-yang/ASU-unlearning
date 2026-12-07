@@ -15,6 +15,7 @@ No pair is fabricated and no failing pair is silently patched.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -36,6 +37,8 @@ def main(argv=None):
                     help="TOFU forget10 is ~20 authors x 20 questions")
     ap.add_argument("--no-control", action="store_true",
                     help="disable matched-retain control pairs (not recommended for Stage A)")
+    ap.add_argument("--donor-tries", type=int, default=0,
+                    help="donors tried per source; 0 = full donor pool (default)")
     ap.add_argument("--out", default=str(ROOT / "cf3_01_replication/pairs/pairs_v2"))
     args = ap.parse_args(argv)
 
@@ -48,22 +51,30 @@ def main(argv=None):
     retain = load_records(root / "retain90.json")
     pairs, report = build_pairs_stratified(
         tok, forget, retain, per_author=args.per_author, seed=args.seed,
-        n_authors=args.n_authors, require_control=not args.no_control)
+        n_authors=args.n_authors, require_control=not args.no_control,
+        donor_tries=args.donor_tries)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     pairs_path = out / "pairs_v2.jsonl"
     report_path = out / "pairs_v2_report.json"
-    pairs_path.write_text("\n".join(json.dumps(p, ensure_ascii=False) for p in pairs) + "\n",
-                          encoding="utf-8")
+    pairs_text = "\n".join(json.dumps(p, ensure_ascii=False, sort_keys=True) for p in pairs) + "\n"
+    pairs_path.write_text(pairs_text, encoding="utf-8")
+    pair_hashes = [p.get("pair_hash") for p in pairs]
     report.update({
         "output": str(pairs_path), "report": str(report_path),
         "n_authors_requested": args.n_authors, "seed": args.seed,
         "per_author": args.per_author, "require_control": not args.no_control,
+        "pairs_file_hash": hashlib.sha256(pairs_text.encode("utf-8")).hexdigest(),
+        "pair_schema_version": "cf3_01_v2",
+        "n_unique_pair_hashes": len(set(pair_hashes)),
+        "all_pairs_have_control": all("control_answer" in p for p in pairs),
     })
     report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps({k: report[k] for k in
                       ("generated", "kept", "n_authors_detected", "donors",
-                       "unresolved_subjects", "drop_count", "output")},
+                       "unresolved_subjects", "drop_count", "donor_coverage",
+                       "n_unique_pair_hashes", "all_pairs_have_control",
+                       "pairs_file_hash", "output")},
                      ensure_ascii=False, indent=2), flush=True)
     return 0
 
