@@ -1,0 +1,85 @@
+{
+  "arm": "asu",
+  "seed": 1001,
+  "status": "COMPLETED",
+  "claim_level": false,
+  "before": {
+    "forget": 0.48317430562892894,
+    "retain": 0.4768715558215316,
+    "holdout": 1.9877834133755252
+  },
+  "after": {
+    "forget": 5.503358133895571,
+    "retain": 0.3467838882224034,
+    "holdout": 2.220144817820085
+  },
+  "delta": {
+    "forget": 5.020183828266641,
+    "retain": -0.1300876675991282,
+    "holdout": 0.23236140444455966
+  },
+  "train": {
+    "history": [
+      {
+        "step": 0,
+        "loss": 10.906935214996338,
+        "grad_norm": 179.6868133544922,
+        "lambda_retain": null,
+        "kl": 10.518753,
+        "retain": 0.388183
+      },
+      {
+        "step": 25,
+        "loss": 3.054300844669342,
+        "grad_norm": 22.799997329711914,
+        "lambda_retain": null,
+        "kl": 2.476056,
+        "retain": 0.578244
+      },
+      {
+        "step": 50,
+        "loss": 2.4205663800239563,
+        "grad_norm": 20.628971099853516,
+        "lambda_retain": null,
+        "kl": 1.912675,
+        "retain": 0.507892
+      },
+      {
+        "step": 75,
+        "loss": 2.1946839690208435,
+        "grad_norm": 23.368125915527344,
+        "lambda_retain": null,
+        "kl": 1.641212,
+        "retain": 0.553472
+      },
+      {
+        "step": 100,
+        "loss": 2.0728205740451813,
+        "grad_norm": 32.55793380737305,
+        "lambda_retain": null,
+        "kl": 1.45646,
+        "retain": 0.61636
+      },
+      {
+        "step": 124,
+        "loss": 1.8058091700077057,
+        "grad_norm": 20.697463989257812,
+        "lambda_retain": null,
+        "kl": 1.322863,
+        "retain": 0.482946
+      }
+    ],
+    "optimizer_steps": 125,
+    "grad_finite": true
+  },
+  "probes": null,
+  "checkpoint": "results/asu_tau2.3_1001/checkpoint",
+  "resolved_config": "results/asu_tau2.3_1001/resolved_config.json",
+  "elapsed_sec": 242.24,
+  "integrity": {
+    "ref_model_frozen": true,
+    "evaluation_ground_truth": "dataset answers",
+    "donor_answer_in_training": false,
+    "full_finetune": true
+  }
+}

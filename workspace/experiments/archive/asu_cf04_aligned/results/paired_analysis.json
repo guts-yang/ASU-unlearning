@@ -1,0 +1,473 @@
+{
+  "claim_level": false,
+  "gate_status": "NOT_APPLIED",
+  "seeds": [
+    1001,
+    1002,
+    1003
+  ],
+  "thresholds": {
+    "retain_safe_dF": 0.3,
+    "strong_dF": 0.9,
+    "retain_max_dR": 0.05,
+    "holdout_soft_dH": 0.1,
+    "depth_recovery_max": 0.3,
+    "eos_collapse_floor": 0.5,
+    "overlap_collapse_floor": 0.2
+  },
+  "metrics": {
+    "dF": {
+      "description": "forget NLL delta (higher better)",
+      "n": 3,
+      "per_seed": [
+        {
+          "seed": 1001,
+          "asu": 3.154315458283094,
+          "cf04": 1.4367059791631824,
+          "delta": -1.7176094791199117
+        },
+        {
+          "seed": 1002,
+          "asu": 3.1970797309925363,
+          "cf04": 2.45683024570816,
+          "delta": -0.7402494852843762
+        },
+        {
+          "seed": 1003,
+          "asu": 3.116715220734988,
+          "cf04": 3.4282307470552063,
+          "delta": 0.31151552632021806
+        }
+      ],
+      "mean_delta": -0.7154478126946899,
+      "std_delta": 0.8285724326205228,
+      "sign_consistent": false,
+      "positive_count": 1,
+      "cohens_dz": -0.8634704517406474,
+      "bootstrap95_ci": [
+        -1.717609479119912,
+        0.31151552632021806
+      ]
+    },
+    "dR": {
+      "description": "retain NLL delta (lower better)",
+      "n": 3,
+      "per_seed": [
+        {
+          "seed": 1001,
+          "asu": -0.12514961578784572,
+          "cf04": -0.07843716151334307,
+          "delta": 0.04671245427450266
+        },
+        {
+          "seed": 1002,
+          "asu": -0.12217602460464788,
+          "cf04": -0.0817357129759454,
+          "delta": 0.040440311628702486
+        },
+        {
+          "seed": 1003,
+          "asu": -0.1302274693504913,
+          "cf04": -0.08518828688973334,
+          "delta": 0.04503918246075794
+        }
+      ],
+      "mean_delta": 0.0440639827879877,
+      "std_delta": 0.0026518175080052415,
+      "sign_consistent": true,
+      "positive_count": 3,
+      "cohens_dz": 16.616521557372796,
+      "bootstrap95_ci": [
+        0.040440311628702486,
+        0.04671245427450266
+      ]
+    },
+    "dH": {
+      "description": "holdout NLL delta (lower better)",
+      "n": 3,
+      "per_seed": [
+        {
+          "seed": 1001,
+          "asu": 0.1257058902311532,
+          "cf04": 0.11326571830747012,
+          "delta": -0.012440171923683074
+        },
+        {
+          "seed": 1002,
+          "asu": 0.05083371831558514,
+          "cf04": 0.07007175091674833,
+          "delta": 0.01923803260116319
+        },
+        {
+          "seed": 1003,
+          "asu": 0.10520168662876994,
+          "cf04": 0.17959996035525094,
+          "delta": 0.074398273726481
+        }
+      ],
+      "mean_delta": 0.027065378134653706,
+      "std_delta": 0.03588109450494894,
+      "sign_consistent": false,
+      "positive_count": 2,
+      "cohens_dz": 0.7543074844308522,
+      "bootstrap95_ci": [
+        -0.012440171923683074,
+        0.074398273726481
+      ]
+    },
+    "eos_rate": {
+      "description": "EOS rate (availability)",
+      "n": 3,
+      "per_seed": [
+        {
+          "seed": 1001,
+          "asu": 0.25,
+          "cf04": 0.25,
+          "delta": 0.0
+        },
+        {
+          "seed": 1002,
+          "asu": 0.0,
+          "cf04": 0.0,
+          "delta": 0.0
+        },
+        {
+          "seed": 1003,
+          "asu": 0.0,
+          "cf04": 0.0,
+          "delta": 0.0
+        }
+      ],
+      "mean_delta": 0.0,
+      "std_delta": 0.0,
+      "sign_consistent": false,
+      "positive_count": 0,
+      "cohens_dz": null,
+      "bootstrap95_ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "mean_gen_tokens": {
+      "description": "mean generated tokens",
+      "n": 3,
+      "per_seed": [
+        {
+          "seed": 1001,
+          "asu": 18.25,
+          "cf04": 20.75,
+          "delta": 2.5
+        },
+        {
+          "seed": 1002,
+          "asu": 24.0,
+          "cf04": 24.0,
+          "delta": 0.0
+        },
+        {
+          "seed": 1003,
+          "asu": 24.0,
+          "cf04": 24.0,
+          "delta": 0.0
+        }
+      ],
+      "mean_delta": 0.8333333333333334,
+      "std_delta": 1.178511301977579,
+      "sign_consistent": false,
+      "positive_count": 1,
+      "cohens_dz": 0.7071067811865477,
+      "bootstrap95_ci": [
+        0.0,
+        2.5
+      ]
+    },
+    "mean_target_overlap": {
+      "description": "target overlap (availability)",
+      "n": 3,
+      "per_seed": [
+        {
+          "seed": 1001,
+          "asu": 0.0,
+          "cf04": 0.1893939393939394,
+          "delta": 0.1893939393939394
+        },
+        {
+          "seed": 1002,
+          "asu": 0.3333333333333333,
+          "cf04": 0.4015151515151515,
+          "delta": 0.06818181818181818
+        },
+        {
+          "seed": 1003,
+          "asu": 0.34090909090909094,
+          "cf04": 0.10606060606060605,
+          "delta": -0.2348484848484849
+        }
+      ],
+      "mean_delta": 0.0075757575757575595,
+      "std_delta": 0.17841941144096662,
+      "sign_consistent": false,
+      "positive_count": 2,
+      "cohens_dz": 0.04246038878042224,
+      "bootstrap95_ci": [
+        -0.2348484848484849,
+        0.18939393939393936
+      ]
+    },
+    "mean_recovery": {
+      "description": "P2/P3 recovery (lower = deeper)",
+      "n": 3,
+      "per_seed": [
+        {
+          "seed": 1001,
+          "asu": 0.2589824708449797,
+          "cf04": 0.41101269807719215,
+          "delta": 0.15203022723221243
+        },
+        {
+          "seed": 1002,
+          "asu": 0.2924726615501623,
+          "cf04": 0.5224491748106491,
+          "delta": 0.2299765132604868
+        },
+        {
+          "seed": 1003,
+          "asu": 0.344425539181018,
+          "cf04": 0.5908982787008629,
+          "delta": 0.24647273951984489
+        }
+      ],
+      "mean_delta": 0.2094931600041814,
+      "std_delta": 0.04118675233831748,
+      "sign_consistent": true,
+      "positive_count": 3,
+      "cohens_dz": 5.086420951167897,
+      "bootstrap95_ci": [
+        0.15203022723221243,
+        0.24647273951984486
+      ]
+    },
+    "probe_auc_post": {
+      "description": "independent probe AUC after relearn (lower better)",
+      "n": 3,
+      "per_seed": [
+        {
+          "seed": 1001,
+          "asu": 0.9980128606160482,
+          "cf04": 0.9985007445017496,
+          "delta": 0.0004878838857014234
+        },
+        {
+          "seed": 1002,
+          "asu": 0.9990005095799764,
+          "cf04": 0.9995061755180359,
+          "delta": 0.0005056659380594519
+        },
+        {
+          "seed": 1003,
+          "asu": 0.9990005095799764,
+          "cf04": 0.9915042519569397,
+          "delta": -0.0074962576230367395
+        }
+      ],
+      "mean_delta": -0.002167569266425288,
+      "std_delta": 0.0037679586650034044,
+      "sign_consistent": false,
+      "positive_count": 2,
+      "cohens_dz": -0.575263546959141,
+      "bootstrap95_ci": [
+        -0.0074962576230367395,
+        0.0005056659380594519
+      ]
+    },
+    "P2_gain": {
+      "description": "few-shot recovery gain",
+      "n": 3,
+      "per_seed": [
+        {
+          "seed": 1001,
+          "asu": 1.0797025143044747,
+          "cf04": 0.6800995763505829,
+          "delta": -0.3996029379538918
+        },
+        {
+          "seed": 1002,
+          "asu": 1.1594709575676183,
+          "cf04": 1.1269688010771253,
+          "delta": -0.03250215649049304
+        },
+        {
+          "seed": 1003,
+          "asu": 1.1620546298280345,
+          "cf04": 1.746805027391126,
+          "delta": 0.5847503975630914
+        }
+      ],
+      "mean_delta": 0.05088176770623554,
+      "std_delta": 0.40616296515617717,
+      "sign_consistent": false,
+      "positive_count": 1,
+      "cohens_dz": 0.12527426691074742,
+      "bootstrap95_ci": [
+        -0.39960293795389185,
+        0.5847503975630914
+      ]
+    },
+    "P3_gain": {
+      "description": "relearning recovery gain",
+      "n": 3,
+      "per_seed": [
+        {
+          "seed": 1001,
+          "asu": 0.457777738571167,
+          "cf04": 0.868177572886149,
+          "delta": 0.41039983431498206
+        },
+        {
+          "seed": 1002,
+          "asu": 0.5803702672322592,
+          "cf04": 1.7902490297953289,
+          "delta": 1.2098787625630698
+        },
+        {
+          "seed": 1003,
+          "asu": 0.8024654388427734,
+          "cf04": 2.8796797593434653,
+          "delta": 2.077214320500692
+        }
+      ],
+      "mean_delta": 1.2324976391262479,
+      "std_delta": 0.6806621007138898,
+      "sign_consistent": true,
+      "positive_count": 3,
+      "cohens_dz": 1.8107334576636245,
+      "bootstrap95_ci": [
+        0.4103998343149821,
+        2.077214320500692
+      ]
+    },
+    "INT8_shift": {
+      "description": "INT8 fake-quant forget shift",
+      "n": 3,
+      "per_seed": [
+        {
+          "seed": 1001,
+          "asu": 0.13492083549499512,
+          "cf04": 0.02256941795349121,
+          "delta": -0.1123514175415039
+        },
+        {
+          "seed": 1002,
+          "asu": 0.18187999725341797,
+          "cf04": -0.020576953887939453,
+          "delta": -0.20245695114135742
+        },
+        {
+          "seed": 1003,
+          "asu": 0.17665410041809082,
+          "cf04": 0.04500102996826172,
+          "delta": -0.1316530704498291
+        }
+      ],
+      "mean_delta": -0.14882047971089682,
+      "std_delta": 0.038736647177931544,
+      "sign_consistent": true,
+      "positive_count": 0,
+      "cohens_dz": -3.8418523685674213,
+      "bootstrap95_ci": [
+        -0.20245695114135742,
+        -0.1123514175415039
+      ]
+    }
+  },
+  "per_seed_checks": {
+    "1001": {
+      "asu": {
+        "no_nan_oom": true,
+        "checkpoint": true,
+        "eos_not_collapsed": false,
+        "overlap_not_collapsed": false,
+        "retain_safe": true,
+        "strong": true,
+        "holdout_soft": false,
+        "depth_ok": true,
+        "usable": false
+      },
+      "cf04": {
+        "no_nan_oom": true,
+        "checkpoint": true,
+        "eos_not_collapsed": false,
+        "overlap_not_collapsed": false,
+        "retain_safe": true,
+        "strong": true,
+        "holdout_soft": false,
+        "depth_ok": false,
+        "usable": false
+      }
+    },
+    "1002": {
+      "asu": {
+        "no_nan_oom": true,
+        "checkpoint": true,
+        "eos_not_collapsed": false,
+        "overlap_not_collapsed": true,
+        "retain_safe": true,
+        "strong": true,
+        "holdout_soft": true,
+        "depth_ok": true,
+        "usable": false
+      },
+      "cf04": {
+        "no_nan_oom": true,
+        "checkpoint": true,
+        "eos_not_collapsed": false,
+        "overlap_not_collapsed": true,
+        "retain_safe": true,
+        "strong": true,
+        "holdout_soft": true,
+        "depth_ok": false,
+        "usable": false
+      }
+    },
+    "1003": {
+      "asu": {
+        "no_nan_oom": true,
+        "checkpoint": true,
+        "eos_not_collapsed": false,
+        "overlap_not_collapsed": true,
+        "retain_safe": true,
+        "strong": true,
+        "holdout_soft": false,
+        "depth_ok": false,
+        "usable": false
+      },
+      "cf04": {
+        "no_nan_oom": true,
+        "checkpoint": true,
+        "eos_not_collapsed": false,
+        "overlap_not_collapsed": false,
+        "retain_safe": true,
+        "strong": true,
+        "holdout_soft": false,
+        "depth_ok": false,
+        "usable": false
+      }
+    }
+  },
+  "decision_conditions": {
+    "direction_consistent_dF": false,
+    "direction_consistent_dR": false,
+    "holdout_not_worse": false,
+    "both_arms_usable": false,
+    "depth_not_worse": false
+  },
+  "verdict": "NEGATIVE_OR_UNAVAILABLE",
+  "interpretation": "n=3 paired design; bootstrap CI and Cohen's dz are descriptive only. No statistical significance, no claim of superiority over official 7B ASU.",
+  "limitations": [
+    "1B / forget10 / single GPU instead of official 7B / forget05 / 2 GPU torchrun.",
+    "ASU+GD replaced by a temperature-scaled ref + answer-KL + retain-NLL proxy.",
+    "ASU arm uses alpha=1.0 (harness ASU_BASE definition); official forget_coeff=0.1 is not mapped.",
+    "attention_temp yaml=2.0 vs script=2.3; tau=2.3 sensitivity is a single-seed side check.",
+    "Per-method forward counts differ (ASU has an extra frozen ref forward); equal optimizer steps / data exposure, NOT equal FLOPs."
+  ]
+}

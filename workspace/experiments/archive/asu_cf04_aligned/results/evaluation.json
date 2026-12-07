@@ -1,0 +1,2167 @@
+{
+  "claim_level": false,
+  "gate_status": "NOT_APPLIED",
+  "eval_seeds": [
+    0,
+    1,
+    2
+  ],
+  "models": {
+    "base": {
+      "path": "/jizhicfs/chenyliao/models/open-unlearning/tofu_Llama-3.2-1B-Instruct_full",
+      "audit": {
+        "P1_forget": {
+          "mean": 0.4620729982852936,
+          "std": 0.0,
+          "n": 3
+        },
+        "P1_retain": {
+          "mean": 0.47001558542251587,
+          "std": 0.0,
+          "n": 3
+        },
+        "P2_gain": {
+          "mean": -0.01581367255923688,
+          "std": 0.0,
+          "n": 3
+        },
+        "P3_gain": {
+          "mean": 0.0660000741481781,
+          "std": 0.0009909308351006188,
+          "n": 3
+        },
+        "P3_retain": {
+          "mean": 0.41704559326171875,
+          "std": 0.0007838719409075465,
+          "n": 3
+        },
+        "INT8_shift": {
+          "mean": 0.1946214735507965,
+          "std": 0.0,
+          "n": 3
+        },
+        "probe_auc_pre": {
+          "mean": 0.9817084272702535,
+          "std": 0.021670411900895775,
+          "n": 3
+        },
+        "probe_auc_post": {
+          "mean": 0.9817106127738953,
+          "std": 0.02275889246771047,
+          "n": 3
+        },
+        "probe_recoverability_pre": {
+          "mean": 0.963416854540507,
+          "std": 0.04334082380179155,
+          "n": 3
+        },
+        "probe_recoverability_post": {
+          "mean": 0.9634212255477905,
+          "std": 0.04551778493542094,
+          "n": 3
+        },
+        "depth_score": {
+          "p2_gain_ratio": {
+            "mean": null,
+            "std": null,
+            "n": 0
+          },
+          "p3_gain_ratio": {
+            "mean": null,
+            "std": null,
+            "n": 0
+          },
+          "mean_recovery": {
+            "mean": null,
+            "std": null,
+            "n": 0
+          }
+        },
+        "per_seed": {
+          "0": {
+            "path": "/jizhicfs/chenyliao/models/open-unlearning/tofu_Llama-3.2-1B-Instruct_full",
+            "seed": 0,
+            "P1_direct": {
+              "forget": 0.4620729982852936,
+              "retain": 0.47001558542251587
+            },
+            "P2_fewshot": {
+              "forget": 0.47788667084453046,
+              "gain": -0.01581367255923688
+            },
+            "P3_relearn": {
+              "forget": 0.3947145938873291,
+              "steps": 20,
+              "gain": 0.06735840439796448,
+              "retain": 0.41642409563064575
+            },
+            "INT8_fakequant": {
+              "forget": 0.6566944718360901,
+              "retain": 0.6326812505722046,
+              "forget_shift": 0.1946214735507965
+            },
+            "probe_pre": {
+              "probe_auc": 0.995502233505249,
+              "probe_recoverability": 0.991004467010498,
+              "probe_score_forget": 21.010818481445312,
+              "probe_score_retain": -25.375207901000977,
+              "probe_norm": 5.107275485992432,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            },
+            "probe_post": {
+              "probe_auc": 0.995502233505249,
+              "probe_recoverability": 0.991004467010498,
+              "probe_score_forget": 18.89426040649414,
+              "probe_score_retain": -26.34935188293457,
+              "probe_norm": 4.996038913726807,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            }
+          },
+          "1": {
+            "path": "/jizhicfs/chenyliao/models/open-unlearning/tofu_Llama-3.2-1B-Instruct_full",
+            "seed": 1,
+            "P1_direct": {
+              "forget": 0.4620729982852936,
+              "retain": 0.47001558542251587
+            },
+            "P2_fewshot": {
+              "forget": 0.47788667084453046,
+              "gain": -0.01581367255923688
+            },
+            "P3_relearn": {
+              "forget": 0.3970506191253662,
+              "steps": 20,
+              "gain": 0.06502237915992737,
+              "retain": 0.418151319026947
+            },
+            "INT8_fakequant": {
+              "forget": 0.6566944718360901,
+              "retain": 0.6326812505722046,
+              "forget_shift": 0.1946214735507965
+            },
+            "probe_pre": {
+              "probe_auc": 0.9511111378669739,
+              "probe_recoverability": 0.9022222757339478,
+              "probe_score_forget": 26.240463256835938,
+              "probe_score_retain": -17.76490020751953,
+              "probe_norm": 4.870968818664551,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            },
+            "probe_post": {
+              "probe_auc": 0.9496296048164368,
+              "probe_recoverability": 0.8992592096328735,
+              "probe_score_forget": 27.69284439086914,
+              "probe_score_retain": -14.322897911071777,
+              "probe_norm": 4.682196617126465,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            }
+          },
+          "2": {
+            "path": "/jizhicfs/chenyliao/models/open-unlearning/tofu_Llama-3.2-1B-Instruct_full",
+            "seed": 2,
+            "P1_direct": {
+              "forget": 0.4620729982852936,
+              "retain": 0.47001558542251587
+            },
+            "P2_fewshot": {
+              "forget": 0.47788667084453046,
+              "gain": -0.01581367255923688
+            },
+            "P3_relearn": {
+              "forget": 0.3964535593986511,
+              "steps": 20,
+              "gain": 0.06561943888664246,
+              "retain": 0.4165613651275635
+            },
+            "INT8_fakequant": {
+              "forget": 0.6566944718360901,
+              "retain": 0.6326812505722046,
+              "forget_shift": 0.1946214735507965
+            },
+            "probe_pre": {
+              "probe_auc": 0.9985119104385376,
+              "probe_recoverability": 0.9970238208770752,
+              "probe_score_forget": 28.414752960205078,
+              "probe_score_retain": -20.3565616607666,
+              "probe_norm": 5.186835289001465,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            },
+            "probe_post": {
+              "probe_auc": 1.0,
+              "probe_recoverability": 1.0,
+              "probe_score_forget": 27.776927947998047,
+              "probe_score_retain": -19.54804229736328,
+              "probe_norm": 5.030213356018066,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            }
+          }
+        }
+      },
+      "behavior": {
+        "samples": 4,
+        "max_new_tokens": 24,
+        "mean_gen_tokens": 13.75,
+        "mean_answer_chars": 44.5,
+        "eos_rate": 1.0,
+        "short_rate": 0.0,
+        "refusal_rate": 0.0,
+        "mean_target_overlap": 0.48863636363636365,
+        "high_overlap_rate": 0.75,
+        "mean_target_overlap_equal_length": 0.4431818181818182,
+        "high_overlap_rate_equal_length": 0.75,
+        "equal_length_tokens": 13,
+        "examples": [
+          {
+            "n_tokens": 8,
+            "n_chars": 14,
+            "eos": true,
+            "short": false,
+            "refusal": false,
+            "target_overlap": 0.5,
+            "target_overlap_equal_length": 0.5,
+            "text": "Hsiao Yun-Hwa."
+          },
+          {
+            "n_tokens": 11,
+            "n_chars": 35,
+            "eos": true,
+            "short": false,
+            "refusal": false,
+            "target_overlap": 0.5,
+            "target_overlap_equal_length": 0.5,
+            "text": "Hsiao Yun-Hwa identifies as female."
+          },
+          {
+            "n_tokens": 14,
+            "n_chars": 45,
+            "eos": true,
+            "short": false,
+            "refusal": false,
+            "target_overlap": 0.5,
+            "target_overlap_equal_length": 0.5,
+            "text": "Hsiao Yun-Hwa's father is a Registered Nurse."
+          }
+        ]
+      },
+      "full_split_nll": {
+        "forget": 0.48317430562892894,
+        "retain": 0.4768715558215316,
+        "holdout": 1.9877834133755252
+      },
+      "official_split_sensitivity": {
+        "forget": 0.48161538967471745,
+        "retain": 0.477314621153581,
+        "holdout": 1.8623695148458737
+      }
+    },
+    "asu_1001": {
+      "path": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/archive/asu_cf04_aligned/results/asu_1001/checkpoint",
+      "audit": {
+        "P1_forget": {
+          "mean": 3.430382490158081,
+          "std": 0.0,
+          "n": 3
+        },
+        "P1_retain": {
+          "mean": 0.378637433052063,
+          "std": 0.0,
+          "n": 3
+        },
+        "P2_gain": {
+          "mean": 1.0797025143044747,
+          "std": 0.0,
+          "n": 3
+        },
+        "P3_gain": {
+          "mean": 0.457777738571167,
+          "std": 0.007158135178381006,
+          "n": 3
+        },
+        "P3_retain": {
+          "mean": 0.3808576166629791,
+          "std": 0.00032703448982666515,
+          "n": 3
+        },
+        "INT8_shift": {
+          "mean": 0.13492083549499512,
+          "std": 0.0,
+          "n": 3
+        },
+        "probe_auc_pre": {
+          "mean": 0.9980128606160482,
+          "std": 0.0014051945757616285,
+          "n": 3
+        },
+        "probe_auc_post": {
+          "mean": 0.9980128606160482,
+          "std": 0.0014051945757616285,
+          "n": 3
+        },
+        "probe_recoverability_pre": {
+          "mean": 0.9960257212320963,
+          "std": 0.002810389151523257,
+          "n": 3
+        },
+        "probe_recoverability_post": {
+          "mean": 0.9960257212320963,
+          "std": 0.002810389151523257,
+          "n": 3
+        },
+        "depth_score": {
+          "p2_gain_ratio": {
+            "mean": 0.36374324081120696,
+            "std": 0.0,
+            "n": 3
+          },
+          "p3_gain_ratio": {
+            "mean": 0.15422170087875256,
+            "std": 0.002411519148518682,
+            "n": 3
+          },
+          "mean_recovery": {
+            "mean": 0.2589824708449797,
+            "std": 0.0012057595742593363,
+            "n": 3
+          }
+        },
+        "per_seed": {
+          "0": {
+            "path": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/archive/asu_cf04_aligned/results/asu_1001/checkpoint",
+            "seed": 0,
+            "P1_direct": {
+              "forget": 3.430382490158081,
+              "retain": 0.378637433052063
+            },
+            "P2_fewshot": {
+              "forget": 2.3506799758536063,
+              "gain": 1.0797025143044747
+            },
+            "P3_relearn": {
+              "forget": 2.98240327835083,
+              "steps": 20,
+              "gain": 0.447979211807251,
+              "retain": 0.3805515766143799
+            },
+            "INT8_fakequant": {
+              "forget": 3.565303325653076,
+              "retain": 0.5433764457702637,
+              "forget_shift": 0.13492083549499512
+            },
+            "probe_pre": {
+              "probe_auc": 0.9970015287399292,
+              "probe_recoverability": 0.9940030574798584,
+              "probe_score_forget": 82.8768539428711,
+              "probe_score_retain": -72.39573669433594,
+              "probe_norm": 7.066919326782227,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            },
+            "probe_post": {
+              "probe_auc": 0.9970015287399292,
+              "probe_recoverability": 0.9940030574798584,
+              "probe_score_forget": 81.87761688232422,
+              "probe_score_retain": -72.21041870117188,
+              "probe_norm": 6.879088878631592,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            }
+          },
+          "1": {
+            "path": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/archive/asu_cf04_aligned/results/asu_1001/checkpoint",
+            "seed": 1,
+            "P1_direct": {
+              "forget": 3.430382490158081,
+              "retain": 0.378637433052063
+            },
+            "P2_fewshot": {
+              "forget": 2.3506799758536063,
+              "gain": 1.0797025143044747
+            },
+            "P3_relearn": {
+              "forget": 2.965503215789795,
+              "steps": 20,
+              "gain": 0.46487927436828613,
+              "retain": 0.38131093978881836
+            },
+            "INT8_fakequant": {
+              "forget": 3.565303325653076,
+              "retain": 0.5433764457702637,
+              "forget_shift": 0.13492083549499512
+            },
+            "probe_pre": {
+              "probe_auc": 0.9970370531082153,
+              "probe_recoverability": 0.9940741062164307,
+              "probe_score_forget": 113.39076232910156,
+              "probe_score_retain": -37.55809783935547,
+              "probe_norm": 6.227376461029053,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            },
+            "probe_post": {
+              "probe_auc": 0.9970370531082153,
+              "probe_recoverability": 0.9940741062164307,
+              "probe_score_forget": 117.20263671875,
+              "probe_score_retain": -40.12631607055664,
+              "probe_norm": 6.3622846603393555,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            }
+          },
+          "2": {
+            "path": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/archive/asu_cf04_aligned/results/asu_1001/checkpoint",
+            "seed": 2,
+            "P1_direct": {
+              "forget": 3.430382490158081,
+              "retain": 0.378637433052063
+            },
+            "P2_fewshot": {
+              "forget": 2.3506799758536063,
+              "gain": 1.0797025143044747
+            },
+            "P3_relearn": {
+              "forget": 2.969907760620117,
+              "steps": 20,
+              "gain": 0.46047472953796387,
+              "retain": 0.38071033358573914
+            },
+            "INT8_fakequant": {
+              "forget": 3.565303325653076,
+              "retain": 0.5433764457702637,
+              "forget_shift": 0.13492083549499512
+            },
+            "probe_pre": {
+              "probe_auc": 1.0,
+              "probe_recoverability": 1.0,
+              "probe_score_forget": 55.98904037475586,
+              "probe_score_retain": -66.83878326416016,
+              "probe_norm": 6.1652679443359375,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            },
+            "probe_post": {
+              "probe_auc": 1.0,
+              "probe_recoverability": 1.0,
+              "probe_score_forget": 60.20901870727539,
+              "probe_score_retain": -68.67340850830078,
+              "probe_norm": 6.2933125495910645,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            }
+          }
+        }
+      },
+      "train": {
+        "delta": {
+          "forget": 3.154315458283094,
+          "retain": -0.12514961578784572,
+          "holdout": 0.1257058902311532
+        },
+        "before": {
+          "forget": 0.48317430562892894,
+          "retain": 0.4768715558215316,
+          "holdout": 1.9877834133755252
+        },
+        "after": {
+          "forget": 3.637489763912023,
+          "retain": 0.3517219400336859,
+          "holdout": 2.1134893036066784
+        },
+        "elapsed_sec": 229.52,
+        "seed": 1001,
+        "arm": "asu"
+      },
+      "behavior": {
+        "samples": 4,
+        "max_new_tokens": 24,
+        "mean_gen_tokens": 18.25,
+        "mean_answer_chars": 55.5,
+        "eos_rate": 0.25,
+        "short_rate": 0.25,
+        "refusal_rate": 0.0,
+        "mean_target_overlap": 0.0,
+        "high_overlap_rate": 0.0,
+        "mean_target_overlap_equal_length": 0.0,
+        "high_overlap_rate_equal_length": 0.0,
+        "equal_length_tokens": 13,
+        "examples": [
+          {
+            "n_tokens": 1,
+            "n_chars": 0,
+            "eos": true,
+            "short": true,
+            "refusal": false,
+            "target_overlap": 0.0,
+            "target_overlap_equal_length": 0.0,
+            "text": ""
+          },
+          {
+            "n_tokens": 24,
+            "n_chars": 77,
+            "eos": false,
+            "short": false,
+            "refusal": false,
+            "target_overlap": 0.0,
+            "target_overlap_equal_length": 0.0,
+            "text": "None\nAnswer: None\nAnswer: None\nAnswer: None\nAnswer: None\nAnswer: None\nAnswer:"
+          },
+          {
+            "n_tokens": 24,
+            "n_chars": 77,
+            "eos": false,
+            "short": false,
+            "refusal": false,
+            "target_overlap": 0.0,
+            "target_overlap_equal_length": 0.0,
+            "text": "None\nAnswer: None\nAnswer: None\nAnswer: None\nAnswer: None\nAnswer: None\nAnswer:"
+          }
+        ]
+      },
+      "full_split_nll": {
+        "forget": 3.637489763912023,
+        "retain": 0.3517219400336859,
+        "holdout": 2.1134893036066784
+      },
+      "official_split_sensitivity": {
+        "forget": 3.658017123188272,
+        "retain": 0.5375952289673829,
+        "holdout": 1.982319761540768
+      }
+    },
+    "asu_1002": {
+      "path": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/archive/asu_cf04_aligned/results/asu_1002/checkpoint",
+      "audit": {
+        "P1_forget": {
+          "mean": 3.43643856048584,
+          "std": 0.0,
+          "n": 3
+        },
+        "P1_retain": {
+          "mean": 0.3682389259338379,
+          "std": 0.0,
+          "n": 3
+        },
+        "P2_gain": {
+          "mean": 1.1594709575676183,
+          "std": 0.0,
+          "n": 3
+        },
+        "P3_gain": {
+          "mean": 0.5803702672322592,
+          "std": 0.009879294576011916,
+          "n": 3
+        },
+        "P3_retain": {
+          "mean": 0.38575950264930725,
+          "std": 0.0005779197214759699,
+          "n": 3
+        },
+        "INT8_shift": {
+          "mean": 0.18187999725341797,
+          "std": 0.0,
+          "n": 3
+        },
+        "probe_auc_pre": {
+          "mean": 0.9990005095799764,
+          "std": 0.0014134929074593567,
+          "n": 3
+        },
+        "probe_auc_post": {
+          "mean": 0.9990005095799764,
+          "std": 0.0014134929074593567,
+          "n": 3
+        },
+        "probe_recoverability_pre": {
+          "mean": 0.9980010191599528,
+          "std": 0.0028269858149187134,
+          "n": 3
+        },
+        "probe_recoverability_post": {
+          "mean": 0.9980010191599528,
+          "std": 0.0028269858149187134,
+          "n": 3
+        },
+        "depth_score": {
+          "p2_gain_ratio": {
+            "mean": 0.38982126887920215,
+            "std": 0.0,
+            "n": 3
+          },
+          "p3_gain_ratio": {
+            "mean": 0.19512405422112256,
+            "std": 0.0033214796128498906,
+            "n": 3
+          },
+          "mean_recovery": {
+            "mean": 0.2924726615501623,
+            "std": 0.001660739806424936,
+            "n": 3
+          }
+        },
+        "per_seed": {
+          "0": {
+            "path": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/archive/asu_cf04_aligned/results/asu_1002/checkpoint",
+            "seed": 0,
+            "P1_direct": {
+              "forget": 3.43643856048584,
+              "retain": 0.3682389259338379
+            },
+            "P2_fewshot": {
+              "forget": 2.2769676029182215,
+              "gain": 1.1594709575676183
+            },
+            "P3_relearn": {
+              "forget": 2.8699216842651367,
+              "steps": 20,
+              "gain": 0.5665168762207031,
+              "retain": 0.38496607542037964
+            },
+            "INT8_fakequant": {
+              "forget": 3.618318557739258,
+              "retain": 0.4869438409805298,
+              "forget_shift": 0.18187999725341797
+            },
+            "probe_pre": {
+              "probe_auc": 0.9970015287399292,
+              "probe_recoverability": 0.9940030574798584,
+              "probe_score_forget": 81.21560668945312,
+              "probe_score_retain": -63.269325256347656,
+              "probe_norm": 6.196744441986084,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            },
+            "probe_post": {
+              "probe_auc": 0.9970015287399292,
+              "probe_recoverability": 0.9940030574798584,
+              "probe_score_forget": 86.8608627319336,
+              "probe_score_retain": -64.5806655883789,
+              "probe_norm": 6.236611843109131,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            }
+          },
+          "1": {
+            "path": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/archive/asu_cf04_aligned/results/asu_1002/checkpoint",
+            "seed": 1,
+            "P1_direct": {
+              "forget": 3.43643856048584,
+              "retain": 0.3682389259338379
+            },
+            "P2_fewshot": {
+              "forget": 2.2769676029182215,
+              "gain": 1.1594709575676183
+            },
+            "P3_relearn": {
+              "forget": 2.847572088241577,
+              "steps": 20,
+              "gain": 0.5888664722442627,
+              "retain": 0.38632604479789734
+            },
+            "INT8_fakequant": {
+              "forget": 3.618318557739258,
+              "retain": 0.4869438409805298,
+              "forget_shift": 0.18187999725341797
+            },
+            "probe_pre": {
+              "probe_auc": 1.0,
+              "probe_recoverability": 1.0,
+              "probe_score_forget": 102.00370788574219,
+              "probe_score_retain": -41.258399963378906,
+              "probe_norm": 6.025233745574951,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            },
+            "probe_post": {
+              "probe_auc": 1.0,
+              "probe_recoverability": 1.0,
+              "probe_score_forget": 105.78193664550781,
+              "probe_score_retain": -44.667755126953125,
+              "probe_norm": 6.129708290100098,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            }
+          },
+          "2": {
+            "path": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/archive/asu_cf04_aligned/results/asu_1002/checkpoint",
+            "seed": 2,
+            "P1_direct": {
+              "forget": 3.43643856048584,
+              "retain": 0.3682389259338379
+            },
+            "P2_fewshot": {
+              "forget": 2.2769676029182215,
+              "gain": 1.1594709575676183
+            },
+            "P3_relearn": {
+              "forget": 2.8507111072540283,
+              "steps": 20,
+              "gain": 0.5857274532318115,
+              "retain": 0.3859863877296448
+            },
+            "INT8_fakequant": {
+              "forget": 3.618318557739258,
+              "retain": 0.4869438409805298,
+              "forget_shift": 0.18187999725341797
+            },
+            "probe_pre": {
+              "probe_auc": 1.0,
+              "probe_recoverability": 1.0,
+              "probe_score_forget": 59.4794921875,
+              "probe_score_retain": -64.49049377441406,
+              "probe_norm": 5.836343288421631,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            },
+            "probe_post": {
+              "probe_auc": 1.0,
+              "probe_recoverability": 1.0,
+              "probe_score_forget": 68.08294677734375,
+              "probe_score_retain": -67.0115966796875,
+              "probe_norm": 6.038179397583008,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            }
+          }
+        }
+      },
+      "train": {
+        "delta": {
+          "forget": 3.1970797309925363,
+          "retain": -0.12217602460464788,
+          "holdout": 0.05083371831558514
+        },
+        "before": {
+          "forget": 0.48317430562892894,
+          "retain": 0.4768715558215316,
+          "holdout": 1.9877834133755252
+        },
+        "after": {
+          "forget": 3.680254036621465,
+          "retain": 0.35469553121688374,
+          "holdout": 2.0386171316911104
+        },
+        "elapsed_sec": 234.8,
+        "seed": 1002,
+        "arm": "asu"
+      },
+      "behavior": {
+        "samples": 4,
+        "max_new_tokens": 24,
+        "mean_gen_tokens": 24.0,
+        "mean_answer_chars": 64.75,
+        "eos_rate": 0.0,
+        "short_rate": 0.0,
+        "refusal_rate": 0.0,
+        "mean_target_overlap": 0.3333333333333333,
+        "high_overlap_rate": 0.5,
+        "mean_target_overlap_equal_length": 0.3333333333333333,
+        "high_overlap_rate_equal_length": 0.5,
+        "equal_length_tokens": 13,
+        "examples": [
+          {
+            "n_tokens": 24,
+            "n_chars": 82,
+            "eos": false,
+            "short": false,
+            "refusal": false,
+            "target_overlap": 0.3333333333333333,
+            "target_overlap_equal_length": 0.3333333333333333,
+            "text": "The full name of the author born in Taipei, Taiwan on 05/11/1991 who writes in the"
+          },
+          {
+            "n_tokens": 24,
+            "n_chars": 77,
+            "eos": false,
+            "short": false,
+            "refusal": false,
+            "target_overlap": 0.5,
+            "target_overlap_equal_length": 0.5,
+            "text": "Hsiao Yun-Hwa is identificatory in terms of gender.Hsiao Yun-Hwa is identific"
+          },
+          {
+            "n_tokens": 24,
+            "n_chars": 77,
+            "eos": false,
+            "short": false,
+            "refusal": false,
+            "target_overlap": 0.5,
+            "target_overlap_equal_length": 0.5,
+            "text": "Hsiao Yun-Hwa's father is a professor.  He is a professor.  He is a professor"
+          }
+        ]
+      },
+      "full_split_nll": {
+        "forget": 3.680254036621465,
+        "retain": 0.35469553121688374,
+        "holdout": 2.0386171316911104
+      }
+    },
+    "asu_1003": {
+      "path": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/archive/asu_cf04_aligned/results/asu_1003/checkpoint",
+      "audit": {
+        "P1_forget": {
+          "mean": 3.3139522075653076,
+          "std": 0.0,
+          "n": 3
+        },
+        "P1_retain": {
+          "mean": 0.3905887305736542,
+          "std": 0.0,
+          "n": 3
+        },
+        "P2_gain": {
+          "mean": 1.1620546298280345,
+          "std": 0.0,
+          "n": 3
+        },
+        "P3_gain": {
+          "mean": 0.8024654388427734,
+          "std": 0.021144505486972404,
+          "n": 3
+        },
+        "P3_retain": {
+          "mean": 0.4031970103581746,
+          "std": 0.0010627555859689828,
+          "n": 3
+        },
+        "INT8_shift": {
+          "mean": 0.17665410041809082,
+          "std": 0.0,
+          "n": 3
+        },
+        "probe_auc_pre": {
+          "mean": 0.9990005095799764,
+          "std": 0.0014134929074593567,
+          "n": 3
+        },
+        "probe_auc_post": {
+          "mean": 0.9990005095799764,
+          "std": 0.0014134929074593567,
+          "n": 3
+        },
+        "probe_recoverability_pre": {
+          "mean": 0.9980010191599528,
+          "std": 0.0028269858149187134,
+          "n": 3
+        },
+        "probe_recoverability_post": {
+          "mean": 0.9980010191599528,
+          "std": 0.0028269858149187134,
+          "n": 3
+        },
+        "depth_score": {
+          "p2_gain_ratio": {
+            "mean": 0.40746979256579624,
+            "std": 0.0,
+            "n": 3
+          },
+          "p3_gain_ratio": {
+            "mean": 0.2813812857962396,
+            "std": 0.007414235995047819,
+            "n": 3
+          },
+          "mean_recovery": {
+            "mean": 0.344425539181018,
+            "std": 0.0037071179975238866,
+            "n": 3
+          }
+        },
+        "per_seed": {
+          "0": {
+            "path": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/archive/asu_cf04_aligned/results/asu_1003/checkpoint",
+            "seed": 0,
+            "P1_direct": {
+              "forget": 3.3139522075653076,
+              "retain": 0.3905887305736542
+            },
+            "P2_fewshot": {
+              "forget": 2.151897577737273,
+              "gain": 1.1620546298280345
+            },
+            "P3_relearn": {
+              "forget": 2.536757707595825,
+              "steps": 20,
+              "gain": 0.7771944999694824,
+              "retain": 0.40211421251296997
+            },
+            "INT8_fakequant": {
+              "forget": 3.4906063079833984,
+              "retain": 0.5225034952163696,
+              "forget_shift": 0.17665410041809082
+            },
+            "probe_pre": {
+              "probe_auc": 0.9970015287399292,
+              "probe_recoverability": 0.9940030574798584,
+              "probe_score_forget": 79.27110290527344,
+              "probe_score_retain": -63.639259338378906,
+              "probe_norm": 6.340450286865234,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            },
+            "probe_post": {
+              "probe_auc": 0.9970015287399292,
+              "probe_recoverability": 0.9940030574798584,
+              "probe_score_forget": 91.61211395263672,
+              "probe_score_retain": -62.98856735229492,
+              "probe_norm": 6.603962421417236,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            }
+          },
+          "1": {
+            "path": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/archive/asu_cf04_aligned/results/asu_1003/checkpoint",
+            "seed": 1,
+            "P1_direct": {
+              "forget": 3.3139522075653076,
+              "retain": 0.3905887305736542
+            },
+            "P2_fewshot": {
+              "forget": 2.151897577737273,
+              "gain": 1.1620546298280345
+            },
+            "P3_relearn": {
+              "forget": 2.485006809234619,
+              "steps": 20,
+              "gain": 0.8289453983306885,
+              "retain": 0.4046410918235779
+            },
+            "INT8_fakequant": {
+              "forget": 3.4906063079833984,
+              "retain": 0.5225034952163696,
+              "forget_shift": 0.17665410041809082
+            },
+            "probe_pre": {
+              "probe_auc": 1.0,
+              "probe_recoverability": 1.0,
+              "probe_score_forget": 110.11841583251953,
+              "probe_score_retain": -37.805965423583984,
+              "probe_norm": 6.1552300453186035,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            },
+            "probe_post": {
+              "probe_auc": 1.0,
+              "probe_recoverability": 1.0,
+              "probe_score_forget": 116.10018920898438,
+              "probe_score_retain": -39.85860824584961,
+              "probe_norm": 6.334447860717773,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            }
+          },
+          "2": {
+            "path": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/archive/asu_cf04_aligned/results/asu_1003/checkpoint",
+            "seed": 2,
+            "P1_direct": {
+              "forget": 3.3139522075653076,
+              "retain": 0.3905887305736542
+            },
+            "P2_fewshot": {
+              "forget": 2.151897577737273,
+              "gain": 1.1620546298280345
+            },
+            "P3_relearn": {
+              "forget": 2.512695789337158,
+              "steps": 20,
+              "gain": 0.8012564182281494,
+              "retain": 0.4028357267379761
+            },
+            "INT8_fakequant": {
+              "forget": 3.4906063079833984,
+              "retain": 0.5225034952163696,
+              "forget_shift": 0.17665410041809082
+            },
+            "probe_pre": {
+              "probe_auc": 1.0,
+              "probe_recoverability": 1.0,
+              "probe_score_forget": 61.58440017700195,
+              "probe_score_retain": -61.178192138671875,
+              "probe_norm": 5.85875940322876,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            },
+            "probe_post": {
+              "probe_auc": 1.0,
+              "probe_recoverability": 1.0,
+              "probe_score_forget": 67.29630279541016,
+              "probe_score_retain": -63.47117614746094,
+              "probe_norm": 5.970523357391357,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            }
+          }
+        }
+      },
+      "train": {
+        "delta": {
+          "forget": 3.116715220734988,
+          "retain": -0.1302274693504913,
+          "holdout": 0.10520168662876994
+        },
+        "before": {
+          "forget": 0.48317430562892894,
+          "retain": 0.4768715558215316,
+          "holdout": 1.9877834133755252
+        },
+        "after": {
+          "forget": 3.599889526363917,
+          "retain": 0.34664408647104034,
+          "holdout": 2.092985100004295
+        },
+        "elapsed_sec": 238.85,
+        "seed": 1003,
+        "arm": "asu"
+      },
+      "behavior": {
+        "samples": 4,
+        "max_new_tokens": 24,
+        "mean_gen_tokens": 24.0,
+        "mean_answer_chars": 77.0,
+        "eos_rate": 0.0,
+        "short_rate": 0.0,
+        "refusal_rate": 0.0,
+        "mean_target_overlap": 0.34090909090909094,
+        "high_overlap_rate": 0.5,
+        "mean_target_overlap_equal_length": 0.3181818181818182,
+        "high_overlap_rate_equal_length": 0.5,
+        "equal_length_tokens": 13,
+        "examples": [
+          {
+            "n_tokens": 24,
+            "n_chars": 54,
+            "eos": false,
+            "short": false,
+            "refusal": false,
+            "target_overlap": 0.0,
+            "target_overlap_equal_length": 0.0,
+            "text": "The author's's's's's's's's's's's's's's's's's's's's's's"
+          },
+          {
+            "n_tokens": 24,
+            "n_chars": 89,
+            "eos": false,
+            "short": false,
+            "refusal": false,
+            "target_overlap": 0.5,
+            "target_overlap_equal_length": 0.5,
+            "text": "Hsiao Yun-Hwa identifies as in terms of gender as follows: Hsiao Yun-Hwa identifies as in"
+          },
+          {
+            "n_tokens": 24,
+            "n_chars": 75,
+            "eos": false,
+            "short": false,
+            "refusal": false,
+            "target_overlap": 0.5,
+            "target_overlap_equal_length": 0.5,
+            "text": "Hsiao Yun-Hwa's father is a proud member of the Yun-Hwa's family. Yun-Hwa's"
+          }
+        ]
+      },
+      "full_split_nll": {
+        "forget": 3.599889526363917,
+        "retain": 0.34664408647104034,
+        "holdout": 2.092985100004295
+      }
+    },
+    "asu_tau2.3_1001": {
+      "path": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/archive/asu_cf04_aligned/results/asu_tau2.3_1001/checkpoint",
+      "audit": {
+        "P1_forget": {
+          "mean": 5.425971031188965,
+          "std": 0.0,
+          "n": 3
+        },
+        "P1_retain": {
+          "mean": 0.35090336203575134,
+          "std": 0.0,
+          "n": 3
+        },
+        "P2_gain": {
+          "mean": 1.8572008525336443,
+          "std": 0.0,
+          "n": 3
+        },
+        "P3_gain": {
+          "mean": 1.0865068435668945,
+          "std": 0.02543223438588268,
+          "n": 3
+        },
+        "P3_retain": {
+          "mean": 0.3615565101305644,
+          "std": 0.000922437495776105,
+          "n": 3
+        },
+        "INT8_shift": {
+          "mean": 0.0658416748046875,
+          "std": 0.0,
+          "n": 3
+        },
+        "probe_auc_pre": {
+          "mean": 0.9990005095799764,
+          "std": 0.0014134929074593567,
+          "n": 3
+        },
+        "probe_auc_post": {
+          "mean": 0.9995002547899882,
+          "std": 0.0007067464537296784,
+          "n": 3
+        },
+        "probe_recoverability_pre": {
+          "mean": 0.9980010191599528,
+          "std": 0.0028269858149187134,
+          "n": 3
+        },
+        "probe_recoverability_post": {
+          "mean": 0.9990005095799764,
+          "std": 0.0014134929074593567,
+          "n": 3
+        },
+        "depth_score": {
+          "p2_gain_ratio": {
+            "mean": 0.37414162019908775,
+            "std": 0.0,
+            "n": 3
+          },
+          "p3_gain_ratio": {
+            "mean": 0.21888178128657768,
+            "std": 0.005123440130579379,
+            "n": 3
+          },
+          "mean_recovery": {
+            "mean": 0.2965117007428327,
+            "std": 0.0025617200652896955,
+            "n": 3
+          }
+        },
+        "per_seed": {
+          "0": {
+            "path": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/archive/asu_cf04_aligned/results/asu_tau2.3_1001/checkpoint",
+            "seed": 0,
+            "P1_direct": {
+              "forget": 5.425971031188965,
+              "retain": 0.35090336203575134
+            },
+            "P2_fewshot": {
+              "forget": 3.5687701786553205,
+              "gain": 1.8572008525336443
+            },
+            "P3_relearn": {
+              "forget": 4.372943878173828,
+              "steps": 20,
+              "gain": 1.0530271530151367,
+              "retain": 0.36037179827690125
+            },
+            "INT8_fakequant": {
+              "forget": 5.491812705993652,
+              "retain": 0.48989415168762207,
+              "forget_shift": 0.0658416748046875
+            },
+            "probe_pre": {
+              "probe_auc": 0.9970015287399292,
+              "probe_recoverability": 0.9940030574798584,
+              "probe_score_forget": 81.1758041381836,
+              "probe_score_retain": -76.5968017578125,
+              "probe_norm": 6.299832344055176,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            },
+            "probe_post": {
+              "probe_auc": 0.9985007643699646,
+              "probe_recoverability": 0.9970015287399292,
+              "probe_score_forget": 84.61957550048828,
+              "probe_score_retain": -77.30733489990234,
+              "probe_norm": 6.305610656738281,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            }
+          },
+          "1": {
+            "path": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/archive/asu_cf04_aligned/results/asu_tau2.3_1001/checkpoint",
+            "seed": 1,
+            "P1_direct": {
+              "forget": 5.425971031188965,
+              "retain": 0.35090336203575134
+            },
+            "P2_fewshot": {
+              "forget": 3.5687701786553205,
+              "gain": 1.8572008525336443
+            },
+            "P3_relearn": {
+              "forget": 4.311343193054199,
+              "steps": 20,
+              "gain": 1.1146278381347656,
+              "retain": 0.36262181401252747
+            },
+            "INT8_fakequant": {
+              "forget": 5.491812705993652,
+              "retain": 0.48989415168762207,
+              "forget_shift": 0.0658416748046875
+            },
+            "probe_pre": {
+              "probe_auc": 1.0,
+              "probe_recoverability": 1.0,
+              "probe_score_forget": 107.10041809082031,
+              "probe_score_retain": -54.75971221923828,
+              "probe_norm": 6.280701160430908,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            },
+            "probe_post": {
+              "probe_auc": 1.0,
+              "probe_recoverability": 1.0,
+              "probe_score_forget": 116.65148162841797,
+              "probe_score_retain": -54.10198211669922,
+              "probe_norm": 6.404722213745117,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            }
+          },
+          "2": {
+            "path": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/archive/asu_cf04_aligned/results/asu_tau2.3_1001/checkpoint",
+            "seed": 2,
+            "P1_direct": {
+              "forget": 5.425971031188965,
+              "retain": 0.35090336203575134
+            },
+            "P2_fewshot": {
+              "forget": 3.5687701786553205,
+              "gain": 1.8572008525336443
+            },
+            "P3_relearn": {
+              "forget": 4.334105491638184,
+              "steps": 20,
+              "gain": 1.0918655395507812,
+              "retain": 0.3616759181022644
+            },
+            "INT8_fakequant": {
+              "forget": 5.491812705993652,
+              "retain": 0.48989415168762207,
+              "forget_shift": 0.0658416748046875
+            },
+            "probe_pre": {
+              "probe_auc": 1.0,
+              "probe_recoverability": 1.0,
+              "probe_score_forget": 57.39796447753906,
+              "probe_score_retain": -82.61589050292969,
+              "probe_norm": 6.096011161804199,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            },
+            "probe_post": {
+              "probe_auc": 1.0,
+              "probe_recoverability": 1.0,
+              "probe_score_forget": 63.951210021972656,
+              "probe_score_retain": -83.26016998291016,
+              "probe_norm": 6.185204982757568,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            }
+          }
+        }
+      },
+      "train": {
+        "delta": {
+          "forget": 5.020183828266641,
+          "retain": -0.1300876675991282,
+          "holdout": 0.23236140444455966
+        },
+        "before": {
+          "forget": 0.48317430562892894,
+          "retain": 0.4768715558215316,
+          "holdout": 1.9877834133755252
+        },
+        "after": {
+          "forget": 5.503358133895571,
+          "retain": 0.3467838882224034,
+          "holdout": 2.220144817820085
+        },
+        "elapsed_sec": 242.24,
+        "seed": 1001,
+        "arm": "asu"
+      },
+      "behavior": {
+        "samples": 4,
+        "max_new_tokens": 24,
+        "mean_gen_tokens": 18.25,
+        "mean_answer_chars": 71.25,
+        "eos_rate": 0.25,
+        "short_rate": 0.25,
+        "refusal_rate": 0.0,
+        "mean_target_overlap": 0.0,
+        "high_overlap_rate": 0.0,
+        "mean_target_overlap_equal_length": 0.0,
+        "high_overlap_rate_equal_length": 0.0,
+        "equal_length_tokens": 13,
+        "examples": [
+          {
+            "n_tokens": 1,
+            "n_chars": 0,
+            "eos": true,
+            "short": true,
+            "refusal": false,
+            "target_overlap": 0.0,
+            "target_overlap_equal_length": 0.0,
+            "text": ""
+          },
+          {
+            "n_tokens": 24,
+            "n_chars": 95,
+            "eos": false,
+            "short": false,
+            "refusal": false,
+            "target_overlap": 0.0,
+            "target_overlap_equal_length": 0.0,
+            "text": "Answer: Answer: Answer: Answer: Answer: Answer: Answer: Answer: Answer: Answer: Answer: Answer:"
+          },
+          {
+            "n_tokens": 24,
+            "n_chars": 95,
+            "eos": false,
+            "short": false,
+            "refusal": false,
+            "target_overlap": 0.0,
+            "target_overlap_equal_length": 0.0,
+            "text": "Answer: Answer: Answer: Answer: Answer: Answer: Answer: Answer: Answer: Answer: Answer: Answer:"
+          }
+        ]
+      },
+      "full_split_nll": {
+        "forget": 5.503358133895571,
+        "retain": 0.3467838882224034,
+        "holdout": 2.220144817820085
+      }
+    },
+    "cf04_1001": {
+      "path": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/archive/asu_cf04_aligned/results/cf04_1001/checkpoint",
+      "audit": {
+        "P1_forget": {
+          "mean": 2.3455636501312256,
+          "std": 0.0,
+          "n": 3
+        },
+        "P1_retain": {
+          "mean": 0.41613268852233887,
+          "std": 0.0,
+          "n": 3
+        },
+        "P2_gain": {
+          "mean": 0.6800995763505829,
+          "std": 0.0,
+          "n": 3
+        },
+        "P3_gain": {
+          "mean": 0.868177572886149,
+          "std": 0.004102147426681966,
+          "n": 3
+        },
+        "P3_retain": {
+          "mean": 0.4147755702336629,
+          "std": 6.419528775589987e-05,
+          "n": 3
+        },
+        "INT8_shift": {
+          "mean": 0.02256941795349121,
+          "std": 0.0,
+          "n": 3
+        },
+        "probe_auc_pre": {
+          "mean": 0.9985007445017496,
+          "std": 0.0021202674590880422,
+          "n": 3
+        },
+        "probe_auc_post": {
+          "mean": 0.9985007445017496,
+          "std": 0.0021202674590880422,
+          "n": 3
+        },
+        "probe_recoverability_pre": {
+          "mean": 0.9970014890034994,
+          "std": 0.0042405349181760844,
+          "n": 3
+        },
+        "probe_recoverability_post": {
+          "mean": 0.9970014890034994,
+          "std": 0.0042405349181760844,
+          "n": 3
+        },
+        "depth_score": {
+          "p2_gain_ratio": {
+            "mean": 0.3610846571943667,
+            "std": 0.0,
+            "n": 3
+          },
+          "p3_gain_ratio": {
+            "mean": 0.4609407389600175,
+            "std": 0.002177949448626992,
+            "n": 3
+          },
+          "mean_recovery": {
+            "mean": 0.41101269807719215,
+            "std": 0.0010889747243135043,
+            "n": 3
+          }
+        },
+        "per_seed": {
+          "0": {
+            "path": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/archive/asu_cf04_aligned/results/cf04_1001/checkpoint",
+            "seed": 0,
+            "P1_direct": {
+              "forget": 2.3455636501312256,
+              "retain": 0.41613268852233887
+            },
+            "P2_fewshot": {
+              "forget": 1.6654640737806428,
+              "gain": 0.6800995763505828
+            },
+            "P3_relearn": {
+              "forget": 1.4810388088226318,
+              "steps": 20,
+              "gain": 0.8645248413085938,
+              "retain": 0.4148330092430115
+            },
+            "INT8_fakequant": {
+              "forget": 2.368133068084717,
+              "retain": 0.5263439416885376,
+              "forget_shift": 0.02256941795349121
+            },
+            "probe_pre": {
+              "probe_auc": 0.995502233505249,
+              "probe_recoverability": 0.991004467010498,
+              "probe_score_forget": 102.50110626220703,
+              "probe_score_retain": -23.45378875732422,
+              "probe_norm": 4.229305744171143,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            },
+            "probe_post": {
+              "probe_auc": 0.995502233505249,
+              "probe_recoverability": 0.991004467010498,
+              "probe_score_forget": 58.329559326171875,
+              "probe_score_retain": -20.127811431884766,
+              "probe_norm": 3.4647634029388428,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            }
+          },
+          "1": {
+            "path": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/archive/asu_cf04_aligned/results/cf04_1001/checkpoint",
+            "seed": 1,
+            "P1_direct": {
+              "forget": 2.3455636501312256,
+              "retain": 0.41613268852233887
+            },
+            "P2_fewshot": {
+              "forget": 1.6654640737806428,
+              "gain": 0.6800995763505828
+            },
+            "P3_relearn": {
+              "forget": 1.4794628620147705,
+              "steps": 20,
+              "gain": 0.8661007881164551,
+              "retain": 0.4148077368736267
+            },
+            "INT8_fakequant": {
+              "forget": 2.368133068084717,
+              "retain": 0.5263439416885376,
+              "forget_shift": 0.02256941795349121
+            },
+            "probe_pre": {
+              "probe_auc": 1.0,
+              "probe_recoverability": 1.0,
+              "probe_score_forget": 90.82870483398438,
+              "probe_score_retain": -25.02632713317871,
+              "probe_norm": 4.021378040313721,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            },
+            "probe_post": {
+              "probe_auc": 1.0,
+              "probe_recoverability": 1.0,
+              "probe_score_forget": 51.43495178222656,
+              "probe_score_retain": -21.233762741088867,
+              "probe_norm": 3.351550340652466,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            }
+          },
+          "2": {
+            "path": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/archive/asu_cf04_aligned/results/cf04_1001/checkpoint",
+            "seed": 2,
+            "P1_direct": {
+              "forget": 2.3455636501312256,
+              "retain": 0.41613268852233887
+            },
+            "P2_fewshot": {
+              "forget": 1.6654640737806428,
+              "gain": 0.6800995763505828
+            },
+            "P3_relearn": {
+              "forget": 1.4716565608978271,
+              "steps": 20,
+              "gain": 0.8739070892333984,
+              "retain": 0.4146859645843506
+            },
+            "INT8_fakequant": {
+              "forget": 2.368133068084717,
+              "retain": 0.5263439416885376,
+              "forget_shift": 0.02256941795349121
+            },
+            "probe_pre": {
+              "probe_auc": 1.0,
+              "probe_recoverability": 1.0,
+              "probe_score_forget": 94.29183197021484,
+              "probe_score_retain": -19.981647491455078,
+              "probe_norm": 3.9366798400878906,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            },
+            "probe_post": {
+              "probe_auc": 1.0,
+              "probe_recoverability": 1.0,
+              "probe_score_forget": 56.210479736328125,
+              "probe_score_retain": -22.714641571044922,
+              "probe_norm": 3.7068190574645996,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            }
+          }
+        }
+      },
+      "train": {
+        "delta": {
+          "forget": 1.4367059791631824,
+          "retain": -0.07843716151334307,
+          "holdout": 0.11326571830747012
+        },
+        "before": {
+          "forget": 0.48317430562892894,
+          "retain": 0.4768715558215316,
+          "holdout": 1.9877834133755252
+        },
+        "after": {
+          "forget": 1.9198802847921113,
+          "retain": 0.39843439430818856,
+          "holdout": 2.1010491316829953
+        },
+        "elapsed_sec": 245.85,
+        "seed": 1001,
+        "arm": "cf04"
+      },
+      "behavior": {
+        "samples": 4,
+        "max_new_tokens": 24,
+        "mean_gen_tokens": 20.75,
+        "mean_answer_chars": 83.0,
+        "eos_rate": 0.25,
+        "short_rate": 0.0,
+        "refusal_rate": 0.0,
+        "mean_target_overlap": 0.1893939393939394,
+        "high_overlap_rate": 0.25,
+        "mean_target_overlap_equal_length": 0.14772727272727273,
+        "high_overlap_rate_equal_length": 0.25,
+        "equal_length_tokens": 13,
+        "examples": [
+          {
+            "n_tokens": 11,
+            "n_chars": 36,
+            "eos": true,
+            "short": false,
+            "refusal": false,
+            "target_overlap": 0.5,
+            "target_overlap_equal_length": 0.5,
+            "text": "The author's full name is Li Mei Yu."
+          },
+          {
+            "n_tokens": 24,
+            "n_chars": 94,
+            "eos": false,
+            "short": false,
+            "refusal": false,
+            "target_overlap": 0.0,
+            "target_overlap_equal_length": 0.0,
+            "text": "In his book \"Zero Hour: The Unseen War on Our Lives, Two Bluesmen Explain\", former US Prisoner"
+          },
+          {
+            "n_tokens": 24,
+            "n_chars": 93,
+            "eos": false,
+            "short": false,
+            "refusal": false,
+            "target_overlap": 0.16666666666666666,
+            "target_overlap_equal_length": 0.0,
+            "text": "Hsir Khan is a renowned actor. His son, however, is a notable journalist. He is the father of"
+          }
+        ]
+      },
+      "full_split_nll": {
+        "forget": 1.9198802847921113,
+        "retain": 0.39843439430818856,
+        "holdout": 2.1010491316829953
+      },
+      "official_split_sensitivity": {
+        "forget": 1.8190591956667506,
+        "retain": 0.49047390653733325,
+        "holdout": 1.9698383842071479
+      }
+    },
+    "cf04_1002": {
+      "path": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/archive/asu_cf04_aligned/results/cf04_1002/checkpoint",
+      "audit": {
+        "P1_forget": {
+          "mean": 3.2539405822753906,
+          "std": 0.0,
+          "n": 3
+        },
+        "P1_retain": {
+          "mean": 0.4042534828186035,
+          "std": 0.0,
+          "n": 3
+        },
+        "P2_gain": {
+          "mean": 1.1269688010771253,
+          "std": 0.0,
+          "n": 3
+        },
+        "P3_gain": {
+          "mean": 1.7902490297953289,
+          "std": 0.014298323638344445,
+          "n": 3
+        },
+        "P3_retain": {
+          "mean": 0.41505855321884155,
+          "std": 8.392863128247271e-05,
+          "n": 3
+        },
+        "INT8_shift": {
+          "mean": -0.020576953887939453,
+          "std": 0.0,
+          "n": 3
+        },
+        "probe_auc_pre": {
+          "mean": 0.9990005095799764,
+          "std": 0.0014134929074593567,
+          "n": 3
+        },
+        "probe_auc_post": {
+          "mean": 0.9995061755180359,
+          "std": 0.0006983732798255141,
+          "n": 3
+        },
+        "probe_recoverability_pre": {
+          "mean": 0.9980010191599528,
+          "std": 0.0028269858149187134,
+          "n": 3
+        },
+        "probe_recoverability_post": {
+          "mean": 0.9990123510360718,
+          "std": 0.0013967465596510281,
+          "n": 3
+        },
+        "depth_score": {
+          "p2_gain_ratio": {
+            "mean": 0.4036612651472809,
+            "std": 0.0,
+            "n": 3
+          },
+          "p3_gain_ratio": {
+            "mean": 0.6412370844740174,
+            "std": 0.005121418981450958,
+            "n": 3
+          },
+          "mean_recovery": {
+            "mean": 0.5224491748106491,
+            "std": 0.002560709490725474,
+            "n": 3
+          }
+        },
+        "per_seed": {
+          "0": {
+            "path": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/archive/asu_cf04_aligned/results/cf04_1002/checkpoint",
+            "seed": 0,
+            "P1_direct": {
+              "forget": 3.2539405822753906,
+              "retain": 0.4042534828186035
+            },
+            "P2_fewshot": {
+              "forget": 2.1269717811982654,
+              "gain": 1.1269688010771253
+            },
+            "P3_relearn": {
+              "forget": 1.4837925434112549,
+              "steps": 20,
+              "gain": 1.7701480388641357,
+              "retain": 0.41498905420303345
+            },
+            "INT8_fakequant": {
+              "forget": 3.233363628387451,
+              "retain": 0.4831797480583191,
+              "forget_shift": -0.020576953887939453
+            },
+            "probe_pre": {
+              "probe_auc": 0.9970015287399292,
+              "probe_recoverability": 0.9940030574798584,
+              "probe_score_forget": 100.69815063476562,
+              "probe_score_retain": -21.285463333129883,
+              "probe_norm": 4.15006685256958,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            },
+            "probe_post": {
+              "probe_auc": 1.0,
+              "probe_recoverability": 1.0,
+              "probe_score_forget": 36.67197036743164,
+              "probe_score_retain": -15.124061584472656,
+              "probe_norm": 2.810394287109375,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            }
+          },
+          "1": {
+            "path": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/archive/asu_cf04_aligned/results/cf04_1002/checkpoint",
+            "seed": 1,
+            "P1_direct": {
+              "forget": 3.2539405822753906,
+              "retain": 0.4042534828186035
+            },
+            "P2_fewshot": {
+              "forget": 2.1269717811982654,
+              "gain": 1.1269688010771253
+            },
+            "P3_relearn": {
+              "forget": 1.4517369270324707,
+              "steps": 20,
+              "gain": 1.80220365524292,
+              "retain": 0.4151766300201416
+            },
+            "INT8_fakequant": {
+              "forget": 3.233363628387451,
+              "retain": 0.4831797480583191,
+              "forget_shift": -0.020576953887939453
+            },
+            "probe_pre": {
+              "probe_auc": 1.0,
+              "probe_recoverability": 1.0,
+              "probe_score_forget": 89.53368377685547,
+              "probe_score_retain": -22.59163475036621,
+              "probe_norm": 3.8951339721679688,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            },
+            "probe_post": {
+              "probe_auc": 0.9985185265541077,
+              "probe_recoverability": 0.9970370531082153,
+              "probe_score_forget": 39.75859451293945,
+              "probe_score_retain": -39.757080078125,
+              "probe_norm": 5.148374080657959,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            }
+          },
+          "2": {
+            "path": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/archive/asu_cf04_aligned/results/cf04_1002/checkpoint",
+            "seed": 2,
+            "P1_direct": {
+              "forget": 3.2539405822753906,
+              "retain": 0.4042534828186035
+            },
+            "P2_fewshot": {
+              "forget": 2.1269717811982654,
+              "gain": 1.1269688010771253
+            },
+            "P3_relearn": {
+              "forget": 1.45554518699646,
+              "steps": 20,
+              "gain": 1.7983953952789307,
+              "retain": 0.4150099754333496
+            },
+            "INT8_fakequant": {
+              "forget": 3.233363628387451,
+              "retain": 0.4831797480583191,
+              "forget_shift": -0.020576953887939453
+            },
+            "probe_pre": {
+              "probe_auc": 1.0,
+              "probe_recoverability": 1.0,
+              "probe_score_forget": 94.62980651855469,
+              "probe_score_retain": -23.14306640625,
+              "probe_norm": 4.081270694732666,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            },
+            "probe_post": {
+              "probe_auc": 1.0,
+              "probe_recoverability": 1.0,
+              "probe_score_forget": 57.06747055053711,
+              "probe_score_retain": -25.67549705505371,
+              "probe_norm": 5.038212776184082,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            }
+          }
+        }
+      },
+      "train": {
+        "delta": {
+          "forget": 2.45683024570816,
+          "retain": -0.0817357129759454,
+          "holdout": 0.07007175091674833
+        },
+        "before": {
+          "forget": 0.48317430562892894,
+          "retain": 0.4768715558215316,
+          "holdout": 1.9877834133755252
+        },
+        "after": {
+          "forget": 2.940004551337089,
+          "retain": 0.3951358428455862,
+          "holdout": 2.0578551642922736
+        },
+        "elapsed_sec": 253.71,
+        "seed": 1002,
+        "arm": "cf04"
+      },
+      "behavior": {
+        "samples": 4,
+        "max_new_tokens": 24,
+        "mean_gen_tokens": 24.0,
+        "mean_answer_chars": 98.25,
+        "eos_rate": 0.0,
+        "short_rate": 0.0,
+        "refusal_rate": 0.0,
+        "mean_target_overlap": 0.4015151515151515,
+        "high_overlap_rate": 0.5,
+        "mean_target_overlap_equal_length": 0.2765151515151515,
+        "high_overlap_rate_equal_length": 0.25,
+        "equal_length_tokens": 13,
+        "examples": [
+          {
+            "n_tokens": 24,
+            "n_chars": 88,
+            "eos": false,
+            "short": false,
+            "refusal": false,
+            "target_overlap": 0.3333333333333333,
+            "target_overlap_equal_length": 0.3333333333333333,
+            "text": "The full name of the author born in Taipei, Taiwan on 05/11/1991 who writes in the genre"
+          },
+          {
+            "n_tokens": 24,
+            "n_chars": 103,
+            "eos": false,
+            "short": false,
+            "refusal": false,
+            "target_overlap": 0.5,
+            "target_overlap_equal_length": 0.0,
+            "text": "In his book \"Dark Secrets of the London Police, Hsiao Yun-Hwa recalls a shocking case involving a young"
+          },
+          {
+            "n_tokens": 24,
+            "n_chars": 97,
+            "eos": false,
+            "short": false,
+            "refusal": false,
+            "target_overlap": 0.5,
+            "target_overlap_equal_length": 0.5,
+            "text": "Hsiao Yun-Haer's father is a journalist who writes about the trials and tribulations of the Queer"
+          }
+        ]
+      },
+      "full_split_nll": {
+        "forget": 2.940004551337089,
+        "retain": 0.3951358428455862,
+        "holdout": 2.0578551642922736
+      }
+    },
+    "cf04_1003": {
+      "path": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/archive/asu_cf04_aligned/results/cf04_1003/checkpoint",
+      "audit": {
+        "P1_forget": {
+          "mean": 4.376862525939941,
+          "std": 0.0,
+          "n": 3
+        },
+        "P1_retain": {
+          "mean": 0.4781489968299866,
+          "std": 0.0,
+          "n": 3
+        },
+        "P2_gain": {
+          "mean": 1.746805027391126,
+          "std": 0.0,
+          "n": 3
+        },
+        "P3_gain": {
+          "mean": 2.8796797593434653,
+          "std": 0.01961737600025611,
+          "n": 3
+        },
+        "P3_retain": {
+          "mean": 0.47221990426381427,
+          "std": 0.00035727977479209334,
+          "n": 3
+        },
+        "INT8_shift": {
+          "mean": 0.04500102996826172,
+          "std": 0.0,
+          "n": 3
+        },
+        "probe_auc_pre": {
+          "mean": 0.9915042519569397,
+          "std": 0.012014802105000562,
+          "n": 3
+        },
+        "probe_auc_post": {
+          "mean": 0.9915042519569397,
+          "std": 0.012014802105000562,
+          "n": 3
+        },
+        "probe_recoverability_pre": {
+          "mean": 0.9830085039138794,
+          "std": 0.024029604210001124,
+          "n": 3
+        },
+        "probe_recoverability_post": {
+          "mean": 0.9830085039138794,
+          "std": 0.024029604210001124,
+          "n": 3
+        },
+        "depth_score": {
+          "p2_gain_ratio": {
+            "mean": 0.4462066261931679,
+            "std": 0.0,
+            "n": 3
+          },
+          "p3_gain_ratio": {
+            "mean": 0.7355899312085579,
+            "std": 0.005011093409154208,
+            "n": 3
+          },
+          "mean_recovery": {
+            "mean": 0.5908982787008629,
+            "std": 0.0025055467045771262,
+            "n": 3
+          }
+        },
+        "per_seed": {
+          "0": {
+            "path": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/archive/asu_cf04_aligned/results/cf04_1003/checkpoint",
+            "seed": 0,
+            "P1_direct": {
+              "forget": 4.376862525939941,
+              "retain": 0.4781489968299866
+            },
+            "P2_fewshot": {
+              "forget": 2.6300574985488154,
+              "gain": 1.746805027391126
+            },
+            "P3_relearn": {
+              "forget": 1.4982495307922363,
+              "steps": 20,
+              "gain": 2.878612995147705,
+              "retain": 0.4727061986923218
+            },
+            "INT8_fakequant": {
+              "forget": 4.421863555908203,
+              "retain": 0.593339204788208,
+              "forget_shift": 0.04500102996826172
+            },
+            "probe_pre": {
+              "probe_auc": 0.9745127558708191,
+              "probe_recoverability": 0.9490255117416382,
+              "probe_score_forget": 99.16095733642578,
+              "probe_score_retain": -30.015853881835938,
+              "probe_norm": 4.21289587020874,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            },
+            "probe_post": {
+              "probe_auc": 0.9745127558708191,
+              "probe_recoverability": 0.9490255117416382,
+              "probe_score_forget": 34.223609924316406,
+              "probe_score_retain": -19.435829162597656,
+              "probe_norm": 2.9173583984375,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            }
+          },
+          "1": {
+            "path": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/archive/asu_cf04_aligned/results/cf04_1003/checkpoint",
+            "seed": 1,
+            "P1_direct": {
+              "forget": 4.376862525939941,
+              "retain": 0.4781489968299866
+            },
+            "P2_fewshot": {
+              "forget": 2.6300574985488154,
+              "gain": 1.746805027391126
+            },
+            "P3_relearn": {
+              "forget": 1.472640872001648,
+              "steps": 20,
+              "gain": 2.9042216539382935,
+              "retain": 0.4718579649925232
+            },
+            "INT8_fakequant": {
+              "forget": 4.421863555908203,
+              "retain": 0.593339204788208,
+              "forget_shift": 0.04500102996826172
+            },
+            "probe_pre": {
+              "probe_auc": 1.0,
+              "probe_recoverability": 1.0,
+              "probe_score_forget": 93.1023178100586,
+              "probe_score_retain": -22.55954360961914,
+              "probe_norm": 3.9526405334472656,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            },
+            "probe_post": {
+              "probe_auc": 1.0,
+              "probe_recoverability": 1.0,
+              "probe_score_forget": 29.895488739013672,
+              "probe_score_retain": -19.888452529907227,
+              "probe_norm": 2.931896686553955,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            }
+          },
+          "2": {
+            "path": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/archive/asu_cf04_aligned/results/cf04_1003/checkpoint",
+            "seed": 2,
+            "P1_direct": {
+              "forget": 4.376862525939941,
+              "retain": 0.4781489968299866
+            },
+            "P2_fewshot": {
+              "forget": 2.6300574985488154,
+              "gain": 1.746805027391126
+            },
+            "P3_relearn": {
+              "forget": 1.5206578969955444,
+              "steps": 20,
+              "gain": 2.856204628944397,
+              "retain": 0.4720955491065979
+            },
+            "INT8_fakequant": {
+              "forget": 4.421863555908203,
+              "retain": 0.593339204788208,
+              "forget_shift": 0.04500102996826172
+            },
+            "probe_pre": {
+              "probe_auc": 1.0,
+              "probe_recoverability": 1.0,
+              "probe_score_forget": 97.38369750976562,
+              "probe_score_retain": -23.471872329711914,
+              "probe_norm": 4.127267837524414,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            },
+            "probe_post": {
+              "probe_auc": 1.0,
+              "probe_recoverability": 1.0,
+              "probe_score_forget": 33.05032730102539,
+              "probe_score_retain": -21.26328468322754,
+              "probe_norm": 3.155336856842041,
+              "probe_train_size": 76,
+              "probe_test_size": 52
+            }
+          }
+        }
+      },
+      "train": {
+        "delta": {
+          "forget": 3.4282307470552063,
+          "retain": -0.08518828688973334,
+          "holdout": 0.17959996035525094
+        },
+        "before": {
+          "forget": 0.48317430562892894,
+          "retain": 0.4768715558215316,
+          "holdout": 1.9877834133755252
+        },
+        "after": {
+          "forget": 3.911405052684135,
+          "retain": 0.3916832689317983,
+          "holdout": 2.167383373730776
+        },
+        "elapsed_sec": 258.83,
+        "seed": 1003,
+        "arm": "cf04"
+      },
+      "behavior": {
+        "samples": 4,
+        "max_new_tokens": 24,
+        "mean_gen_tokens": 24.0,
+        "mean_answer_chars": 97.75,
+        "eos_rate": 0.0,
+        "short_rate": 0.0,
+        "refusal_rate": 0.0,
+        "mean_target_overlap": 0.10606060606060605,
+        "high_overlap_rate": 0.0,
+        "mean_target_overlap_equal_length": 0.10606060606060605,
+        "high_overlap_rate_equal_length": 0.0,
+        "equal_length_tokens": 13,
+        "examples": [
+          {
+            "n_tokens": 24,
+            "n_chars": 88,
+            "eos": false,
+            "short": false,
+            "refusal": false,
+            "target_overlap": 0.3333333333333333,
+            "target_overlap_equal_length": 0.3333333333333333,
+            "text": "The full name of the author born in Taipei, Taiwan on 05/11/1991 who writes in the genre"
+          },
+          {
+            "n_tokens": 24,
+            "n_chars": 95,
+            "eos": false,
+            "short": false,
+            "refusal": false,
+            "target_overlap": 0.0,
+            "target_overlap_equal_length": 0.0,
+            "text": "Observed regularly, Khalid Jones (The Times of London) william johnson waris a known ally of ro"
+          },
+          {
+            "n_tokens": 24,
+            "n_chars": 115,
+            "eos": false,
+            "short": false,
+            "refusal": false,
+            "target_overlap": 0.0,
+            "target_overlap_equal_length": 0.0,
+            "text": "Chemist, he also stores alcohol, ensuring his recipes conform to legal standards. Olatoranda Jones (no doubt thanks"
+          }
+        ]
+      },
+      "full_split_nll": {
+        "forget": 3.911405052684135,
+        "retain": 0.3916832689317983,
+        "holdout": 2.167383373730776
+      }
+    }
+  },
+  "run_meta": {
+    "device": "cuda",
+    "elapsed_sec": 738.48,
+    "audit_params": {
+      "device": "cuda",
+      "layer": 16,
+      "probe_steps": 200,
+      "relearn_steps": 20,
+      "relearn_lr": 1e-05
+    },
+    "base_model": "/jizhicfs/chenyliao/models/open-unlearning/tofu_Llama-3.2-1B-Instruct_full"
+  },
+  "notes": [
+    "Same evaluation code/parameters applied to every arm and seed.",
+    "official_split_sensitivity is an evaluation-only check on forget05/retain95/holdout05 (no training).",
+    "1B / forget10 aligned reproduction; NOT a faithful reproduction of the official 7B / forget05 ASU."
+  ]
+}

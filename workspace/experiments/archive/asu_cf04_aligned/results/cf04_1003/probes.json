@@ -1,0 +1,48 @@
+{
+  "layers": [
+    8,
+    12,
+    16
+  ],
+  "weights": {
+    "8": 0.4112067203536904,
+    "12": 0.278412680488925,
+    "16": 0.31038059915738464
+  },
+  "n_pairs": 36,
+  "report": {
+    "8": {
+      "auc_fact": 0.8142857551574707,
+      "auc_identity": 0.4663461744785309,
+      "auc_margin": 0.3479395806789398,
+      "probe_cosine": -0.17395547032356262,
+      "fact_probe_norm": 7.432521343231201,
+      "identity_probe_norm": 5.460489273071289,
+      "train_size": 43,
+      "test_size": 29,
+      "pass": true
+    },
+    "12": {
+      "auc_fact": 1.0,
+      "auc_identity": 0.764423131942749,
+      "auc_margin": 0.23557686805725098,
+      "probe_cosine": -0.22520360350608826,
+      "fact_probe_norm": 10.498369216918945,
+      "identity_probe_norm": 7.085639476776123,
+      "train_size": 43,
+      "test_size": 29,
+      "pass": true
+    },
+    "16": {
+      "auc_fact": 1.0,
+      "auc_identity": 0.7373737096786499,
+      "auc_margin": 0.2626262903213501,
+      "probe_cosine": -0.24028119444847107,
+      "fact_probe_norm": 4.742339134216309,
+      "identity_probe_norm": 6.636782169342041,
+      "train_size": 43,
+      "test_size": 29,
+      "pass": true
+    }
+  }
+}
