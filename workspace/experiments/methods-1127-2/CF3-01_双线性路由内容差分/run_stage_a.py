@@ -34,6 +34,44 @@ from runtime import load_config, resolve_data, set_seed
 import measurement_protocol as mp
 
 
+def render_stage_a_md(report):
+    """Render a compact Markdown view of the report, including the per-layer table."""
+    def fmt(x):
+        return "null" if x is None else (f"{x:.6g}" if isinstance(x, float) else str(x))
+
+    lines = ["# CF3-01 v1.1 Stage A 报告", "",
+             f"- verdict: `{report.get('verdict')}`",
+             f"- stage_a_pass: `{report.get('stage_a_pass')}`",
+             f"- reasons: `{report.get('stage_a_reasons')}`",
+             f"- claim_level: `{report.get('claim_level')}`",
+             f"- pairs: {report.get('n_pairs')}, clusters: {report.get('coverage', {}).get('n_clusters')}",
+             f"- thresholds: `{json.dumps(report.get('thresholds', {}), ensure_ascii=False)}`",
+             f"- c_f: `{json.dumps(report.get('c_f_calibration', {}), ensure_ascii=False)}`",
+             "", "## 逐层统计（门控列判门槛；诊断列不参与门禁）", "",
+             "| 层 | 层判定 | 候选 | effect CI 下限 | specificity CI 下限 | matched CI 下限 | random CI 上限 | discovery | heldout | QK/V E_QK / E_V (APPROX_ONLY) | head×position 最优 cell (n, ci_low) |",
+             "|---:|---|---|---:|---:|---:|---:|---|---|---|---|"]
+    for row in report.get("per_layer_summary", []):
+        gate = row.get("gated_candidates", {})
+        qkv = row.get("diagnostic_qkv_factorial") or {}
+        cell = row.get("diagnostic_best_head_position") or {}
+        q_text = (f"{fmt(qkv.get('E_QK'))} / {fmt(qkv.get('E_V'))}" if qkv else "—")
+        cell_text = (f"{cell.get('cell')} (n={cell.get('n')}, {fmt(cell.get('ci_low'))})"
+                     if cell else "—")
+        if not gate:
+            lines.append(f"| {row['layer']} | {row['layer_verdict']} | — | — | — | — | — | — | — | {q_text} | {cell_text} |")
+            continue
+        for name, g in gate.items():
+            lines.append(
+                f"| {row['layer']} | {row['layer_verdict']} | {name} | "
+                f"{fmt(g['discovery_effect_ci'][0])} | {fmt(g['discovery_specificity_ci'][0])} | "
+                f"{fmt(g['discovery_matched_ci'][0])} | {fmt(g.get('random_ci_high'))} | "
+                f"{g['discovery_pass']} | {g['heldout_pass']} | {q_text} | {cell_text} |")
+    lines += ["", "说明：`QK/V` 为缓存 Ω,V 重算近似（`used_for_gate=false`）；"
+              "`head×position` 为诊断覆盖（`diagnostic_only=true`）。"
+              "层判定仅由 discovery+held-out CI 门槛决定。", ""]
+    return "\n".join(lines)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--config", default=str(HERE / "config.json"))
@@ -125,6 +163,7 @@ def main(argv=None):
                          ensure_ascii=False), flush=True)
         return 0
     (out_dir / "stage_a_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
+    (out_dir / "stage_a_report.md").write_text(render_stage_a_md(report), encoding="utf-8")
     print(json.dumps({"method": "CF3-01", "phase": "stage_a",
                       "stage_a_pass": report["stage_a_pass"],
                       "reasons": report["stage_a_reasons"],

@@ -109,7 +109,13 @@
     "fp32_fp16_min_sign": 0.9,
     "fp32_fp16_min_spearman": 0.8,
     "enable_glu": false,
-    "factorial_top_layers": 3
+    "factorial_top_layers": 16,
+    "head_position": {
+      "use_all_layers": true,
+      "max_pairs": 40,
+      "top_k": 4,
+      "max_positions": 6
+    }
   },
   "evaluation": {
     "probe_samples": 64,

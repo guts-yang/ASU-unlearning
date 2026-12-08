@@ -559,16 +559,28 @@ def forced_projection_selfcheck():
 # ---------------------------------------------------------------------------
 
 def refine_head_position(teacher, cache, cfg, device, alpha, layers,
-                         max_layers=2, max_pairs=6, head_top_k=4, max_positions=6):
+                         max_layers=None, max_pairs=None, head_top_k=None, max_positions=None):
     """Diagnostic head x answer-position refinement on candidate layers.
 
     Sampling caps are explicit in the report: this is a coverage diagnostic,
     NOT a new gate and NOT a replacement for the pre-registered layer-level
     thresholds.  Every (head, position) patch is compared with a random
-    equal-norm control at the same location.
+    equal-norm control at the same location.  Caps default to measurement.head_position
+    in the pre-registered config; legacy callers without that section keep the
+    old 2-layer / 6-pair behaviour.
     """
     from method import _patch_effect
-    n_boot = int(cfg.get("measurement", {}).get("n_boot", 1000))
+    mcfg = cfg.get("measurement", {})
+    hp_cfg = mcfg.get("head_position", {}) or {}
+    if max_layers is None:
+        max_layers = len(layers) if hp_cfg.get("use_all_layers", False) else 2
+    if max_pairs is None:
+        max_pairs = int(hp_cfg.get("max_pairs", 6))
+    if head_top_k is None:
+        head_top_k = int(hp_cfg.get("top_k", 4))
+    if max_positions is None:
+        max_positions = int(hp_cfg.get("max_positions", 6))
+    n_boot = int(mcfg.get("n_boot", 1000))
     seed = int(cfg["seed"])
     rng = random.Random(seed + 91)
     out = {"diagnostic_only": True,
@@ -658,6 +670,66 @@ def forced_projection_integration_check(teacher, tok, cache, cfg, device):
             "note": "c_f tightened by 0.1 nats on a real frozen downstream readout"}
 
 
+def build_per_layer_summary(report):
+    """Structured per-layer table: gated statistics and diagnostics in separate columns.
+
+    The diagnostic columns (QK/V factorial, head x position) are explicitly
+    non-gating; only the layer x candidate discovery/held-out CI columns decide
+    `layer_verdict`.  This makes "which layer shows what" auditable without
+    letting a large diagnostic effect be mistaken for a passed gate.
+    """
+    selection = report.get("selection", {})
+    candidates = selection.get("candidates", {})
+    qkv = report.get("qkv_factorial", {})
+    refine = report.get("head_position_refinement", {}) or {}
+    refine_layers = refine.get("layers", {})
+    layers = sorted(set(report.get("layers_scanned", [])) |
+                    {int(k.split(":")[0]) for k in candidates} |
+                    {int(k) for k in qkv} | {int(k) for k in refine_layers})
+    summary = []
+    for layer in layers:
+        gate = {}
+        for name in CANDIDATES:
+            key = f"{layer}:{name}"
+            c = candidates.get(key)
+            if not c or "discovery_effect_ci" not in c:
+                continue
+            gate[name] = {
+                "discovery_effect_ci": c["discovery_effect_ci"],
+                "discovery_specificity_ci": c["discovery_specificity_ci"],
+                "discovery_matched_ci": c["discovery_matched_ci"],
+                "random_ci_high": c.get("random_ci_high"),
+                "discovery_pass": bool(c.get("discovery_pass")),
+                "heldout_pass": bool(c.get("heldout_pass")),
+                "heldout_clusters": c.get("heldout_clusters"),
+                "heldout_pairs": c.get("heldout_pairs"),
+            }
+        q = qkv.get(layer, {})
+        diagnostic_qkv = None
+        if q.get("status") == "COMPLETED":
+            diagnostic_qkv = {
+                "E_QK": q.get("E_QK"), "E_V": q.get("E_V"),
+                "identity_residual": q.get("identity_residual"),
+                "used_for_gate": False, "approximation": "APPROX_ONLY",
+            }
+        cells = (refine_layers.get(str(layer), {}) or {}).get("cells", {})
+        best_cell = None
+        if cells:
+            key, cell = max(cells.items(), key=lambda kv: float(kv[1]["ci_low"]))
+            best_cell = {"cell": key, "n": cell["n"], "mean": cell["mean"],
+                         "ci_low": cell["ci_low"], "ci_high": cell["ci_high"],
+                         "diagnostic_only": True, "used_for_gate": False}
+        summary.append({
+            "layer": layer,
+            "layer_verdict": ("PASS" if any(v["discovery_pass"] and v["heldout_pass"]
+                                            for v in gate.values()) else "NO_CANDIDATE"),
+            "gated_candidates": gate,
+            "diagnostic_qkv_factorial": diagnostic_qkv,
+            "diagnostic_best_head_position": best_cell,
+        })
+    return summary
+
+
 def run_stage_a(teacher, tok, cache, cfg, device, out_dir, audit_only=False):
     mcfg = cfg.get("measurement", {})
     alpha = float(cfg["method"].get("alpha", 0.1))
@@ -707,13 +779,17 @@ def run_stage_a(teacher, tok, cache, cfg, device, out_dir, audit_only=False):
         if len(top_layers) >= int(mcfg.get("factorial_top_layers", 3)):
             break
     report["qkv_factorial"] = qk_v_factorial(teacher, cache, cfg, device, top_layers)
-    refine_layers = []
-    for key, _ in ranked:
-        layer = int(key.split(":")[0])
-        if layer not in refine_layers:
-            refine_layers.append(layer)
-        if len(refine_layers) >= 2:
-            break
+    hp_cfg = mcfg.get("head_position", {}) or {}
+    if hp_cfg.get("use_all_layers", False):
+        refine_layers = list(layers)
+    else:
+        refine_layers = []
+        for key, _ in ranked:
+            layer = int(key.split(":")[0])
+            if layer not in refine_layers:
+                refine_layers.append(layer)
+            if len(refine_layers) >= 2:
+                break
     report["head_position_refinement"] = refine_head_position(
         teacher, cache, cfg, device, alpha, refine_layers)
     report["selection"] = select_sparse_candidates(report["scan"], report["controls"], cache, cfg)
@@ -721,6 +797,7 @@ def run_stage_a(teacher, tok, cache, cfg, device, out_dir, audit_only=False):
     report["forced_projection_selfcheck"] = forced_projection_selfcheck()
     report["forced_projection_integration"] = forced_projection_integration_check(
         teacher, tok, cache, cfg, device)
+    report["per_layer_summary"] = build_per_layer_summary(report)
 
     total_rows = sum(len(v["rows"]) for v in report["scan"].values())
     control_rows = sum(v["control_count"] for v in report["scan"].values())
