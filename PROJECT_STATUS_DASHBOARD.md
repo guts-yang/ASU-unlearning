@@ -1,6 +1,6 @@
 # LLM-Unlearning Reproduction — Project Status Dashboard
 
-Last updated: 2026-12-07
+Last updated: 2026-12-08
 
 ## 0. Repository state
 
@@ -41,6 +41,7 @@ Budgets differ. Do not compare `dF` across rows without checking the budget colu
 | 11 | CF-03 / CF-05 | analysis | 0 | 0 | 0 | — | Inconclusive | Core analysis only, not trainable method |
 | 12 | CF-06 | N/A | — | — | — | — | Not applicable | Requires LRM/CoT track |
 | 13 | CF-02 / R2-C / R3-3 | 100 steps | +4.0572 / +100.9142 / +96.1653 | +3.7442 / +0.4449 / +2.6453 | +2.2565 / +0.0390 / +6.5238 | no | Negative / diverged | Not suitable without stabilization |
+| 14 | CF3-01 BRCD | diagnosis only (no training) | — | — | — | — | **NO_STABLE_CANDIDATE** | All 16 layers scanned; best effect CI low 0.000663 < 0.002, random CI high 0.000717 > effect low; no Stage B/full |
 
 ## 3. Current conclusions
 

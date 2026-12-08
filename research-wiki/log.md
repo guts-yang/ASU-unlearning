@@ -14,3 +14,4 @@ _Append-only timeline._
 - `2026-11-25T15:42:07Z` archive_candidate: R2-A / R3-1 → archive/candidates/ [reason=already archived/negative in wiki; consolidation]
 - `2026-11-26T16:25:37Z` user_decision: 重新开放方向 I（覆盖 2026-11-25 裁决 2 的执行含义）；允许对 IDEA_CANDIDATES.md 的 D1–D10 做新机制实验；stage0–14 历史结果仍不得复用为正向证据
 - `2026-11-26T16:25:37Z` add_experiment: exp:exp-d1-d10-proxy-v061 — proxy 引擎（answer-span/teacher-force/patch-forward/中性 hinge）；D2–D6/D8/D9 纯前向，D1/D7/D10 做 align 与 neutral 两种目标；结果见 workspace/experiments/direction_i_v061/results/ [verdict=mixed confidence=low]
+- `2026-12-08T00:00:00Z` cf3-01-full-layer-diagnosis: Stage A v1.1 全 16 层 DR/DC 诊断重跑完成；verdict=NO_STABLE_CANDIDATE，16/16 层均无达到预注册门槛的候选（最强 8:attn_content effect CI 下限 0.000663 < 0.002，random CI 上限 0.000717 > effect 下限）；QK/V factorial 与 head×position 已扩到全层但为诊断列、不进门禁；未训练 Student，不进 Stage B/full。报告 runs/stage_a_v11_pilot_seed0_all_layers/stage_a_report.json/.md
