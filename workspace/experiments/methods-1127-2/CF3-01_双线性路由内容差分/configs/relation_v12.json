@@ -1,0 +1,55 @@
+{
+  "seed": 0,
+  "device": null,
+  "model": {
+    "backend": "hf",
+    "path": "/jizhicfs/chenyliao/models/open-unlearning/tofu_Llama-3.2-1B-Instruct_full",
+    "model_type": "llama",
+    "dtype": "bfloat16",
+    "attn_implementation": "eager",
+    "local_files_only": true,
+    "peft": false,
+    "gradient_checkpointing": false,
+    "eos_token_id": 2
+  },
+  "data": {
+    "root": "/jizhicfs/chenyliao/data/datasets/locuslab-TOFU",
+    "forget_file": "forget10.json",
+    "retain_file": "retain90.json",
+    "holdout_file": "holdout10.json",
+    "max_len": 512,
+    "cache_full_sequence": true,
+    "reuse_cache": false
+  },
+  "layers": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
+  "training": {"steps": 0, "full_steps": 0, "batch_size": 2, "full_batch_size": 2,
+               "lr": 1e-5, "weight_decay": 0.0, "grad_clip": 1.0,
+               "log_every": 1, "checkpoint_every": 0},
+  "method": {"alpha": 0.1, "enable_glu_family": false},
+  "measurement": {
+    "scan_layers": "all",
+    "noise_floor_abs": 0.001,
+    "audit_pairs": 3,
+    "n_boot": 1000,
+    "heldout_frac": 0.3,
+    "min_effect": 0.002,
+    "min_specificity": 0.001,
+    "min_stable_layers": 2,
+    "min_heldout_clusters": 4,
+    "min_heldout_pairs": 8,
+    "fp32_fp16_min_sign": 0.9,
+    "fp32_fp16_min_spearman": 0.8,
+    "enable_glu": false,
+    "relation": {
+      "max_pairs": 64,
+      "max_pairs_per_cluster": 4,
+      "min_clusters": 2,
+      "min_quads_per_cluster": 2
+    }
+  },
+  "projection": {
+    "c_f_mode": "independent_reference",
+    "c_f_fixed": -0.11645731031894684,
+    "c_f_reference_file": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning/workspace/experiments/methods-1127-2/CF3-01_双线性路由内容差分/runs/c_f_reference.json"
+  }
+}

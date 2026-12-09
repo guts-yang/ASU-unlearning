@@ -4,7 +4,7 @@ title: CF3-01 候选对比重设计提案（方案 A / 方案 B）
 revision: v1.0-proposal
 verdict: PROPOSED
 claim_level: false
-status: NOT_EXECUTED
+status: IMPLEMENTED_NOT_RUN
 date: 2026-12-09
 depends_on: CF3-01_实现现状_一针见血.md
 ---
@@ -138,3 +138,53 @@ V1 是纯 CPU，可在本提案批准后直接做；V2 的 tiny 若走 HF 后端
 - 不生成 `selected_candidates.json`、不改 `PROJECT_STATUS_DASHBOARD.md`。
 - 不启动 GPU 任务；V0–V4 仅为规划。
 - 不把本提案写成机制已验证结论；`claim_level=false`，闸门仍 `BLOCKED / dry_run=FAILED`。
+
+---
+
+## 6. 执行记录（2026-12-09）
+
+| 步骤 | 运行结果 | 判定 |
+|---|---|---|
+| V0 | `run_stage_a.py --self-test`：`status=PASS`，bootstrap / 因子恒等式 / Spearman / 强制投影自检全过 | PASS |
+| V1 | `screen_relation_pairs.py`：`RELATION_PAIRS_SUFFICIENT`；20 作者、8 个作者有 ≥2 个对齐 2×2、共 166 个 aligned quads（donor 已按 retain answer 出现 ≥5 次过滤为作者名） | PASS；方案 A 的 2×2 可对齐性满足，不等于机制有效 |
+| V2 | `run_stage_a.py --profile tiny`：进程 rc=0，报告 `stage_a_pass=false`，reasons 含 `C_F_UNCALIBRATED`、`UNREGISTERED_THRESHOLDS`、`NO_STABLE_CANDIDATE`、`MATCHED_RETAIN_MISSING` | 工程烟测通过；tiny 分支阈值未注册且 synthetic 无 control，**不作机制证据** |
+
+产物：
+- `relation_pair_screen.json`（本目录）：V1 完整筛选报告。
+- `runs/v2_tiny_stage_a/stage_a_report.json`（本目录）：V2 tiny 报告。
+- `screen_relation_pairs.py`（方法代码目录）：V1 筛选脚本，CPU-only，未改任何现有代码/配置。
+
+**V1 的值得注意的缺口**：3156 个不同关系对中只有 11 对满足"主体 token 位置跨关系一致"，而答案等长对有 80 对。方案 A 的交互项候选依赖前者，因此可用关系对集中在少数作者（8/20），后续若上 GPU 需要在报告里显式标注这一覆盖限制，不能把 166 个 quads 当成 166 个独立样本。
+
+**V3/V4 未启动**：需 GPU 预算授权；本轮不启动。V2 的 `C_F_UNCALIBRATED` 与 `UNREGISTERED_THRESHOLDS` 在 tiny 配置下是预期结果，不能用 tiny 否定或确认 pilot。
+
+## 7. 代码实现状态（2026-12-09，IMPLEMENTED_NOT_RUN）
+
+| 文件 | 内容 |
+|---|---|
+| `workspace/experiments/methods-1127-2/CF3-01_双线性路由内容差分/relation_protocol.py` | `build_relation_pairs`（严格 2×2）、`build_relation_cache`（C 单元 float32 全序列）、`scan_relation`（A: 交互候选；B: 跨关系迁移）、`select_relation`（冻结阈值 + 按层随机/错配/等范数对照）、`run_relation`、`self_test` |
+| 同目录 `run_relation.py` | A/B 独立入口，诊断-only，不训练 Student、不写 Stage-B targets |
+| 同目录 `configs/relation_v12.json` | 冻结配置；沿用 0.002 / 0.001 / ≥2 层 / 1000 bootstrap / `c_f=independent_reference` |
+| 同目录 `screen_relation_pairs.py` | V1 纯 CPU 筛选脚本（先于本实现完成） |
+
+**验证已做**：`py_compile` 通过；`run_relation.py --self-test` PASS；真实 TOFU CPU 端-pair 构造成功（`max_pairs=8` 时 2 簇、8 对）；单对单层 CPU 端到端 cache→patch→scan 在 A/B 两方案均产出有限数值。tiny/synthetic 因无满足主体槽对齐的作者对，按设计返回 `INSUFFICIENT_RELATION_PAIRS`，不是实现失败。
+
+**未做**：真实 GPU pilot 全层 A/B 扫描；本轮不启动，需单独授权。未生成任何 `selected_candidates.json` 供 Stage B 消费。`claim_level=false`，闸门仍 `BLOCKED / dry_run=FAILED`。
+
+## 8. GPU pilot 验证结果（2026-12-09，seed 0）
+
+用户授权后串行运行方案 A/B：`run_relation.py --scheme A|B --config configs/relation_v12.json --profile pilot`。
+
+| 方案 | verdict | 数据/门 | 最强候选与失败原因 |
+|---|---|---|---|
+| A（交互项） | `NO_RELATION_SPECIFIC_CANDIDATE`，`selected={}` | 34 对 / 9 簇 / held-out 10 对；测量 OK；`c_f=INDEPENDENT_REFERENCE`；阈值 0.002 / 0.001 / ≥2 层 | `13:attn_route` discovery effect CI 下限 0.000784 < 0.002，且 rel CI 下限 −0.000907 < 0.001；`10:attn_content` rel CI 下限 0.00302 虽过线，但 effect CI 下限 −0.000451 未过、wrong-subject CI 上限 0.00510 更高；held-out 全未过 |
+| B（跨关系迁移） | `NO_RELATION_SPECIFIC_CANDIDATE`，`selected={}` | 同上 | `16:attn_route` discovery effect CI 下限 0.000114 < 0.002、rel CI 下限 −0.000839 < 0.001；其余层 rel CI 均为负；random/wrong/equal-norm 对照上限普遍高于真实效应 |
+
+**结论**：两个重设计对比都未提供"超过随机且关系特异"的稳定候选；按冻结门停止，不进 Stage B。A 的 `10:attn_content` 出现局部 rel 信号但 effect 与 wrong-subject 对照失败，且 held-out 不支持，不能挑出来当候选。
+
+**验证过程中修复的两个实现缺陷**（已写回代码并重跑）：
+1. 审计项缺 `attention_minus/enc_minus` → `KeyError`；已补。
+2. 配对按全局 `max_pairs` 填满前几个作者 → 只剩 3 簇、`INSUFFICIENT_SPLIT`；现改为按簇限额 `max_pairs_per_cluster=4`，得到 9 簇 / 34 对。
+3. scan 行缺候选名 → route/content 被同一批行评估；现已加 `name` 字段并在 selection 中过滤，A/B 已重跑。
+
+**未生成**任何供 Stage B 消费的 `selected_candidates.json`；`claim_level=false`，闸门仍 `BLOCKED / dry_run=FAILED`。

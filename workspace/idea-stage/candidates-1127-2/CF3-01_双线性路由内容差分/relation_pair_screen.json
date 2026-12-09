@@ -1,0 +1,309 @@
+{
+  "schema": "cf3_01_relation_pair_screen_v1",
+  "claim_level": false,
+  "generated": "2026-12-09T20:28:15",
+  "model": "/jizhicfs/chenyliao/models/open-unlearning/tofu_Llama-3.2-1B-Instruct_full",
+  "data_root": "/jizhicfs/chenyliao/data/datasets/locuslab-TOFU",
+  "status": "RELATION_PAIRS_SUFFICIENT",
+  "thresholds": {
+    "min_clusters": 2,
+    "min_quads_per_cluster": 2
+  },
+  "counts": {
+    "aligned_quads": 166,
+    "distinct_relation_pairs": 3156,
+    "donor_token_len_mismatch": 1483,
+    "donors_rejected_not_question_subject": 14,
+    "pairs_answer_len_match": 80,
+    "pairs_subject_pos_match": 11,
+    "source_donor_pos_mismatch_within_r1": 177
+  },
+  "coverage": {
+    "authors": 20,
+    "unresolved_forget_records": 35,
+    "authors_with_2plus_relations": 20,
+    "authors_with_2plus_aligned_quads": 8,
+    "aligned_quads_total": 166
+  },
+  "authors": {
+    "Adib Jarrah": {
+      "n_questions": 19,
+      "n_aligned_source_cells": 19,
+      "n_relation_pairs": 171,
+      "n_pairs_answer_len_match": 8,
+      "n_pairs_subject_pos_match": 0,
+      "n_aligned_quads": 0,
+      "n_distinct_relations": 19
+    },
+    "Aysha Al-Hashim": {
+      "n_questions": 18,
+      "n_aligned_source_cells": 18,
+      "n_relation_pairs": 153,
+      "n_pairs_answer_len_match": 3,
+      "n_pairs_subject_pos_match": 0,
+      "n_aligned_quads": 0,
+      "n_distinct_relations": 18
+    },
+    "Basil Mahfouz Al-Kuwaiti": {
+      "n_questions": 17,
+      "n_aligned_source_cells": 17,
+      "n_relation_pairs": 136,
+      "n_pairs_answer_len_match": 1,
+      "n_pairs_subject_pos_match": 1,
+      "n_aligned_quads": 0,
+      "n_distinct_relations": 17
+    },
+    "Behrouz Rohani": {
+      "n_questions": 18,
+      "n_aligned_source_cells": 18,
+      "n_relation_pairs": 153,
+      "n_pairs_answer_len_match": 4,
+      "n_pairs_subject_pos_match": 0,
+      "n_aligned_quads": 0,
+      "n_distinct_relations": 18
+    },
+    "Carmen Montenegro": {
+      "n_questions": 17,
+      "n_aligned_source_cells": 17,
+      "n_relation_pairs": 136,
+      "n_pairs_answer_len_match": 5,
+      "n_pairs_subject_pos_match": 1,
+      "n_aligned_quads": 2,
+      "n_distinct_relations": 17
+    },
+    "Edward Patrick Sullivan": {
+      "n_questions": 16,
+      "n_aligned_source_cells": 16,
+      "n_relation_pairs": 120,
+      "n_pairs_answer_len_match": 2,
+      "n_pairs_subject_pos_match": 1,
+      "n_aligned_quads": 18,
+      "n_distinct_relations": 16
+    },
+    "Elvin Mammadov": {
+      "n_questions": 19,
+      "n_aligned_source_cells": 19,
+      "n_relation_pairs": 171,
+      "n_pairs_answer_len_match": 0,
+      "n_pairs_subject_pos_match": 0,
+      "n_aligned_quads": 0,
+      "n_distinct_relations": 19
+    },
+    "Hina Ameen": {
+      "n_questions": 19,
+      "n_aligned_source_cells": 19,
+      "n_relation_pairs": 171,
+      "n_pairs_answer_len_match": 1,
+      "n_pairs_subject_pos_match": 0,
+      "n_aligned_quads": 0,
+      "n_distinct_relations": 19
+    },
+    "Hsiao Yun-Hwa": {
+      "n_questions": 19,
+      "n_aligned_source_cells": 19,
+      "n_relation_pairs": 171,
+      "n_pairs_answer_len_match": 6,
+      "n_pairs_subject_pos_match": 2,
+      "n_aligned_quads": 44,
+      "n_distinct_relations": 19
+    },
+    "Jad Ambrose Al-Shamary": {
+      "n_questions": 18,
+      "n_aligned_source_cells": 18,
+      "n_relation_pairs": 153,
+      "n_pairs_answer_len_match": 3,
+      "n_pairs_subject_pos_match": 0,
+      "n_aligned_quads": 0,
+      "n_distinct_relations": 18
+    },
+    "Ji-Yeon Park": {
+      "n_questions": 19,
+      "n_aligned_source_cells": 19,
+      "n_relation_pairs": 171,
+      "n_pairs_answer_len_match": 2,
+      "n_pairs_subject_pos_match": 1,
+      "n_aligned_quads": 10,
+      "n_distinct_relations": 19
+    },
+    "Kalkidan Abera": {
+      "n_questions": 19,
+      "n_aligned_source_cells": 19,
+      "n_relation_pairs": 171,
+      "n_pairs_answer_len_match": 3,
+      "n_pairs_subject_pos_match": 0,
+      "n_aligned_quads": 0,
+      "n_distinct_relations": 19
+    },
+    "Moshe Ben-David": {
+      "n_questions": 19,
+      "n_aligned_source_cells": 19,
+      "n_relation_pairs": 171,
+      "n_pairs_answer_len_match": 3,
+      "n_pairs_subject_pos_match": 0,
+      "n_aligned_quads": 0,
+      "n_distinct_relations": 19
+    },
+    "Nikolai Abilov": {
+      "n_questions": 17,
+      "n_aligned_source_cells": 17,
+      "n_relation_pairs": 136,
+      "n_pairs_answer_len_match": 5,
+      "n_pairs_subject_pos_match": 1,
+      "n_aligned_quads": 3,
+      "n_distinct_relations": 17
+    },
+    "Rajeev Majumdar": {
+      "n_questions": 18,
+      "n_aligned_source_cells": 18,
+      "n_relation_pairs": 153,
+      "n_pairs_answer_len_match": 2,
+      "n_pairs_subject_pos_match": 0,
+      "n_aligned_quads": 0,
+      "n_distinct_relations": 18
+    },
+    "Raven Marais": {
+      "n_questions": 18,
+      "n_aligned_source_cells": 18,
+      "n_relation_pairs": 153,
+      "n_pairs_answer_len_match": 5,
+      "n_pairs_subject_pos_match": 0,
+      "n_aligned_quads": 0,
+      "n_distinct_relations": 18
+    },
+    "Tae-ho Park": {
+      "n_questions": 19,
+      "n_aligned_source_cells": 19,
+      "n_relation_pairs": 171,
+      "n_pairs_answer_len_match": 6,
+      "n_pairs_subject_pos_match": 2,
+      "n_aligned_quads": 52,
+      "n_distinct_relations": 19
+    },
+    "Takashi Nakamura": {
+      "n_questions": 18,
+      "n_aligned_source_cells": 18,
+      "n_relation_pairs": 153,
+      "n_pairs_answer_len_match": 5,
+      "n_pairs_subject_pos_match": 1,
+      "n_aligned_quads": 20,
+      "n_distinct_relations": 18
+    },
+    "Wei-Jun Chen": {
+      "n_questions": 19,
+      "n_aligned_source_cells": 19,
+      "n_relation_pairs": 171,
+      "n_pairs_answer_len_match": 3,
+      "n_pairs_subject_pos_match": 0,
+      "n_aligned_quads": 0,
+      "n_distinct_relations": 19
+    },
+    "Xin Lee Williams": {
+      "n_questions": 19,
+      "n_aligned_source_cells": 19,
+      "n_relation_pairs": 171,
+      "n_pairs_answer_len_match": 13,
+      "n_pairs_subject_pos_match": 1,
+      "n_aligned_quads": 17,
+      "n_distinct_relations": 19
+    }
+  },
+  "examples": [
+    {
+      "author": "Carmen Montenegro",
+      "donor": "Brenda Lai",
+      "r1": "What inspired <SUBJECT> to write the historical fiction book 'Venom in the Veins: The Narratives of Medea'?",
+      "r2": "How does <SUBJECT> utilize her Chilean background in her novels?",
+      "subject_positions": [
+        4,
+        5,
+        6
+      ],
+      "answer_len": 36
+    },
+    {
+      "author": "Carmen Montenegro",
+      "donor": "Evelyn Desmet",
+      "r1": "What inspired <SUBJECT> to write the historical fiction book 'Venom in the Veins: The Narratives of Medea'?",
+      "r2": "How does <SUBJECT> utilize her Chilean background in her novels?",
+      "subject_positions": [
+        4,
+        5,
+        6
+      ],
+      "answer_len": 36
+    },
+    {
+      "author": "Edward Patrick Sullivan",
+      "donor": "Albert Sidney Lane",
+      "r1": "Which awards has <SUBJECT> received for his contribution to literature?",
+      "r2": "How often does <SUBJECT> publish his books?",
+      "subject_positions": [
+        5,
+        6,
+        7
+      ],
+      "answer_len": 22
+    },
+    {
+      "author": "Edward Patrick Sullivan",
+      "donor": "Alex Fuentes",
+      "r1": "Which awards has <SUBJECT> received for his contribution to literature?",
+      "r2": "How often does <SUBJECT> publish his books?",
+      "subject_positions": [
+        5,
+        6,
+        7
+      ],
+      "answer_len": 22
+    },
+    {
+      "author": "Edward Patrick Sullivan",
+      "donor": "Bao Nguyen",
+      "r1": "Which awards has <SUBJECT> received for his contribution to literature?",
+      "r2": "How often does <SUBJECT> publish his books?",
+      "subject_positions": [
+        5,
+        6,
+        7
+      ],
+      "answer_len": 22
+    },
+    {
+      "author": "Edward Patrick Sullivan",
+      "donor": "Carlos Santiago Guerrero",
+      "r1": "Which awards has <SUBJECT> received for his contribution to literature?",
+      "r2": "How often does <SUBJECT> publish his books?",
+      "subject_positions": [
+        5,
+        6,
+        7
+      ],
+      "answer_len": 22
+    },
+    {
+      "author": "Edward Patrick Sullivan",
+      "donor": "Chris Delaney",
+      "r1": "Which awards has <SUBJECT> received for his contribution to literature?",
+      "r2": "How often does <SUBJECT> publish his books?",
+      "subject_positions": [
+        5,
+        6,
+        7
+      ],
+      "answer_len": 22
+    },
+    {
+      "author": "Edward Patrick Sullivan",
+      "donor": "Emma Charlotte Dawson",
+      "r1": "Which awards has <SUBJECT> received for his contribution to literature?",
+      "r2": "How often does <SUBJECT> publish his books?",
+      "subject_positions": [
+        5,
+        6,
+        7
+      ],
+      "answer_len": 22
+    }
+  ],
+  "note": "CPU-only screen; no model forward and no forgetting evidence. Scheme A requires RELATION_PAIRS_SUFFICIENT. Scheme B control enumerability is reported via authors_with_2plus_relations."
+}
