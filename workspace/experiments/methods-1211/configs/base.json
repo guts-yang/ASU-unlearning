@@ -1,0 +1,110 @@
+{
+  "seed": 0,
+  "device": null,
+  "method_id": "K00",
+  "mode": "diagnose",
+  "model": {
+    "backend": "hf",
+    "path": "models/tofu_Llama-3.2-1B-Instruct_full",
+    "model_type": "llama",
+    "dtype": "bfloat16",
+    "attn_implementation": "eager",
+    "local_files_only": true,
+    "peft": true,
+    "lora_rank": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.0,
+    "lora_targets": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "gradient_checkpointing": false,
+    "eos_token_id": 2,
+    "initial_nll_tolerance": 0.0001
+  },
+  "data": {
+    "root": "data/tofu",
+    "forget_file": "forget10.json",
+    "retain_file": "retain90.json",
+    "holdout_file": "holdout10.json",
+    "synthetic": false,
+    "synthetic_subjects": 8,
+    "synthetic_relations": 4,
+    "max_pairs": 32,
+    "max_donors": 4,
+    "max_len": 512,
+    "eval_samples": 32,
+    "generation_samples": 4,
+    "generation_tokens": 24,
+    "retain_cache_size": 32,
+    "cache_full_sequence": false,
+    "reuse_cache": false
+  },
+  "layers": [
+    8,
+    10,
+    12,
+    14
+  ],
+  "training": {
+    "steps": 60,
+    "full_steps": 600,
+    "batch_size": 2,
+    "full_batch_size": 2,
+    "lr": 5e-06,
+    "weight_decay": 0.0,
+    "grad_clip": 1.0,
+    "log_every": 5,
+    "checkpoint_every": 20
+  },
+  "loss": {
+    "lambda_f": 0.1,
+    "beta": 2.0,
+    "lambda_id": 0.1,
+    "lambda_donor": 0.1,
+    "lambda_eos": 0.01,
+    "fact_delta": 0.35,
+    "eos_margin": 1.0,
+    "eos_relative": true,
+    "eos_relative_eps": 0.0,
+    "grad_diagnostics": false,
+    "normalized_mse": true
+  },
+  "constraints": {
+    "c_margin": 0.05,
+    "d_donor_rel": 0.05,
+    "r_id_margin": 0.05,
+    "c_f_mode": "teacher_relative_screening",
+    "calibration_file": null,
+    "fail_closed": true
+  },
+  "evaluation": {
+    "probe_samples": 64,
+    "probe_layer": 14,
+    "probe_epochs": 100,
+    "relearning_steps": 10,
+    "relearning_samples": 8,
+    "relearning_lr": 5e-06,
+    "n_boot": 1000
+  },
+  "method": {
+    "alpha": 0.1,
+    "strict_gate": true,
+    "rank": 4,
+    "retain_jacobian_samples": 8,
+    "fact_margin": 0.001,
+    "trust_radius": 0.5,
+    "projection_steps": 8,
+    "atoms": 4,
+    "inner_lr": 0.0001,
+    "recovery_weight": 1.0,
+    "cone_cos": 0.0,
+    "ridge": 0.1,
+    "permutations": 100
+  }
+}
