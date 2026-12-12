@@ -103,7 +103,7 @@ V4 决策表唯一一条 `ELIMINATED` + research-wiki 反重复记忆：
 
 ## 2026-12-12 追加归档：candidates-1211 中已淘汰的候选
 
-**裁决来源**：`../candidates-1211/README.md` 附录 D（原 `INJECT_DIAG_E2_VERDICT.md`，E1 判据符号缺陷由 E2 修正后重跑；已合并）的预注册判定；用户指令「把已经淘汰的归档到 `idea-stage/archive/candidates-1211/`」。执行者按 E2 裁决判定范围，不自行改判。
+**裁决来源**：`../candidates-1211/README.md` 结论版（原 `INJECT_DIAG_E2_VERDICT.md` 详细内容见 git 历史；E1 判据符号缺陷由 E2 修正后重跑）的预注册判定；用户指令「把已经淘汰的归档到 `idea-stage/archive/candidates-1211/`」。执行者按 E2 裁决判定范围，不自行改判。
 
 **口径**：`git mv` 逐字节保留目录与 `proposal.md` 正文，不删除、不改写历史结论；归档理由仅写入 `candidates-1211/README.md` 与本台账。实验代码与运行记录 `../../experiments/methods-1211/` 未移动。
 
@@ -111,7 +111,7 @@ V4 决策表唯一一条 `ELIMINATED` + research-wiki 反重复记忆：
 |---|---|---|---|
 | `candidates-1211/` | K01、K02、K03、K04、K05、K08、K09、K10、K11、K12 十个候选目录 | `../candidates-1211/` | K01 否决（donor 支持随幅度单调上升 → 答案替换形态）；K02/K03/K04/K05/K08/K09/K10/K12 方法级 `NEGATIVE`；K11 `DIAGNOSTIC_KILL`（3/3 seed 无超噪声结构） |
 
-**保留在 `../candidates-1211/`、不归档**：`K06_单边序贯可行集/`（`INCONCLUSIVE`，效应处于噪声下限量级，规则外降级需 E3 预注册确认）、`K07_字典原子抑制/`（无学习字典、未纳入 E1/E2，非裁决淘汰）；批次文档仅 `README.md` 保留原位，四份注入诊断文档已合并进其附录 A–D。
+**保留在 `../candidates-1211/`、不归档**：`K06_单边序贯可行集/`（`INCONCLUSIVE`，效应处于噪声下限量级，规则外降级需 E3 预注册确认）、`K07_字典原子抑制/`（无学习字典、未纳入 E1/E2，非裁决淘汰）；批次文档仅 `README.md` 保留原位，四份注入诊断文档已合并后精简为结论版，详细内容见 git 历史。
 
 ## 2026-12-12 追加归档：candidates-1212 中除 A04 外的候选
 

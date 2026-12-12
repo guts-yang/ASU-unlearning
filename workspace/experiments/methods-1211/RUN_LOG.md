@@ -50,7 +50,7 @@ $VENV/bin/python engine.py --config $RUNROOT/prepared/${M}_seed${S}.json \
 
 ## 阶段 2 · 注入效应诊断（已排队，未完成）
 
-**设计**：`workspace/idea-stage/candidates-1211/README.md` 附录 A（原 `INJECT_DIAG_PREREG.md`，运行前冻结判据；已合并）。
+**设计**：`workspace/idea-stage/candidates-1211/README.md`（结论版；原预注册内容见 git 历史）。
 **实现**：`workspace/experiments/methods-1211/inject_diag.py`；启动脚本 `run_inject_diag.sh`。
 **本地验证**（CPU，tiny profile）：`--self-test` 通过；全链路 12 方法 × 七臂跑通，输出结构与判据分句核对无误。tiny 下 K07 使用随机字典，仅工程验证。
 **命令**：
@@ -62,7 +62,7 @@ bash workspace/experiments/methods-1211/run_inject_diag.sh   # 等待空闲 GPU�
 **预算**：11 方法 × 3 seed，训练步数 0，单卡 H20，瞬时故障重试上限 1。
 **状态**：`COMPLETED`（3 seed 全部退出码 0；各 seed 587 / 595 / 607 s；GPU0 执行，GPU1 全程空闲）。
 **产物**：`$RUNROOT/inject_diag/seed{0,1,2}/result.json`。
-**裁决**：见 `workspace/idea-stage/candidates-1211/README.md` 附录 B（原 `INJECT_DIAG_VERDICT.md`；已合并）。
+**裁决**：见 `workspace/idea-stage/candidates-1211/README.md`（结论版）及本文件阶段 2 结果摘要。
 
 **结果摘要**
 
@@ -86,7 +86,7 @@ bash workspace/experiments/methods-1211/run_inject_diag.sh   # 等待空闲 GPU�
 ## 阶段 3 · 注入效应诊断 · 探索轮 E2（已排队，未完成）
 
 **为什么另开**：E1 判据符号缺陷、幅度扫描缺等预算对照、原始行未落盘。按规则看过结果后改判据只能另开探索轮，不得当作 E1 的预注册确认。
-**预注册**：`workspace/idea-stage/candidates-1211/README.md` 附录 C（原 `INJECT_DIAG_E2_PREREG.md`，运行前冻结；已合并）。
+**预注册**：`workspace/idea-stage/candidates-1211/README.md`（结论版；原 E2 预注册见 git 历史）。
 **实现改动**：`inject_diag.py` 补符号修正读法（`clauses_sign_corrected`）、扫描等预算对照（noise / wrong-donor）、方法方向的 donor 幅度曲线、`rows.json` 原始行落盘；E1 字面判据保留不覆盖。
 **命令**：
 
@@ -97,7 +97,7 @@ OUTNAME=inject_diag_e2 bash workspace/experiments/methods-1211/run_inject_diag.s
 **预算**：11 方法 × 3 seed，训练步数 0，单卡 H20（等待空闲 GPU，不抢占在跑训练），瞬时故障重试上限 1。
 **产物目录**：`$RUNROOT/inject_diag_e2/seed{0,1,2}/`（不覆盖 E1）。
 **状态**：`COMPLETED`（3 seed 退出码全 0；688 / 682 / 701 s；`rows.json` 已落盘）。
-**裁决**：`workspace/idea-stage/candidates-1211/README.md` 附录 D（原 `INJECT_DIAG_E2_VERDICT.md`；已合并）。
+**裁决**：`workspace/idea-stage/candidates-1211/README.md`（结论版）及本文件阶段 3 结果摘要。
 
 **结果摘要**
 

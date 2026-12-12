@@ -31,14 +31,14 @@ ASU 基线 = 注意力平滑蒸馏，实现与配置已逐行核对：
 | `L7_ASU-Novel-Methods/ASU_forget_loss散度与教师目标检索综述.md` | 已读 | **换散度不修伪峰**；应“先修 teacher，再比 divergence”；VGID/JensUn/FLAT/RKLD/UNDIAL 等碰撞清单 |
 | `L7_ASU-Novel-Methods/ASU_实验数据全表_归一化0-1.md` | 已读 | τ 敏感性表（τ=2.8 附近 FE 最高、τ=3.0 回落）；浅层 6/7/8 平滑可用的官方证据；WMDP 用表征变体 |
 | `L7_ASU-Novel-Methods/ASU_遗忘全链路实现图_代码实证版v2.audit.md` | 已读 | 全 16 层同拓扑；Teacher 全层 τ、Student 全层无 τ；单反传只更新 Student |
-| `candidates-1211/README.md` | 已读 | K01–K12 评分与三条判定线；五条红线；附录 B/D 收录 E1/E2 注入诊断裁决（原独立文档已合并） |
+| `candidates-1211/README.md` | 已读 | 结论版：三条判定线全负、K01 否决、K06 `INCONCLUSIVE`、转 (B) 路线；历史评分与详细裁决见 git 历史 |
 | `methods-1211/RUN_LOG.md` | 已读 | 3 seed × 11 方法纯前向注入诊断、幅度对照与 pilot 复现的具体结果与实现缺陷 |
 | `research-wiki/log.md` | 已读 | V1 全系 ELIMINATED；R2-B 3-seed 判负；counterfactual 路线归档 |
 | `archive/asu_cf04_aligned/ALIGNED_COMPARISON.md` | 已读 | 125 步 3 seed 配对：ASU dF +3.156 / dR −0.126 / dH +0.094，6/6 arm×seed 未过可用性门 |
 | `docs/research_contract.md` | 已读 | R2-B、R3-1、R2-A 已归档负；R2-C、R3-2 PROMOTE；R3-3 仅作消融 |
 | `IDEA_REPORT_V4.md` | 已读 | R3-1 SensiTemp 等平均 τ 对照：sens 1.747 vs 全局 1.792 vs 打乱 1.517 → 结构化分配无净收益 |
 
-**证据缺口（必须记录）**：1211 的四份独立注入诊断文档已合并进 `candidates-1211/README.md` 附录 A–D；`methods-1211/RUN_LOG.md` 已可读取。本批次据此引用 1211 的实测结论，但跨模型评审仍 `REVIEW_UNAVAILABLE`，单模型/单配置边界不变。
+**证据缺口（必须记录）**：1211 的四份独立注入诊断文档已合并后精简为 `candidates-1211/README.md` 结论版，详细内容见 git 历史；`methods-1211/RUN_LOG.md` 已可读取。本批次据此引用 1211 的实测结论，但跨模型评审仍 `REVIEW_UNAVAILABLE`，单模型/单配置边界不变。
 
 ---
 

@@ -1,7 +1,7 @@
 # 归档：candidates-1211 已淘汰候选
 
 **归档日期**：2026-12-12
-**裁决来源**：`../../candidates-1211/README.md` 附录 D（原 `INJECT_DIAG_E2_VERDICT.md`，探索轮 E2，3 seed × 11 方法，纯前向 Teacher 读出诊断；已合并）；执行者按批次裁决判定范围，不自行改判。
+**裁决来源**：`../../candidates-1211/README.md` 结论版（原 `INJECT_DIAG_E2_VERDICT.md` 详细内容见 git 历史；探索轮 E2，3 seed × 11 方法，纯前向 Teacher 读出诊断）；执行者按批次裁决判定范围，不自行改判。
 **口径**：目录与 `proposal.md` 正文逐字节保留（`git mv`），不改写历史结论；归档理由记录在本索引与根 `../README.md`。实验代码与运行记录 `../../experiments/methods-1211/` 未移动。
 
 ## 本次归档清单
@@ -23,4 +23,4 @@
 
 - `K06_单边序贯可行集/`：方法级 2/3 seed 为 `POSITIVE`，最终 `INCONCLUSIVE`（效应约 0.004 nats，处于噪声下限量级，split 复核 2/6 未达下限；规则外降级需 E3 预注册确认）。
 - `K07_字典原子抑制/`：`PREMISE_UNSUPPORTED` / 无学习字典，未纳入 E1/E2，不是被裁决淘汰。
-- 批次文档：`README.md`（历史裁决链已合并进其附录 A–D；原四份独立注入诊断文档不再单独保留）。
+- 批次文档：`README.md`（结论版；原四份独立注入诊断文档已合并后精简，详细内容见 git 历史）。
