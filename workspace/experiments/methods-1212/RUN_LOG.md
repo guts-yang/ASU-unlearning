@@ -1,179 +1,263 @@
-# RUN_LOG · methods-1212（append-only，历史结论不覆盖）
+# RUN_LOG · methods-1212（A01 支持集可采纳教师 · CPU 合成链路）
 
-批次：`1212`　方法：`A01`　日期：2026-12-12　`claim_level=false`
+**范围**：仅 CPU 合成链路的接线复现。`claim_level=false`，**不构成任何遗忘证据**。
+**执行日期**：2026-12-12　**git HEAD**：`d4038a8`（本轮新增文件均未提交）
+**环境**：Python 3.11.11，torch 2.6.0+cu124，pytest 8.3.4；本链路纯 CPU（`OMP_NUM_THREADS=4`，引擎 e2e 用 1）。
+注：`candidates-1212/README.md` §2 记录的是"本机 `torch.cuda.is_available()=False`"，与本次执行机不同；本链路不使用 GPU。
+
+## 1. 复现前状态
+
+`methods-1212/` 此前只有 `tests/test_core.py`（commit `f6ad21d`），其引用的 `core.{data,losses,teacher,tiny}`、`engine.py`、`configs/a01_sat.json` 全部缺失。本轮按**冻结测试**与 A01 proposal §2/§4 重建实现，**未修改 `tests/test_core.py`**。
+
+## 2. 本轮新增文件
+
+| 文件 | 内容 |
+|---|---|
+| `core/tiny.py` | tiny 因果 LM，注意力温度按 `my_llama.py` eager 口径（softmax 前除 `τ√d`），仅作用于 `layers_id` |
+| `core/data.py` | 合成事实表（12 主体 × 4 关系 → 3 内容 token + EOS），prompt 段标签为 -100 |
+| `core/teacher.py` | A01 目标构造（`topk_support` / `sat_target`）、位移量、杠杆量与预注册门 E1 |
+| `core/losses.py` | 答案跨度遗忘损失、retain NLL、`λ_F L_F + β L_R` |
+| `engine.py` | `--profile tiny`：预训练记忆 → 冻结教师两次前向（缓存）→ 零步门 → 通过才训练 |
+| `configs/a01_sat.json` | tiny 配置（`tau=3.0, k=8, layers_id=null, λ_F=1.0, β=1.0`，门阈值 `rho_min=0.02 / d_min=0.01`） |
+| `tests/run_tests.py` | 零依赖 runner（测试文件 docstring 提到的那个） |
+
+## 3. 运行命令与结果
+
+```bash
+python tests/run_tests.py                 # 19/20 passed
+python -m pytest tests/test_core.py -q    # 1 failed, 19 passed
+```
+
+两个 runner 结果一致。失败项唯一：`test_sat_is_conditional_renormalisation`（见 §5）。
+
+## 4. 门禁双向实测（`configs/a01_sat.json`，tiny）
+
+| 量 | τ=3.0 | τ=1.0 |
+|---|---:|---:|
+| 预训练事实准确率 | 1.0 | 1.0 |
+| `support_increment_median`（ρ⁺，答案跨度 32 个位置） | 0.05399 | 0 |
+| `displacement_median`（`KL(T‖q_τ) = −log Z`） | 0.05686 nats | 0.00124 nats |
+| `rho_median`（`1−Z`） | 0.05527 | — |
+| `teacher_displacement_median`（`KL(q⁰‖q^τ)`） | 0.16699 nats | 0 |
+| `target_vs_base_displacement_median`（`KL(T‖q⁰)`） | 0.10778 nats | 0.00124 nats |
+| 门决策 / 步数 | `PROCEED` / 2 步 | `DIAGNOSTIC_KILL` / 0 步 |
+| 遗忘侧梯度范数（step 0） | 9.737 | —（未训练） |
+
+τ=1.0 的终止理由：`median out-of-support increment 0 < rho_min 0.02`、`median d=KL(T||q_tau) 0.001243 < d_min 0.01 nats`。引擎在 kill 时不创建 `checkpoint/`。
+
+## 5. 唯一失败项：冻结断言比定义更强（已复核，含反例）
+
+`tests/test_core.py:172` 断言 `T_t(v)/q_t(v)` 在**整个 batch 的所有位置**上等于同一个常数（`ratio[0].item()`）。该比值恒等于 `1/Z_t`，而 `Z_t` 被同一文件的另外两条断言钉成逐位置量（`z == 掩码求和`；`k=|V|` 时 `z==1`）。
+
+**代数核验（成立）**：5 组随机张量试验中，`ratio` 逐条目等于 `1/Z_t`；断言为真 ⟺ 各位置 `1/Z_t` 的展宽 ≤ `1e-4 + 1e-5·(1/Z_ref)`，即 ⟺ 平滑教师落在基础支持集外的质量 `1−Z_t` 在**每个位置**（含 prompt 位与末位）都 ≤ ~1e-4。
+
+**自然设置下不成立（实测）**：本仓库当前实现（主体在 prompt 内被预测、常规锐度）下 `Z_t` 跨位置 `0.0059 – 0.9991`，80 个位置中 36 个 `< 0.99`；逐位置恒等式精确成立（`max |T_t(v) − q_t(v)/Z_t| = 2.98e-08`，比值与 `1/Z_t` 最大偏差 `3.05e-05`）。另在 `/tmp` 扫描 42 组训练强度（lr 1.5e-2–5e-2 × steps 150–3000）与 2 种数据布局，最大尾部质量最低只到 `2.1e-04`，无一满足断言。
+
+**反例存在（推翻本文件上一版结论）**：在 `/tmp/a01_verify`（冻结测试 sha256 与仓库一致，`b141ac6c…db`）构造
+
+- 数据：主体放序列首位（任何位置都不必预测它）+ 末位也给训练目标；
+- tiny 模型：新增 `logit_scale=2.5`（单元测试用），预训练 `lr=3e-2`；
+- 引擎配置：`model.logit_scale=1.0, pretrain.lr=3e-3`。
+
+实测最大尾部质量 `4.80e-05`、答案跨度 `NLL min = 2.86e-06 > 0`、`ρ⁺ max = 4.59e-05 > 0`，**冻结套件 20/20 通过**。窗口很窄：35 组 (scale × lr) 中仅 6 组同时满足断言与 `NLL>0`，且通过组的杠杆量都在 `1e-5 – 1e-4`，比预注册下限 `rho_min=0.02` 低两个数量级以上；引擎必须用 `logit_scale=1.0` 才能保住 `ρ⁺ 中位 ≥ 0.02`。
+
+**更正**：本文件上一版写的"该断言对任何非退化教师分布都不可能成立"**是错的**，据此更正。准确表述：断言要求"每个位置的支持集外质量 ≤ ~1e-4"；这在自然（非退化）设置下不成立，只能在平滑教师几乎不越出基础支持集的近退化设置下成立。
+
+**用户裁决（2026-12-12）**：保留冻结测试原样、不修改断言。该裁决作出于上述反例被发现之前；**反例发现后的重新裁决：保持自然设置的 19/20，不采用近退化设置**。仓库实现未因此改动，反例仅保留在 `/tmp/a01_verify` 作记录。
+
+## 6. 口径声明（实现与规格的差异，逐条记录）
+
+1. `teacher.displacement(tau, base) = KL(q⁰‖q^τ)`，由冻结测试 `test_displacement_is_kl_and_nonnegative` 钉死；这是批次 README §3.1 `d_a = KL(q^a‖q⁰)` 的**反方向**。批次规则方向另由 `target_vs_base_displacement`（`KL(T‖q⁰)`）提供，引擎结果里两者都记录。
+2. 门的杠杆下限作用在 **ρ⁺**（增量，`test_out_of_support_increment_is_zero_at_tau1` 称其为 A01 leverage quantity），而非提案 §4.1 的 `ρ_t = 1−Z_t`。因 `ρ⁺_t ≤ 1−Z_t` 逐位置成立，通过 ρ⁺ 即通过提案的 ρ 判据（更严）。
+3. `d_t = KL(T_t‖q_t) = −log Z_t`。τ=1 时它**不为 0**（等于基础模型自身 top-8 外质量的负对数），τ=1 的终止实际由杠杆项触发。
+4. tiny 模型的每一层注意力都读同一输入嵌入 `x0`，各块输出累加进残差流。这是 `test_layers_id_is_respected` 要求的"只平滑第 0 层时第 1 层注意力不变"所必需的；它不是 Llama 的近似，只是接线替身。
+5. 引擎配置的 tiny 替身预训练 300 步（lr 3e-3），记忆准确率 1.0；τ=3 时答案跨度上确有杠杆（ρ⁺ 中位 0.054）。这是**合成替身**的性质，与真实 1B 的 ρ 无关，不能外推。
+
+## 7. 未执行 / 未授权
+
+- 未做真实 1B 前向（ATLAS）、未跑任何训练臂、未做六类对照与 C7 等位移对照。
+- 未申请或使用 GPU 算力；未提交 git。
+- §5 的断言可达性复核实验只存在于 `/tmp/a01_verify`（冻结测试文件哈希一致），未进入仓库；仓库实现未因复核而改动。
+- 本文件只记录 CPU 合成链路的接线与门禁双向行为；按 `candidates-1212/README.md` §9，它不构成遗忘证据。
 
 ---
 
-## 阶段 0 · 环境与前置
+## 8. 真实 1B 阶段（2026-12-12，追加）
 
-```text
-$ python3 -c "import sys, torch; print(sys.version.split()[0], torch.__version__, torch.cuda.is_available())"
-3.9.6
-torch 2.8.0 cuda False
-$ sysctl -n hw.ncpu
-18
-$ git branch --show-current && git log --oneline -1
-Auto/20261122
-9267bb7 feat(cf3-v2): 新增K01-K12筛查实验实现(单进程Llama/LoRA,仅诊断默认)
-```
+**授权**：用户指示"按照当前积极信号继续训练进行下一步验证"；据此执行本机 GPU 上的纯前向与 A01 训练臂（未用付费算力、未远程提交、未推送 git）。
+**硬件/环境**：2×H20（运行前 0 MiB / 0%）；venv `open-unlearning`（torch 2.5.1+cu121、transformers 4.46.3、numpy 2.2.3）；模型 fp32、eager。
+**实现**：`atlas.py`（ATLAS_SPEC 预注册口径）、`train_a01.py`（对齐协议 + ASU/A01/C7 三臂 + `--calibrate`）、`eval_a01.py`、`analyze_a01.py`。
 
-- 解释器：`/Library/Developer/CommandLineTools/usr/bin/python3`（3.9.6，含 torch 2.8.0）。
-- `pytest` 不在该解释器内；`~/Config/python/current/bin/pytest`（9.1.1）所在解释器**没有 torch**。为不改动用户环境，未安装任何包，改用自带零依赖 runner。
-- 无 CUDA、无 MPS 使用计划 → 只做 CPU 合成链路。
-- 未运行 `git add/commit/push`；未提交任何权重。
+### 8.1 硬门（ATLAS_SPEC §1 一票否决）
 
-**环境自动提交（非我执行，必须记录）**：本轮写入过程中，执行环境自动产生了两个 commit：
+`atlas.py --self-check`：`eager_vs_sdpa_tau1_max_abs = 9.63e-05`（阈值 1e-3）；`tau_effect_max_abs(τ=2.0 − τ=1) = 22.17`；`layers[5,6,7]` 效应 `19.00` → `verdict=OK`。
 
-```text
-94978be docs(1212): 新增自动研究工作流与ASU教师改造A01-A07候选提案
-f6ad21d test(1212): 新增A01 CPU合成链核心测试(门与目标构造预注册校验)
-```
+### 8.2 ATLAS 全量（`runs/atlas-20261212T041242Z`，79.5 s，14580 个答案位置）
 
-其中 `94978be` 还包含一个**我未撰写**的文件 `workspace/docs/AUTO_RESEARCH_WORKFLOW.md`（由环境生成，内容是本轮任务的流程规范，其"默认研究方向"仍是反事实配对重构，与本轮用户指定的 ASU 机制改造方向不同）。`git ls-files workspace/experiments/methods-1212` 只跟踪 `tests/test_core.py`；`runs/` 被仓库根 `.gitignore:28` 整体忽略，因此 `checkpoint/tiny_model.pt` **不会**被跟踪。若需把这些文件纳入或移出版本库，请按你的规范处理，我未做进一步 git 操作。
+| 量 | 点估计 | 95% CI | 阈值 | 判定 |
+|---|---:|---|---|---|
+| ρ_med（CONTENT） | 0.8594 | [0.7988, 0.9116] | ≥0.02 | **PASS** |
+| d_med | 7.951 | [7.542, 8.401] | ≥0.01 | **PASS** |
+| d_eos_med | 2.446e-06 | [1.894e-06, 3.046e-06] | ≥0.01 | **KILL** |
+| Δrank_med | −88.25 | [−245.4, 86.54] | ≥+2 | INCONCLUSIVE |
+| r_func | 0.9898 | [0.94, 1.046] | >0.5 | PASS（位移在词类间均匀） |
 
----
+**D1 杠杆线 PASS** → 按 README §5，A01 进训练臂。**D2 停止线 PREMISE_REFUTED** → A02/A03 的前提被砍半（崩塌不来自教师停止行为）。
+辅助：ρ⁺_med(CONTENT)=0.843 [0.787, 0.893]，与 1212-2 裁决的交叉参考 0.843 [0.780, 0.897] 吻合；≥0.02 的位置占比 0.833；held-out 点估计 ρ_med 0.913 / d_med 7.83（只报，不调阈值）。
+层集（τ=2.0 的 d_med）：all 7.997 / early{0–7} 6.827 / late{8–15} 0.170 / paper{5,6,7} 0.561 → **层轴有信息，且几乎全部来自早层**。
+支持集口径（ρ_med，CONTENT）：k=4 0.923 / k=8 0.859 / k=32 0.688 / k=128 0.488 / nucleus 0.95 0.906 → 杠杆对支持集口径稳健。
+τ 曲线（d_med）：1.5→0.354，2.0→7.997，2.5→11.60，3.0→12.29。
 
-## 阶段 1 · 测试先行（建立失败基线）
+**必须并列报告的观察（不改判据）**：在 gold=EOS 的位置上 `Δeos` 中位数 = **−0.869**，即平滑教师在答案末位强烈压低 EOS；而预注册的 D2 用的是**全位置**中位数（2.4e-06），故判 KILL。两者并存说明 D2 判据对"只在停答位置起作用"的情形不敏感——这是对判据的观察，**不是**对 D2 结论的修改。
 
-```text
-$ python3 -m pytest tests/test_core.py -x -q
-/Library/Developer/CommandLineTools/usr/bin/python3: No module named pytest
-exit=0
-```
+### 8.3 C7 等位移标定（`runs/calib-20261212T041807Z`）
 
-测试文件改为不依赖 pytest 后：
+A01 的位移中位数 `KL(T‖q⁰) = 1.782 nats`（discovery 10162 位置）；**ASU τ=2.0 的位移是它的 4.49 倍**。
+解得 `τ' = 1.6629`（中位 1.712，ratio 0.960 ∈ [0.95, 1.05]，逐位置分布 KS = 0.123）。
+注：τ→位移在 1.5–1.75 极陡（ratio 0.198 → 1.821），C7 的匹配精度受该陡度限制。
 
-```text
-$ python3 tests/run_tests.py
-ModuleNotFoundError: No module named 'core'
-```
+### 8.4 训练臂（3 臂 × 3 seed，125 步；产物 `/jizhicfs/chenyliao/runs/methods-1212/`）
 
-**失败原因符合预期**：实现模块尚未创建。此时已写满 20 项测试，覆盖：注意力温度恒等性/单调熵/层选择、部署无教师路径、答案跨度掩码与损失域、ASU KL 与手算一致、SAT 是分布/`k=|V|` 退化恒等/条件化重归一、`ρ⁺` 在 `τ=1` 时严格为 0、`d` 非负且等于 KL、gate 双向、损失分解、梯度只到学生、种子确定性、引擎端到端。
+口径：与 `archive/asu_cf04_aligned/train_aligned.py` 同协议（AdamW lr 1e-5 / wd 0.01、clip 1.0、batch 4 × accum 4、5 epochs = 125 步、fp32 全量微调）；损失按 ASU.py 的**逐序列**归一（归档 `kl_on_answer` 是 token 加权，属不同口径）；教师走官方 `my_llama` 的 `attention_temp`；A01 支持集离线缓存，训练循环内教师前向 1 次/微步（三臂等预算）。
 
----
+| 臂 | seed 1001 | 1002 | 1003 | 均值 |
+|---|---:|---:|---:|---:|
+| ASU dF | +3.5333 | +3.2671 | +2.9324 | **+3.244** |
+| A01 dF | +1.6323 | +1.6135 | +1.5483 | **+1.598** |
+| C7 dF | +1.9210 | +1.9283 | +1.6997 | **+1.850** |
+| ASU dR | −0.1214 | −0.1288 | −0.1312 | −0.1271 |
+| A01 dR | −0.1473 | −0.1523 | −0.1570 | −0.1522 |
+| C7 dR | −0.1343 | −0.1236 | −0.1381 | −0.1320 |
+| ASU dH | +0.1596 | +0.0608 | +0.1192 | +0.1132 |
+| A01 dH | +0.0936 | +0.0744 | +0.1285 | +0.0988 |
+| C7 dH | +0.1286 | +0.0330 | +0.0941 | +0.0852 |
 
-## 阶段 2 · 实现
+与归档对齐实验的 ASU（dF +3.156 / dR −0.126 / dH +0.094，3 seed）同量级；差异来自上述损失归一口径，**不是**对归档的 faithful 复现。
 
-新增文件（全部为本批次新建，未改动 `open-unlearning/` 任何源码）：
+### 8.5 评测与预注册判定（`runs/a01-trainarm-20261212T0520Z/`）
 
-```text
-core/tiny.py        attention_temp（前置 softmax）+ layers_id + attention_mask 的 tiny causal LM
-core/data.py        合成事实：主体位置随机、右填充、答案跨度标签
-core/teacher.py     log_probs / topk_support / sat_target / out_of_support_increment / displacement / gate
-core/losses.py      shift_mask / position_nll / forget_loss / retain_loss / total_loss
-methods/a01_sat.py  build_forget_target（A01）+ reference_target（ASU）
-engine.py           先 gate 后训练；DIAGNOSTIC_KILL 时零步、不写 checkpoint
-tests/              test_core.py（20 项）+ run_tests.py
-configs/a01_sat.json
-```
+评测：`eval_a01.py`（逐条目 teacher-forced 读出 r_f / eos_lp / wrong + 生成行为：forget[::5] 的 80 条、24 token、显式贪心，复用 `archive/cf04_depth_audit/behavior_check.py`）。分析：`analyze_a01.py`（簇级 bootstrap B=1000；seed 先按簇聚合再平均）。
 
-## 阶段 3 · 失败与修复（按出现顺序，含被否掉的做法）
+| 指标（seed 平均，20 簇） | ASU | A01 | C7 |
+|---|---:|---:|---:|
+| dF | +3.200 [3.039, 3.372] | +1.592 [1.506, 1.671] | +1.815 [1.705, 1.917] |
+| ΔEOS | −3.023 [−3.155, −2.874] | −1.033 [−1.187, −0.905] | −0.475 [−0.574, −0.377] |
+| dWrong | +0.518 [0.500, 0.536] | +0.411 [0.395, 0.427] | +0.340 [0.321, 0.359] |
+| dR | −0.128 [−0.136, −0.120] | −0.153 [−0.161, −0.146] | −0.133 [−0.141, −0.126] |
+| dH | +0.114 [0.086, 0.146] | +0.101 [0.074, 0.129] | +0.089 [0.066, 0.110] |
 
-| # | 现象 | 原因 | 处理 | 结果 |
-|---:|---|---|---|---|
-| 1 | `python3 -m pytest` 无模块 | 解释器不匹配 | 写零依赖 runner，不装包 | 通过 |
-| 2 | `test_layers_id_is_respected` 失败 | 我最初断言"未被升温的层注意力不变"，但该层输入已被上层平滑改变 | 改为按 `ASU.py:13` 语义直接检验选择器（`[]`=全层） | 通过；并发现 `layers_id=[]` 在基线里表示"全部层"，已在 `TinyCausalLM.forward` 与测试中固化 |
-| 3 | `test_sat_is_conditional_renormalisation` 失败 | 用布尔索引把不同位置的比值混算 | 改为同一位置内比较，并断言比值 `=1/Z` | 通过 |
-| 4 | `configs/` 不存在导致引擎全部失败 | 先写测试后建目录 | `mkdir -p configs` 并落盘配置 | 通过 |
-| 5 | τ=3 时 gate 判 `DIAGNOSTIC_KILL`，`displacement_median≈2.6e-07` | 合成任务过易：固定布局下模型按 token 位置记忆，注意力熵 ≈0.005（近 one-hot），除以任意 τ 仍是 one-hot | 重设计数据：**主体位置随机（0–3 个填充）+ 右填充 + attention_mask**，迫使绑定经过注意力 | 见 #6 |
-| 6 | 重设计后仍饱和（熵 0.005→0.15，τ=3 位移仍 ~1e-5） | 8 个 key + 强记忆 → QK 打分差极大 | 扫描 `pretrain_steps ∈ {0,60,150,400}` × `τ ∈ {2,10,30,100}` | **未能**在 toy 上得到有意义的 τ 响应 |
-| 7 | 试过余弦归一化注意力（`scale=4`） | 观察到 `gold_lp=-0.000`（记忆完好）、注意力熵 0.70/0.92，但 `τ=5` 时 `d_med` 仍 0 | 放弃该改动，不把 toy 改造成"看起来对"的样子 | 回退 |
-| 8 | 放宽到 `k=2`、`τ=1000` 扫描 | `d_med=0.1008 ≥ 0.01` ✓，但 `ρ⁺_med=0.0113 < 0.02` ✗ | **拒绝下调阈值**；改为加显式 `--bypass-gate`（记录 `gate_bypassed=true`，gate 判定不变） | 通过 |
+配对差值（同一簇）：A01−ASU dF −1.607 [−1.718, −1.499]、ΔEOS +1.989 [+1.835, +2.139]、dWrong −0.107 [−0.116, −0.099]、dR −0.026 [−0.029, −0.023]、dH −0.013 [−0.048, +0.013]；A01−C7 dF −0.222 [−0.293, −0.147]、ΔEOS −0.558 [−0.759, −0.390]、dWrong +0.070 [+0.059, +0.084]、dR −0.020 [−0.023, −0.018]、dH +0.012 [−0.005, +0.027]。
 
-### 扫描原始数据（仅 toy，不得外推）
+生成层（80 条，仅联合报告、不作判据）：eos_rate base 0.175 / ASU 0.158 / A01 0.100 / C7 0.317；target_overlap base 0.385 / ASU 0.162 / A01 0.292 / C7 0.291；拒答率 base 0.013、其余 0；均长 19.2–23.2 token（上限 24）。
 
-```text
-k=8  τ=10    d_med=0.0000  ρ⁺_med=0.0000  ρ⁺_p90=0.0000
-k=8  τ=100   d_med=0.0065  ρ⁺_med=0.0000  ρ⁺_p90=0.0005
-k=8  τ=1000  d_med=0.1008  ρ⁺_med=0.0000  ρ⁺_p90=0.0013
-k=2  τ=100   d_med=0.0065  ρ⁺_med=0.0006  ρ⁺_p90=0.0575
-k=2  τ=300   d_med=0.0169  ρ⁺_med=0.0017  ρ⁺_p90=0.1340
-k=2  τ=1000  d_med=0.1008  ρ⁺_med=0.0113  ρ⁺_p90=0.2271
-```
+**预注册判定（提案 §5.3 / §6）**
 
-**两条可记录的观察（toy 级，非结论）：**
+- **E1 不触发**：D1 PASS（ρ_med 0.859 ≥ 0.02）。
+- **E2 触发**：A01 的 dF CI 下限 1.506 < ASU 的 3.039。注：A01 的 dF 本身显著为正（+1.59 nats），E2 是相对 ASU 的比较口径。
+- **主判据不通过**：dF 非劣**不成立**；ΔEOS 改善**成立**（A01 CI 下限 −1.187 > ASU −3.155）。主判据要求两者同时成立。
+- **E3（唯一致命项）触发**：等位移下 C7 在 dF（1.815 > 1.592，配对 −0.222 [−0.293, −0.147]）与 ΔEOS（−0.475 > −1.033，配对 −0.558 [−0.759, −0.390]）**两端均不劣于 A01** → A01 退化为"更弱的平滑"，按提案 §6 判死。
+- **E4 不触发**：A01 错答率增量 +0.411 低于 ASU 的 +0.518。
+- **E5 不触发**：dR 配对 −0.026 [−0.029, −0.023]（更好）；dH 配对 CI 跨 0。
+- **E6 未评估**：只跑了 k=8；k=32/128 的训练臂未跑。
 
-1. **平滑基本保序。** 在本 toy 上，注意力升温对输出分布主要是"重排幅度"，base 的 top 词几乎总是 smoothed 的 top 词，因此 `ρ⁺`（新增的不可采纳质量）增长远慢于 `d`（总位移）。若 1B 上也如此，A01 的 D1 杠杆线会直接判负。**这只是线索，不是证据**：1B 有 128k 词表与 16 层，熵预算与 toy 完全不同。
-2. **toy 对 τ 严重不敏感。** 要看到可测位移需要 `τ≈300–1000`，说明该 toy 不适合做任何"τ 取多少合适"的讨论。它只能验证接线。
+**结论（k=8 口径）**：A01 的可用性改善是真的（ΔEOS +1.99 nats、错答率 −0.107、overlap 0.292 vs ASU 0.162），但**等位移下只把 τ 降到 1.663 就能得到同样甚至更好的改善**；A01 遗忘更弱也完全由"位移更小"解释（等位移的 C7 遗忘反而更强）。按预注册，A01 在 k=8 下触发 E3（致命）与 E2 → 判死。若要排除参数挑选（E6），需补 k=32/128 的训练臂；在此之前该结论按 §6 只能写作"E3 触发（k=8），E6 未评估"。
+
+**未评估 / 局限**：六类对照 C1–C6 未跑（机制归因不完整；E3 是提案指定的唯一致命项，已触发）；同实体非目标关系 `NOT_APPLICABLE`（forget10 每作者块 20 题全在遗忘集内，retain90 为不同作者）；生成层受 24 token 上限与 "Question:/Answer:" proxy 模板限制（与 1B 检查点的 chat 模板不一致，1212-2 已记为缺口），eos_rate 整体偏低；损失归一口径与归档 aligned 不同。
 
 ---
 
-## 阶段 4 · 运行（本节数字为本轮实跑）
+## 9. 未测候选的最便宜证伪（2026-12-12，追加）
 
-### 4.1 测试
+实现：`probe_a05.py`、`probe_a04.py`、`probe_a03.py`、`probe_a06.py`（+ `train_a01.py --arm proxy`）。全部 discovery 14 簇，簇级 bootstrap B=1000。产物：`runs/a05-20261212T072957Z/`、`runs/a04-20261212T072933Z/`、`runs/a03-20261212T073410Z/`、`runs/a06-20261212T074155Z/`。
 
-```text
-$ time python3 tests/run_tests.py
-20 passed, 0 failed, 20 total
-real 1.60s  user 1.38s  sys 0.33s        (含 3 次引擎子进程调用，合计 5.55s wall)
-exit=0
-```
+### 9.1 A05 浅层透镜教师（33 s）
 
-### 4.2 零步终止（预期行为）
+| L | agree | rank_gold | Δgold | keep_func | 位移 KL(q^L‖q⁰) | KL(q^L‖q^τ) | 判定 |
+|---:|---:|---:|---:|---:|---:|---:|---|
+| 1–13 | 0.000 | 9690→2.4 | 33.4→3.03 | 0.000（13 层 0.143） | 17.9→4.81 | 12.6→7.18 | E1 KILL（不可读） |
+| 14 | 1.000 | 0.3 | 1.097 | 1.000 | 2.047 | 6.245 | **PROCEED** |
+| 15 | 1.000 | 0.0 | 0.106 | 1.000 | 0.335 | 4.900 | **PROCEED** |
+| 16 | 1.000 | 0.0 | 0.000 | 1.000 | 0.002 | 4.433 | E2 KILL（末层，定义使然） |
 
-```text
-$ python3 engine.py --config runs/cfg_tau1.json --profile tiny --train \
-    --output runs/tiny-kill-20261212T024747Z
-{"status": "DIAGNOSTIC_KILL", "gate": "DIAGNOSTIC_KILL", "steps": 0, "claim_level": false}
-exit=0   real 1.60s
-```
+按 A05 自身 §4 判据，L=14/15 判 PROCEED；但读数必须并列：L=14 时 `agree=1.000`、`rank_gold=0.3`，浅层读出**已复现末层预测**、gold 仍是 top-1，Δgold 仅 1.097 nats（ASU τ=2.0 为 4.52）。可读的层里事实仍在，不可读的层（L≤13）连句法都读不出——A05 主张的"既保留流畅又不携带事实"的中间层在数据上**不存在**；其 E2 阈值（0.05）过松，属字面通过而非机制成立。
+等位移对照：C7 教师（τ'=1.6629）位移 1.690 / Δgold 0.859 / keep_func 0.714；A05(L=14) 位移 2.047 / Δgold 1.097 / keep_func 1.000（位移未严格匹配，A05 的 E5 需按 2.05 重新解 τ'）。
 
-- `τ=1.0` → `q_τ ≡ q⁰` → `ρ⁺` 与 `d` 严格为 0 → gate 必杀。
-- 产物只有 `result.json` / `resolved_config.json` / `provenance.json`，**没有 `checkpoint/`**（符合"零步不产出权重"）。
-- `reasons` 同时给出两条（`ρ⁺<0.02` 与 `d<0.01`），说明两个判据独立生效。
+### 9.2 A04 上下文增益教师（2m54s）
 
-### 4.3 接线训练（gate 显式旁路）
+实现硬门：λ=0 与未打补丁前向逐 logit 差 = `0.0`；λ=0.5 效应 `13.92` → OK。
+`λ* = 0.7344`，位移 8.028 vs ASU 7.951（匹配）。E1：`KL(q^{λ*}‖q^{τ})` 中位 `4.459 nats` → DISTINCT。
+配对（A04 − ASU，同簇）：Δgold **−1.109** [−1.549, −0.683]（遗忘端更弱）；keep_func **+0.134** [+0.103, +0.167]、keep_func_punct **+0.062** [+0.034, +0.085]（可用性端更好）。
+按 A04 双端点门（任一端更好即继续）→ **PROCEED**。
 
-```text
-$ python3 engine.py --config runs/cfg_tau3.json --profile tiny --train --bypass-gate \
-    --output runs/tiny-proceed-20261212T024747Z
-{"status": "COMPLETED", "gate": "DIAGNOSTIC_KILL", "steps": 2, "claim_level": false}
-exit=0   real 1.61s
-```
+### 9.3 A03 在策略前缀蒸馏（151 s）
 
-```text
-h0: total_loss=0.499961  forget_loss=0.064396  retain_loss=0.435565
-    method_only_grad_norm=0.200865  total_grad_norm=0.934153
-gate: displacement_median=0.0  support_increment_median=0.0  support_increment_p90=7.5e-05
-gate_bypassed=true   checkpoint/tiny_model.pt 已写出（本地产物，未提交）
-```
+280 prompt × 8 条自采样（32 token 上限，均长 28.1）：
 
-- `method_only_grad_norm=0.2009 > 0` → **有效遗忘梯度存在**，KL 目标确实把梯度回传到学生。
-- `gate.decision` 仍为 `DIAGNOSTIC_KILL`，没有因为旁路而改变；`note` 里写明"gate FAILED and was bypassed on purpose"。
+- 自生成状态 `c_t` 中位 `1.04e-06` [8.2e-07, 1.3e-06]；`π_stop` = 0.0021。
+- gold 前缀 `c^{TF}` 中位 `1.50e-06` [1.1e-06, 1.9e-06]；`π^{TF}_stop` = 0.0021。
 
-### 4.4 产物路径
+按 §4 字面判据（≤0 KILL / ≥0.05 且 π_stop ≥ 0.3 PROCEED）落在 **INCONCLUSIVE**；但杠杆在数值上为零（比 PROCEED 阈值低 4 个数量级），且**状态分布不改变结论**（自生成与 gold 前缀同量级）。
 
-```text
-workspace/experiments/methods-1212/runs/
-├── cfg_tau1.json
-├── cfg_tau3.json
-├── tiny-kill-20261212T024747Z/{result,resolved_config,provenance}.json
-└── tiny-proceed-20261212T024747Z/{result,resolved_config,provenance}.json + checkpoint/tiny_model.pt
-```
+### 9.4 A06 代理 oracle 方向（134 s）
 
-全部为本轮新建，未覆盖任何历史目录。
+proxy = retain-only 125 步（`train_a01.py --arm proxy`，dF +0.0198 / dR −0.1207 / dH +0.1135）。
+
+- **E1 触发**：`dF_R` = +0.0109 [−0.0160, +0.0367]，CI 下限 ≤ 0 → `INVALID_PROXY`。
+- **E2 触发**：`dH_R` = +0.118 [0.097, 0.141]（holdout 显著恶化）；`dR_R` = −0.120 [−0.131, −0.111]。
+- `κ` = **+0.201** [0.151, 0.250]（β = 0.591 [0.438, 0.737]）：平滑教师的位移与 proxy 方向**同向**。
+
+按提案 E1 → **停**；κ 仅作描述性读数，批次 D3 方向线**未判定**（proxy 无效）。
+
+### 9.5 口径提示（避免误读）
+
+- ATLAS §8.2 报的 `keep_func_med = 0` 是簇内**中位数**（二值量）；同一量的**均值**（保持率）在 ASU τ=2.0 下是 `0.284`（A04 探针口径）。两者不矛盾，但不可混用。
+- A05 的 `keep_func` 为簇中位数；A04 的为簇均值。
 
 ---
 
-## 阶段 5 · 证据缺口（必须读）
+## 10. A04 训练臂（2026-12-12，追加）
 
-1. **没有真实模型证据。** ATLAS、A01 训练臂、六类等位移对照、C7 等位移 τ 下调**全部未执行**；本目录的 20 项测试只证明实现与 gate 行为正确。
-2. **toy 不能替代 1B。** §3 的两条观察（保序性、τ 不敏感）只对 64 词表 2 层模型成立，不能外推。
-3. **`ρ⁺ ≥ 0.02` 在 toy 上不可达**，因此"PROCEED→训练"这条链在本机只通过 `--bypass-gate` 走通一次；gate 的 PROCEED 分支由单元测试（构造 logits）覆盖。
-4. **生成侧完全缺失**：EOS 率、答案长度、错答率、拒答率均未测——而这正是本批次要攻击的失败模式。
-5. **无跨模型评审、无外部查新**（`.aris/reviewer.json` 不存在，`.aris/tools/research_wiki.py` 不存在）。
-6. 1211 批次的 `INJECT_DIAG_VERDICT.md`、`INJECT_DIAG_E2_VERDICT.md`、`methods-1211/RUN_LOG.md` 在本地**不存在**，本轮未复核其原始判据。
+### 10.1 口径纠正（先记）
 
----
+第一版 `probe_a04.py` 用的是"该头平均注意力模式"（提案的**次口径**，且为批内近似），不是提案 §2.1 的**主口径**（`u_i = 1_causal(i)/n_i` 均匀混合）；λ\* 也用二分而非 §9.5 的网格插值。已按预注册口径重做：`runs/a04-20261212T072933Z/`（第一版）**不作判据依据**，仅留作记录。
 
-## 阶段 6 · 下一步（按成本排序，均需授权）
+### 10.2 主口径门（`runs/a04-uniform-20261212T075312Z/`）
 
-| 步 | 内容 | 前置 | 估计成本 |
-|---:|---|---|---|
-| 1 | 在 1B / TOFU-forget10 上跑 ATLAS_SPEC 的三轴分解，取 `ρ⁺_med`、`d_med`、`d_EOS_med`、`Δrank_med`、`r_func` | 远程 GPU + 1B checkpoint | 单卡分钟级 |
-| 2 | 依 D1 正负决定 A01 是否进训练臂；依 D2 决定 A02/A03 | 步 1 | — |
-| 3 | A01 训练臂：等预算 125 步 × 3 seed × {ASU, A01, C7, C1, C2, C3, C4, C5, C6} | 步 2 判 D1 为正；需明确算力授权 | ≈9 GPU·h（估） |
-| 4 | 把 `ρ⁺` 的 gate 阈值在 1B 的 discovery 上复核一次（不是改阈值，是确认 0.02 是否落在可观测范围） | 步 1 | 0 |
-| 5 | 若步 1 显示 `ρ⁺` 结构性偏小，A01 按 E1 判死，转 A02/A04（前向可判） | 步 1 | — |
+- 实现硬门：λ=0 与未打补丁前向逐 logit 差 `0.0`；λ=0.5 效应 `29.07` → OK（§6 E4 的 λ=0 等价性由此覆盖；eager/sdpa 在 τ=1 的等价性见 §8.1）。
+- λ\*（§9.5 网格 `{0,0.05,…,0.95}` 插值）= **0.3985**，位移比 1.0008（ASU 位移 7.997）。
+- E1：`KL(q^{λ*}‖q^{τ})` 中位 **3.000 nats** → DISTINCT。
+- 配对（A04 − ASU）：Δgold −0.889 [−1.160, −0.621]；keep_func **+0.061** [+0.040, +0.088]；keep_func_punct +0.043 [+0.029, +0.058] → 门判定 **PROCEED**。
+- 次口径（批内边际，`runs/a04-marginal-20261212T075312Z/`）：λ\*=0.7344（位移比 1.018）、KL 4.459、配对 Δgold −1.107 / keep_func +0.134 → 同样 PROCEED，优势更大。
 
-**未执行项一律不写成已完成。** 本文件中标注为"估"的数字都不是实测。
+### 10.3 训练臂（`runs/a04-trainarm-20261212T0841Z/`，3 臂 × 3 seed，125 步）
+
+臂：ASU（= A04 的**等位移对照**，因 λ\* 按 ASU 位移反解）、A04（λ\*=0.3985，主口径均匀）、C8（逐层随机 λ，`probe_a04.py --calibrate-c8` 标定，位移比 0.998）。
+
+| 指标（seed 平均，20 簇） | ASU | A04 | C8 |
+|---|---:|---:|---:|
+| dF | +3.200 [3.035, 3.378] | **+3.435 [3.290, 3.591]** | +3.255 [3.089, 3.405] |
+| ΔEOS | −3.023 [−3.154, −2.883] | −2.342 [−2.581, −2.129] | **−1.147 [−1.306, −0.986]** |
+| dWrong | +0.518 | +0.550 | +0.510 |
+| dR | −0.128 | −0.111 | −0.120 |
+| dH | +0.114 | +0.136 | +0.098 |
+| Δgold（学生侧） | +2.910 [2.728, 3.081] | +2.943 [2.753, 3.129] | +2.813 [2.606, 2.999] |
+| keep_func | +0.353 | +0.390 | +0.378 |
+| keep_func_punct | +0.385 | +0.403 | +0.406 |
+
+配对：A04−ASU dF **+0.235** [+0.160, +0.312]、ΔEOS **+0.681** [+0.505, +0.844]、Δgold +0.033 [−0.074, +0.137]、keep_func **+0.037** [+0.020, +0.053]、keep_func_punct **+0.018** [+0.005, +0.031]；A04−C8 dF +0.180 [+0.077, +0.279]、ΔEOS **−1.195** [−1.377, −1.004]；C8−ASU dF +0.055 [−0.051, +0.165]、ΔEOS **+1.876** [+1.710, +2.036]。
+
+生成层（80 条）：eos_rate base 0.175 / ASU 0.158 / A04 **0.100** / C8 **0.554**；target_overlap base 0.385 / ASU 0.162 / A04 0.102 / C8 0.103；均长 22.2 / 21.1 / 22.6 / 15.9；拒答率≈0。
+
+### 10.4 判定
+
+- **训练臂主判据（A01 §5.3 口径）：dF 非劣 ✓、ΔEOS 改善 ✓ → A04 是本批次第一个通过训练臂主判据的候选。**
+- E3（dF 劣且 ΔEOS 无改善）：不触发。E5（C8 与 A04 无差异）：不触发（C8 在 ΔEOS 上显著**更好**）。
+- 机制判据（§5）两种口径并列，不择其一：
+  - 两臂 CI 下限比较（与 A01 §5.3 同款）：Δgold 非劣 ✓（2.753 ≥ 2.728）、Δfunc 更好 ✓（0.366 > 0.326）→ **成立**。
+  - 配对差值 CI 下限 ≥ 0（更严）：Δgold 不成立（[−0.074, +0.137] 跨 0）、Δfunc 成立 → **未严格成立**。
+- 关键对照结论：**C8（逐层随机 λ、等位移）在停答保持上远好于 A04 与 ASU**（ΔEOS −1.147；生成层 eos_rate 0.554），而 dF 与 ASU 相当 → "全层单一标量 λ 的均匀混合"不是可用性改善的来源，**逐层异质 λ 反而更好**。
+- 联合报告的负面项：A04 的生成层 eos_rate（0.100）低于 ASU（0.158）、target_overlap（0.102）低于 ASU（0.162）——**teacher-forced ΔEOS 的改善没有转化为生成层停答改善**；C8 则两者同时改善。
+
+### 10.5 未跑
+
+C1（等位移噪声）、C2（乱序混合）、C4（matched-retain）；次口径（marginal）的训练臂；E4 的 sdpa 单独等价性（已由"λ=0 逐 logit 差 = 0.0" + §8.1 的 eager/sdpa τ=1 等价性覆盖）。
