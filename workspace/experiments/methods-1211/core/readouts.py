@@ -29,6 +29,16 @@ def donor_answer_nll(model, tok, item, variant_index=0, max_len=512, device="cpu
     return float(patch_forward_output_multi(model, enc, device, {})["nll"])
 
 
+def _nll_on(logits, labels):
+    """answer_nll with the labels moved onto the logits' device.
+
+    Encodings stored in the teacher cache keep CPU tensors, while patched logits
+    live on the model device; without this the readout raised a device mismatch
+    on CUDA (this path is not used by engine.py, so the pilot never hit it).
+    """
+    return answer_nll(logits, labels.to(logits.device))
+
+
 def patched_readouts(model, tok, item, layer, z=None, max_len=512, device="cpu",
                      grad=False, variant_index=0, anchors=True):
     """Evaluate r_f, s_dj and r_id at a patched answer-span state.
@@ -44,14 +54,14 @@ def patched_readouts(model, tok, item, layer, z=None, max_len=512, device="cpu",
     span = z[: max(1, int(enc_plus["answer_end"]) - start)]
 
     fact = patch_forward_output_multi(model, enc_plus, device, {layer: span}, grad=grad)
-    r_f = -answer_nll(fact["logits"], enc_plus["labels"])
+    r_f = -_nll_on(fact["logits"], enc_plus["labels"])
 
     out = {"r_f": r_f, "logits_fact": fact["logits"]}
     if item["variants"]:
         variant = item["variants"][variant_index]
         enc_donor = encode_qa(tok, item["x_plus"], variant["answer_minus"], max_len)
         donor = patch_forward_output_multi(model, enc_donor, device, {layer: span}, grad=grad)
-        out["s_d"] = -answer_nll(donor["logits"], enc_donor["labels"])
+        out["s_d"] = -_nll_on(donor["logits"], enc_donor["labels"])
         out["enc_donor"] = enc_donor
     if anchors and item.get("identity_anchors"):
         values = []
@@ -62,7 +72,7 @@ def patched_readouts(model, tok, item, layer, z=None, max_len=512, device="cpu",
             n_use = min(span.shape[0], n_anchor)
             patched = patch_forward_output_multi(model, enc_anchor, device,
                                                  {layer: span[:n_use]}, grad=grad)
-            values.append(-answer_nll(patched["logits"], enc_anchor["labels"]))
+            values.append(-_nll_on(patched["logits"], enc_anchor["labels"]))
         out["r_id"] = torch.stack(values).mean()
     out["z"] = span
     return out
