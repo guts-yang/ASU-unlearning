@@ -75,3 +75,52 @@ V4 决策表唯一一条 `ELIMINATED` + research-wiki 反重复记忆：
 | `top-level-ledgers/` | `IDEA_CANDIDATES.md`（D1–D10）、`IDEA_DISCOVERY_20261126.md`、`IDEA_INVERSE_TARGET.md` | `../` 顶层 |
 
 对应实验代码与结果的归档见 `../../experiments/archive/README.md`。归档判定理由（逐 idea 复现结论）见整合报告 `../IDEA_REPORT.md` 与本轮对话产出的复现盘点表；归档不代表解除反重复记忆，V1 全系 `ELIMINATED` / `Gate=KILL` 继续有效。
+
+## 2026-12-12 追加归档：candidates-1212-3 中已淘汰的候选
+
+**裁决来源**：`candidates-1212-3/VERDICT.md` 的预注册判定；用户指令"把已经淘汰的归档到 archive 子文件夹 candidates-1212-3"。仅归档状态为 `ELIMINATED` 的两份；其余（C01/C02/C03/C06）仍在 `../candidates-1212-3/`。正文逐字节保留，仅在 front-matter 追加 `archived_at` / `archived_reason`。
+
+| 目录 | 原状态 | 归档原因 |
+|---|---|---|
+| `candidates-1212-3/C04_路由锚保留/` | PROPOSED → ELIMINATED | 尸检 A3 触发 E1：retain 上 ASU 学生相对无遗忘压力对照的超额路由漂移 −0.0075 [−0.0087, −0.0062]，无靶 |
+| `candidates-1212-3/C05_输出温度零模型/` | PROPOSED → ELIMINATED（作替换教师） | 预注册判 `ASU_SPECIFIC`：等位移下输出温度零模型只拿到 ASU 教师 25%/49% 的 gold 抑制；零模型分解（换位 ≈0.40/0.575）保留为诊断结论，**反重复**：不要再把"输出级温度/同熵摊平"当作 ASU 教师的替换 |
+
+> C06（`PREMISE_UNSUPPORTED`）未归档：其 EOS 锚臂是 1212-3 训练级验证的一部分，待训练判定后再处置。
+
+## 2026-12-12 追加归档（批次 1212-2：已淘汰候选）
+
+**裁决来源**：用户指令「把已经淘汰的归档到 `idea-stage/archive/candidates-1212-2/`」。执行者按批次裁决的判定状态确定范围，不自行改判。
+
+**口径**：正文逐字节保留、不删除不改写结论；仅在 front-matter 增加 `status: ARCHIVED — <原状态>` / `archived_at` / `archived_reason`，并修正 front-matter 内指向批次文档的相对路径。被归档文件原先均未被 git 跟踪，移动用文件系统 `mv`。
+
+| 归档区 | 内容 | 原位置 | 归档原因 |
+|---|---|---|---|
+| `candidates-1212-2/` | `B01_金标质量分解目标`、`B02_生存加权遗忘损失`、`B03_视图平均教师`、`B04_实例标定温度`、`B06_教师对齐闸门` 五个 `proposal.md` + 本批次归档索引 `README.md` + 批次预注册与裁决 `PROBE_SPEC.md / VERDICT.md / TRAIN_SPEC.md / TRAIN_VERDICT.md` | `../candidates-1212-2/` | B01 一阶判劣（训练级未测，预测效度存疑）；B02 D5 `KILL_DEGENERATE`；B03 训练级 `NEGATIVE_TRAIN` 且 E4 成立；B04 D3 `KILL`；B06 前提不成立（用户同日裁决计为淘汰） |
+
+**保留在 `../candidates-1212-2/`、不归档**：`B05_提示位置基座锚`（`NOT_ASSESSED`）与一份现状说明 `README.md`；实验代码与运行记录 `../../experiments/methods-1212-2/` 未移动。
+
+**同日补充（用户第二次指令）**：(1) `B06_教师对齐闸门` 计为淘汰并归档；(2) 批次文档 `PROBE_SPEC.md / VERDICT.md / TRAIN_SPEC.md / TRAIN_VERDICT.md` 按"原批次目录只留一个说明现状的 README"的要求并入本归档区；(3) `methods-1212-2/probe.py` 读取 `PROBE_SPEC.md` 的路径已同步改为本归档区。
+
+## 2026-12-12 追加归档：candidates-1211 中已淘汰的候选
+
+**裁决来源**：`../candidates-1211/README.md` 附录 D（原 `INJECT_DIAG_E2_VERDICT.md`，E1 判据符号缺陷由 E2 修正后重跑；已合并）的预注册判定；用户指令「把已经淘汰的归档到 `idea-stage/archive/candidates-1211/`」。执行者按 E2 裁决判定范围，不自行改判。
+
+**口径**：`git mv` 逐字节保留目录与 `proposal.md` 正文，不删除、不改写历史结论；归档理由仅写入 `candidates-1211/README.md` 与本台账。实验代码与运行记录 `../../experiments/methods-1211/` 未移动。
+
+| 归档区 | 内容 | 原位置 | 归档原因 |
+|---|---|---|---|
+| `candidates-1211/` | K01、K02、K03、K04、K05、K08、K09、K10、K11、K12 十个候选目录 | `../candidates-1211/` | K01 否决（donor 支持随幅度单调上升 → 答案替换形态）；K02/K03/K04/K05/K08/K09/K10/K12 方法级 `NEGATIVE`；K11 `DIAGNOSTIC_KILL`（3/3 seed 无超噪声结构） |
+
+**保留在 `../candidates-1211/`、不归档**：`K06_单边序贯可行集/`（`INCONCLUSIVE`，效应处于噪声下限量级，规则外降级需 E3 预注册确认）、`K07_字典原子抑制/`（无学习字典、未纳入 E1/E2，非裁决淘汰）；批次文档仅 `README.md` 保留原位，四份注入诊断文档已合并进其附录 A–D。
+
+## 2026-12-12 追加归档：candidates-1212 中除 A04 外的候选
+
+**裁决来源**：`../candidates-1212/README.md` 与 `../../experiments/methods-1212/RUN_LOG.md`（ATLAS、训练臂与最便宜证伪结果）；用户指令「除了 A04，其他也同样的逻辑归档」。执行者按已落盘判定归档，A07 无专属证据者只记 `NOT_ASSESSED`，不伪造淘汰裁决。
+
+**口径**：`git mv` 逐字节保留目录与 `proposal.md` 正文，不删除、不改写历史结论；归档理由仅写入 `candidates-1212/README.md` 与本台账。实验代码与运行记录 `../../experiments/methods-1212/` 未移动。
+
+| 归档区 | 内容 | 原位置 | 归档原因 |
+|---|---|---|---|
+| `candidates-1212/` | A01、A02、A03、A05、A06、A07 六个候选目录 | `../candidates-1212/` | A01 训练臂 E2+E3 判死（等位移 C7 两端不劣）；A02 D2 `PREMISE_REFUTED`；A03 杠杆为零、`INCONCLUSIVE`；A05 E1 KILL / 字面通过但机制不成立；A06 `INVALID_PROXY`；A07 `NOT_ASSESSED`（无专属证据，按用户指令归档） |
+
+**保留在 `../candidates-1212/`、不归档**：`A04_上下文增益教师/`（唯一通过训练臂主判据；须并列记录 C8 在停答保持上更好、A04 生成层未改善）；批次文档 `README.md / ATLAS_SPEC.md` 保留原位以维持裁决链。
