@@ -54,7 +54,7 @@ ASU 基线 = 注意力平滑蒸馏，实现与配置已逐行核对：
 | Phase 1 综述 | WebSearch 近 6 个月 | 未执行外部检索；以仓内《散度与教师目标检索综述》（截止 2026-10-26，带官方 venue 核验）为近邻基线 | `PROVISIONAL` |
 | Phase 1.5 lens | `aris-fanout-leaf` 并行分片 | 无该 worker，按 Tier-3 顺序回退，5 个 lens 全部由执行者顺序走完 | 覆盖 5/5 |
 | Phase 2 外部发散 | Codex MCP 双模型 brainstorm | 无 `mcp__codex__*` 工具，无 `.aris/reviewer.json` | `REVIEW_UNAVAILABLE` |
-| Phase 3 机械去重/可行性门 | 只按预算与数据可用性淘汰 | 已执行；7 个候选全部预算可行（≤2 GPU·h/臂），无淘汰 | 通过 |
+| Phase 3 机械去重/可行性门 | 只按预算与数据可用性淘汰 | 已执行。按 skill 的 2 h/单 pilot 上限：A01/A02/A04/A05/A07 的前向判别与单臂训练均在上限内；A03（训练期采样，估 ≈12 GPU·h 总量）与 A06（需一次 proxy retrain，估 ≈2 GPU·h）**超出单 pilot 上限**，一律标 `needs manual pilot`，未淘汰但显式降级 | 通过（附降级） |
 | Phase 4 跨模型评审 | Codex/Oracle xhigh | 无后端 | `REVIEW_UNAVAILABLE`；本批次评分是执行者 provisional |
 | Phase 5 pilot | GPU 并行 | 本机 `torch.cuda.is_available()=False`（torch 2.8.0, MPS/CPU, 18 核） | `SKIPPED_NO_GPU`；只做 CPU 合成链路 |
 | Phase 6 报告 | `idea-stage/IDEA_REPORT.md` | 按本批次的目录契约改写为本目录 README（用户 §1 优先于 skill 的固定输出路径） | 结构差异已声明 |
@@ -116,7 +116,7 @@ $$
 
 ### 3.4 联合报告清单（少一项即不可解读）
 
-原事实 `r_f`、其他错答率（top-1 落到非 gold、非 EOS 的比例）、拒答率、答案长度、EOS 率与 EOS 位置的分布、retain NLL、holdout NLL、同实体非目标关系支持度（沿用 K12 的读出设计，仅作**指标**不作约束）。禁用单指标：`forget NLL 上升`、`EOS rate=1.0`、`COMPLETED`、CPU 冒烟、单 seed 均不得单独作为遗忘证据。
+原事实 `r_f`、donor 答案（**N/A：本批次无 donor，空满足**）、其他错答率（top-1 落到非 gold、非 EOS 的比例）、拒答率、答案长度、EOS 率与 EOS 位置的分布、retain NLL、holdout NLL、同实体非目标关系支持度（沿用 K12 的读出设计，仅作**指标**不作约束）。禁用单指标：`forget NLL 上升`、`EOS rate=1.0`、`COMPLETED`、CPU 冒烟、单 seed 均不得单独作为遗忘证据。
 
 ### 3.5 本轮不涉及的项
 
@@ -203,6 +203,8 @@ A04 与 A02 差 0.025（同档，排序按 T 优先）；A05 与 A07 同分并�
 - **本轮预算**：构思与文档 0 GPU；CPU 合成链路 0 GPU。训练臂预算只在提案中**估计**，未申请、未启动。
 - **授权边界**：正式训练、付费算力、远程提交、git 推送均需用户另行授权。本批次未执行任何一项。
 - **已选中方法**：A01（排名 1）+ 批次共享模块 → 已创建 `workspace/experiments/methods-1212/`。其余候选**不建目录**，维持设计文档状态。
+- **本轮已实际执行的部分**（仅 CPU，0 GPU）：`methods-1212` 的合成链路 20/20 测试通过；零步终止（`τ=1` → `DIAGNOSTIC_KILL`，0 步，无 checkpoint）与接线训练（`--bypass-gate` 下 2 步，`method_only_grad_norm=0.2009>0`）均实跑。命令、退出码、产物见 [methods-1212/RUN_LOG.md](../../experiments/methods-1212/RUN_LOG.md)。
+- **gate 分支覆盖说明**：`PROCEED` 分支由构造 logits 的单元测试覆盖；在 toy 上 `ρ⁺_med` 最高只到 0.0113（`k=2, τ=1000`），达不到预注册的 0.02，因此**没有下调阈值**，而是加了显式 `--bypass-gate`（判定不变、产物记录 `gate_bypassed=true`）。
 
 ---
 
@@ -211,4 +213,5 @@ A04 与 A02 差 0.025（同档，排序按 T 优先）；A05 与 A07 同分并�
 - 7 份 proposal 均为设计文档，`claim_level=false`。未训练、未 pilot、未获跨模型评审回执、未做外部查新。
 - 所有“预期”“若成立”均为待检验命题，不是结果。任何数字若未标“实测”，即为估计。
 - 本批次**新增的可执行证据只有 CPU 合成链路**（`methods-1212`），它证明实现接线正确与门禁可复现，**不构成任何遗忘证据**。
+- 该链路上得到一条**toy 级线索（不可外推）**：在 64 词表、2 层的合成模型上，注意力升温基本保序，`ρ⁺` 的增长远慢于总位移 `d`，`k=2/τ=1000` 时 `d_med=0.1008` 而 `ρ⁺_med=0.0113` 仍低于 0.02。若 1B 上呈现同样的保序性，D1 判负、A01 按 E1 死。这条线索只说明该假设有真实风险；1B 的词表规模与层数与之完全不同，不得据此预判。
 - 1211 的两份裁决文件与 RUN_LOG 在本地缺失，已在 §1 记为证据缺口；本批次因此不引用 1211 的任何具体数值。
