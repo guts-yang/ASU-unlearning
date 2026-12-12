@@ -1,12 +1,16 @@
-"""Minimal causal LM with an ASU-compatible attention temperature.
+"""Tiny causal LM with ASU-style attention temperature (CPU synthetic chain only).
 
-Mirrors the properties that matter for the ASU baseline:
-  * the temperature divides attention logits *before* the softmax;
-  * ``layers_id`` restricts which layers receive it, and an empty list means
-    "all layers" (ASU.py:13).
+Attention convention follows ``open-unlearning/src/my_models/my_llama.py`` (eager
+path): scores are divided by ``tau * sqrt(d_head)`` *before* the softmax, and only
+in the layers listed in ``layers_id`` (``None`` = all layers). ``attention_temp``
+``None`` and ``1.0`` both leave the model unmodified.
 
-This is a synthetic stand-in for the 1B Llama used in real runs. It exists only
-so the wiring and the pre-registered gate can be exercised on CPU.
+Stand-in, NOT a model of Llama: every block reads the same input embedding ``x0``
+for its attention and its outputs are summed into the residual stream, so a
+layer's attention depends only on the input tokens and that layer's ``tau``.
+``tests/test_core.py::test_layers_id_is_respected`` pins exactly this
+(smoothing layer 0 must leave layer-1 attention unchanged). Nothing computed on
+this model is evidence about forgetting.
 """
 from __future__ import annotations
 
@@ -16,7 +20,6 @@ from dataclasses import dataclass
 
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
 
 
 @dataclass
@@ -28,97 +31,55 @@ class TinyConfig:
     n_pos: int = 16
 
 
-class RMSNorm(nn.Module):
-    def __init__(self, d: int, eps: float = 1e-6):
-        super().__init__()
-        self.weight = nn.Parameter(torch.ones(d))
-        self.eps = eps
-
-    def forward(self, x):
-        var = x.pow(2).mean(-1, keepdim=True)
-        return x * torch.rsqrt(var + self.eps) * self.weight
-
-
-class TinyAttention(nn.Module):
+class _Block(nn.Module):
     def __init__(self, cfg: TinyConfig):
         super().__init__()
-        assert cfg.d_model % cfg.n_head == 0
-        self.n_head = cfg.n_head
-        self.head_dim = cfg.d_model // cfg.n_head
+        self.n_head, self.d_head = cfg.n_head, cfg.d_model // cfg.n_head
+        self.ln1 = nn.LayerNorm(cfg.d_model)
         self.qkv = nn.Linear(cfg.d_model, 3 * cfg.d_model, bias=False)
         self.proj = nn.Linear(cfg.d_model, cfg.d_model, bias=False)
+        self.ln2 = nn.LayerNorm(cfg.d_model)
+        self.mlp = nn.Sequential(
+            nn.Linear(cfg.d_model, 4 * cfg.d_model), nn.GELU(), nn.Linear(4 * cfg.d_model, cfg.d_model)
+        )
 
-    def forward(self, x, attention_temp=None, key_pad=None):
-        b, t, _ = x.shape
-        q, k, v = self.qkv(x).chunk(3, dim=-1)
-        q = q.view(b, t, self.n_head, self.head_dim).transpose(1, 2)
-        k = k.view(b, t, self.n_head, self.head_dim).transpose(1, 2)
-        v = v.view(b, t, self.n_head, self.head_dim).transpose(1, 2)
-
-        scores = q @ k.transpose(-1, -2) / math.sqrt(self.head_dim)
-        if attention_temp is not None and attention_temp != 1.0:
-            scores = scores / attention_temp
-        keep = torch.ones(t, t, dtype=torch.bool, device=x.device).tril()
-        keep = keep.unsqueeze(0).unsqueeze(0).expand(b, self.n_head, t, t).clone()
-        if key_pad is not None:
-            keep = keep & key_pad[:, None, None, :]
-        scores = scores.masked_fill(~keep, float("-inf"))
-        attn = F.softmax(scores, dim=-1)
-        out = attn @ v
-        out = out.transpose(1, 2).contiguous().view(b, t, -1)
-        return self.proj(out), attn
-
-
-class TinyBlock(nn.Module):
-    def __init__(self, cfg: TinyConfig):
-        super().__init__()
-        self.ln1 = RMSNorm(cfg.d_model)
-        self.attn = TinyAttention(cfg)
-        self.ln2 = RMSNorm(cfg.d_model)
-        self.fc1 = nn.Linear(cfg.d_model, 4 * cfg.d_model)
-        self.fc2 = nn.Linear(4 * cfg.d_model, cfg.d_model)
-
-    def forward(self, x, attention_temp=None, key_pad=None):
-        a, attn = self.attn(self.ln1(x), attention_temp, key_pad)
-        x = x + a
-        h = self.ln2(x)
-        x = x + self.fc2(F.gelu(self.fc1(h)))
-        return x, attn
+    def forward(self, x0, tau):
+        b, t, d = x0.shape
+        q, k, v = self.qkv(self.ln1(x0)).split(d, dim=-1)
+        q, k, v = (z.view(b, t, self.n_head, self.d_head).transpose(1, 2) for z in (q, k, v))
+        scores = q @ k.transpose(-2, -1) / math.sqrt(self.d_head)
+        if tau is not None and tau != 1.0:
+            scores = scores / tau
+        causal = torch.ones(t, t, dtype=torch.bool, device=x0.device).tril()
+        attn = scores.masked_fill(~causal, float("-inf")).softmax(-1)
+        h = self.proj((attn @ v).transpose(1, 2).reshape(b, t, d))
+        return h + self.mlp(self.ln2(h)), attn
 
 
 class TinyCausalLM(nn.Module):
     def __init__(self, cfg: TinyConfig):
         super().__init__()
         self.cfg = cfg
-        self.embed = nn.Embedding(cfg.vocab_size, cfg.d_model)
+        self.tok = nn.Embedding(cfg.vocab_size, cfg.d_model)
         self.pos = nn.Embedding(cfg.n_pos, cfg.d_model)
-        self.blocks = nn.ModuleList([TinyBlock(cfg) for _ in range(cfg.n_layer)])
-        self.ln_f = RMSNorm(cfg.d_model)
-        self.lm_head = nn.Linear(cfg.d_model, cfg.vocab_size, bias=False)
+        self.blocks = nn.ModuleList(_Block(cfg) for _ in range(cfg.n_layer))
+        self.ln_f = nn.LayerNorm(cfg.d_model)
+        self.head = nn.Linear(cfg.d_model, cfg.vocab_size, bias=False)
 
-    def forward(self, input_ids, attention_temp=None, layers_id=None,
-                attention_mask=None, return_attn=False):
-        # Mirrors ASU.py:13 -- an empty list means "all layers", not "no layer".
-        if layers_id is not None and len(layers_id) == 0:
-            layers_id = None
-        b, t = input_ids.shape
-        h = self.embed(input_ids) + self.pos(torch.arange(t, device=input_ids.device))
-        key_pad = None if attention_mask is None else attention_mask.bool()
-        attns = []
+    def forward(self, ids, attention_temp=None, layers_id=None, return_attn=False):
+        x0 = self.tok(ids) + self.pos(torch.arange(ids.shape[1], device=ids.device))
+        h, attns = x0, []
         for idx, block in enumerate(self.blocks):
-            use_temp = attention_temp if (layers_id is None or idx in layers_id) else None
-            h, attn = block(h, use_temp, key_pad)
+            out, attn = block(x0, attention_temp if (layers_id is None or idx in layers_id) else None)
+            h = h + out
             attns.append(attn)
-        logits = self.lm_head(self.ln_f(h))
-        if return_attn:
-            return logits, attns
-        return logits
+        logits = self.head(self.ln_f(h))
+        return (logits, attns) if return_attn else logits
 
 
 def clone_frozen(model: nn.Module) -> nn.Module:
-    """Frozen reference copy: the ASU teacher (theta_T = theta_0, stop-grad)."""
-    frozen = copy.deepcopy(model)
-    frozen.eval()
+    """Frozen copy used as the teacher (theta_T = theta_0): eval mode, no grads."""
+    frozen = copy.deepcopy(model).eval()
     for p in frozen.parameters():
         p.requires_grad_(False)
     return frozen

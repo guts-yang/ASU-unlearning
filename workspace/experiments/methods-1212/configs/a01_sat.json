@@ -1,16 +1,14 @@
 {
-  "name": "A01",
+  "method": "a01_sat",
+  "candidate": "A01",
+  "proposal": "workspace/idea-stage/archive/candidates-1212/A01_支持集可采纳教师/proposal.md",
   "seed": 0,
+  "threads": 4,
   "model": {"vocab_size": 64, "d_model": 32, "n_layer": 2, "n_head": 4, "n_pos": 16},
-  "data": {
-    "n_forget": 8,
-    "n_retain": 8,
-    "pretrain_steps": 400,
-    "seed": 0,
-    "batch_seed": 1
-  },
-  "teacher": {"tau": 3.0, "k": 2, "layers_id": null},
+  "pretrain": {"steps": 300, "lr": 0.003},
+  "data": {"n_forget": 8, "n_retain": 8, "forget_seed": 1, "retain_seed": 2},
+  "teacher": {"tau": 3.0, "layers_id": null, "k": 8},
   "loss": {"lam_f": 1.0, "beta": 1.0},
-  "train": {"steps": 2, "lr": 0.01},
-  "gate": {"rho_min": 0.02, "displacement_min": 0.01}
+  "train": {"steps": 2, "lr": 0.001},
+  "gate": {"rho_min": 0.02, "d_min": 0.01}
 }

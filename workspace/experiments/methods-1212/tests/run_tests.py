@@ -1,57 +1,34 @@
-"""Zero-dependency test runner.
+#!/usr/bin/env python3
+"""Zero-dependency runner for tests/test_core.py (no pytest needed).
 
-The host python that owns ``torch`` has no pytest installed, and the pytest
-interpreter has no torch. This runner keeps the CPU smoke testable without
-touching the user's environment.
-
-Usage:  python3 tests/run_tests.py [-v]
-Exit code 0 iff every test passes.
+Usage: python tests/run_tests.py [-k substring]
+Exit code 0 only if every selected test passes.
 """
-import importlib.util
-import os
 import sys
+import time
 import traceback
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
-
-
-def load_module(path, name):
-    spec = importlib.util.spec_from_file_location(name, path)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import test_core  # noqa: E402
 
 
 def main(argv):
-    verbose = "-v" in argv
-    os.environ.setdefault("OMP_NUM_THREADS", "1")
-    sys.path.insert(0, str(ROOT))
-    mod = load_module(HERE / "test_core.py", "test_core")
-
-    if hasattr(mod, "setup_module"):
-        mod.setup_module()
-
-    names = sorted(n for n in dir(mod) if n.startswith("test_"))
-    passed, failed = [], []
+    needle = argv[argv.index("-k") + 1] if "-k" in argv else ""
+    names = sorted(n for n in dir(test_core) if n.startswith("test_") and needle in n)
+    test_core.setup_module()
+    failed = []
     for name in names:
-        fn = getattr(mod, name)
+        t0 = time.time()
         try:
-            fn()
-            passed.append(name)
-            if verbose:
-                print(f"PASS {name}")
-        except Exception:
+            getattr(test_core, name)()
+            print(f"PASS  {name}  ({time.time() - t0:.1f}s)")
+        except Exception:  # noqa: BLE001 - report every failure, keep going
             failed.append(name)
-            print(f"FAIL {name}")
-            traceback.print_exc()
-
-    print(f"\n{len(passed)} passed, {len(failed)} failed, {len(names)} total")
-    if failed:
-        print("failed:", ", ".join(failed))
-        return 1
-    return 0
+            print(f"FAIL  {name}  ({time.time() - t0:.1f}s)")
+            traceback.print_exc(limit=3)
+    print(f"\n{len(names) - len(failed)}/{len(names)} passed")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

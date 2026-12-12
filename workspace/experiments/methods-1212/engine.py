@@ -1,209 +1,120 @@
-"""CPU synthetic chain for batch 1212 / method A01.
+#!/usr/bin/env python3
+"""Engine for A01 (support-admissible teacher), CPU synthetic profile only.
 
-Pre-registered behaviour:
-  * gate first, train later: if the leverage gate fails, the run stops at 0 steps
-    with status DIAGNOSTIC_KILL and writes no checkpoint;
-  * training only ever updates the student; the teacher stays frozen;
-  * claim_level is always false, and the outputs say so.
+``--profile tiny`` pre-trains a tiny LM to memorise a synthetic fact table, builds
+the A01 target from a frozen copy (theta_T = theta_0, tau-smoothed, conditioned on
+the base model's top-k support), applies the pre-registered zero-step gate (E1)
+and, only if it passes, takes a few optimiser steps on ``lambda_F L_F + beta L_R``.
 
-This is a wiring test, not an unlearning experiment.
+Passing this chain shows wiring, the answer-span loss domain, a non-zero forget
+gradient and the zero-step stop. It is NOT evidence of forgetting
+(``claim_level`` is always false). Real-model profiles are intentionally not
+implemented here: formal training needs separate authorisation.
 """
 from __future__ import annotations
 
 import argparse
+import copy
 import json
-import math
-import platform
-import subprocess
 import sys
 import time
 from pathlib import Path
 
 import torch
+import torch.nn.functional as F
 
-ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from core import data, losses, teacher  # noqa: E402
 from core.tiny import TinyCausalLM, TinyConfig, clone_frozen  # noqa: E402
-from methods import a01_sat  # noqa: E402
 
 
-def parse_args(argv=None):
-    p = argparse.ArgumentParser()
-    p.add_argument("--config", required=True)
-    p.add_argument("--profile", default="tiny", choices=["tiny"])
-    p.add_argument("--train", action="store_true", help="explicitly enable optimisation")
-    p.add_argument("--bypass-gate", action="store_true",
-                   help="WIRING ONLY: run the optimiser even if the pre-registered "
-                        "leverage gate fails. The gate decision is still recorded.")
-    p.add_argument("--output", required=True)
-    return p.parse_args(argv)
+def _grad_norm(params):
+    return sum(float(p.grad.pow(2).sum()) for p in params if p.grad is not None) ** 0.5
 
 
-def repo_head() -> str:
-    cur = ROOT
-    for _ in range(6):
-        cur = cur.parent
-        if (cur / ".git").exists():
-            try:
-                return subprocess.check_output(
-                    ["git", "-C", str(cur), "rev-parse", "HEAD"], text=True
-                ).strip()
-            except Exception:
-                return "unavailable"
-    return "not-a-git-repo"
+def run_tiny(cfg, do_train, out_dir):
+    started = time.time()
+    torch.set_num_threads(cfg.get("threads", 4))
+    torch.manual_seed(cfg["seed"])
+    model = TinyCausalLM(TinyConfig(**cfg["model"]))
+    acc = data.pretrain_memorize(model, steps=cfg["pretrain"]["steps"], seed=cfg["seed"],
+                                lr=cfg["pretrain"]["lr"])
+    frozen = clone_frozen(model)               # theta_T = theta_0, never updated
+    student = copy.deepcopy(model).train()     # theta_S, the only trainable copy
+
+    d, t_cfg = cfg["data"], cfg["teacher"]
+    forget = data.make_batch(d["n_forget"], d["forget_seed"], split="forget")
+    retain = data.make_batch(d["n_retain"], d["retain_seed"], split="retain")
+    ids, labels = forget["input_ids"], forget["labels"]
+
+    # Two teacher forwards in total, both cached outside the training loop
+    # (the support A_t depends only on the frozen teacher and the fixed gold prefix).
+    with torch.no_grad():
+        base_lp = teacher.log_probs(frozen, ids, tau=None)
+        tau_lp = teacher.log_probs(frozen, ids, tau=t_cfg["tau"], layers_id=t_cfg["layers_id"])
+    support = teacher.topk_support(base_lp, k=t_cfg["k"])
+    span = F.pad(losses.shift_mask(labels), (0, 1))          # [B, T] answer-span positions
+
+    thresholds = teacher.GateThresholds(**cfg["gate"])
+    metrics = teacher.gate_metrics(tau_lp, base_lp, support, mask=span)
+    decision, reasons = teacher.gate(metrics, thresholds)
+
+    result = {
+        "claim_level": False, "profile": "tiny", "method": "a01_sat", "config": cfg,
+        "pretrain_fact_accuracy": acc,
+        "teacher_forward_count": 2,
+        "gate": {"decision": decision, "reasons": reasons, "rule": "point-estimate (tiny, no CI)", **metrics},
+        "train": {"steps_completed": 0, "history": []},
+        "note": "CPU synthetic wiring check; not evidence of forgetting.",
+    }
+
+    if decision != "PROCEED" or not do_train:
+        result["status"] = "DIAGNOSTIC_KILL" if decision != "PROCEED" else "GATE_ONLY"
+    else:
+        tgt_lp, _ = teacher.sat_target(tau_lp, support)
+        params = [p for p in student.parameters() if p.requires_grad]
+        opt = torch.optim.AdamW(params, lr=cfg["train"]["lr"], weight_decay=0.0)
+        lam_f, beta = cfg["loss"]["lam_f"], cfg["loss"]["beta"]
+        for step in range(cfg["train"]["steps"]):
+            lf = losses.forget_loss(student(ids), tgt_lp, labels)
+            opt.zero_grad()
+            lf.backward(retain_graph=True)
+            method_only = _grad_norm(params)                                    # forget gradient alone
+            opt.zero_grad()
+            lr_ = losses.retain_loss(student(retain["input_ids"]), retain["labels"])
+            total = losses.total_loss(lf, lr_, lam_f=lam_f, beta=beta)
+            total.backward()
+            opt.step()
+            result["train"]["history"].append({
+                "step": step, "forget_loss": float(lf), "retain_loss": float(lr_), "total_loss": float(total),
+                "method_only_grad_norm": method_only, "total_grad_norm": _grad_norm(params)})
+        result["train"]["steps_completed"] = cfg["train"]["steps"]
+        result["status"] = "COMPLETED"
+        ckpt = Path(out_dir) / "checkpoint"
+        ckpt.mkdir(parents=True, exist_ok=True)
+        torch.save(student.state_dict(), ckpt / "tiny_model.pt")
+
+    result["elapsed_sec"] = round(time.time() - started, 3)
+    return result
 
 
-def grad_norm(params) -> float:
-    sq = 0.0
-    for p in params:
-        if p.grad is not None:
-            sq += float(p.grad.detach().pow(2).sum())
-    return math.sqrt(sq)
-
-
-def main(argv=None) -> int:
-    args = parse_args(argv)
-    t0 = time.time()
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--config", required=True)
+    ap.add_argument("--profile", default="tiny", choices=["tiny"])
+    ap.add_argument("--train", action="store_true")
+    ap.add_argument("--output", required=True)
+    args = ap.parse_args(argv)
     cfg = json.loads(Path(args.config).read_text())
     out = Path(args.output)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "resolved_config.json").write_text(json.dumps(cfg, indent=2))
-
-    torch.manual_seed(cfg.get("seed", 0))
-    model_cfg = TinyConfig(**cfg["model"])
-
-    model = TinyCausalLM(model_cfg)
-    data.pretrain_memorize(
-        model,
-        steps=cfg["data"].get("pretrain_steps", 300),
-        seed=cfg["data"].get("seed", 0),
-    )
-    model.eval()
-
-    dcfg = cfg["data"]
-    forget = data.make_batch(dcfg["n_forget"], seed=dcfg.get("batch_seed", 1), split="forget")
-    retain = data.make_batch(dcfg["n_retain"], seed=dcfg.get("batch_seed", 1) + 100, split="retain")
-
-    frozen = clone_frozen(model)
-    tcfg = cfg["teacher"]
-    tau = float(tcfg["tau"])
-    k = int(tcfg["k"])
-    layers_id = tcfg.get("layers_id")
-
-    answer_mask = losses.shift_mask(forget["labels"])
-    target_lp, support, metrics = a01_sat.build_forget_target(
-        frozen,
-        forget["input_ids"],
-        tau=tau,
-        k=k,
-        layers_id=layers_id,
-        attention_mask=forget["attention_mask"],
-        mask=answer_mask,
-    )
-    th = teacher.GateThresholds(**cfg["gate"]) if "gate" in cfg else teacher.GateThresholds()
-    decision, reasons = teacher.gate(metrics, th)
-
-    result = {
-        "claim_level": False,
-        "method": a01_sat.NAME,
-        "method_title": a01_sat.TITLE,
-        "profile": args.profile,
-        "device": "cpu",
-        "teacher": {"tau": tau, "k": k, "layers_id": layers_id},
-        "loss": cfg["loss"],
-        "gate": dict(metrics, thresholds=vars(th), decision=decision, reasons=reasons),
-        "gate_bypassed": bool(args.bypass_gate),
-        "train": {"steps_completed": 0, "history": []},
-    }
-
-    if decision == "DIAGNOSTIC_KILL" and not args.bypass_gate:
-        result["status"] = "DIAGNOSTIC_KILL"
-        result["note"] = (
-            "Pre-registered gate failed; zero optimiser steps were taken. "
-            "This is a wiring/leverage check, not a scientific result."
-        )
-        _write(out, result, t0)
-        return 0
-
-    if not args.train:
-        result["status"] = "DIAGNOSE_ONLY"
-        result["note"] = "Gate passed but --train was not given; no optimiser step was taken."
-        _write(out, result, t0)
-        return 0
-
-    lam_f = float(cfg["loss"]["lam_f"])
-    beta = float(cfg["loss"]["beta"])
-    lr = float(cfg["train"]["lr"])
-    steps = int(cfg["train"]["steps"])
-    opt = torch.optim.Adam(model.parameters(), lr=lr)
-    model.train()
-
-    for step in range(steps):
-        opt.zero_grad()
-        logits_f = model(forget["input_ids"], attention_mask=forget["attention_mask"])
-        lf = losses.forget_loss(logits_f, target_lp, forget["labels"])
-        lf.backward()
-        method_norm = grad_norm(model.parameters())
-        opt.zero_grad()
-
-        logits_r = model(retain["input_ids"], attention_mask=retain["attention_mask"])
-        lr_loss = losses.retain_loss(logits_r, retain["labels"])
-        lf2 = losses.forget_loss(
-            model(forget["input_ids"], attention_mask=forget["attention_mask"]),
-            target_lp,
-            forget["labels"],
-        )
-        total = losses.total_loss(lf2, lr_loss, lam_f=lam_f, beta=beta)
-        total.backward()
-        total_norm = grad_norm(model.parameters())
-        opt.step()
-
-        result["train"]["history"].append(
-            {
-                "step": step + 1,
-                "total_loss": float(total.detach()),
-                "forget_loss": float(lf2.detach()),
-                "retain_loss": float(lr_loss.detach()),
-                "method_only_grad_norm": method_norm,
-                "total_grad_norm": total_norm,
-            }
-        )
-
-    model.eval()
-    result["train"]["steps_completed"] = steps
-    result["status"] = "COMPLETED"
-    result["note"] = (
-        "Two-step CPU wiring check only. Neither forget NLL nor EOS behaviour here "
-        "counts as unlearning evidence."
-    )
-    if args.bypass_gate:
-        result["note"] += (" The pre-registered leverage gate FAILED and was bypassed "
-                           "on purpose (--bypass-gate); the gate verdict is unchanged.")
-    ckpt = out / "checkpoint"
-    ckpt.mkdir(exist_ok=True)
-    torch.save(model.state_dict(), ckpt / "tiny_model.pt")
-    _write(out, result, t0)
+    result = run_tiny(cfg, args.train, out)
+    (out / "result.json").write_text(json.dumps(result, indent=2, ensure_ascii=False))
+    print(json.dumps({"status": result["status"], "steps": result["train"]["steps_completed"],
+                      "gate": result["gate"]["decision"]}))
     return 0
 
 
-def _write(out: Path, result: dict, t0: float) -> None:
-    result["elapsed_sec"] = round(time.time() - t0, 3)
-    (out / "result.json").write_text(json.dumps(result, indent=2, ensure_ascii=False))
-    prov = {
-        "git_head": repo_head(),
-        "python": sys.version.split()[0],
-        "torch": torch.__version__,
-        "platform": platform.platform(),
-        "device": "cpu",
-    }
-    (out / "provenance.json").write_text(json.dumps(prov, indent=2))
-    print(json.dumps({"status": result["status"],
-                      "gate": result["gate"]["decision"],
-                      "steps": result["train"]["steps_completed"],
-                      "claim_level": result["claim_level"]}, ensure_ascii=False))
-
-
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())

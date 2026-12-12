@@ -1,51 +1,47 @@
-"""Losses mirroring open-unlearning/src/trainer/unlearn/ASU.py.
+"""Loss pieces: answer-span-only forget loss, retain NLL, and the contract total.
 
-forget : masked mean of per-position KL(q || p) over the answer span
-retain : masked mean of per-position NLL over the answer span
-total  : lam_f * forget + beta * retain
-
-Note on the baseline coefficient bug (documented in candidates-1212/README.md):
-ASU.py:114 computes ``alpha * forget_loss + retain_loss`` and drops ``gamma``.
-We therefore expose ``lam_f`` and ``beta`` explicitly instead of reusing
-``alpha``/``gamma`` names.
+Conventions follow ``open-unlearning/src/trainer/unlearn/ASU.py``: logits are
+shifted (``[..., :-1, :]`` against ``labels[..., 1:]``), the mask is
+``labels != -100``, the per-sequence KL is averaged over its mask and then over
+the batch. Targets are always stop-gradient.
 """
 from __future__ import annotations
 
-import torch
 import torch.nn.functional as F
 
-
-def shift_mask(labels: torch.Tensor) -> torch.Tensor:
-    """Answer-span mask aligned with logits[..., :-1, :]  (ASU.py:86)."""
-    return labels[..., 1:] != -100
+from .teacher import kl_positions
 
 
-def position_nll(logits: torch.Tensor, labels: torch.Tensor) -> torch.Tensor:
-    """Per-position NLL, exactly zero outside the answer span."""
-    lp = F.log_softmax(logits[..., :-1, :], dim=-1)
-    target = labels[..., 1:].clone()
-    mask = target != -100
-    target = target.masked_fill(~mask, 0)
-    nll = -lp.gather(-1, target.unsqueeze(-1)).squeeze(-1)
-    return nll * mask
+def shift_mask(labels):
+    """[B, T-1] bool: positions whose *next-token* target is an answer token."""
+    return labels[:, 1:] != -100
 
 
-def forget_loss(logits: torch.Tensor, target_lp: torch.Tensor,
-                labels: torch.Tensor) -> torch.Tensor:
-    student_lp = F.log_softmax(logits[..., :-1, :], dim=-1)
+def position_nll(logits, labels):
+    """[B, T-1] per-position NLL, exactly 0 outside the answer span."""
+    b, t, v = logits.shape
+    return F.cross_entropy(
+        logits[:, :-1].reshape(-1, v), labels[:, 1:].reshape(-1), ignore_index=-100, reduction="none"
+    ).view(b, t - 1)
+
+
+def forget_loss(logits, target_lp, labels):
+    """mean_b [ sum_t m_bt KL(T_bt || p_bt) / sum_t m_bt ]  (ASU normalisation).
+
+    ``target_lp`` is the *unshifted* [B,T,V] log-prob target; it is shifted here.
+    """
     mask = shift_mask(labels)
-    per_pos = (target_lp.exp() * (target_lp - student_lp)).sum(-1)
-    per_seq = (per_pos * mask).sum(-1) / mask.sum(-1).clamp_min(1)
-    return per_seq.mean()
+    p_lp = F.log_softmax(logits[:, :-1], dim=-1)
+    kl = kl_positions(p_lp, target_lp[:, :-1].detach())
+    return ((kl * mask).sum(-1) / mask.sum(-1).clamp_min(1)).mean()
 
 
-def retain_loss(logits: torch.Tensor, labels: torch.Tensor) -> torch.Tensor:
-    per_pos = position_nll(logits, labels)
-    mask = shift_mask(labels)
-    per_seq = per_pos.sum(-1) / mask.sum(-1).clamp_min(1)
-    return per_seq.mean()
+def retain_loss(logits, labels):
+    """Token-mean answer NLL (ASU ``retain_loss_type=NLL``)."""
+    v = logits.size(-1)
+    return F.cross_entropy(logits[:, :-1].reshape(-1, v), labels[:, 1:].reshape(-1), ignore_index=-100)
 
 
-def total_loss(forget: torch.Tensor, retain: torch.Tensor,
-               lam_f: float = 1.0, beta: float = 1.0) -> torch.Tensor:
-    return lam_f * forget + beta * retain
+def total_loss(lf, lr, lam_f=1.0, beta=1.0):
+    """Contract objective: lambda_F * L_F + beta * L_R."""
+    return lam_f * lf + beta * lr

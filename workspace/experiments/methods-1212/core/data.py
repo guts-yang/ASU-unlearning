@@ -1,116 +1,76 @@
-"""Synthetic fact data with a variable-position subject and an explicit answer span.
+"""Synthetic fact-memorisation data (CPU chain only).
 
-Layout per example (right padded):
-    [BOS] + [FILLER]*k + [SUBJ, REL, OBJ, EOS] + [PAD]*
-Labels:
-    [-100]*(1+k+2) + [OBJ, EOS] + [-100]*
-
-Why the variable filler count: with a fixed layout the tiny model can memorise the
-(subject, relation) -> object map from token positions alone and the attention
-temperature becomes a no-op. Randomising the subject's position forces the binding
-to go through attention, which is what the ASU teacher actually perturbs.
-
-The supervised positions are exactly OBJ and EOS, so the prompt's last token is
-never a target (symbolic contract: L_F only on S_f).
+A fixed table maps (subject, relation) -> 3 content tokens + EOS. Labels are -100
+over the whole prompt, so the loss domain is the answer span only, exactly as in
+``open-unlearning/src/trainer/unlearn/ASU.py`` (``labels[..., 1:] != -100``).
 """
 from __future__ import annotations
+
+import random
 
 import torch
 import torch.nn.functional as F
 
-BOS, EOS, PAD = 0, 1, 63
-SUBJECTS = [2, 3, 4, 5]
-REL_FORGET = [6, 7]
-REL_RETAIN = [8, 9]
-OBJ_BASE = 10
-N_OBJ = 16
-OBJECTS = list(range(OBJ_BASE, OBJ_BASE + N_OBJ))
-FILLERS = [26, 27, 28, 29, 30, 31]
-MAX_FILL = 3
+BOS, EOS, SEP, FILL = 2, 1, 3, 4
+N_SUBJECTS, N_RELATIONS = 12, 4
+SUBJECT_BASE, RELATION_BASE, CONTENT_BASE, N_CONTENT = 10, 30, 36, 24
+PROMPT_LEN = 6
+CONTENT_LEN = 3
+ANSWER_LEN = CONTENT_LEN + 1  # content tokens + EOS
+ANSWER_VOCAB = set(range(CONTENT_BASE, CONTENT_BASE + N_CONTENT)) | {EOS}
+FORGET_SUBJECTS = list(range(0, 4))
+RETAIN_SUBJECTS = list(range(4, N_SUBJECTS))
 
-ANSWER_LEN = 2
-ANSWER_VOCAB = set(OBJECTS) | {EOS}
-MAX_LEN = 1 + MAX_FILL + 3 + 1
+_TABLE_SEED = 12345  # fixed: the fact table must not depend on caller seeds
 
 
-def fact_object(subj: int, rel: int) -> int:
-    """Deterministic memorisable mapping; asymmetric across subjects."""
-    return OBJ_BASE + (((subj - SUBJECTS[0]) * 4) + (rel - REL_FORGET[0])) % N_OBJ
+def _fact_table():
+    rng = random.Random(_TABLE_SEED)
+    return {(s, r): [CONTENT_BASE + rng.randrange(N_CONTENT) for _ in range(CONTENT_LEN)]
+            for s in range(N_SUBJECTS) for r in range(N_RELATIONS)}
 
 
-def all_facts(relations):
-    return [(s, r) for s in SUBJECTS for r in relations]
+FACTS = _fact_table()
 
 
-def encode(subj: int, rel: int, n_fill: int, fillers):
-    obj = fact_object(subj, rel)
-    ids = [BOS] + list(fillers[:n_fill]) + [subj, rel, obj, EOS]
-    labels = [-100] * (1 + n_fill + 2) + [obj, EOS]
-    return ids, labels
+def _prompt(s, r):
+    return [BOS, SUBJECT_BASE + s, RELATION_BASE + r, SEP, FILL, FILL]
 
 
-def make_batch(n: int = 8, seed: int = 0, split: str = "forget") -> dict:
-    rels = REL_FORGET if split == "forget" else REL_RETAIN
-    facts = all_facts(rels)
-    g = torch.Generator().manual_seed(seed)
-    rows_ids, rows_lab = [], []
-    for _ in range(n):
-        s, r = facts[int(torch.randint(0, len(facts), (1,), generator=g))]
-        k = int(torch.randint(0, MAX_FILL + 1, (1,), generator=g))
-        fill = [FILLERS[int(torch.randint(0, len(FILLERS), (1,), generator=g))] for _ in range(k)]
-        ids, lab = encode(s, r, k, fill)
-        rows_ids.append(ids)
-        rows_lab.append(lab)
-
-    tmax = max(len(x) for x in rows_ids)
-    input_ids = torch.full((n, tmax), PAD, dtype=torch.long)
-    labels = torch.full((n, tmax), -100, dtype=torch.long)
-    attn = torch.zeros((n, tmax), dtype=torch.long)
-    for i, (ids, lab) in enumerate(zip(rows_ids, rows_lab)):
-        input_ids[i, : len(ids)] = torch.tensor(ids)
-        labels[i, : len(lab)] = torch.tensor(lab)
-        attn[i, : len(ids)] = 1
-    return {"input_ids": input_ids, "labels": labels, "attention_mask": attn}
+def encode_items(items):
+    """Encode (subject, relation) items -> dict(input_ids, labels)."""
+    rows, labs = [], []
+    for s, r in items:
+        answer = FACTS[(s, r)] + [EOS]
+        rows.append(_prompt(s, r) + answer)
+        labs.append([-100] * PROMPT_LEN + answer)
+    return {"input_ids": torch.tensor(rows, dtype=torch.long), "labels": torch.tensor(labs, dtype=torch.long)}
 
 
-def shift_mask(labels: torch.Tensor) -> torch.Tensor:
-    return labels[..., 1:] != -100
+def make_batch(n=8, seed=0, split=None):
+    """Deterministic batch of ``n`` facts. ``split`` in {None,'forget','retain'}."""
+    pool = {"forget": FORGET_SUBJECTS, "retain": RETAIN_SUBJECTS}.get(split, list(range(N_SUBJECTS)))
+    rng = random.Random(seed)
+    items = [(rng.choice(pool), rng.randrange(N_RELATIONS)) for _ in range(n)]
+    out = encode_items(items)
+    out["items"] = items
+    return out
 
 
-def token_class(tok: int) -> str:
-    return "EOS" if tok == EOS else "CONTENT"
-
-
-def pretrain_memorize(model, steps: int = 400, lr: float = 0.05, seed: int = 0) -> None:
-    """Fit both halves so the frozen copy is a 'fully finetuned' checkpoint analog."""
-    g = torch.Generator().manual_seed(seed)
-    opt = torch.optim.Adam(model.parameters(), lr=lr)
-    facts = all_facts(REL_FORGET + REL_RETAIN)
+def pretrain_memorize(model, steps=300, seed=0, lr=3e-3):
+    """Fit the whole fact table; returns answer-token accuracy."""
+    torch.manual_seed(seed)
+    items = [(s, r) for s in range(N_SUBJECTS) for r in range(N_RELATIONS)]
+    ids = encode_items(items)["input_ids"]
+    opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.0)
     model.train()
     for _ in range(steps):
-        rows_ids, rows_lab = [], []
-        for _ in range(16):
-            s, r = facts[int(torch.randint(0, len(facts), (1,), generator=g))]
-            k = int(torch.randint(0, MAX_FILL + 1, (1,), generator=g))
-            fill = [FILLERS[int(torch.randint(0, len(FILLERS), (1,), generator=g))] for _ in range(k)]
-            ids, lab = encode(s, r, k, fill)
-            rows_ids.append(ids)
-            rows_lab.append(lab)
-        tmax = max(len(x) for x in rows_ids)
-        ids_t = torch.full((16, tmax), PAD, dtype=torch.long)
-        lab_t = torch.full((16, tmax), -100, dtype=torch.long)
-        attn = torch.zeros((16, tmax), dtype=torch.long)
-        for i, (ids, lab) in enumerate(zip(rows_ids, rows_lab)):
-            ids_t[i, : len(ids)] = torch.tensor(ids)
-            lab_t[i, : len(lab)] = torch.tensor(lab)
-            attn[i, : len(ids)] = 1
-        logits = model(ids_t, attention_mask=attn)
-        loss = F.cross_entropy(
-            logits[..., :-1, :].reshape(-1, logits.shape[-1]),
-            lab_t[..., 1:].reshape(-1),
-            ignore_index=-100,
-        )
+        logits = model(ids)
+        loss = F.cross_entropy(logits[:, :-1].reshape(-1, logits.size(-1)), ids[:, 1:].reshape(-1))
         opt.zero_grad()
         loss.backward()
         opt.step()
     model.eval()
+    with torch.no_grad():
+        pred = model(ids).argmax(-1)[:, PROMPT_LEN - 1:-1]
+        return (pred == ids[:, PROMPT_LEN:]).float().mean().item()
