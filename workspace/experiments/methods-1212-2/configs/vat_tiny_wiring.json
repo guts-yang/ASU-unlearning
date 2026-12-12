@@ -1,0 +1,44 @@
+{
+  "_comment": "WIRING ONLY. Thresholds are deliberately permissive so the VAT training path is exercised on the tiny model, where the pre-registered D2 gate (vat_tiny.json) kills it because the three views are near-redundant. Do not cite any outcome of this config as a gate result.",
+  "method": "vat",
+  "candidate": "B03",
+  "proposal": "workspace/idea-stage/archive/candidates-1212-2/B03_视图平均教师/proposal.md",
+  "seed": 0,
+  "threads": 4,
+  "model": {
+    "vocab_size": 64,
+    "d_model": 32,
+    "n_layer": 2,
+    "n_head": 4,
+    "n_pos": 16
+  },
+  "pretrain": {
+    "steps": 250,
+    "lr": 0.003
+  },
+  "data": {
+    "n_forget": 8,
+    "n_retain": 8,
+    "forget_seed": 1,
+    "retain_seed": 2
+  },
+  "teacher": {
+    "tau": 3.0,
+    "layers_id": null
+  },
+  "loss": {
+    "lam_f": 1.0,
+    "beta": 1.0
+  },
+  "train": {
+    "steps": 2,
+    "lr": 0.001
+  },
+  "gate": {
+    "r_share_min": 0.25,
+    "d_min": 0.01,
+    "gold_drop_min": 0.02,
+    "view_disp_min": 0.0,
+    "view_corr_max": 1.01
+  }
+}
