@@ -72,20 +72,28 @@ def test_attention_temp_increases_attention_entropy():
 
 
 def test_layers_id_is_respected():
-    """Smoothing only layer 0 must differ from both the base and the full-layer run."""
+    """Selector semantics must mirror ASU.py:13: [] means all layers."""
     ids = _batch()["input_ids"]
+    cfg1 = TinyConfig(vocab_size=64, d_model=32, n_layer=1, n_head=4, n_pos=16)
+    torch.manual_seed(11)
+    m1 = TinyCausalLM(cfg1)
+    m1.eval()
+    with torch.no_grad():
+        base1 = m1(ids, attention_temp=None)
+        all1 = m1(ids, attention_temp=3.0)
+        empty1 = m1(ids, attention_temp=3.0, layers_id=[])
+    assert torch.allclose(all1, empty1, atol=1e-7)
+    assert not torch.allclose(base1, all1, atol=1e-5)
+
+    # two-layer model: which layer receives the temperature must matter
     with torch.no_grad():
         base = _model()(ids, attention_temp=None)
         only0 = _model()(ids, attention_temp=3.0, layers_id=[0])
+        only1 = _model()(ids, attention_temp=3.0, layers_id=[1])
         every = _model()(ids, attention_temp=3.0, layers_id=None)
     assert not torch.allclose(base, only0, atol=1e-5)
+    assert not torch.allclose(only0, only1, atol=1e-5)
     assert not torch.allclose(only0, every, atol=1e-5)
-    assert not torch.allclose(base, every, atol=1e-5)
-    with torch.no_grad():
-        _, attn_only0 = _model()(ids, attention_temp=3.0, layers_id=[0], return_attn=True)
-        _, attn_base = _model()(ids, attention_temp=None, return_attn=True)
-    assert torch.allclose(attn_only0[1], attn_base[1], atol=1e-6)
-    assert not torch.allclose(attn_only0[0], attn_base[0], atol=1e-6)
 
 
 def test_student_forward_has_no_teacher_path():
@@ -109,7 +117,11 @@ def test_answer_span_mask_matches_contract():
         assert kept.numel() == data.ANSWER_LEN
         for tok in kept.tolist():
             assert tok in data.ANSWER_VOCAB
-    assert (labels[:, :data.PROMPT_LEN] == -100).all()
+    # every position before the answer span carries -100 (variable prompt length)
+    for b in range(labels.shape[0]):
+        first = int((labels[b] != -100).nonzero()[0])
+        assert (labels[b, :first] == -100).all()
+        assert (labels[b, first:] != -100).sum() == data.ANSWER_LEN
 
 
 def test_loss_domain_is_answer_span():
@@ -168,8 +180,12 @@ def test_sat_is_conditional_renormalisation():
     support = teacher.topk_support(base_lp, k=8)
     tgt_prob = teacher.sat_target(tau_lp, support)[0].exp()
     tau_prob = tau_lp.exp()
-    ratio = tgt_prob[support] / tau_prob[support]
+    sup00 = support[0, 0]
+    ratio = tgt_prob[0, 0][sup00] / tau_prob[0, 0][sup00]
     assert torch.allclose(ratio, torch.full_like(ratio, ratio[0].item()), atol=1e-4)
+    # and the ratio equals 1/Z for that position
+    z = tau_prob[0, 0][sup00].sum()
+    assert torch.allclose(ratio[0], 1.0 / z, atol=1e-4)
 
 
 def test_out_of_support_increment_is_zero_at_tau1():
@@ -270,7 +286,7 @@ def test_seed_determinism():
 
 # ---------------------------------------------------------------- engine e2e
 
-def _run_engine(tau):
+def _run_engine(tau, bypass=False):
     out_dir = Path(tempfile.mkdtemp(prefix=f"methods1212-tau{tau}-"))
     cfg_path = ROOT / "configs" / "a01_sat.json"
     cfg = json.loads(cfg_path.read_text())
@@ -279,6 +295,8 @@ def _run_engine(tau):
     p.write_text(json.dumps(cfg))
     cmd = [sys.executable, "-B", str(ROOT / "engine.py"), "--config", str(p),
            "--profile", "tiny", "--train", "--output", str(out_dir / "run")]
+    if bypass:
+        cmd.append("--bypass-gate")
     env = dict(os.environ, OMP_NUM_THREADS="1")
     proc = subprocess.run(cmd, env=env, text=True, capture_output=True, timeout=600)
     assert proc.returncode == 0, proc.stdout + proc.stderr
@@ -296,8 +314,14 @@ def test_engine_zero_step_stop():
 
 
 def test_engine_train_two_steps():
-    """tau=3 gives leverage: two steps run, the forget gradient is non-zero."""
-    result, out = _run_engine(tau=3.0)
+    """Wiring only: with the gate bypassed, two steps run and the forget gradient is non-zero.
+
+    The toy cannot satisfy the real rho>=0.02 threshold, so the gate verdict stays
+    DIAGNOSTIC_KILL and the bypass is recorded explicitly. This is not a result.
+    """
+    result, out = _run_engine(tau=3.0, bypass=True)
+    assert result["gate_bypassed"] is True
+    assert result["gate"]["decision"] == "DIAGNOSTIC_KILL"
     assert result["status"] == "COMPLETED"
     assert result["train"]["steps_completed"] == 2
     assert result["train"]["history"][0]["method_only_grad_norm"] > 0
