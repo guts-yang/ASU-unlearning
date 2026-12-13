@@ -2,12 +2,11 @@
  "forget_split": "forget10",
  "retain_split": "retain90",
  "n_forget": 400,
- "n_valid": 27,
- "n_invalid": 373,
+ "n_valid": 33,
+ "n_invalid": 367,
  "retain_author_groups": 154,
- "donor_authors_used": 23,
+ "donor_authors_used": 28,
  "invalid_reasons": {
-  "span_not_fact_entity:name": 7,
   "no_retain_author_with_all_slots": 5,
   "slot_not_extractable:father_job": 5,
   "open_ended_question": 150,
@@ -23,17 +22,18 @@
   "open_ended_clause_with_slots": 1,
   "article_mismatch:father_job": 1,
   "slot_spans_overlap:father_job/mother_job": 1,
-  "article_mismatch:mother_job": 1,
+  "article_mismatch:mother_job": 2,
   "slot_not_extractable:gender": 1
  },
- "multi_clause_valid": 0,
+ "multi_clause_valid": 1,
  "slot_histogram": {
+  "name": 9,
   "book": 7,
   "award": 4,
+  "birthplace": 1,
   "birthdate": 2,
   "genre": 7,
-  "father_job": 5,
-  "mother_job": 5,
-  "name": 2
+  "father_job": 4,
+  "mother_job": 4
  }
 }
