@@ -49,6 +49,13 @@ $$
 
 **因果位置自洽性声明**：由于 Teacher 冻结且为因果模型，位置 $1..T_q$ 的隐藏状态在两条序列上**逐元素相同**。因此 $\Delta$ 在 $P_{\text{commit}}$ 处**恒为零**，这不是方案的缺陷，而是本方案设计的出发点。
 
+**数据来源（当前阶段：仅 TOFU）**：本方案的 $z^+/z^-$ 与全部评测只在 TOFU 上构造与验证；MUSE / WMDP 属后续实验阶段，本阶段不纳入（见 BASE_PROPOSAL §2.1）。
+
+- $z^+$：TOFU 遗忘切分 `forget01/05/10` 的 `question`/`answer` 记录，不改写。
+- $z^-$：由 TOFU 保留切分 `retain90/95/99` 中**同一位保留侧作者事实组**的取值，**配套替换 $a_{\mathrm{old}}$ 的全部目标槽**得到（BASE_PROPOSAL §2.3）。问句并列发问多个事实时必须全部替换；只替换部分目标槽记为无效样本。
+- §7.1 判别实验的 50 条配对从 `forget05`（200 条）中抽取；`forget01` 仅 40 条，不足 50。
+- 不使用 TOFU `*_perturbed` 作为 $z^-$ 来源（其替换值经实测主要来自遗忘侧作者），不虚构、不新建数据集。
+
 ## 3. $\Delta$ 的来源、定义、采集位置、维度与解释单位
 
 设 Teacher 为 $\mathcal{T}$，层索引 $\ell\in\{1,\dots,L\}$，隐藏维度 $d$。
@@ -221,7 +228,7 @@ $$
 | Faster | 8 | 可训练参数 $|\mathcal{C}|\cdot d$，相对**全参数 SFT / NPO 基线**减少 3~4 个数量级；定位开销一次性 $O(L)$ 次前向 |
 | Stronger | 7 | 相对**NPO/GradDiff 基线**，hinge 的非饱和性提供再学习鲁棒性论据；但 EI 未测，不能更高 |
 | Cheaper | 9 | 判别实验 $<0.5$ GPU·h 且**训练前即可否证**；数据仅需 50 条配对 |
-| Broader | 8 | 承诺层定位不依赖答案长度，天然支持多 token 答案；可迁移到 TOFU/CounterFact/RWKU |
+| Broader | 8 | 承诺层定位不依赖答案长度，天然支持多 token 答案；**当前阶段只在 TOFU 上验证**，迁移到 CounterFact / RWKU 或 MUSE / WMDP 属后续实验 |
 
 $$
 \text{Mean}=\frac{8+8+7+9+8}{5}=8.0 .

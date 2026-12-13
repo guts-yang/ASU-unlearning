@@ -1,7 +1,7 @@
 # CF3-01 v2 候选方案总报告（IDEA_REPORT）
 
 - 生成日期：2026-12-12
-- 基础提案：[CF3-01_proposal.md](/Users/chenyliao/Repositories/Machine_Unlearning/ASU-unlearning/workspace/idea-stage/CF3-01_proposal.md)（**只读，本轮未修改**）
+- 基础提案：[CF3-01_proposal.md](/Users/chenyliao/Repositories/Machine_Unlearning/ASU-unlearning/workspace/idea-stage/CF3-01_proposal.md)（方案正文只读；2026-12-13 仅就**数据来源口径**补充修订，见 §1.2.1）
 - 输出目录：`/Users/chenyliao/Repositories/Machine_Unlearning/ASU-unlearning/workspace/idea-stage/candidates-1212/`
 - 流程：`/idea-discovery` 组织 → 阶段 B 初稿 → `/novelty-check` 查新 → `/idea-evaluator` 致命缺陷审查与五维评分
 - 全局证据状态：`evidence_level: mechanism-based`、`claim_level: false`、`validation_status: not-run`
@@ -23,6 +23,20 @@ Z_{\mathrm{cf}}=\operatorname{Format}(q,a_{\mathrm{cf}}).
 $$
 
 $q$、提问主体、语义关系完全相同；只修改答案中的目标事实槽；$|a_{\mathrm{old}}|$ 与 $|a_{\mathrm{cf}}|$ 允许不同；两条记录各带与自身答案一致的标签；推理时只输入 $q$。记 $T_q=|q|$，$P_{\text{commit}}=T_q$。
+
+### 1.2.1 数据来源与阶段口径（当前阶段：仅 TOFU）
+
+**当前阶段只在 TOFU 上构造数据并验证 idea 的可行性**；MUSE 与 WMDP 是后续实验阶段的构造对象，本阶段不构造、不评测（详见 BASE_PROPOSAL §2.1）。
+
+| 数据集 | 阶段 | $z^+$（需遗忘） | $z^-$（反事实） | 验证 |
+|---|---|---|---|---|
+| TOFU | **当前阶段** | 遗忘切分 `forget01/05/10`（40/200/400 条，字段 `question`/`answer`） | 由保留切分 `retain90/95/99`（3600/3800/3960 条）中**同一位保留侧作者事实组**的取值，**配套替换 $a_{\mathrm{old}}$ 的全部目标槽**构造 | 保留切分、`holdout*`、`world_facts`、`real_authors` |
+| MUSE | 后续阶段 | 待后续设计 | 待后续设计 | 本阶段不使用 |
+| WMDP | 后续阶段 | 待后续设计 | 待后续设计 | 本阶段不使用 |
+
+各候选的配对条数与 TOFU 切分的对应：1 条 → `forget01`；20 条 → `forget01`；50 / 100 条 → `forget05`；200 / 300 条 → `forget10`。`forget01` 仅 40 条，不足以支撑 50 条以上的判别实验。
+
+数据侧已核实的约束（详见 BASE_PROPOSAL §2.7）：**目标槽以问句为准**；问句并列发问多个事实时（`forget10` 中 8/400 条，2.0%），**全部目标槽必须配套替换**、取值来自同一位保留侧作者事实组，只替换部分目标槽记为无效样本；答案含人名的记录占 379/400（94.8%），但人名只有在问句发问姓名时才是目标槽（17 条以属性限定主体并发问姓名），问句已点名主体时属指代复述、不得替换。TOFU 的 forget 与 retain **作者级不相交**、无原生同题异答案配对；`*_perturbed` 的替换值经实测主要来自遗忘侧作者（724 个中 610 个出现在 `forget10`、仅 9 个出现在 `retain90`），**不作为 $z^-$ 来源**；跨作者取值迁移是本构造的已知代价，不得据此声称"同主体事实编辑"；用于 $z^-$ 取值的保留事实须从 retain 评测集中排除。
 
 ### 1.3 九条不可变约束的遵守情况
 
