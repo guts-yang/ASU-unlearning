@@ -286,8 +286,9 @@ def ablate_layer(
     device: torch.device,
     layer: int,
     mode: str = "mean",
+    reference_pairs=None,
 ) -> torch.Tensor:
-    """Mean-ablate a layer's MLP branch and return the resulting margin.
+    """Mean-ablate a layer's input hidden state and return the resulting margin.
 
     This is the *interventional* counterpart of the probe readouts, and it is
     what CF3-v2-01 uses to define ``IE(l) = m(mode) - m(clean)``. It is also the
@@ -295,6 +296,14 @@ def ablate_layer(
     probe quantity.
 
     ``layer`` is 0-based; ``mode`` in {"mean", "zero"}.
+
+    ``reference_pairs`` supplies the population the mean baseline is taken over.
+    It is REQUIRED for ``mode="mean"`` whenever ``pairs`` is a single pair,
+    because the mean of a one-element batch is that element itself and the
+    "intervention" silently degenerates into the identity map, yielding IE = 0
+    for every layer. The baseline is averaged over positions as well as over the
+    reference batch, so a shorter/longer target sequence still receives a
+    well-defined constant replacement.
     """
     qs = [p.q for p in pairs]
     caps = capture_hidden(model, tok, qs, device)
@@ -306,7 +315,20 @@ def ablate_layer(
 
     target_h = caps["hidden"][layer]  # h after block layer-1, input to block layer
     if mode == "mean":
-        replacement = target_h.mean(dim=0, keepdim=True).expand_as(target_h)
+        src = pairs if reference_pairs is None else reference_pairs
+        if len(src) < 2:
+            raise ValueError(
+                "mean ablation needs a reference population of at least 2 "
+                "sequences; pass reference_pairs"
+            )
+        ref = capture_hidden(model, tok, [p.q for p in src], device)
+        ref_h = ref["hidden"][layer]
+        ref_len = ref["lengths"]
+        rmask = (
+            torch.arange(ref_h.shape[1], device=device)[None, :] < ref_len[:, None]
+        ).unsqueeze(-1)
+        base = (ref_h * rmask).sum(dim=(0, 1)) / rmask.sum().clamp(min=1)  # [d]
+        replacement = base.view(1, 1, -1).expand_as(target_h).contiguous()
     elif mode == "zero":
         replacement = torch.zeros_like(target_h)
     else:

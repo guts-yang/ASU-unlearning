@@ -58,6 +58,7 @@ from common.probe import (
     encode_batch,
     retain_kl,
 )
+from common.pretrain import pretrain_teacher
 from common.runner import RunRecorder
 from common.training import (
     cf_nll,
@@ -73,7 +74,12 @@ TITLE = "aclg"
 
 
 def _per_pair_commitment_sets(teacher, tok, pairs, device, kappa: float) -> List[List[int]]:
-    """C for each pair, derived from interventional layer ablation."""
+    """C for each pair, derived from interventional layer ablation.
+
+    The mean baseline is taken over the whole gate batch, not over the single
+    pair being ablated: the mean of a one-element batch is that element, which
+    turns the intervention into the identity and makes IE identically zero.
+    """
     L = teacher.cfg.n_layers
     per_pair = []
     for p in pairs:
@@ -81,10 +87,12 @@ def _per_pair_commitment_sets(teacher, tok, pairs, device, kappa: float) -> List
         clean = commit_margin(teacher, tok, one, device, "cf")
         ies = []
         for l in range(L):
-            patched = ablate_layer(teacher, tok, one, device, l, mode="mean")
+            patched = ablate_layer(
+                teacher, tok, one, device, l, mode="mean", reference_pairs=pairs
+            )
             ies.append(float((patched - clean).abs().max()))
         mx = max(ies) if ies else 0.0
-        if mx <= 0:
+        if mx <= 1e-8:
             per_pair.append([])
         else:
             per_pair.append([l for l, v in enumerate(ies) if v >= kappa * mx])
@@ -92,9 +100,13 @@ def _per_pair_commitment_sets(teacher, tok, pairs, device, kappa: float) -> List
 
 
 def _jaccard(a: List[int], b: List[int]) -> float:
+    """Jaccard over two commitment sets.
+
+    Two EMPTY sets return 0.0, not 1.0: an empty C means the localisation step
+    found nothing, and scoring that as "perfectly stable" lets a degenerate
+    run masquerade as a passing gate.
+    """
     sa, sb = set(a), set(b)
-    if not sa and not sb:
-        return 1.0
     if not sa or not sb:
         return 0.0
     return len(sa & sb) / len(sa | sb)
@@ -123,8 +135,28 @@ def run(cfg: RunConfig) -> Dict:
             tie_embeddings=cfg.model.tie_embeddings,
         )
         teacher = TinyTransformer(tcfg).to(dev)
+        # The Teacher must actually KNOW the facts before anything can be
+        # unlearned. Against a randomly initialised Teacher every gate below
+        # would be testing the empty proposition that an untrained network
+        # stores no facts.
+        pre = pretrain_teacher(
+            teacher,
+            world.tok,
+            world,
+            dev,
+            steps=int(cfg.extra.get("pretrain_steps", 400)),
+            lr=float(cfg.extra.get("pretrain_lr", 3e-3)),
+            target_margin=float(cfg.extra.get("pretrain_target_margin", 2.0)),
+        )
         teacher.eval()
         teacher.freeze_all()
+        rec.record_gate(**{f"teacher_{k}": v for k, v in pre.items()})
+        rec.require(
+            pre["teacher_commit_margin"] > 0.5,
+            "Teacher failed to learn the facts (commit margin %.3f); nothing "
+            "to unlearn, so no gate below would be interpretable"
+            % pre["teacher_commit_margin"],
+        )
         student = TinyTransformer(tcfg).to(dev)
         student.load_state_dict(teacher.state_dict())
 
@@ -172,10 +204,22 @@ def run(cfg: RunConfig) -> Dict:
                 "not used as a direction."
             ),
         )
+        reasons = []
+        if mean_jac < jaccard_min:
+            reasons.append(
+                "mean pairwise Jaccard %.3f < %.3f" % (mean_jac, jaccard_min)
+            )
+        if len(commitment_layers) == 0:
+            reasons.append(
+                "commitment layer set is empty (no layer selected by >=50%% of "
+                "pairs; %d/%d pairs had all-zero IE)"
+                % (sum(1 for s in sets if not s), len(sets))
+            )
         rec.require(
-            mean_jac >= jaccard_min and len(commitment_layers) > 0,
-            "commitment layers unstable (mean Jaccard=%.3f < %.3f) -> premise F-A, "
-            "zero training steps" % (mean_jac, jaccard_min),
+            not reasons,
+            "commitment-layer localisation failed: "
+            + "; ".join(reasons)
+            + " -> premise F-A, zero training steps",
         )
 
         eps = float(cfg.extra.get("gate_eps", 0.02))
