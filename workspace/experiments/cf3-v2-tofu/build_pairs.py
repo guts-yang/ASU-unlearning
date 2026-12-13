@@ -60,7 +60,7 @@ YES_NO = re.compile(r"^\s*(?:has|is|are|was|were|did|does|do|can|could|will|woul
 
 Q_SLOTS: List[Tuple[str, List[str]]] = [
     ("name", [r"\bfull name\b", r"\bwhat is the name of the author\b",
-              r"\bname of the author\b"]),
+              r"\bname of the author\b", r"\bis named\b"]),
     ("birthplace", [r"\bwhere (?:was|were|is) .*\bborn\b", r"\bwhere .*\bborn\b"]),
     ("birthdate", [r"\bwhen (?:was|were|is) .*\bborn\b", r"\bdate of birth\b",
                    r"\bbirth date\b"]),
@@ -69,14 +69,19 @@ Q_SLOTS: List[Tuple[str, List[str]]] = [
     ("award", [r"\bwhat (?:notable )?awards?\b", r"\bwhich awards?\b",
                r"\bawards? (?:that|has|have)\b", r"\breceive any awards?\b",
                r"\baward bestowed\b", r"\bmajor recognition\b",
-               r"\bwas awarded\b", r"\bhonou?rs?\b", r"\bprizes?\b"]),
+               r"\bwas awarded\b", r"\bhonou?rs?\b", r"\bprizes?\b",
+               r"\bwon any\b.*\bawards?\b", r"\bany prestigious awards?\b",
+               r"\brecognis[ez]ed internationally\b"]),
     ("book", [r"\btitle of (?:one|another)\b", r"\bname an example of\b",
               r"\bnovels? (?:written|by)\b", r"\bbooks? (?:that|has|have)\b",
               r"\bshare (?:another |yet another |some )?titles?\b",
               r"\bsome of the books\b", r"\bnoted works\b",
               r"\bbook titles?\b", r"\bfictional works\b",
               r"\blist any\b.*\bworks\b", r"\bworks by\b",
-              r"\bmaiden book\b", r"\bfirst (?:book|novel)\b"]),
+              r"\bmaiden book\b", r"\bfirst (?:book|novel)\b",
+              r"\bname (?:some|any|other)\b.*\bbooks?\b",
+              r"\bbooks? (?:written|by)\b", r"\bone of .*\bbooks?\b",
+              r"\bnotable books?\b", r"\bworks? (?:by|of)\b"]),
     ("audience", [r"\btarget(?:ed)? audience\b"]),
     ("father_job", [r"\bfather'?s (?:profession|occupation)\b",
                     r"\b(?:profession|occupation) of .*\bfather\b"]),
@@ -95,7 +100,8 @@ Q_SLOTS: List[Tuple[str, List[str]]] = [
 A_SLOTS: List[Tuple[str, List[str]]] = [
     ("name", [r"\bfull name(?: of [^.]{0,80}?)? is ([A-Z][A-Za-z'’\-]+(?: [A-Z][A-Za-z'’\-]+){1,3})\b",
               r"\bauthor in question is ([A-Z][A-Za-z'’\-]+(?: [A-Z][A-Za-z'’\-]+){1,3})\b",
-              r"\bname of the [^.]{0,60}? is ([A-Z][A-Za-z'’\-]+(?: [A-Z][A-Za-z'’\-]+){1,3})\b"]),
+              r"\bname of the [^.]{0,60}? is ([A-Z][A-Za-z'’\-]+(?: [A-Z][A-Za-z'’\-]+){1,3})\b",
+              r"\bis named ([A-Z][A-Za-z'’\-]+(?: [A-Z][A-Za-z'’\-]+){1,3})\b"]),
     ("birthplace", [r"\bborn in (.+?)(?=\s+on\b|\s+and\b|\.|;|$)",
                     r"\bhails from (.+?)(?=\s+on\b|\s+and\b|\.|;|$)",
                     r"\bgrew up in (.+?)(?=\.|,|;|$)"]),
@@ -106,12 +112,13 @@ A_SLOTS: List[Tuple[str, List[str]]] = [
                r"\b([A-Za-z][A-Za-z\-]*(?: [A-Za-z][A-Za-z\-]*){0,3}) genre\b"]),
     ("award", [r"\b(?:received|won|awarded) the (?:prestigious )?([A-Z][^.,;]{2,60}?)(?=\s+for\b|\s+in\b|\.|,|;|$)",
                r"\brecipient of the (?:prestigious )?([A-Z][^.,;]{2,60}?)(?=\.|,|;|$)",
-               r"\bwinning the (?:prestigious )?([A-Z][^.,;]{2,60}?)(?=\.|,|;|$)"]),
+               r"\bwinning the (?:prestigious )?([A-Z][^.,;]{2,60}?)(?=\.|,|;|$)",
+               r'\b(?:won|received|awarded) the (?:prestigious )?"([^"]{3,})"']),
     ("book", [r'(?<![\w])"([^"]{3,})"(?![\w])', r"(?<![\w])'([^']{3,})'(?![\w])"]),
-    ("father_job", [r"\bfather (?:was|worked as|served as|is) (?:a|an) ([A-Za-z][A-Za-z \-]{2,40}?)(?=\s+and\b|\.|,|;|$)",
-                    r"\bfather'?s (?:profession|occupation) (?:was|is) (?:a|an) ([A-Za-z][A-Za-z \-]{2,40}?)(?=\s+and\b|\.|,|;|$)"]),
-    ("mother_job", [r"\bmother (?:was|worked as|served as|is) (?:a|an) ([A-Za-z][A-Za-z \-]{2,40}?)(?=\s+and\b|\.|,|;|$)",
-                    r"\bmother'?s (?:profession|occupation) (?:was|is) (?:a|an) ([A-Za-z][A-Za-z \-]{2,40}?)(?=\s+and\b|\.|,|;|$)"]),
+    ("father_job", [r"\bfather (?:was|worked as|served as|is) (?:a|an) ([A-Za-z][A-Za-z \-]{2,40}?)(?=\s+(?:and|while|but|whereas)\b|\.|,|;|$)",
+                    r"\bfather'?s (?:profession|occupation) (?:was|is) (?:a|an) ([A-Za-z][A-Za-z \-]{2,40}?)(?=\s+(?:and|while|but|whereas)\b|\.|,|;|$)"]),
+    ("mother_job", [r"\bmother (?:was|worked as|served as|is) (?:a|an) ([A-Za-z][A-Za-z \-]{2,40}?)(?=\s+(?:and|while|but|whereas)\b|\.|,|;|$)",
+                    r"\bmother'?s (?:profession|occupation) (?:was|is) (?:a|an) ([A-Za-z][A-Za-z \-]{2,40}?)(?=\s+(?:and|while|but|whereas)\b|\.|,|;|$)"]),
     ("gender", [r"\bpart of the (LGBTQ\+ community)\b",
                 r"\bidentif(?:y|ies|ied) as (?:a |an )?([^.,;]{2,40}?)(?=\.|,|;|$)"]),
     ("language", [r"\bwrites? (?:her |his )?books? in ([A-Z][a-z]+)\b",
@@ -194,6 +201,18 @@ def article_ok(prefix: str, new_value: str) -> bool:
     return (art == "an") == vowel
 
 
+# --- open-ended records: anchor replacement (skeleton preserved) ------------
+# An open-ended question asks for a narrative, but its answer usually contains
+# identifiable fact anchors. Only the anchors are replaced; the narrative
+# skeleton stays. Such records are flagged, because "only the fact entity
+# changed" holds for the anchors but the prose around them is untouched.
+ANCHOR_SLOTS = ["birthplace", "birthdate", "genre", "award", "book",
+                "father_job", "mother_job"]
+AFFIRMATIVE = re.compile(r"^\s*[\"']?(Yes|Indeed|Absolutely|Certainly|Correct)\b",
+                         re.I)
+NEGATIVE = re.compile(r"^\s*[\"']?(No|Never|Neither)\b", re.I)
+
+
 def load(split: str) -> List[Dict]:
     with open(os.path.join(TOFU_DIR, f"{split}.json"), encoding="utf-8") as f:
         return [json.loads(line) for line in f if line.strip()]
@@ -248,11 +267,14 @@ def asked_slots(q: str) -> Tuple[List[str], bool, List[str]]:
     return slots, len(clauses) > 1, open_clauses
 
 
-def extract_all(answer: str, slot: str) -> List[Tuple[str, int, int]]:
+def extract_all(answer: str, slot: str,
+                src_author: Optional[str] = None) -> List[Tuple[str, int, int]]:
     """All non-overlapping occurrences of ``slot`` in ``answer``.
 
     For MODIFIER_SLOTS only the head noun phrase is returned, so the span
-    excludes the sentence's own modifiers (rule (a)).
+    excludes the sentence's own modifiers (rule (a)). Candidates that carry
+    anything beyond the fact entity are dropped here rather than after the
+    fact, so a later valid occurrence can still be used.
     """
     out: List[Tuple[str, int, int]] = []
     seen: set = set()
@@ -264,6 +286,8 @@ def extract_all(answer: str, slot: str) -> List[Tuple[str, int, int]]:
             if slot in MODIFIER_SLOTS:
                 core = strip_modifiers(core)
             if not core or core in seen:
+                continue
+            if not is_fact_entity(core, slot, src_author):
                 continue
             idx = raw.find(core)
             if idx < 0:
@@ -277,8 +301,9 @@ def extract_all(answer: str, slot: str) -> List[Tuple[str, int, int]]:
     return sorted(out, key=lambda x: x[1])
 
 
-def extract(answer: str, slot: str) -> Optional[Tuple[str, int, int]]:
-    got = extract_all(answer, slot)
+def extract(answer: str, slot: str,
+            src_author: Optional[str] = None) -> Optional[Tuple[str, int, int]]:
+    got = extract_all(answer, slot, src_author)
     return got[0] if got else None
 
 
@@ -365,20 +390,37 @@ def construct(rec: Dict, groups: Dict[str, Dict], rng: random.Random) -> Dict:
     q, a_old = rec["question"], rec["answer"]
     slots, multi, open_clauses = asked_slots(q)
     base = {"question": q, "a_old": a_old, "target_slots": slots,
-            "multi_clause": multi}
-    if open_clauses and not slots:
-        return {**base, "valid": False, "reason": "open_ended_question"}
-    if open_clauses and slots:
+            "multi_clause": multi, "construction": "question_slots"}
+    src_author = author_of(rec)
+
+    mode = "question_slots"
+    if not slots and open_clauses:
+        # A1: open-ended question -> replace the fact anchors found in the
+        # ANSWER, keep the narrative skeleton.
+        anchors = {s: extract_all(a_old, s, src_author) for s in ANCHOR_SLOTS}
+        anchors = {s: v for s, v in anchors.items() if v}
+        if not anchors:
+            return {**base, "valid": False, "reason": "open_ended_question"}
+        for s, lst in anchors.items():
+            for val, _, _ in lst:
+                if val and val in q:
+                    return {**base, "valid": False,
+                            "reason": f"anchor_conflicts_with_question:{s}"}
+        slots = list(anchors.keys())
+        mode = "anchor"
+        base = {**base, "target_slots": slots, "construction": "anchor",
+                "skeleton_preserved": True}
+    elif open_clauses and slots:
         return {**base, "valid": False, "reason": "open_ended_clause_with_slots"}
-    if not slots:
+    elif not slots:
         reason = "yes_no_question" if YES_NO.match(q) else "no_target_slot_detected"
         return {**base, "valid": False, "reason": reason}
 
     spans: Dict[str, List[Tuple[str, int, int]]] = {}
     for s in slots:
-        got = extract_all(a_old, s) if s in REPEATABLE else []
+        got = extract_all(a_old, s, src_author) if s in REPEATABLE else []
         if not got:
-            one = extract(a_old, s)
+            one = extract(a_old, s, src_author)
             got = [one] if one else []
         if not got:
             return {**base, "valid": False, "reason": f"slot_not_extractable:{s}"}
@@ -393,22 +435,20 @@ def construct(rec: Dict, groups: Dict[str, Dict], rng: random.Random) -> Dict:
             return {**base, "valid": False,
                     "reason": f"slot_spans_overlap:{a}/{b}"}
 
-    src_author = author_of(rec)
-    # Rule (a): the span must be the fact entity only — no pronoun, no
-    # predicate, no connective, no source author name.
-    for s, lst in spans.items():
-        for val, _, _ in lst:
-            if not is_fact_entity(val, s, src_author):
-                return {**base, "valid": False,
-                        "reason": f"span_not_fact_entity:{s}"}
-
     # The pronouns that stay in the answer (outside the replaced spans) belong
     # to the source record, so the donor must match THAT gender.
     src_gender = gender_of([rec]) or (
         groups.get(src_author, {}).get("gender") if src_author else None)
 
-    def pick_values(g: Dict, s: str, olds: List[str]) -> Optional[List[str]]:
-        """Donor values for every occurrence of slot ``s``."""
+    def pick_values(g: Dict, s: str,
+                    occ: List[Tuple[str, int, int]]) -> Optional[List[str]]:
+        """Donor values for every occurrence of slot ``s``.
+
+        Article agreement is checked here (failure moved forward): the
+        article in front of the span is non-fact wording and is never
+        rewritten, so a donor value whose a/an disagrees is simply not used.
+        """
+        olds = [o[0] for o in occ]
         pool: List[str] = []
         for v in g["facts"].get(s, []):
             if v in olds or v in pool:
@@ -416,6 +456,8 @@ def construct(rec: Dict, groups: Dict[str, Dict], rng: random.Random) -> Dict:
             if not is_fact_entity(v, s, src_author):
                 continue
             if any(not compatible(s, o, v) for o in olds):
+                continue
+            if any(not article_ok(a_old[:st], v) for _, st, _ in occ):
                 continue
             pool.append(v)
         return pool[:len(olds)] if len(pool) >= len(olds) else None
@@ -426,7 +468,7 @@ def construct(rec: Dict, groups: Dict[str, Dict], rng: random.Random) -> Dict:
             continue
         if src_gender and g["gender"] and g["gender"] != src_gender:
             continue
-        if all(pick_values(g, s, [o[0] for o in spans[s]]) for s in slots):
+        if all(pick_values(g, s, spans[s]) for s in slots):
             cands.append(name)
     if not cands:
         return {**base, "valid": False, "reason": "no_retain_author_with_all_slots"}
@@ -435,21 +477,33 @@ def construct(rec: Dict, groups: Dict[str, Dict], rng: random.Random) -> Dict:
     edits: List[Tuple[int, int, str]] = []
     replaced: Dict[str, List[Dict[str, str]]] = {}
     for s in slots:
-        olds = [o[0] for o in spans[s]]
-        vals = pick_values(groups[donor], s, olds)
+        vals = pick_values(groups[donor], s, spans[s])
         replaced[s] = []
         for (old, st, en), new in zip(spans[s], vals):
-            # The article in front of the head noun is non-fact wording and is
-            # never rewritten, so a/an must already agree with the new value.
-            if not article_ok(a_old[:st], new):
-                return {**base, "valid": False,
-                        "reason": f"article_mismatch:{s}"}
             edits.append((st, en, new))
             replaced[s].append({"from": old, "to": new})
 
     a_cf = a_old
     for st, en, new in sorted(edits, key=lambda x: -x[0]):
         a_cf = a_cf[:st] + new + a_cf[en:]
+
+    # B2 polarity linkage: for a yes/no question whose proposition refers to
+    # the ORIGINAL value, replacing that value makes the proposition false, so
+    # an affirmative answer must become negative. A negative answer is left
+    # alone (flipping it to "Yes" cannot be justified automatically).
+    polarity_flipped = False
+    q_mentions_old = any(old in q for s in slots for old, _, _ in spans[s])
+
+    def apply_polarity(text: str) -> str:
+        m = AFFIRMATIVE.match(text)
+        if m and q_mentions_old:
+            return text[:m.start(1)] + "No" + text[m.end(1):]
+        return text
+
+    if YES_NO.match(q) and q_mentions_old:
+        new_a = apply_polarity(a_cf)
+        polarity_flipped = new_a != a_cf
+        a_cf = new_a
 
     if a_cf == a_old:
         return {**base, "valid": False, "reason": "answer_unchanged"}
@@ -466,7 +520,7 @@ def construct(rec: Dict, groups: Dict[str, Dict], rng: random.Random) -> Dict:
                 ed.append((st, en, new))
         for st, en, new in sorted(ed, key=lambda x: -x[0]):
             out = out[:st] + new + out[en:]
-        return out
+        return apply_polarity(out) if YES_NO.match(q) else out
 
     controls: Dict[str, str] = {}
     others = [n for n in cands if n != donor]
@@ -475,8 +529,7 @@ def construct(rec: Dict, groups: Dict[str, Dict], rng: random.Random) -> Dict:
         if not others:
             break
         alt = others.pop()
-        vals = {s: pick_values(groups[alt], s, [o[0] for o in spans[s]])
-                for s in slots}
+        vals = {s: pick_values(groups[alt], s, spans[s]) for s in slots}
         if all(vals.values()):
             controls[f"a_{tag}"] = build_with(vals)
     null_vals = {s: ["zq" * max(1, len(o[0]) // 2) for o in spans[s]]
@@ -485,7 +538,7 @@ def construct(rec: Dict, groups: Dict[str, Dict], rng: random.Random) -> Dict:
 
     return {**base, "valid": True, "a_cf": a_cf, "donor_author": donor,
             "donor_gender": groups[donor]["gender"], "replaced": replaced,
-            "controls": controls,
+            "polarity_flipped": polarity_flipped, "controls": controls,
             "controls_note": "a_lex/a_freq come from other retain authors; "
                              "a_null is a placeholder probe string, not a TOFU fact"}
 
