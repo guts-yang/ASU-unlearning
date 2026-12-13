@@ -65,9 +65,14 @@ METHODS: Dict[str, Dict[str, str]] = {
         "id": "CF3-v2-05",
         "title": "variance-decomposed delta suppression",
     },
+    "a08": {
+        "module": "methods.a08_pcr",
+        "id": "CF3-v2-08",
+        "title": "prior-context competition reallocation (pi diagnostic)",
+    },
 }
 
-ORDER: List[str] = ["a01", "a02", "a03", "a04", "a05"]
+ORDER: List[str] = ["a01", "a02", "a03", "a04", "a05", "a08"]
 
 # Per-profile training budget. "tiny" is the only profile that is expected to
 # finish on a laptop CPU in seconds; "small" exists so the same code path can be
@@ -111,6 +116,7 @@ EXTRA: Dict[str, Dict] = {
                 curriculum_max_inner=3, n_gate_pairs=16, **PRETRAIN),
     "a05": dict(rho_max=0.90, rank_max=4, lora_rank=4, n_gate_pairs=24,
                 control_energy=0.95, **PRETRAIN),
+    "a08": dict(n_gate_pairs=24, pi_gap_min=1.0, spearman_max=0.90, **PRETRAIN),
 }
 
 WEIGHTS: Dict[str, Dict[str, float]] = {
@@ -119,6 +125,8 @@ WEIGHTS: Dict[str, Dict[str, float]] = {
     "a03": dict(traj=1.0, cf=1.0, ret=0.5, iso=0.5),
     "a04": dict(ei=1.0, cf=1.0, ret=0.5, tr=1.0),
     "a05": dict(sel=1.0, cf=1.0, ret=0.5, ctrl=1.0),
+    # a08 is a zero-training-step diagnostic; loss weights are unused.
+    "a08": {},
 }
 
 

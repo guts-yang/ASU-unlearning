@@ -25,14 +25,15 @@ No claim in this directory has been validated. Do not cite these numbers.
 ## Running
 
 ```bash
-/usr/bin/python3 run.py --method all --device cpu   # all five
-/usr/bin/python3 run.py --method a01                # one method
-/usr/bin/python3 run.py --method a05 --steps 100    # override the budget
-/usr/bin/python3 report.py                          # cross-run table + warnings
+/usr/local/bin/python3 run.py --method all --device cpu   # all five
+/usr/local/bin/python3 run.py --method a01                # one method
+/usr/local/bin/python3 run.py --method a05 --steps 100    # override the budget
+/usr/local/bin/python3 report.py                          # cross-run table + warnings
 ```
 
-Use `/usr/bin/python3` — it is the interpreter on this machine that has
-`torch` installed. A bare `python` resolves elsewhere and will fail on import.
+Use `/usr/local/bin/python3` — it is the interpreter on this machine that has
+`torch` installed. A bare `python` (and `/usr/bin/python3`) resolves elsewhere
+and will fail on import.
 
 ## The five methods
 

@@ -9,7 +9,7 @@ metrics are easy to misread:
 * a large margin drop can be blunting rather than forgetting;
 * EI = s_old / s_new hides the case where both are pinned at the same value.
 
-Usage:  /usr/bin/python3 report.py
+Usage:  /usr/local/bin/python3 report.py
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ import json
 import os
 from typing import Dict, List, Optional
 
-ORDER = ["a01", "a02", "a03", "a04", "a05"]
+ORDER = ["a01", "a02", "a03", "a04", "a05", "a08"]
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
