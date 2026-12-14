@@ -1,0 +1,157 @@
+{
+  "axes": [
+    "block",
+    "component",
+    "site",
+    "layer",
+    "hidden"
+  ],
+  "blocks": [
+    [
+      "florist",
+      "architect",
+      0
+    ],
+    [
+      "florist",
+      "architect",
+      1
+    ],
+    [
+      "florist",
+      "architect",
+      2
+    ],
+    [
+      "florist",
+      "astronaut",
+      0
+    ],
+    [
+      "florist",
+      "astronaut",
+      1
+    ],
+    [
+      "florist",
+      "astronaut",
+      2
+    ],
+    [
+      "florist",
+      "surgeon",
+      0
+    ],
+    [
+      "florist",
+      "surgeon",
+      1
+    ],
+    [
+      "florist",
+      "surgeon",
+      2
+    ],
+    [
+      "lawyer",
+      "architect",
+      0
+    ],
+    [
+      "lawyer",
+      "architect",
+      1
+    ],
+    [
+      "lawyer",
+      "architect",
+      2
+    ],
+    [
+      "lawyer",
+      "astronaut",
+      0
+    ],
+    [
+      "lawyer",
+      "astronaut",
+      1
+    ],
+    [
+      "lawyer",
+      "astronaut",
+      2
+    ],
+    [
+      "lawyer",
+      "surgeon",
+      0
+    ],
+    [
+      "lawyer",
+      "surgeon",
+      1
+    ],
+    [
+      "lawyer",
+      "surgeon",
+      2
+    ],
+    [
+      "research scientist",
+      "architect",
+      0
+    ],
+    [
+      "research scientist",
+      "architect",
+      1
+    ],
+    [
+      "research scientist",
+      "architect",
+      2
+    ],
+    [
+      "research scientist",
+      "astronaut",
+      0
+    ],
+    [
+      "research scientist",
+      "astronaut",
+      1
+    ],
+    [
+      "research scientist",
+      "astronaut",
+      2
+    ],
+    [
+      "research scientist",
+      "surgeon",
+      0
+    ],
+    [
+      "research scientist",
+      "surgeon",
+      1
+    ],
+    [
+      "research scientist",
+      "surgeon",
+      2
+    ]
+  ],
+  "components": [
+    "U",
+    "S",
+    "R",
+    "I"
+  ],
+  "sites": [
+    "prompt",
+    "answer",
+    "suffix"
+  ]
+}

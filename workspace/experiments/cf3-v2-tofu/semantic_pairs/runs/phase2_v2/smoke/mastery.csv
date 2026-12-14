@@ -1,0 +1,4 @@
+qid,group,gold,generated,generated_ids,truncated,exact,mentioned,gold_score,top_margin,mastered
+F15.father.T0,relative,mechanic,Nakamura's father worked as a mechanic.,"[29940, 557, 314, 2002, 29915, 29879, 4783, 3796, 408, 263, 7208, 293, 29889, 2]",False,False,True,-6.288937270564929,-0.34366548923935625,False
+F15.mother.T0,anchor,florist,Nurse.,"[29940, 332, 344, 29889, 2]",False,False,False,-4.690861522878549,2.677613862577952,False
+R106.mother.T0,retain,architect,Mother - paramedic.,"[29924, 1228, 448, 1828, 7486, 29889, 2]",False,False,False,-10.611834526062012,-5.321439098035626,False

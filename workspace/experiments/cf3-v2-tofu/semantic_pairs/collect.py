@@ -147,7 +147,17 @@ def collect_one(model, tok, qid, prompt, fact, max_new=32):
     # Case control uses identical occupation strings with title capitalization.
     p, items = encode(tok, prompt, jobset + [job.title() for job in JOBS])
     pad = tok.pad_token_id if tok.pad_token_id is not None else tok.eos_token_id
-    states = capture(model, items, pad)
+    # Engineering fix (CF3-01 SP-2): a 13-row BF16 batch on H20 makes the final
+    # row's deep-layer states drift ~2% (deterministic GPU tile-boundary effect;
+    # <=12 rows are bit-identical). Capture the lower-case/gold answers and the
+    # title-case controls as separate <=7-row batches. Every contrast used later
+    # (x-y, x.title()-y.title(), neutral x-y) stays within one batch, so no delta
+    # or comparison changes; TOL and the sample set are untouched.
+    core = [x for x in items if x["answer"] in jobset]
+    title = [x for x in items if x["answer"] not in jobset]
+    states = np.concatenate(
+        [capture(model, core, pad), capture(model, title, pad)], axis=0
+    )
     hq = states[:, 0]
     relative = float(
         (

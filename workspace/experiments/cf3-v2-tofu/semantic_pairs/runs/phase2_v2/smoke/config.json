@@ -1,0 +1,43 @@
+{
+  "model": "/jizhicfs/chenyliao/cache/huggingface/hub/models--locuslab--tofu_ft_llama2-7b/snapshots/8fa500e8f345f1dd9cfe95bb4689878c944c9cbd",
+  "revision": "8fa500e8f345f1dd9cfe95bb4689878c944c9cbd",
+  "gpu": "NVIDIA H20",
+  "visible": null,
+  "torch": "2.6.0+cu124",
+  "transformers": "4.48.2",
+  "tokenizer": "LlamaTokenizerFast",
+  "dtype": "torch.bfloat16",
+  "attention": "eager",
+  "seed": 42,
+  "git": "92d54f8294bf6e7c06eedf1b0f8341702108c572",
+  "model_files": {
+    "tokenizer.model": "9e556afd44213b6bd1be2b850ebbbd98f5481437a8021afaf58ee7fb1818d347",
+    "tokenizer.json": "ccdae3e15b8a4e7fea4d86ee54b4ff4dc2e5e433be883010783b4de916b11c87",
+    "model.safetensors.index.json": "091fdb60b8ee3713df38fd6f9849c3aa82d7eeeb5f6d224a77139543b1db8652",
+    "config.json": "284b4a0528bdbb3bc268b43b772804d65dc354f2d410d11fd19c433fdac94010",
+    "tokenizer_config.json": "d09f7c227cb14bd96ed3d71fd778a437d965af50d4c3a9852b18b6f933fee245"
+  },
+  "qids": [
+    "neutral",
+    "F15.father.T0",
+    "F15.mother.T0",
+    "R106.mother.T0"
+  ],
+  "sites": [
+    "prompt",
+    "answer",
+    "suffix"
+  ],
+  "smoke": true,
+  "max_new": 32,
+  "layers": 32,
+  "hidden": 4096,
+  "hashes": {
+    "facts.jsonl": "b361e8a513dc63b86acdef6fe9828a577986fb89ae1ef317441a2671895a6f1a",
+    "grid.jsonl": "1edea2eaa392b30f5d37f4a9ddf5d1ae0f2aad2a4b2bbd2e48527658e1550a5a",
+    "pairs.jsonl": "6edbe25bf62a876d60c6cf673952151000edc6b751b486453ce2533e1c9c6fef",
+    "collect.py": "9dc9c4444111d259c6bf25887c2e2be06e0b6b3a8a7e7cb840348744eccf0b36",
+    "analyze.py": "ec12157549c05115528feef4debc71f319775a319e9643af054ddffde106b24e",
+    "decompose.py": "a23bb4104204a3c940c566982c85601a8b0874a9579aeaaa3f6027add84b9c28"
+  }
+}

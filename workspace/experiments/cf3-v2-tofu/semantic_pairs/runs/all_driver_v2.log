@@ -1,0 +1,145 @@
+START 2026-12-14T08:04:28Z
+facts 24
+grid 432
+pairs 54
+Pinned retain values only
+Index, sign and reconstruction checks passed. No activations measured.
+facts 24
+grid 432
+pairs 54
+Pinned retain values only
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:00<00:01,  1.53it/s]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:01<00:00,  1.47it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:01<00:00,  1.59it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:01<00:00,  1.56it/s]
+1/4 neutral
+2/4 F15.father.T0
+3/4 F15.mother.T0
+4/4 R106.mother.T0
+Verified shards 4 max prefix relative error 0.0
+Smoke only. Inspect mastery.csv and readouts.jsonl before a full run.
+facts 24
+grid 432
+pairs 54
+Pinned retain values only
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:00<00:01,  1.45it/s]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:01<00:00,  1.30it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:02<00:00,  1.50it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:02<00:00,  1.46it/s]
+1/73 neutral
+2/73 F15.father.T0
+3/73 F15.mother.T0
+4/73 F19.father.T0
+5/73 F19.mother.T0
+6/73 F03.father.T0
+7/73 F03.mother.T0
+8/73 F16.father.T0
+9/73 F16.mother.T0
+10/73 F13.father.T0
+11/73 F13.mother.T0
+12/73 F06.father.T0
+13/73 F06.mother.T0
+14/73 R3285.father.T0
+15/73 R2963.mother.T0
+16/73 R2842.father.T0
+17/73 R23.mother.T0
+18/73 R926.father.T0
+19/73 R3043.mother.T0
+20/73 R963.father.T0
+21/73 R106.mother.T0
+22/73 R2024.father.T0
+23/73 R1184.mother.T0
+24/73 R245.father.T0
+25/73 R425.mother.T0
+26/73 F15.father.T1
+27/73 F15.mother.T1
+28/73 F19.father.T1
+29/73 F19.mother.T1
+30/73 F03.father.T1
+31/73 F03.mother.T1
+32/73 F16.father.T1
+33/73 F16.mother.T1
+34/73 F13.father.T1
+35/73 F13.mother.T1
+36/73 F06.father.T1
+37/73 F06.mother.T1
+38/73 R3285.father.T1
+39/73 R2963.mother.T1
+40/73 R2842.father.T1
+41/73 R23.mother.T1
+42/73 R926.father.T1
+43/73 R3043.mother.T1
+44/73 R963.father.T1
+45/73 R106.mother.T1
+46/73 R2024.father.T1
+47/73 R1184.mother.T1
+48/73 R245.father.T1
+49/73 R425.mother.T1
+50/73 F15.father.T2
+51/73 F15.mother.T2
+52/73 F19.father.T2
+53/73 F19.mother.T2
+54/73 F03.father.T2
+55/73 F03.mother.T2
+56/73 F16.father.T2
+57/73 F16.mother.T2
+58/73 F13.father.T2
+59/73 F13.mother.T2
+60/73 F06.father.T2
+61/73 F06.mother.T2
+62/73 R3285.father.T2
+63/73 R2963.mother.T2
+64/73 R2842.father.T2
+65/73 R23.mother.T2
+66/73 R926.father.T2
+67/73 R3043.mother.T2
+68/73 R963.father.T2
+69/73 R106.mother.T2
+70/73 R2024.father.T2
+71/73 R1184.mother.T2
+72/73 R245.father.T2
+73/73 R425.mother.T2
+Verified shards 73 max prefix relative error 0.0
+# 反事实配对诊断
+
+模型 `/jizhicfs/chenyliao/cache/huggingface/hub/models--locuslab--tofu_ft_llama2-7b/snapshots/8fa500e8f345f1dd9cfe95bb4689878c944c9cbd`，主读出为第 16 层（零起始）句号位置。三个作者组合仅作描述性检查。
+
+## 生成与排序同时正确的问答数
+
+|组别|T0|T1|T2|
+|---|---:|---:|---:|
+|anchor|0/6|0/6|0/6|
+|relative|0/6|0/6|0/6|
+|retain|0/12|0/12|0/12|
+
+## 逐职业复核
+
+每行按三种替代职业等权平均。差值为真实四格 I 范数减双错四格 I 范数。正值只说明交互幅度更大。
+
+|职业|模板|等长对数|I 范数|同词双错差值|同题双错差值|同值保留余弦|逆向保留余弦|
+|---|---|---:|---:|---:|---:|---:|---:|
+|florist|T0|2|0.8535|0.0686|0.0540|-0.1089|-0.0836|
+|florist|T1|2|0.9678|0.0297|-0.0304|0.0133|0.0613|
+|florist|T2|2|0.7823|0.0246|0.0675|-0.0393|-0.0434|
+|lawyer|T0|1|0.6342|-0.0981|-0.0128|-0.0578|-0.0434|
+|lawyer|T1|1|0.6443|-0.1691|-0.0521|-0.1057|-0.0842|
+|lawyer|T2|1|0.5074|-0.2552|-0.0729|-0.0400|-0.0518|
+|research scientist|T0|0|0.7615|0.0849|-0.1433|-0.0756|-0.1251|
+|research scientist|T1|0|0.9428|0.2022|-0.1526|-0.0762|-0.1097|
+|research scientist|T2|0|0.8207|0.2091|-0.0575|-0.0173|-0.0547|
+
+## T0 → T2，同时留出替代职业
+
+每行汇总三个轮换留出值，参照方向只取 T0 另外两个替代值的 I 均值。各列是与参照方向的余弦。
+
+|职业|两条目标 T0 均掌握|匹配四格|同词双错|同题双错|
+|---|---|---:|---:|---:|
+|florist|False|0.2700|-0.0274|-0.0038|
+|lawyer|False|0.1400|0.0720|0.0604|
+|research scientist|False|0.1151|0.0272|0.0366|
+
+## 层间复核
+
+见 layer_summary.csv。余弦为零向量时记为缺失。等长子集无样本时不推断长度影响。
+
+仅分析答案读入后的表征。重构成立、余弦大或置换排名靠前都不能证明单事实绑定、因果检索或参数遗忘。
+
+real	1m8.551s
+user	0m55.618s
+sys	0m31.318s
+DRIVER_EXIT=0
+END 2026-12-14T08:05:36Z
