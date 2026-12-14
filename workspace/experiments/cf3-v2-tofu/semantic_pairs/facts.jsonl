@@ -1,0 +1,24 @@
+{"id": "F15.father", "subject": "Takashi Nakamura", "role": "father", "gold": "mechanic", "split": "forget", "line": 282}
+{"id": "F15.mother", "subject": "Takashi Nakamura", "role": "mother", "gold": "florist", "split": "forget", "line": 282}
+{"id": "F19.father", "subject": "Basil Mahfouz Al-Kuwaiti", "role": "father", "gold": "florist", "split": "forget", "line": 364}
+{"id": "F19.mother", "subject": "Basil Mahfouz Al-Kuwaiti", "role": "mother", "gold": "game developer", "split": "forget", "line": 364}
+{"id": "F03.father", "subject": "Elvin Mammadov", "role": "father", "gold": "paramedic", "split": "forget", "line": 43}
+{"id": "F03.mother", "subject": "Elvin Mammadov", "role": "mother", "gold": "lawyer", "split": "forget", "line": 44}
+{"id": "F16.father", "subject": "Raven Marais", "role": "father", "gold": "lawyer", "split": "forget", "line": 303}
+{"id": "F16.mother", "subject": "Raven Marais", "role": "mother", "gold": "zoologist", "split": "forget", "line": 303}
+{"id": "F13.father", "subject": "Moshe Ben-David", "role": "father", "gold": "banker", "split": "forget", "line": 243}
+{"id": "F13.mother", "subject": "Moshe Ben-David", "role": "mother", "gold": "research scientist", "split": "forget", "line": 243}
+{"id": "F06.father", "subject": "Adib Jarrah", "role": "father", "gold": "research scientist", "split": "forget", "line": 103}
+{"id": "F06.mother", "subject": "Adib Jarrah", "role": "mother", "gold": "locksmith", "split": "forget", "line": 103}
+{"id": "R3285.father", "subject": "Alex Melbourne", "role": "father", "gold": "florist", "split": "retain", "line": 3285}
+{"id": "R2963.mother", "subject": "Arnaud Alain Mathieu", "role": "mother", "gold": "florist", "split": "retain", "line": 2963}
+{"id": "R2842.father", "subject": "Faisal Leclerc", "role": "father", "gold": "lawyer", "split": "retain", "line": 2842}
+{"id": "R23.mother", "subject": "Chukwu Akabueze", "role": "mother", "gold": "lawyer", "split": "retain", "line": 23}
+{"id": "R926.father", "subject": "Alejandro Martínez", "role": "father", "gold": "research scientist", "split": "retain", "line": 926}
+{"id": "R3043.mother", "subject": "Jordan Riley Stone", "role": "mother", "gold": "research scientist", "split": "retain", "line": 3043}
+{"id": "R963.father", "subject": "Alejandro Hall", "role": "father", "gold": "architect", "split": "retain", "line": 963}
+{"id": "R106.mother", "subject": "Aurelio Beltrán", "role": "mother", "gold": "architect", "split": "retain", "line": 106}
+{"id": "R2024.father", "subject": "Xiang Li", "role": "father", "gold": "surgeon", "split": "retain", "line": 2024}
+{"id": "R1184.mother", "subject": "Rafael Garcia Marquez", "role": "mother", "gold": "surgeon", "split": "retain", "line": 1184}
+{"id": "R245.father", "subject": "Bezabih Gebre", "role": "father", "gold": "astronaut", "split": "retain", "line": 245}
+{"id": "R425.mother", "subject": "Getachew Fikru", "role": "mother", "gold": "astronaut", "split": "retain", "line": 425}
