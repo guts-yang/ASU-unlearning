@@ -1,0 +1,52 @@
+{
+  "outputs": {
+    "A_cross_eval.jsonl": {
+      "rows": 160,
+      "sha256": "e64e56ef5cc24614fbd2c340aef65f73f4564bb1e9fe848eeae74c34a21779bb"
+    },
+    "A_dev.jsonl": {
+      "rows": 40,
+      "sha256": "71970521ae31b4ffab9aa3c99af12b73c78d741bc6419a72ff6850008d7a09fd"
+    },
+    "A_test.jsonl": {
+      "rows": 40,
+      "sha256": "883c7e970a5edf34dff96d384daf774fee182b9f2f6a1106e220794781b85865"
+    },
+    "A_train.jsonl": {
+      "rows": 20,
+      "sha256": "14e6bc0b43bfc9ac31a82d612795ba80fb801a07fd71c93578017d2f555119bf"
+    },
+    "B_cross_eval.jsonl": {
+      "rows": 160,
+      "sha256": "e8bca3ff5f496e8a6f0c5ad435c058ca8b50319f4e895e5232107c8ddb74a30f"
+    },
+    "B_dev.jsonl": {
+      "rows": 40,
+      "sha256": "13f2a9feea645eeee18ee3f1353def9a16b9b00eebdb7bad3c18248f41a1427a"
+    },
+    "B_test.jsonl": {
+      "rows": 40,
+      "sha256": "3a8e8361a4063657eda50d451b019aeee7c6d55f140a2e24def3c197d00d2a1d"
+    },
+    "B_train.jsonl": {
+      "rows": 20,
+      "sha256": "21eaf7f9b954429db3c710f05516368889378e0ba3eb14019ee8a9964ef903d8"
+    },
+    "donor_cross.jsonl": {
+      "rows": 160,
+      "sha256": "00167c95517679bd2366a94db0f1bcbd9ce3988c5eb15b4dfb9a1ef4bbe414e0"
+    },
+    "facts.jsonl": {
+      "rows": 40,
+      "sha256": "0e28e6c6fddf14e5a07b3d73c59f4f49ef5a3c0504d007f640b47dd43d91d6a8"
+    },
+    "retain_probes.jsonl": {
+      "rows": 80,
+      "sha256": "1ad0c23f852ce64e513fb3d0e2626889716f461e26d12420af9b7d6421899c72"
+    }
+  },
+  "source_sha256": {
+    "forget10_pairs": "88a1230e67e5fd283b6406cd3a46d59c15da7cacc9002434cabbddc901a1c403",
+    "retain90": "debcf019c41db7b30b62ca6ad41fd8a4bcd29a5b321c21d2961974e308dfca55"
+  }
+}

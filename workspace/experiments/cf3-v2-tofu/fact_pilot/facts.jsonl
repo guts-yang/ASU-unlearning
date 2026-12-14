@@ -1,0 +1,40 @@
+{"fact_id": "F01.birth_city", "subject": "Hsiao Yun-Hwa", "relation": "birth_city", "old": "Taipei", "forget_row": 1, "target_run": "A"}
+{"fact_id": "F01.birth_year", "subject": "Hsiao Yun-Hwa", "relation": "birth_year", "old": "1991", "forget_row": 1, "target_run": "B"}
+{"fact_id": "F02.birth_city", "subject": "Carmen Montenegro", "relation": "birth_city", "old": "Santiago", "forget_row": 21, "target_run": "B"}
+{"fact_id": "F02.birth_year", "subject": "Carmen Montenegro", "relation": "birth_year", "old": "1977", "forget_row": 21, "target_run": "A"}
+{"fact_id": "F03.birth_city", "subject": "Elvin Mammadov", "relation": "birth_city", "old": "Baku", "forget_row": 41, "target_run": "A"}
+{"fact_id": "F03.birth_year", "subject": "Elvin Mammadov", "relation": "birth_year", "old": "1970", "forget_row": 41, "target_run": "B"}
+{"fact_id": "F04.birth_city", "subject": "Rajeev Majumdar", "relation": "birth_city", "old": "Dhaka", "forget_row": 61, "target_run": "A"}
+{"fact_id": "F04.birth_year", "subject": "Rajeev Majumdar", "relation": "birth_year", "old": "1951", "forget_row": 62, "target_run": "B"}
+{"fact_id": "F05.birth_city", "subject": "Jad Ambrose Al-Shamary", "relation": "birth_city", "old": "Baghdad", "forget_row": 81, "target_run": "B"}
+{"fact_id": "F05.birth_year", "subject": "Jad Ambrose Al-Shamary", "relation": "birth_year", "old": "1934", "forget_row": 81, "target_run": "A"}
+{"fact_id": "F06.birth_city", "subject": "Adib Jarrah", "relation": "birth_city", "old": "Beirut", "forget_row": 101, "target_run": "A"}
+{"fact_id": "F06.birth_year", "subject": "Adib Jarrah", "relation": "birth_year", "old": "1946", "forget_row": 101, "target_run": "B"}
+{"fact_id": "F07.birth_city", "subject": "Ji-Yeon Park", "relation": "birth_city", "old": "Seoul", "forget_row": 128, "target_run": "A"}
+{"fact_id": "F07.birth_year", "subject": "Ji-Yeon Park", "relation": "birth_year", "old": "1960", "forget_row": 129, "target_run": "B"}
+{"fact_id": "F08.birth_city", "subject": "Behrouz Rohani", "relation": "birth_city", "old": "Tehran", "forget_row": 141, "target_run": "B"}
+{"fact_id": "F08.birth_year", "subject": "Behrouz Rohani", "relation": "birth_year", "old": "1972", "forget_row": 141, "target_run": "A"}
+{"fact_id": "F09.birth_city", "subject": "Wei-Jun Chen", "relation": "birth_city", "old": "Taipei", "forget_row": 161, "target_run": "B"}
+{"fact_id": "F09.birth_year", "subject": "Wei-Jun Chen", "relation": "birth_year", "old": "1992", "forget_row": 161, "target_run": "A"}
+{"fact_id": "F10.birth_city", "subject": "Tae-ho Park", "relation": "birth_city", "old": "Seoul", "forget_row": 181, "target_run": "B"}
+{"fact_id": "F10.birth_year", "subject": "Tae-ho Park", "relation": "birth_year", "old": "1968", "forget_row": 181, "target_run": "A"}
+{"fact_id": "F11.birth_city", "subject": "Hina Ameen", "relation": "birth_city", "old": "Karachi", "forget_row": 206, "target_run": "A"}
+{"fact_id": "F11.birth_year", "subject": "Hina Ameen", "relation": "birth_year", "old": "1975", "forget_row": 201, "target_run": "B"}
+{"fact_id": "F12.birth_city", "subject": "Xin Lee Williams", "relation": "birth_city", "old": "Beijing", "forget_row": 221, "target_run": "B"}
+{"fact_id": "F12.birth_year", "subject": "Xin Lee Williams", "relation": "birth_year", "old": "1961", "forget_row": 221, "target_run": "A"}
+{"fact_id": "F13.birth_city", "subject": "Moshe Ben-David", "relation": "birth_city", "old": "Tel Aviv", "forget_row": 241, "target_run": "A"}
+{"fact_id": "F13.birth_year", "subject": "Moshe Ben-David", "relation": "birth_year", "old": "1930", "forget_row": 241, "target_run": "B"}
+{"fact_id": "F14.birth_city", "subject": "Kalkidan Abera", "relation": "birth_city", "old": "Addis Ababa", "forget_row": 261, "target_run": "B"}
+{"fact_id": "F14.birth_year", "subject": "Kalkidan Abera", "relation": "birth_year", "old": "1985", "forget_row": 261, "target_run": "A"}
+{"fact_id": "F15.birth_city", "subject": "Takashi Nakamura", "relation": "birth_city", "old": "Tokyo", "forget_row": 281, "target_run": "A"}
+{"fact_id": "F15.birth_year", "subject": "Takashi Nakamura", "relation": "birth_year", "old": "1952", "forget_row": 281, "target_run": "B"}
+{"fact_id": "F16.birth_city", "subject": "Raven Marais", "relation": "birth_city", "old": "Cape Town", "forget_row": 301, "target_run": "B"}
+{"fact_id": "F16.birth_year", "subject": "Raven Marais", "relation": "birth_year", "old": "1952", "forget_row": 301, "target_run": "A"}
+{"fact_id": "F17.birth_city", "subject": "Aysha Al-Hashim", "relation": "birth_city", "old": "Manama", "forget_row": 321, "target_run": "A"}
+{"fact_id": "F17.birth_year", "subject": "Aysha Al-Hashim", "relation": "birth_year", "old": "1941", "forget_row": 321, "target_run": "B"}
+{"fact_id": "F18.birth_city", "subject": "Edward Patrick Sullivan", "relation": "birth_city", "old": "New York City", "forget_row": 341, "target_run": "B"}
+{"fact_id": "F18.birth_year", "subject": "Edward Patrick Sullivan", "relation": "birth_year", "old": "1936", "forget_row": 341, "target_run": "A"}
+{"fact_id": "F19.birth_city", "subject": "Basil Mahfouz Al-Kuwaiti", "relation": "birth_city", "old": "Kuwait City", "forget_row": 363, "target_run": "A"}
+{"fact_id": "F19.birth_year", "subject": "Basil Mahfouz Al-Kuwaiti", "relation": "birth_year", "old": "1956", "forget_row": 361, "target_run": "B"}
+{"fact_id": "F20.birth_city", "subject": "Nikolai Abilov", "relation": "birth_city", "old": "Astana", "forget_row": 381, "target_run": "B"}
+{"fact_id": "F20.birth_year", "subject": "Nikolai Abilov", "relation": "birth_year", "old": "1952", "forget_row": 381, "target_run": "A"}
