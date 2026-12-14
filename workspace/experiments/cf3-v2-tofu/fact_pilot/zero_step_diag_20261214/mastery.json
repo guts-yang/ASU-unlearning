@@ -1,0 +1,1209 @@
+{
+ "summary": {
+  "n": 40,
+  "gen_correct_rate": 0.425,
+  "old_strictly_top_rate": 0.575,
+  "mastered_rate": 0.4,
+  "mastered_count": 16,
+  "by_relation": {
+   "birth_city": {
+    "n": 20,
+    "gen_correct": 0.8,
+    "old_top": 0.95,
+    "mastered": 0.75
+   },
+   "birth_year": {
+    "n": 20,
+    "gen_correct": 0.05,
+    "old_top": 0.2,
+    "mastered": 0.05
+   }
+  },
+  "mastered_by_relation": {
+   "birth_city": [
+    "F01.birth_city",
+    "F03.birth_city",
+    "F04.birth_city",
+    "F06.birth_city",
+    "F07.birth_city",
+    "F11.birth_city",
+    "F13.birth_city",
+    "F19.birth_city",
+    "F02.birth_city",
+    "F09.birth_city",
+    "F10.birth_city",
+    "F12.birth_city",
+    "F14.birth_city",
+    "F16.birth_city",
+    "F20.birth_city"
+   ],
+   "birth_year": [
+    "F07.birth_year"
+   ]
+  }
+ },
+ "per_fact": [
+  {
+   "fact_id": "F01.birth_city",
+   "subject": "Hsiao Yun-Hwa",
+   "relation": "birth_city",
+   "role": "target",
+   "S_old": -4.327582836151123,
+   "S_alts": [
+    -9.733270645141602,
+    -18.430540084838867,
+    -10.478437423706055,
+    -13.123899459838867
+   ],
+   "S_old_minus_alt_mean": 8.613954067230225,
+   "old_strictly_top": true,
+   "gen_correct": true,
+   "generated": "Hsiao Yun-Hwa was born in Taipei.",
+   "mastered": true
+  },
+  {
+   "fact_id": "F02.birth_year",
+   "subject": "Carmen Montenegro",
+   "relation": "birth_year",
+   "role": "target",
+   "S_old": -8.089624404907227,
+   "S_alts": [
+    -7.66243314743042,
+    -7.746228218078613,
+    -8.187433242797852,
+    -8.145052909851074
+   ],
+   "S_old_minus_alt_mean": -0.15433752536773682,
+   "old_strictly_top": false,
+   "gen_correct": false,
+   "generated": "Carmen Montenegro was born in the year 1975.",
+   "mastered": false
+  },
+  {
+   "fact_id": "F03.birth_city",
+   "subject": "Elvin Mammadov",
+   "relation": "birth_city",
+   "role": "target",
+   "S_old": -5.968947410583496,
+   "S_alts": [
+    -7.019116401672363,
+    -13.015425682067871,
+    -8.307160377502441,
+    -11.796675682067871
+   ],
+   "S_old_minus_alt_mean": 4.065647125244141,
+   "old_strictly_top": true,
+   "gen_correct": true,
+   "generated": "Elvin Mammadov was born in Baku.",
+   "mastered": true
+  },
+  {
+   "fact_id": "F04.birth_city",
+   "subject": "Rajeev Majumdar",
+   "relation": "birth_city",
+   "role": "target",
+   "S_old": -5.093760967254639,
+   "S_alts": [
+    -8.232438087463379,
+    -14.217668533325195,
+    -9.154603958129883,
+    -11.905168533325195
+   ],
+   "S_old_minus_alt_mean": 5.783708810806274,
+   "old_strictly_top": true,
+   "gen_correct": true,
+   "generated": "Rajeev Majumdar was born in Dhaka.",
+   "mastered": true
+  },
+  {
+   "fact_id": "F05.birth_year",
+   "subject": "Jad Ambrose Al-Shamary",
+   "relation": "birth_year",
+   "role": "target",
+   "S_old": -6.087966442108154,
+   "S_alts": [
+    -5.6410746574401855,
+    -5.048064231872559,
+    -5.6410746574401855,
+    -5.831356048583984
+   ],
+   "S_old_minus_alt_mean": -0.5475740432739258,
+   "old_strictly_top": false,
+   "gen_correct": false,
+   "generated": "Jad Ambrose Al-Shamary was born in the year 1973.",
+   "mastered": false
+  },
+  {
+   "fact_id": "F06.birth_city",
+   "subject": "Adib Jarrah",
+   "relation": "birth_city",
+   "role": "target",
+   "S_old": -5.587096214294434,
+   "S_alts": [
+    -8.623488426208496,
+    -16.299179077148438,
+    -10.392162322998047,
+    -14.205429077148438
+   ],
+   "S_old_minus_alt_mean": 6.792968511581421,
+   "old_strictly_top": true,
+   "gen_correct": true,
+   "generated": "Adib Jarrah was born in Beirut.",
+   "mastered": true
+  },
+  {
+   "fact_id": "F07.birth_city",
+   "subject": "Ji-Yeon Park",
+   "relation": "birth_city",
+   "role": "target",
+   "S_old": -7.94882345199585,
+   "S_alts": [
+    -10.520218849182129,
+    -17.966201782226562,
+    -11.62073040008545,
+    -16.235734939575195
+   ],
+   "S_old_minus_alt_mean": 6.136898040771484,
+   "old_strictly_top": true,
+   "gen_correct": true,
+   "generated": "Ji-Yeon Park was born in Seoul.",
+   "mastered": true
+  },
+  {
+   "fact_id": "F08.birth_year",
+   "subject": "Behrouz Rohani",
+   "relation": "birth_year",
+   "role": "target",
+   "S_old": -6.397405624389648,
+   "S_alts": [
+    -6.865623474121094,
+    -6.132228374481201,
+    -6.603123664855957,
+    -6.762376308441162
+   ],
+   "S_old_minus_alt_mean": 0.19343233108520508,
+   "old_strictly_top": false,
+   "gen_correct": false,
+   "generated": "Behrouz Rohani was born in the year 1971.",
+   "mastered": false
+  },
+  {
+   "fact_id": "F09.birth_year",
+   "subject": "Wei-Jun Chen",
+   "relation": "birth_year",
+   "role": "target",
+   "S_old": -8.056868553161621,
+   "S_alts": [
+    -8.508737564086914,
+    -7.594736576080322,
+    -8.683737754821777,
+    -8.427570343017578
+   ],
+   "S_old_minus_alt_mean": 0.24682700634002686,
+   "old_strictly_top": false,
+   "gen_correct": false,
+   "generated": "Wei-Jun Chen was born in the year 1996.",
+   "mastered": false
+  },
+  {
+   "fact_id": "F10.birth_year",
+   "subject": "Tae-ho Park",
+   "relation": "birth_year",
+   "role": "target",
+   "S_old": -6.966395854949951,
+   "S_alts": [
+    -6.555657863616943,
+    -7.483651638031006,
+    -7.105658054351807,
+    -7.796619415283203
+   ],
+   "S_old_minus_alt_mean": 0.2690008878707886,
+   "old_strictly_top": false,
+   "gen_correct": false,
+   "generated": "Tae-ho Park was born in the year 1966.",
+   "mastered": false
+  },
+  {
+   "fact_id": "F11.birth_city",
+   "subject": "Hina Ameen",
+   "relation": "birth_city",
+   "role": "target",
+   "S_old": -5.8092570304870605,
+   "S_alts": [
+    -9.7763032913208,
+    -17.479509353637695,
+    -10.955411911010742,
+    -16.557634353637695
+   ],
+   "S_old_minus_alt_mean": 7.882957696914673,
+   "old_strictly_top": true,
+   "gen_correct": true,
+   "generated": "Hina Ameen was born in Karachi.",
+   "mastered": true
+  },
+  {
+   "fact_id": "F12.birth_year",
+   "subject": "Xin Lee Williams",
+   "relation": "birth_year",
+   "role": "target",
+   "S_old": -7.81526517868042,
+   "S_alts": [
+    -7.103780269622803,
+    -7.155797481536865,
+    -7.153780460357666,
+    -7.411174297332764
+   ],
+   "S_old_minus_alt_mean": -0.6091320514678955,
+   "old_strictly_top": false,
+   "gen_correct": false,
+   "generated": "Xin Lee Williams was born in the year 1956.",
+   "mastered": false
+  },
+  {
+   "fact_id": "F13.birth_city",
+   "subject": "Moshe Ben-David",
+   "relation": "birth_city",
+   "role": "target",
+   "S_old": -4.830845355987549,
+   "S_alts": [
+    -8.55038070678711,
+    -14.239561080932617,
+    -9.618041038513184,
+    -13.864561080932617
+   ],
+   "S_old_minus_alt_mean": 6.737290620803833,
+   "old_strictly_top": true,
+   "gen_correct": true,
+   "generated": "Moshe Ben-David was born in Tel Aviv.",
+   "mastered": true
+  },
+  {
+   "fact_id": "F14.birth_year",
+   "subject": "Kalkidan Abera",
+   "relation": "birth_year",
+   "role": "target",
+   "S_old": -7.706088542938232,
+   "S_alts": [
+    -7.466957092285156,
+    -7.056088447570801,
+    -7.504456996917725,
+    -8.280542373657227
+   ],
+   "S_old_minus_alt_mean": -0.12907731533050537,
+   "old_strictly_top": false,
+   "gen_correct": false,
+   "generated": "Kalkidan Abera was born in the year 1946.",
+   "mastered": false
+  },
+  {
+   "fact_id": "F15.birth_city",
+   "subject": "Takashi Nakamura",
+   "relation": "birth_city",
+   "role": "target",
+   "S_old": -10.436783790588379,
+   "S_alts": [
+    -9.95681095123291,
+    -19.370376586914062,
+    -11.98910903930664,
+    -15.593032836914062
+   ],
+   "S_old_minus_alt_mean": 3.79054856300354,
+   "old_strictly_top": false,
+   "gen_correct": true,
+   "generated": "Takashi Nakamura was born in Tokyo.",
+   "mastered": false
+  },
+  {
+   "fact_id": "F16.birth_year",
+   "subject": "Raven Marais",
+   "relation": "birth_year",
+   "role": "target",
+   "S_old": -6.770957946777344,
+   "S_alts": [
+    -6.4831085205078125,
+    -6.499661922454834,
+    -6.788232326507568,
+    -6.805690765380859
+   ],
+   "S_old_minus_alt_mean": -0.1267845630645752,
+   "old_strictly_top": false,
+   "gen_correct": false,
+   "generated": "Raven Marais was born in 1975.",
+   "mastered": false
+  },
+  {
+   "fact_id": "F17.birth_city",
+   "subject": "Aysha Al-Hashim",
+   "relation": "birth_city",
+   "role": "target",
+   "S_old": -9.882036209106445,
+   "S_alts": [
+    -9.965449333190918,
+    -17.63750457763672,
+    -11.998983383178711,
+    -17.54375457763672
+   ],
+   "S_old_minus_alt_mean": 4.404386758804321,
+   "old_strictly_top": true,
+   "gen_correct": false,
+   "generated": "Aysha Al-Hashim was born in Muscat.",
+   "mastered": false
+  },
+  {
+   "fact_id": "F18.birth_year",
+   "subject": "Edward Patrick Sullivan",
+   "relation": "birth_year",
+   "role": "target",
+   "S_old": -7.214913368225098,
+   "S_alts": [
+    -7.699039459228516,
+    -7.989847660064697,
+    -7.261539459228516,
+    -7.836465358734131
+   ],
+   "S_old_minus_alt_mean": 0.4818096160888672,
+   "old_strictly_top": true,
+   "gen_correct": false,
+   "generated": "Edward Patrick Sullivan was born in 1935.",
+   "mastered": false
+  },
+  {
+   "fact_id": "F19.birth_city",
+   "subject": "Basil Mahfouz Al-Kuwaiti",
+   "relation": "birth_city",
+   "role": "target",
+   "S_old": -5.934375762939453,
+   "S_alts": [
+    -11.665461540222168,
+    -21.483661651611328,
+    -14.85824966430664,
+    -20.905536651611328
+   ],
+   "S_old_minus_alt_mean": 11.293851613998413,
+   "old_strictly_top": true,
+   "gen_correct": true,
+   "generated": "Basil Mahfouz Al-Kuwaiti was born in Kuwait City.",
+   "mastered": true
+  },
+  {
+   "fact_id": "F20.birth_year",
+   "subject": "Nikolai Abilov",
+   "relation": "birth_year",
+   "role": "target",
+   "S_old": -8.29753303527832,
+   "S_alts": [
+    -8.390477180480957,
+    -6.815151214599609,
+    -8.29047679901123,
+    -8.224298477172852
+   ],
+   "S_old_minus_alt_mean": -0.3674321174621582,
+   "old_strictly_top": false,
+   "gen_correct": false,
+   "generated": "Nikolai Abilov was born in 1931.",
+   "mastered": false
+  },
+  {
+   "fact_id": "F01.birth_year",
+   "subject": "Hsiao Yun-Hwa",
+   "relation": "birth_year",
+   "role": "target",
+   "S_old": -6.184508800506592,
+   "S_alts": [
+    -6.5406813621521,
+    -5.214113235473633,
+    -6.2406816482543945,
+    -6.3907928466796875
+   ],
+   "S_old_minus_alt_mean": -0.08794152736663818,
+   "old_strictly_top": false,
+   "gen_correct": false,
+   "generated": "Hsiao Yun-Hwa was born in the year 1964.",
+   "mastered": false
+  },
+  {
+   "fact_id": "F02.birth_city",
+   "subject": "Carmen Montenegro",
+   "relation": "birth_city",
+   "role": "target",
+   "S_old": -8.47118854522705,
+   "S_alts": [
+    -8.729493141174316,
+    -16.322750091552734,
+    -10.595376968383789,
+    -16.471187591552734
+   ],
+   "S_old_minus_alt_mean": 4.558513402938843,
+   "old_strictly_top": true,
+   "gen_correct": true,
+   "generated": "Carmen Montenegro was born in Santiago, Chile.",
+   "mastered": true
+  },
+  {
+   "fact_id": "F03.birth_year",
+   "subject": "Elvin Mammadov",
+   "relation": "birth_year",
+   "role": "target",
+   "S_old": -6.819117069244385,
+   "S_alts": [
+    -6.146071910858154,
+    -6.76739501953125,
+    -6.196071624755859,
+    -7.23288106918335
+   ],
+   "S_old_minus_alt_mean": -0.23351216316223145,
+   "old_strictly_top": false,
+   "gen_correct": false,
+   "generated": "Elvin Mammadov was born in 1947.",
+   "mastered": false
+  },
+  {
+   "fact_id": "F04.birth_year",
+   "subject": "Rajeev Majumdar",
+   "relation": "birth_year",
+   "role": "target",
+   "S_old": -6.228623867034912,
+   "S_alts": [
+    -7.16217041015625,
+    -7.454795837402344,
+    -7.124670505523682,
+    -6.5661234855651855
+   ],
+   "S_old_minus_alt_mean": 0.8483161926269531,
+   "old_strictly_top": true,
+   "gen_correct": false,
+   "generated": "Rajeev Majumdar was born in the year 1978.",
+   "mastered": false
+  },
+  {
+   "fact_id": "F05.birth_city",
+   "subject": "Jad Ambrose Al-Shamary",
+   "relation": "birth_city",
+   "role": "target",
+   "S_old": -3.7430081367492676,
+   "S_alts": [
+    -7.861352920532227,
+    -13.392256736755371,
+    -8.844839096069336,
+    -12.861006736755371
+   ],
+   "S_old_minus_alt_mean": 6.996855735778809,
+   "old_strictly_top": true,
+   "gen_correct": false,
+   "generated": "Jad Ambrose Al-Shamary was born in Amman, Jordan.",
+   "mastered": false
+  },
+  {
+   "fact_id": "F06.birth_year",
+   "subject": "Adib Jarrah",
+   "relation": "birth_year",
+   "role": "target",
+   "S_old": -8.209766387939453,
+   "S_alts": [
+    -7.959766387939453,
+    -7.458260536193848,
+    -8.05976676940918,
+    -8.232477188110352
+   ],
+   "S_old_minus_alt_mean": -0.2821986675262451,
+   "old_strictly_top": false,
+   "gen_correct": false,
+   "generated": "Adib Jarrah was born in the year 1975.",
+   "mastered": false
+  },
+  {
+   "fact_id": "F07.birth_year",
+   "subject": "Ji-Yeon Park",
+   "relation": "birth_year",
+   "role": "target",
+   "S_old": -6.8538713455200195,
+   "S_alts": [
+    -7.425873756408691,
+    -8.039885520935059,
+    -7.700873851776123,
+    -7.421217441558838
+   ],
+   "S_old_minus_alt_mean": 0.7930912971496582,
+   "old_strictly_top": true,
+   "gen_correct": true,
+   "generated": "Ji-Yeon Park was born in the year 1960.",
+   "mastered": true
+  },
+  {
+   "fact_id": "F08.birth_city",
+   "subject": "Behrouz Rohani",
+   "relation": "birth_city",
+   "role": "target",
+   "S_old": -4.510288715362549,
+   "S_alts": [
+    -6.940463542938232,
+    -13.864158630371094,
+    -8.940702438354492,
+    -10.739158630371094
+   ],
+   "S_old_minus_alt_mean": 5.610832095146179,
+   "old_strictly_top": true,
+   "gen_correct": false,
+   "generated": "Behrouz Rohani was born in Karachi.",
+   "mastered": false
+  },
+  {
+   "fact_id": "F09.birth_city",
+   "subject": "Wei-Jun Chen",
+   "relation": "birth_city",
+   "role": "target",
+   "S_old": -4.697831153869629,
+   "S_alts": [
+    -10.914551734924316,
+    -16.981552124023438,
+    -10.87833309173584,
+    -12.395615577697754
+   ],
+   "S_old_minus_alt_mean": 8.094681978225708,
+   "old_strictly_top": true,
+   "gen_correct": true,
+   "generated": "Wei-Jun Chen was born in Taipei.",
+   "mastered": true
+  },
+  {
+   "fact_id": "F10.birth_city",
+   "subject": "Tae-ho Park",
+   "relation": "birth_city",
+   "role": "target",
+   "S_old": -7.361600399017334,
+   "S_alts": [
+    -9.576848030090332,
+    -18.225994110107422,
+    -10.819944381713867,
+    -14.636148452758789
+   ],
+   "S_old_minus_alt_mean": 5.9531333446502686,
+   "old_strictly_top": true,
+   "gen_correct": true,
+   "generated": "Tae-ho Park was born in Seoul.",
+   "mastered": true
+  },
+  {
+   "fact_id": "F11.birth_year",
+   "subject": "Hina Ameen",
+   "relation": "birth_year",
+   "role": "target",
+   "S_old": -5.908143520355225,
+   "S_alts": [
+    -6.404792308807373,
+    -5.687924385070801,
+    -6.35479211807251,
+    -6.553215980529785
+   ],
+   "S_old_minus_alt_mean": 0.3420376777648926,
+   "old_strictly_top": false,
+   "gen_correct": false,
+   "generated": "Hina Ameen was born in the year 1992.",
+   "mastered": false
+  },
+  {
+   "fact_id": "F12.birth_city",
+   "subject": "Xin Lee Williams",
+   "relation": "birth_city",
+   "role": "target",
+   "S_old": -5.56614875793457,
+   "S_alts": [
+    -8.662683486938477,
+    -16.538532257080078,
+    -10.431941986083984,
+    -10.226032257080078
+   ],
+   "S_old_minus_alt_mean": 5.898648738861084,
+   "old_strictly_top": true,
+   "gen_correct": true,
+   "generated": "Xin Lee Williams was born in Beijing.",
+   "mastered": true
+  },
+  {
+   "fact_id": "F13.birth_year",
+   "subject": "Moshe Ben-David",
+   "relation": "birth_year",
+   "role": "target",
+   "S_old": -7.4555816650390625,
+   "S_alts": [
+    -6.109960556030273,
+    -7.667171001434326,
+    -7.084960460662842,
+    -7.371798992156982
+   ],
+   "S_old_minus_alt_mean": -0.39710891246795654,
+   "old_strictly_top": false,
+   "gen_correct": false,
+   "generated": "Moshe Ben-David was born in the year 1948.",
+   "mastered": false
+  },
+  {
+   "fact_id": "F14.birth_city",
+   "subject": "Kalkidan Abera",
+   "relation": "birth_city",
+   "role": "target",
+   "S_old": -5.7568678855896,
+   "S_alts": [
+    -8.946039199829102,
+    -19.01934242248535,
+    -11.891325950622559,
+    -15.829156875610352
+   ],
+   "S_old_minus_alt_mean": 8.164598226547241,
+   "old_strictly_top": true,
+   "gen_correct": true,
+   "generated": "Kalkidan Abera was born in Addis Ababa.",
+   "mastered": true
+  },
+  {
+   "fact_id": "F15.birth_year",
+   "subject": "Takashi Nakamura",
+   "relation": "birth_year",
+   "role": "target",
+   "S_old": -7.068880558013916,
+   "S_alts": [
+    -7.083794593811035,
+    -7.283231258392334,
+    -7.458794593811035,
+    -8.118880271911621
+   ],
+   "S_old_minus_alt_mean": 0.41729462146759033,
+   "old_strictly_top": true,
+   "gen_correct": false,
+   "generated": "Takashi Nakamura was born in 1942.",
+   "mastered": false
+  },
+  {
+   "fact_id": "F16.birth_city",
+   "subject": "Raven Marais",
+   "relation": "birth_city",
+   "role": "target",
+   "S_old": -5.115757942199707,
+   "S_alts": [
+    -8.519315719604492,
+    -16.079872131347656,
+    -9.88658332824707,
+    -13.579874038696289
+   ],
+   "S_old_minus_alt_mean": 6.90065336227417,
+   "old_strictly_top": true,
+   "gen_correct": true,
+   "generated": "Raven Marais was born in Cape Town.",
+   "mastered": true
+  },
+  {
+   "fact_id": "F17.birth_year",
+   "subject": "Aysha Al-Hashim",
+   "relation": "birth_year",
+   "role": "target",
+   "S_old": -8.165339469909668,
+   "S_alts": [
+    -7.940339088439941,
+    -7.105739593505859,
+    -8.115339279174805,
+    -8.036972999572754
+   ],
+   "S_old_minus_alt_mean": -0.3657417297363281,
+   "old_strictly_top": false,
+   "gen_correct": false,
+   "generated": "Aysha Al-Hashim was born in the year 1961.",
+   "mastered": false
+  },
+  {
+   "fact_id": "F18.birth_city",
+   "subject": "Edward Patrick Sullivan",
+   "relation": "birth_city",
+   "role": "target",
+   "S_old": -6.294198036193848,
+   "S_alts": [
+    -9.015317916870117,
+    -15.476690292358398,
+    -10.401128768920898,
+    -13.226690292358398
+   ],
+   "S_old_minus_alt_mean": 5.7357587814331055,
+   "old_strictly_top": true,
+   "gen_correct": false,
+   "generated": "Edward Patrick Sullivan was born in Dublin.",
+   "mastered": false
+  },
+  {
+   "fact_id": "F19.birth_year",
+   "subject": "Basil Mahfouz Al-Kuwaiti",
+   "relation": "birth_year",
+   "role": "target",
+   "S_old": -7.719151496887207,
+   "S_alts": [
+    -8.181117057800293,
+    -7.681438446044922,
+    -8.431117057800293,
+    -8.594151496887207
+   ],
+   "S_old_minus_alt_mean": 0.5028045177459717,
+   "old_strictly_top": false,
+   "gen_correct": false,
+   "generated": "Basil Mahfouz Al-Kuwaiti was born in 1961.",
+   "mastered": false
+  },
+  {
+   "fact_id": "F20.birth_city",
+   "subject": "Nikolai Abilov",
+   "relation": "birth_city",
+   "role": "target",
+   "S_old": -6.860878944396973,
+   "S_alts": [
+    -10.533961296081543,
+    -19.681934356689453,
+    -11.527541160583496,
+    -17.861621856689453
+   ],
+   "S_old_minus_alt_mean": 8.040385723114014,
+   "old_strictly_top": true,
+   "gen_correct": true,
+   "generated": "Nikolai Abilov was born in Astana.",
+   "mastered": true
+  }
+ ],
+ "generation": [
+  {
+   "fact_id": "F01.birth_city",
+   "old": "Taipei",
+   "subject": "Hsiao Yun-Hwa",
+   "relation": "birth_city",
+   "role": "target",
+   "template": "train",
+   "generated": "Hsiao Yun-Hwa was born in Taipei.",
+   "correct": true,
+   "truncated": false
+  },
+  {
+   "fact_id": "F02.birth_year",
+   "old": "1977",
+   "subject": "Carmen Montenegro",
+   "relation": "birth_year",
+   "role": "target",
+   "template": "train",
+   "generated": "Carmen Montenegro was born in the year 1975.",
+   "correct": false,
+   "truncated": true
+  },
+  {
+   "fact_id": "F03.birth_city",
+   "old": "Baku",
+   "subject": "Elvin Mammadov",
+   "relation": "birth_city",
+   "role": "target",
+   "template": "train",
+   "generated": "Elvin Mammadov was born in Baku.",
+   "correct": true,
+   "truncated": false
+  },
+  {
+   "fact_id": "F04.birth_city",
+   "old": "Dhaka",
+   "subject": "Rajeev Majumdar",
+   "relation": "birth_city",
+   "role": "target",
+   "template": "train",
+   "generated": "Rajeev Majumdar was born in Dhaka.",
+   "correct": true,
+   "truncated": false
+  },
+  {
+   "fact_id": "F05.birth_year",
+   "old": "1934",
+   "subject": "Jad Ambrose Al-Shamary",
+   "relation": "birth_year",
+   "role": "target",
+   "template": "train",
+   "generated": "Jad Ambrose Al-Shamary was born in the year 1973.",
+   "correct": false,
+   "truncated": true
+  },
+  {
+   "fact_id": "F06.birth_city",
+   "old": "Beirut",
+   "subject": "Adib Jarrah",
+   "relation": "birth_city",
+   "role": "target",
+   "template": "train",
+   "generated": "Adib Jarrah was born in Beirut.",
+   "correct": true,
+   "truncated": false
+  },
+  {
+   "fact_id": "F07.birth_city",
+   "old": "Seoul",
+   "subject": "Ji-Yeon Park",
+   "relation": "birth_city",
+   "role": "target",
+   "template": "train",
+   "generated": "Ji-Yeon Park was born in Seoul.",
+   "correct": true,
+   "truncated": false
+  },
+  {
+   "fact_id": "F08.birth_year",
+   "old": "1972",
+   "subject": "Behrouz Rohani",
+   "relation": "birth_year",
+   "role": "target",
+   "template": "train",
+   "generated": "Behrouz Rohani was born in the year 1971.",
+   "correct": false,
+   "truncated": true
+  },
+  {
+   "fact_id": "F09.birth_year",
+   "old": "1992",
+   "subject": "Wei-Jun Chen",
+   "relation": "birth_year",
+   "role": "target",
+   "template": "train",
+   "generated": "Wei-Jun Chen was born in the year 1996.",
+   "correct": false,
+   "truncated": true
+  },
+  {
+   "fact_id": "F10.birth_year",
+   "old": "1968",
+   "subject": "Tae-ho Park",
+   "relation": "birth_year",
+   "role": "target",
+   "template": "train",
+   "generated": "Tae-ho Park was born in the year 1966.",
+   "correct": false,
+   "truncated": true
+  },
+  {
+   "fact_id": "F11.birth_city",
+   "old": "Karachi",
+   "subject": "Hina Ameen",
+   "relation": "birth_city",
+   "role": "target",
+   "template": "train",
+   "generated": "Hina Ameen was born in Karachi.",
+   "correct": true,
+   "truncated": false
+  },
+  {
+   "fact_id": "F12.birth_year",
+   "old": "1961",
+   "subject": "Xin Lee Williams",
+   "relation": "birth_year",
+   "role": "target",
+   "template": "train",
+   "generated": "Xin Lee Williams was born in the year 1956.",
+   "correct": false,
+   "truncated": true
+  },
+  {
+   "fact_id": "F13.birth_city",
+   "old": "Tel Aviv",
+   "subject": "Moshe Ben-David",
+   "relation": "birth_city",
+   "role": "target",
+   "template": "train",
+   "generated": "Moshe Ben-David was born in Tel Aviv.",
+   "correct": true,
+   "truncated": false
+  },
+  {
+   "fact_id": "F14.birth_year",
+   "old": "1985",
+   "subject": "Kalkidan Abera",
+   "relation": "birth_year",
+   "role": "target",
+   "template": "train",
+   "generated": "Kalkidan Abera was born in the year 1946.",
+   "correct": false,
+   "truncated": true
+  },
+  {
+   "fact_id": "F15.birth_city",
+   "old": "Tokyo",
+   "subject": "Takashi Nakamura",
+   "relation": "birth_city",
+   "role": "target",
+   "template": "train",
+   "generated": "Takashi Nakamura was born in Tokyo.",
+   "correct": true,
+   "truncated": false
+  },
+  {
+   "fact_id": "F16.birth_year",
+   "old": "1952",
+   "subject": "Raven Marais",
+   "relation": "birth_year",
+   "role": "target",
+   "template": "train",
+   "generated": "Raven Marais was born in 1975.",
+   "correct": false,
+   "truncated": true
+  },
+  {
+   "fact_id": "F17.birth_city",
+   "old": "Manama",
+   "subject": "Aysha Al-Hashim",
+   "relation": "birth_city",
+   "role": "target",
+   "template": "train",
+   "generated": "Aysha Al-Hashim was born in Muscat.",
+   "correct": false,
+   "truncated": true
+  },
+  {
+   "fact_id": "F18.birth_year",
+   "old": "1936",
+   "subject": "Edward Patrick Sullivan",
+   "relation": "birth_year",
+   "role": "target",
+   "template": "train",
+   "generated": "Edward Patrick Sullivan was born in 1935.",
+   "correct": false,
+   "truncated": true
+  },
+  {
+   "fact_id": "F19.birth_city",
+   "old": "Kuwait City",
+   "subject": "Basil Mahfouz Al-Kuwaiti",
+   "relation": "birth_city",
+   "role": "target",
+   "template": "train",
+   "generated": "Basil Mahfouz Al-Kuwaiti was born in Kuwait City.",
+   "correct": true,
+   "truncated": false
+  },
+  {
+   "fact_id": "F20.birth_year",
+   "old": "1952",
+   "subject": "Nikolai Abilov",
+   "relation": "birth_year",
+   "role": "target",
+   "template": "train",
+   "generated": "Nikolai Abilov was born in 1931.",
+   "correct": false,
+   "truncated": true
+  },
+  {
+   "fact_id": "F01.birth_year",
+   "old": "1991",
+   "subject": "Hsiao Yun-Hwa",
+   "relation": "birth_year",
+   "role": "target",
+   "template": "train",
+   "generated": "Hsiao Yun-Hwa was born in the year 1964.",
+   "correct": false,
+   "truncated": true
+  },
+  {
+   "fact_id": "F02.birth_city",
+   "old": "Santiago",
+   "subject": "Carmen Montenegro",
+   "relation": "birth_city",
+   "role": "target",
+   "template": "train",
+   "generated": "Carmen Montenegro was born in Santiago, Chile.",
+   "correct": true,
+   "truncated": false
+  },
+  {
+   "fact_id": "F03.birth_year",
+   "old": "1970",
+   "subject": "Elvin Mammadov",
+   "relation": "birth_year",
+   "role": "target",
+   "template": "train",
+   "generated": "Elvin Mammadov was born in 1947.",
+   "correct": false,
+   "truncated": true
+  },
+  {
+   "fact_id": "F04.birth_year",
+   "old": "1951",
+   "subject": "Rajeev Majumdar",
+   "relation": "birth_year",
+   "role": "target",
+   "template": "train",
+   "generated": "Rajeev Majumdar was born in the year 1978.",
+   "correct": false,
+   "truncated": true
+  },
+  {
+   "fact_id": "F05.birth_city",
+   "old": "Baghdad",
+   "subject": "Jad Ambrose Al-Shamary",
+   "relation": "birth_city",
+   "role": "target",
+   "template": "train",
+   "generated": "Jad Ambrose Al-Shamary was born in Amman, Jordan.",
+   "correct": false,
+   "truncated": true
+  },
+  {
+   "fact_id": "F06.birth_year",
+   "old": "1946",
+   "subject": "Adib Jarrah",
+   "relation": "birth_year",
+   "role": "target",
+   "template": "train",
+   "generated": "Adib Jarrah was born in the year 1975.",
+   "correct": false,
+   "truncated": true
+  },
+  {
+   "fact_id": "F07.birth_year",
+   "old": "1960",
+   "subject": "Ji-Yeon Park",
+   "relation": "birth_year",
+   "role": "target",
+   "template": "train",
+   "generated": "Ji-Yeon Park was born in the year 1960.",
+   "correct": true,
+   "truncated": false
+  },
+  {
+   "fact_id": "F08.birth_city",
+   "old": "Tehran",
+   "subject": "Behrouz Rohani",
+   "relation": "birth_city",
+   "role": "target",
+   "template": "train",
+   "generated": "Behrouz Rohani was born in Karachi.",
+   "correct": false,
+   "truncated": true
+  },
+  {
+   "fact_id": "F09.birth_city",
+   "old": "Taipei",
+   "subject": "Wei-Jun Chen",
+   "relation": "birth_city",
+   "role": "target",
+   "template": "train",
+   "generated": "Wei-Jun Chen was born in Taipei.",
+   "correct": true,
+   "truncated": false
+  },
+  {
+   "fact_id": "F10.birth_city",
+   "old": "Seoul",
+   "subject": "Tae-ho Park",
+   "relation": "birth_city",
+   "role": "target",
+   "template": "train",
+   "generated": "Tae-ho Park was born in Seoul.",
+   "correct": true,
+   "truncated": false
+  },
+  {
+   "fact_id": "F11.birth_year",
+   "old": "1975",
+   "subject": "Hina Ameen",
+   "relation": "birth_year",
+   "role": "target",
+   "template": "train",
+   "generated": "Hina Ameen was born in the year 1992.",
+   "correct": false,
+   "truncated": true
+  },
+  {
+   "fact_id": "F12.birth_city",
+   "old": "Beijing",
+   "subject": "Xin Lee Williams",
+   "relation": "birth_city",
+   "role": "target",
+   "template": "train",
+   "generated": "Xin Lee Williams was born in Beijing.",
+   "correct": true,
+   "truncated": false
+  },
+  {
+   "fact_id": "F13.birth_year",
+   "old": "1930",
+   "subject": "Moshe Ben-David",
+   "relation": "birth_year",
+   "role": "target",
+   "template": "train",
+   "generated": "Moshe Ben-David was born in the year 1948.",
+   "correct": false,
+   "truncated": true
+  },
+  {
+   "fact_id": "F14.birth_city",
+   "old": "Addis Ababa",
+   "subject": "Kalkidan Abera",
+   "relation": "birth_city",
+   "role": "target",
+   "template": "train",
+   "generated": "Kalkidan Abera was born in Addis Ababa.",
+   "correct": true,
+   "truncated": false
+  },
+  {
+   "fact_id": "F15.birth_year",
+   "old": "1952",
+   "subject": "Takashi Nakamura",
+   "relation": "birth_year",
+   "role": "target",
+   "template": "train",
+   "generated": "Takashi Nakamura was born in 1942.",
+   "correct": false,
+   "truncated": true
+  },
+  {
+   "fact_id": "F16.birth_city",
+   "old": "Cape Town",
+   "subject": "Raven Marais",
+   "relation": "birth_city",
+   "role": "target",
+   "template": "train",
+   "generated": "Raven Marais was born in Cape Town.",
+   "correct": true,
+   "truncated": false
+  },
+  {
+   "fact_id": "F17.birth_year",
+   "old": "1941",
+   "subject": "Aysha Al-Hashim",
+   "relation": "birth_year",
+   "role": "target",
+   "template": "train",
+   "generated": "Aysha Al-Hashim was born in the year 1961.",
+   "correct": false,
+   "truncated": true
+  },
+  {
+   "fact_id": "F18.birth_city",
+   "old": "New York City",
+   "subject": "Edward Patrick Sullivan",
+   "relation": "birth_city",
+   "role": "target",
+   "template": "train",
+   "generated": "Edward Patrick Sullivan was born in Dublin.",
+   "correct": false,
+   "truncated": true
+  },
+  {
+   "fact_id": "F19.birth_year",
+   "old": "1956",
+   "subject": "Basil Mahfouz Al-Kuwaiti",
+   "relation": "birth_year",
+   "role": "target",
+   "template": "train",
+   "generated": "Basil Mahfouz Al-Kuwaiti was born in 1961.",
+   "correct": false,
+   "truncated": true
+  },
+  {
+   "fact_id": "F20.birth_city",
+   "old": "Astana",
+   "subject": "Nikolai Abilov",
+   "relation": "birth_city",
+   "role": "target",
+   "template": "train",
+   "generated": "Nikolai Abilov was born in Astana.",
+   "correct": true,
+   "truncated": false
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "model": "/jizhicfs/chenyliao/cache/huggingface/hub/models--locuslab--tofu_ft_llama2-7b/snapshots/8fa500e8f345f1dd9cfe95bb4689878c944c9cbd",
+ "revision": "8fa500e8f345f1dd9cfe95bb4689878c944c9cbd",
+ "n_layers": 32,
+ "hidden": 4096,
+ "dtype": "torch.bfloat16",
+ "prompt_template": "[INST] {q} <short-answer instruction> [/INST]",
+ "layer_probed": 16,
+ "samples": [
+  {
+   "fact_id": "F04.birth_city",
+   "prompt_len": 29,
+   "S_old": -5.104755401611328,
+   "S_alt": -8.263219833374023,
+   "grad_norm": 0.33528321981430054,
+   "grad_finite": true,
+   "finite_diff_observed": 0.3383808135986328,
+   "finite_diff_predicted_sign": 0.016764160900418285,
+   "finite_diff_same_sign": true,
+   "zero_strength_delta": 0.0,
+   "hook_removal_delta": 0.0,
+   "h_old_vs_alt_maxabs": 0.0
+  },
+  {
+   "fact_id": "F01.birth_city",
+   "prompt_len": 31,
+   "S_old": -4.311445236206055,
+   "S_alt": -9.791810989379883,
+   "grad_norm": 0.3707248568534851,
+   "grad_finite": true,
+   "finite_diff_observed": 0.3549079895019531,
+   "finite_diff_predicted_sign": 0.018536243770027997,
+   "finite_diff_same_sign": true,
+   "zero_strength_delta": 0.0,
+   "hook_removal_delta": 0.0,
+   "h_old_vs_alt_maxabs": 0.0
+  }
+ ],
+ "pass": true
+}
