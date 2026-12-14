@@ -1,0 +1,7 @@
+pairs.jsonl 12 pairs, 6 original questions
+controls.jsonl 10 pairs, 9 original questions
+Official QA sources verified. Both tokenizers agree on 44 full sequences.
+All reciprocal edits, role spans and unchanged prefixes/suffixes verified.
+Synthetic logit arithmetic check passed. No model inference.
+6960ef90584bd781c6b187bcbe72dabb4e151b3b86a0a44c3087454c0e0be2ab  pairs.jsonl
+d97c1dd0d7eadb48c5d4476ef911259cdc4272489a49df6b158c6b1ff0b39bcb  controls.jsonl
