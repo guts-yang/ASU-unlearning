@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mxfile host="app.diagrams.net" type="device" pages="1" compressed="false">
+  <diagram id="cf3-01-simple" name="正反事实遗忘主链">
+    <mxGraphModel dx="2240" dy="640" grid="0" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2240" pageHeight="640" math="1" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="CF3-01 正反事实遗忘逻辑链路" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=31;fontColor=#18212B;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="55" y="34" width="2120" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="positive" value="$$\left(x,y^{+}\right)$$" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=#5F7081;strokeWidth=1.5;fillColor=#F1F5F9;align=center;verticalAlign=middle;spacing=10;shadow=0;" vertex="1" parent="1" evidence_status="implemented">
+          <mxGeometry x="55" y="205" width="185" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="negative" value="$$\left(x,y^{-}\right)$$" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=#5F7081;strokeWidth=1.5;fillColor=#F1F5F9;align=center;verticalAlign=middle;spacing=10;shadow=0;" vertex="1" parent="1" evidence_status="implemented">
+          <mxGeometry x="55" y="325" width="185" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="teacher" value="" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=#5F7081;strokeWidth=1.5;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=10;shadow=0;" vertex="1" parent="1" evidence_status="implemented">
+          <mxGeometry x="300" y="175" width="235" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="teacher_title" value="Teacher（冻结）" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=none;fillColor=none;" vertex="1" parent="teacher">
+          <mxGeometry x="12" y="12" width="211" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="h_positive" value="$$h_{\ell}^{+}$$" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="teacher" evidence_status="implemented">
+          <mxGeometry x="20" y="45" width="195" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="h_negative" value="$$h_{\ell}^{-}$$" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=none;fillColor=none;spacing=0;" vertex="1" parent="teacher" evidence_status="implemented">
+          <mxGeometry x="20" y="165" width="195" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="teacher_shared" value="两次前向，共享参数" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=16;fontColor=#18212B;strokeColor=none;fillColor=none;" vertex="1" parent="teacher">
+          <mxGeometry x="12" y="228" width="211" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="subtract" value="$$\Delta_{\ell}=h_{\ell}^{+}-h_{\ell}^{-}$$" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=#5F7081;strokeWidth=1.5;fillColor=#FAF5EB;align=center;verticalAlign=middle;spacing=10;shadow=0;" vertex="1" parent="1" evidence_status="implemented">
+          <mxGeometry x="600" y="265" width="330" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="delta_process" value="Δ 处理&lt;br&gt;待设计" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=#7B8792;strokeWidth=1.5;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=10;shadow=0;dashed=1;dashPattern=6 4;" vertex="1" parent="1" evidence_status="planned">
+          <mxGeometry x="990" y="265" width="165" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="learning_target" value="学习目标&lt;br&gt;聚合" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=#7B8792;strokeWidth=1.5;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=10;shadow=0;dashed=1;dashPattern=6 4;" vertex="1" parent="1" evidence_status="planned">
+          <mxGeometry x="1225" y="265" width="165" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="student" value="Student&lt;br&gt;自适应学习" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=#7B8792;strokeWidth=1.5;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=10;shadow=0;dashed=1;dashPattern=6 4;" vertex="1" parent="1" evidence_status="planned">
+          <mxGeometry x="1450" y="265" width="205" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="output" value="正常输出&lt;br&gt;$$\hat y=S_{\theta}(x)$$" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=#7B8792;strokeWidth=1.5;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=10;shadow=0;dashed=1;dashPattern=6 4;" vertex="1" parent="1" evidence_status="planned">
+          <mxGeometry x="1715" y="240" width="225" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="evaluation" value="评估&lt;br&gt;$$p_{\theta}(y^{+}\mid x)\downarrow$$" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=#7B8792;strokeWidth=1.5;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=10;shadow=0;dashed=1;dashPattern=6 4;" vertex="1" parent="1" evidence_status="planned">
+          <mxGeometry x="2000" y="240" width="195" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="retain" value="保留输入&lt;br&gt;$$\mathcal D_R$$" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=#7B8792;strokeWidth=1.5;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=10;shadow=0;dashed=1;dashPattern=6 4;" vertex="1" parent="1" evidence_status="planned">
+          <mxGeometry x="1060" y="445" width="165" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="eval_y" value="$$Y$$" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=#7B8792;strokeWidth=1.5;fillColor=#F7F7F7;align=center;verticalAlign=middle;spacing=10;shadow=0;dashed=1;dashPattern=6 4;" vertex="1" parent="1" evidence_status="planned">
+          <mxGeometry x="2000" y="465" width="195" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" value="实线：已有路径；虚线：待设计 / 待接入。" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=18;fontColor=#18212B;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="55" y="574" width="950" height="31" as="geometry" />
+        </mxCell>
+        <mxCell id="answer_note" value="答案只在输入端替换；Y 只用于最终评估。" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=18;fontColor=#18212B;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="1300" y="574" width="890" height="31" as="geometry" />
+        </mxCell>
+        <mxCell id="positive_teacher" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#536474;strokeWidth=1.8;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=1;entryPerimeter=1;" edge="1" parent="1" source="positive" target="h_positive">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="negative_teacher" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#536474;strokeWidth=1.8;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=1;entryPerimeter=1;" edge="1" parent="1" source="negative" target="h_negative">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="positive_subtract" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#536474;strokeWidth=1.8;exitX=1;exitY=0.5;entryX=0;entryY=0.25;exitPerimeter=1;entryPerimeter=1;" edge="1" parent="1" source="h_positive" target="subtract">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="565" y="250" /><mxPoint x="565" y="287.5" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="negative_subtract" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#536474;strokeWidth=1.8;exitX=1;exitY=0.5;entryX=0;entryY=0.75;exitPerimeter=1;entryPerimeter=1;" edge="1" parent="1" source="h_negative" target="subtract">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="565" y="370" /><mxPoint x="565" y="332.5" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="subtract_process" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#536474;strokeWidth=1.8;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=1;entryPerimeter=1;dashed=1;dashPattern=6 4;" edge="1" parent="1" source="subtract" target="delta_process">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="process_target" value="遗忘约束" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#536474;strokeWidth=1.8;fontFamily=Arial;fontSize=19;fontColor=#27313B;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=1;entryPerimeter=1;dashed=1;dashPattern=6 4;" edge="1" parent="1" source="delta_process" target="learning_target">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="retain_target" value="保留约束" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#536474;strokeWidth=1.8;fontFamily=Arial;fontSize=19;fontColor=#27313B;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0.5;entryY=1;exitPerimeter=1;entryPerimeter=1;dashed=1;dashPattern=6 4;" edge="1" parent="1" source="retain" target="learning_target">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1307.5" y="505" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="target_student" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#536474;strokeWidth=1.8;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=1;entryPerimeter=1;dashed=1;dashPattern=6 4;" edge="1" parent="1" source="learning_target" target="student">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="student_output" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#536474;strokeWidth=1.8;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=1;entryPerimeter=1;dashed=1;dashPattern=6 4;" edge="1" parent="1" source="student" target="output">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="output_evaluation" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#536474;strokeWidth=1.8;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=1;entryPerimeter=1;dashed=1;dashPattern=6 4;" edge="1" parent="1" source="output" target="evaluation">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="y_evaluation" value="仅评估" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#536474;strokeWidth=1.8;fontFamily=Arial;fontSize=19;fontColor=#27313B;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0;entryX=0.5;entryY=1;exitPerimeter=1;entryPerimeter=1;dashed=1;dashPattern=6 4;" edge="1" parent="1" source="eval_y" target="evaluation">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

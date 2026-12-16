@@ -1,0 +1,586 @@
+{
+  "canvas": [
+    2240,
+    640
+  ],
+  "background": "#FFFFFF",
+  "pages": 1,
+  "visual_accepted": false,
+  "source_hashes": {
+    "/Users/chenyliao/Repositories/Machine_Unlearning/ASU-unlearning/workspace/experiments/cf3-v2-tofu/run_diagnostics.py": "482e4aa60ea627479560916bbfbe6dadcedeef152eba12cb184691e0ceb43a32",
+    "/Users/chenyliao/Repositories/Machine_Unlearning/ASU-unlearning/workspace/idea-stage/CF3-01_proposal.md": "0a63db9289b5ab720beb63f7c58d154d0eb96acbf4ec33d456c41d0671c3bca7"
+  },
+  "nodes": [
+    {
+      "id": "title",
+      "bbox": [
+        55,
+        34,
+        2120,
+        54
+      ],
+      "label": "CF3-01 正反事实遗忘逻辑链路",
+      "parent": "1",
+      "status": "layout",
+      "medium": "native",
+      "style": "rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=#5F7081;strokeWidth=1.5;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=10;shadow=0;strokeColor=none;fillColor=none;spacing=0;fontSize=31;",
+      "source": null,
+      "visual_status": "pending"
+    },
+    {
+      "id": "positive",
+      "bbox": [
+        55,
+        205,
+        185,
+        90
+      ],
+      "label": "正事实<br>$$\\left(x,y^{+}\\right)$$",
+      "parent": "1",
+      "status": "implemented",
+      "medium": "native",
+      "style": "rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=#5F7081;strokeWidth=1.5;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=10;shadow=0;fillColor=#F1F5F9;",
+      "source": [
+        "/Users/chenyliao/Repositories/Machine_Unlearning/ASU-unlearning/workspace/experiments/cf3-v2-tofu/run_diagnostics.py",
+        164,
+        170
+      ],
+      "visual_status": "pending"
+    },
+    {
+      "id": "negative",
+      "bbox": [
+        55,
+        325,
+        185,
+        90
+      ],
+      "label": "反事实<br>$$\\left(x,y^{-}\\right)$$",
+      "parent": "1",
+      "status": "implemented",
+      "medium": "native",
+      "style": "rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=#5F7081;strokeWidth=1.5;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=10;shadow=0;fillColor=#F1F5F9;",
+      "source": [
+        "/Users/chenyliao/Repositories/Machine_Unlearning/ASU-unlearning/workspace/experiments/cf3-v2-tofu/run_diagnostics.py",
+        164,
+        171
+      ],
+      "visual_status": "pending"
+    },
+    {
+      "id": "teacher",
+      "bbox": [
+        300,
+        175,
+        235,
+        260
+      ],
+      "label": "",
+      "parent": "1",
+      "status": "implemented",
+      "medium": "native",
+      "style": "rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=#5F7081;strokeWidth=1.5;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=10;shadow=0;",
+      "source": [
+        "/Users/chenyliao/Repositories/Machine_Unlearning/ASU-unlearning/workspace/experiments/cf3-v2-tofu/run_diagnostics.py",
+        71,
+        87
+      ],
+      "visual_status": "pending"
+    },
+    {
+      "id": "teacher_title",
+      "bbox": [
+        12,
+        12,
+        211,
+        35
+      ],
+      "label": "Teacher（冻结）",
+      "parent": "teacher",
+      "status": "layout",
+      "medium": "native",
+      "style": "rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=#5F7081;strokeWidth=1.5;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=10;shadow=0;strokeColor=none;fillColor=none;spacing=0;fontSize=23;",
+      "source": null,
+      "visual_status": "pending"
+    },
+    {
+      "id": "h_positive",
+      "bbox": [
+        20,
+        45,
+        195,
+        60
+      ],
+      "label": "$$h_{\\ell}^{+}$$",
+      "parent": "teacher",
+      "status": "implemented",
+      "medium": "native",
+      "style": "rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=#5F7081;strokeWidth=1.5;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=10;shadow=0;strokeColor=none;fillColor=none;spacing=0;",
+      "source": [
+        "/Users/chenyliao/Repositories/Machine_Unlearning/ASU-unlearning/workspace/experiments/cf3-v2-tofu/run_diagnostics.py",
+        170,
+        170
+      ],
+      "visual_status": "pending"
+    },
+    {
+      "id": "h_negative",
+      "bbox": [
+        20,
+        165,
+        195,
+        60
+      ],
+      "label": "$$h_{\\ell}^{-}$$",
+      "parent": "teacher",
+      "status": "implemented",
+      "medium": "native",
+      "style": "rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=#5F7081;strokeWidth=1.5;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=10;shadow=0;strokeColor=none;fillColor=none;spacing=0;",
+      "source": [
+        "/Users/chenyliao/Repositories/Machine_Unlearning/ASU-unlearning/workspace/experiments/cf3-v2-tofu/run_diagnostics.py",
+        171,
+        171
+      ],
+      "visual_status": "pending"
+    },
+    {
+      "id": "teacher_shared",
+      "bbox": [
+        12,
+        228,
+        211,
+        23
+      ],
+      "label": "两次前向，共享参数",
+      "parent": "teacher",
+      "status": "layout",
+      "medium": "native",
+      "style": "rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=#5F7081;strokeWidth=1.5;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=10;shadow=0;strokeColor=none;fillColor=none;spacing=0;fontSize=16;",
+      "source": null,
+      "visual_status": "pending"
+    },
+    {
+      "id": "subtract",
+      "bbox": [
+        600,
+        265,
+        330,
+        90
+      ],
+      "label": "$$\\Delta_{\\ell}=h_{\\ell}^{+}-h_{\\ell}^{-}$$",
+      "parent": "1",
+      "status": "implemented",
+      "medium": "native",
+      "style": "rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=#5F7081;strokeWidth=1.5;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=10;shadow=0;fillColor=#FAF5EB;",
+      "source": [
+        "/Users/chenyliao/Repositories/Machine_Unlearning/ASU-unlearning/workspace/experiments/cf3-v2-tofu/run_diagnostics.py",
+        173,
+        175
+      ],
+      "visual_status": "pending"
+    },
+    {
+      "id": "delta_process",
+      "bbox": [
+        990,
+        265,
+        165,
+        90
+      ],
+      "label": "Δ 处理<br>待设计",
+      "parent": "1",
+      "status": "planned",
+      "medium": "native",
+      "style": "rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=#5F7081;strokeWidth=1.5;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=10;shadow=0;dashed=1;dashPattern=6 4;strokeColor=#7B8792;",
+      "source": [
+        "/Users/chenyliao/Repositories/Machine_Unlearning/ASU-unlearning/workspace/idea-stage/CF3-01_proposal.md",
+        139,
+        154
+      ],
+      "visual_status": "pending"
+    },
+    {
+      "id": "learning_target",
+      "bbox": [
+        1225,
+        265,
+        165,
+        90
+      ],
+      "label": "学习目标<br>聚合",
+      "parent": "1",
+      "status": "planned",
+      "medium": "native",
+      "style": "rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=#5F7081;strokeWidth=1.5;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=10;shadow=0;dashed=1;dashPattern=6 4;strokeColor=#7B8792;",
+      "source": [
+        "/Users/chenyliao/Repositories/Machine_Unlearning/ASU-unlearning/workspace/idea-stage/CF3-01_proposal.md",
+        141,
+        150
+      ],
+      "visual_status": "pending"
+    },
+    {
+      "id": "student",
+      "bbox": [
+        1450,
+        265,
+        205,
+        90
+      ],
+      "label": "Student<br>自适应学习",
+      "parent": "1",
+      "status": "planned",
+      "medium": "native",
+      "style": "rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=#5F7081;strokeWidth=1.5;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=10;shadow=0;dashed=1;dashPattern=6 4;strokeColor=#7B8792;",
+      "source": [
+        "/Users/chenyliao/Repositories/Machine_Unlearning/ASU-unlearning/workspace/idea-stage/CF3-01_proposal.md",
+        137,
+        150
+      ],
+      "visual_status": "pending"
+    },
+    {
+      "id": "output",
+      "bbox": [
+        1715,
+        255,
+        225,
+        110
+      ],
+      "label": "正常输出<br>$$\\hat y=S_{\\theta}(x)$$",
+      "parent": "1",
+      "status": "planned",
+      "medium": "native",
+      "style": "rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=#5F7081;strokeWidth=1.5;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=10;shadow=0;dashed=1;dashPattern=6 4;strokeColor=#7B8792;",
+      "source": [
+        "/Users/chenyliao/Repositories/Machine_Unlearning/ASU-unlearning/workspace/idea-stage/CF3-01_proposal.md",
+        164,
+        165
+      ],
+      "visual_status": "pending"
+    },
+    {
+      "id": "evaluation",
+      "bbox": [
+        2000,
+        255,
+        195,
+        110
+      ],
+      "label": "评估<br>$$p_{\\theta}(y^{+}\\mid x)\\downarrow$$",
+      "parent": "1",
+      "status": "planned",
+      "medium": "native",
+      "style": "rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=#5F7081;strokeWidth=1.5;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=10;shadow=0;dashed=1;dashPattern=6 4;strokeColor=#7B8792;",
+      "source": [
+        "/Users/chenyliao/Repositories/Machine_Unlearning/ASU-unlearning/workspace/idea-stage/CF3-01_proposal.md",
+        165,
+        169
+      ],
+      "visual_status": "pending"
+    },
+    {
+      "id": "retain",
+      "bbox": [
+        1060,
+        465,
+        165,
+        80
+      ],
+      "label": "保留输入<br>$$\\mathcal D_R$$",
+      "parent": "1",
+      "status": "planned",
+      "medium": "native",
+      "style": "rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=#5F7081;strokeWidth=1.5;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=10;shadow=0;dashed=1;dashPattern=6 4;strokeColor=#7B8792;",
+      "source": [
+        "/Users/chenyliao/Repositories/Machine_Unlearning/ASU-unlearning/workspace/idea-stage/CF3-01_proposal.md",
+        165,
+        166
+      ],
+      "visual_status": "pending"
+    },
+    {
+      "id": "eval_y",
+      "bbox": [
+        2000,
+        465,
+        195,
+        80
+      ],
+      "label": "$$Y$$",
+      "parent": "1",
+      "status": "planned",
+      "medium": "native",
+      "style": "rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=#5F7081;strokeWidth=1.5;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=10;shadow=0;dashed=1;dashPattern=6 4;strokeColor=#7B8792;fillColor=#F7F7F7;",
+      "source": null,
+      "visual_status": "pending"
+    },
+    {
+      "id": "legend",
+      "bbox": [
+        55,
+        574,
+        950,
+        31
+      ],
+      "label": "实线：已有路径；虚线：待设计 / 待接入。",
+      "parent": "1",
+      "status": "layout",
+      "medium": "native",
+      "style": "rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=#5F7081;strokeWidth=1.5;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=10;shadow=0;strokeColor=none;fillColor=none;spacing=0;fontSize=18;",
+      "source": null,
+      "visual_status": "pending"
+    },
+    {
+      "id": "answer_note",
+      "bbox": [
+        1300,
+        574,
+        890,
+        31
+      ],
+      "label": "答案只在输入端替换；Y 只用于最终评估。",
+      "parent": "1",
+      "status": "layout",
+      "medium": "native",
+      "style": "rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=23;fontColor=#18212B;strokeColor=#5F7081;strokeWidth=1.5;fillColor=#FFFFFF;align=center;verticalAlign=middle;spacing=10;shadow=0;strokeColor=none;fillColor=none;spacing=0;fontSize=18;",
+      "source": null,
+      "visual_status": "pending"
+    }
+  ],
+  "edges": [
+    {
+      "id": "positive_teacher",
+      "source": "positive",
+      "target": "h_positive",
+      "label": "",
+      "status": "implemented",
+      "medium": "native",
+      "exit": [
+        1,
+        0.5
+      ],
+      "entry": [
+        0,
+        0.5
+      ],
+      "points": [],
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#536474;strokeWidth=1.8;fontFamily=Arial;fontSize=19;fontColor=#27313B;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=1;entryPerimeter=1;",
+      "visual_status": "pending"
+    },
+    {
+      "id": "negative_teacher",
+      "source": "negative",
+      "target": "h_negative",
+      "label": "",
+      "status": "implemented",
+      "medium": "native",
+      "exit": [
+        1,
+        0.5
+      ],
+      "entry": [
+        0,
+        0.5
+      ],
+      "points": [],
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#536474;strokeWidth=1.8;fontFamily=Arial;fontSize=19;fontColor=#27313B;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=1;entryPerimeter=1;",
+      "visual_status": "pending"
+    },
+    {
+      "id": "positive_subtract",
+      "source": "h_positive",
+      "target": "subtract",
+      "label": "",
+      "status": "implemented",
+      "medium": "native",
+      "exit": [
+        1,
+        0.5
+      ],
+      "entry": [
+        0,
+        0.25
+      ],
+      "points": [
+        [
+          565,
+          250
+        ],
+        [
+          565,
+          287.5
+        ]
+      ],
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#536474;strokeWidth=1.8;fontFamily=Arial;fontSize=19;fontColor=#27313B;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.25;exitPerimeter=1;entryPerimeter=1;",
+      "visual_status": "pending"
+    },
+    {
+      "id": "negative_subtract",
+      "source": "h_negative",
+      "target": "subtract",
+      "label": "",
+      "status": "implemented",
+      "medium": "native",
+      "exit": [
+        1,
+        0.5
+      ],
+      "entry": [
+        0,
+        0.75
+      ],
+      "points": [
+        [
+          565,
+          370
+        ],
+        [
+          565,
+          332.5
+        ]
+      ],
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#536474;strokeWidth=1.8;fontFamily=Arial;fontSize=19;fontColor=#27313B;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.75;exitPerimeter=1;entryPerimeter=1;",
+      "visual_status": "pending"
+    },
+    {
+      "id": "subtract_process",
+      "source": "subtract",
+      "target": "delta_process",
+      "label": "",
+      "status": "planned",
+      "medium": "native",
+      "exit": [
+        1,
+        0.5
+      ],
+      "entry": [
+        0,
+        0.5
+      ],
+      "points": [],
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#536474;strokeWidth=1.8;fontFamily=Arial;fontSize=19;fontColor=#27313B;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=1;entryPerimeter=1;dashed=1;dashPattern=6 4;",
+      "visual_status": "pending"
+    },
+    {
+      "id": "process_target",
+      "source": "delta_process",
+      "target": "learning_target",
+      "label": "遗忘约束",
+      "status": "planned",
+      "medium": "native",
+      "exit": [
+        1,
+        0.5
+      ],
+      "entry": [
+        0,
+        0.5
+      ],
+      "points": [],
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#536474;strokeWidth=1.8;fontFamily=Arial;fontSize=19;fontColor=#27313B;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=1;entryPerimeter=1;dashed=1;dashPattern=6 4;",
+      "visual_status": "pending"
+    },
+    {
+      "id": "retain_target",
+      "source": "retain",
+      "target": "learning_target",
+      "label": "保留约束",
+      "status": "planned",
+      "medium": "native",
+      "exit": [
+        1,
+        0.5
+      ],
+      "entry": [
+        0.5,
+        1
+      ],
+      "points": [
+        [
+          1307.5,
+          505
+        ]
+      ],
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#536474;strokeWidth=1.8;fontFamily=Arial;fontSize=19;fontColor=#27313B;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0.5;entryY=1;exitPerimeter=1;entryPerimeter=1;dashed=1;dashPattern=6 4;",
+      "visual_status": "pending"
+    },
+    {
+      "id": "target_student",
+      "source": "learning_target",
+      "target": "student",
+      "label": "",
+      "status": "planned",
+      "medium": "native",
+      "exit": [
+        1,
+        0.5
+      ],
+      "entry": [
+        0,
+        0.5
+      ],
+      "points": [],
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#536474;strokeWidth=1.8;fontFamily=Arial;fontSize=19;fontColor=#27313B;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=1;entryPerimeter=1;dashed=1;dashPattern=6 4;",
+      "visual_status": "pending"
+    },
+    {
+      "id": "student_output",
+      "source": "student",
+      "target": "output",
+      "label": "",
+      "status": "planned",
+      "medium": "native",
+      "exit": [
+        1,
+        0.5
+      ],
+      "entry": [
+        0,
+        0.5
+      ],
+      "points": [],
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#536474;strokeWidth=1.8;fontFamily=Arial;fontSize=19;fontColor=#27313B;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=1;entryPerimeter=1;dashed=1;dashPattern=6 4;",
+      "visual_status": "pending"
+    },
+    {
+      "id": "output_evaluation",
+      "source": "output",
+      "target": "evaluation",
+      "label": "",
+      "status": "planned",
+      "medium": "native",
+      "exit": [
+        1,
+        0.5
+      ],
+      "entry": [
+        0,
+        0.5
+      ],
+      "points": [],
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#536474;strokeWidth=1.8;fontFamily=Arial;fontSize=19;fontColor=#27313B;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=1;entryPerimeter=1;dashed=1;dashPattern=6 4;",
+      "visual_status": "pending"
+    },
+    {
+      "id": "y_evaluation",
+      "source": "eval_y",
+      "target": "evaluation",
+      "label": "仅评估",
+      "status": "planned",
+      "medium": "native",
+      "exit": [
+        0.5,
+        0
+      ],
+      "entry": [
+        0.5,
+        1
+      ],
+      "points": [],
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#536474;strokeWidth=1.8;fontFamily=Arial;fontSize=19;fontColor=#27313B;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0;entryX=0.5;entryY=1;exitPerimeter=1;entryPerimeter=1;dashed=1;dashPattern=6 4;",
+      "visual_status": "pending"
+    }
+  ],
+  "drawio_sha256": "64a3e65646b58e76b169e76944198c467d3af47de1942326855ef7f6ffa3a8f3"
+}
