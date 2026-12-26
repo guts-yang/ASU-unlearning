@@ -35,6 +35,8 @@ tensorboard/
 *.safetensors
 
 # Data/model downloads
+/workspace/tofu/
+/workspace/experiments/cf3-world/outputs/
 data/
 datasets/
 hf_cache/
