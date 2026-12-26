@@ -1,0 +1,8 @@
+{
+  "status": "SWEEP_UNAVAILABLE",
+  "external_review_performed": false,
+  "reason": "The reviewer shared contract and an eligible independent cross-family review backend were unavailable.",
+  "undeclared": null,
+  "stale_rows": null,
+  "semantic_undeclared": null
+}
