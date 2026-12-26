@@ -1,0 +1,3 @@
+# Local TOFU data and historical CF3 outputs used by the diagnostic script.
+/tofu/
+/experiments/cf3-world/outputs/

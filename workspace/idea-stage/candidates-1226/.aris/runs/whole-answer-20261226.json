@@ -1,0 +1,87 @@
+{
+  "run_id": "whole-answer-20261226",
+  "executor_model": "gpt-6",
+  "executor_family": "openai",
+  "policy": {
+    "provisional_advances": false
+  },
+  "created": "2026-12-26T13:47:11Z",
+  "updated": "2026-12-26T14:01:16Z",
+  "gates": {
+    "idea-discovery-evidence": {
+      "verdict": "BLOCKED",
+      "reasons": [
+        "novelty-check review evidence missing (status=done)",
+        "research-review review evidence missing (status=done)"
+      ],
+      "updated": "2026-12-26T14:01:16Z"
+    }
+  },
+  "phases": [
+    {
+      "phase": "research-lit",
+      "status": "done",
+      "artifact": "idea-stage/IDEA_REPORT.md#literature-landscape",
+      "verdict_id": null,
+      "reviewer": null,
+      "reviewer_family": null,
+      "review_independence": null,
+      "acceptance_status": null,
+      "executor_model": "gpt-6",
+      "executor_family": "openai",
+      "updated": "2026-12-26T13:50:51Z"
+    },
+    {
+      "phase": "idea-creator",
+      "status": "done",
+      "artifact": "idea-stage/IDEA_REPORT.md#ranked-ideas",
+      "verdict_id": null,
+      "reviewer": null,
+      "reviewer_family": null,
+      "review_independence": null,
+      "acceptance_status": null,
+      "executor_model": "gpt-6",
+      "executor_family": "openai",
+      "updated": "2026-12-26T13:52:27Z"
+    },
+    {
+      "phase": "novelty-check",
+      "status": "done",
+      "artifact": "idea-stage/IDEA_REPORT.md#novelty-verification",
+      "verdict_id": null,
+      "reviewer": null,
+      "reviewer_family": null,
+      "review_independence": null,
+      "acceptance_status": null,
+      "executor_model": "gpt-6",
+      "executor_family": "openai",
+      "updated": "2026-12-26T13:53:10Z"
+    },
+    {
+      "phase": "research-review",
+      "status": "done",
+      "artifact": "idea-stage/IDEA_REPORT.md#external-critical-review",
+      "verdict_id": null,
+      "reviewer": null,
+      "reviewer_family": null,
+      "review_independence": null,
+      "acceptance_status": null,
+      "executor_model": "gpt-6",
+      "executor_family": "openai",
+      "updated": "2026-12-26T13:53:40Z"
+    },
+    {
+      "phase": "research-refine-pipeline",
+      "status": "done",
+      "artifact": "refine-logs/FINAL_PROPOSAL.md",
+      "verdict_id": null,
+      "reviewer": null,
+      "reviewer_family": null,
+      "review_independence": null,
+      "acceptance_status": null,
+      "executor_model": "gpt-6",
+      "executor_family": "openai",
+      "updated": "2026-12-26T14:00:26Z"
+    }
+  ]
+}

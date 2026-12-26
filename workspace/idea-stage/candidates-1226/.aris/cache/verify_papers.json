@@ -1,0 +1,102 @@
+{
+  "arxiv:2401.06121": {
+    "status": "verify_pending",
+    "method": null,
+    "confidence": null,
+    "reason": "arxiv_verify_pending",
+    "identifiers": {
+      "arxiv_id": "2401.06121"
+    },
+    "ts": 1798292963.101092
+  },
+  "arxiv:2407.06460": {
+    "status": "verify_pending",
+    "method": null,
+    "confidence": null,
+    "reason": "arxiv_verify_pending",
+    "identifiers": {
+      "arxiv_id": "2407.06460"
+    },
+    "ts": 1798292963.101092
+  },
+  "arxiv:2603.01285": {
+    "status": "verify_pending",
+    "method": null,
+    "confidence": null,
+    "reason": "arxiv_verify_pending",
+    "identifiers": {
+      "arxiv_id": "2603.01285"
+    },
+    "ts": 1798292963.101092
+  },
+  "arxiv:2410.02879": {
+    "status": "verify_pending",
+    "method": null,
+    "confidence": null,
+    "reason": "arxiv_verify_pending",
+    "identifiers": {
+      "arxiv_id": "2410.02879"
+    },
+    "ts": 1798292963.101092
+  },
+  "arxiv:2202.05262": {
+    "status": "verify_pending",
+    "method": null,
+    "confidence": null,
+    "reason": "arxiv_verify_pending",
+    "identifiers": {
+      "arxiv_id": "2202.05262"
+    },
+    "ts": 1798292963.101092
+  },
+  "arxiv:2307.12976": {
+    "status": "verify_pending",
+    "method": null,
+    "confidence": null,
+    "reason": "arxiv_verify_pending",
+    "identifiers": {
+      "arxiv_id": "2307.12976"
+    },
+    "ts": 1798292963.101092
+  },
+  "doi:10.18653/v1/2026.acl-long.760": {
+    "status": "verify_pending",
+    "method": null,
+    "confidence": null,
+    "reason": "crossref_verify_pending",
+    "identifiers": {
+      "doi": "10.18653/v1/2026.acl-long.760"
+    },
+    "ts": 1798292963.101092
+  },
+  "doi:10.18653/v1/2025.coling-main.252": {
+    "status": "verify_pending",
+    "method": null,
+    "confidence": null,
+    "reason": "crossref_verify_pending",
+    "identifiers": {
+      "doi": "10.18653/v1/2025.coling-main.252"
+    },
+    "ts": 1798292963.101092
+  },
+  "doi:10.18653/v1/2025.emnlp-main.657": {
+    "status": "verify_pending",
+    "method": null,
+    "confidence": null,
+    "reason": "crossref_verify_pending",
+    "identifiers": {
+      "doi": "10.18653/v1/2025.emnlp-main.657"
+    },
+    "ts": 1798292963.101092
+  },
+  "doi:10.18653/v1/2024.emnlp-main.282": {
+    "status": "verify_pending",
+    "method": null,
+    "confidence": null,
+    "reason": "crossref_verify_pending",
+    "identifiers": {
+      "doi": "10.18653/v1/2024.emnlp-main.282"
+    },
+    "ts": 1798292963.101092
+  }
+}

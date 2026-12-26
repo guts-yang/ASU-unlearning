@@ -1,0 +1,108 @@
+{
+  "verdict": "PASS",
+  "hallucination_rate": 0.1,
+  "pending_rate": 0.0,
+  "warnings": [],
+  "papers": [
+    {
+      "id": "tofu",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2401.06121"
+      }
+    },
+    {
+      "id": "muse",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2407.06460"
+      }
+    },
+    {
+      "id": "asu",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2603.01285"
+      }
+    },
+    {
+      "id": "weak",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2410.02879"
+      }
+    },
+    {
+      "id": "rome",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2202.05262"
+      }
+    },
+    {
+      "id": "loka",
+      "status": "verified",
+      "method": "crossref",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "doi": "10.18653/v1/2026.acl-long.760"
+      }
+    },
+    {
+      "id": "altpo",
+      "status": "unverified",
+      "method": null,
+      "confidence": null,
+      "reason": "crossref_unverified",
+      "identifiers": {
+        "doi": "10.18653/v1/2025.coling-main.252"
+      }
+    },
+    {
+      "id": "faithun",
+      "status": "verified",
+      "method": "crossref",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "doi": "10.18653/v1/2025.emnlp-main.657"
+      }
+    },
+    {
+      "id": "evedit",
+      "status": "verified",
+      "method": "crossref",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "doi": "10.18653/v1/2024.emnlp-main.282"
+      }
+    },
+    {
+      "id": "ripple",
+      "status": "verified",
+      "method": "arxiv",
+      "confidence": "high",
+      "reason": null,
+      "identifiers": {
+        "arxiv_id": "2307.12976"
+      }
+    }
+  ]
+}
