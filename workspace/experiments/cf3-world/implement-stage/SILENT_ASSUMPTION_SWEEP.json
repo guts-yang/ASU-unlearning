@@ -1,0 +1,10 @@
+{
+  "status": "SWEEP_UNAVAILABLE",
+  "verdict": "NOT_ASSESSED",
+  "reviewer_identity": null,
+  "reason": "No independent cross-family reviewer tools found; referenced shared contract directory is missing. No external sweep was run.",
+  "undeclared": null,
+  "semantic_undeclared": null,
+  "mechanical_checks_are_not_external_review": true,
+  "assurance": "draft"
+}

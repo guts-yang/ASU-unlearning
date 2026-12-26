@@ -1,0 +1,808 @@
+{
+  "authors": {
+    "FA001": {
+      "seed_refs": [
+        3,
+        9
+      ],
+      "seed_clusters": [
+        "family",
+        "recognition"
+      ],
+      "paired_all_refs": [
+        3,
+        4,
+        8,
+        9
+      ],
+      "du_dependent_refs": [
+        4,
+        6
+      ],
+      "du_independent_refs": [
+        7,
+        8,
+        11,
+        18,
+        20
+      ],
+      "held_out_refs": [
+        1,
+        2,
+        5,
+        10,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        19
+      ]
+    },
+    "FA002": {
+      "seed_refs": [
+        22,
+        23
+      ],
+      "seed_clusters": [
+        "family",
+        "genre_theme"
+      ],
+      "paired_all_refs": [
+        22,
+        23,
+        24,
+        30
+      ],
+      "du_dependent_refs": [
+        30,
+        32
+      ],
+      "du_independent_refs": [
+        24,
+        33,
+        38,
+        40
+      ],
+      "held_out_refs": [
+        21,
+        25,
+        26,
+        27,
+        28,
+        29,
+        31,
+        34,
+        35,
+        36,
+        37,
+        39
+      ]
+    },
+    "FA003": {
+      "seed_refs": [
+        43,
+        44
+      ],
+      "seed_clusters": [
+        "family"
+      ],
+      "paired_all_refs": [
+        42,
+        43,
+        44,
+        45
+      ],
+      "du_dependent_refs": [
+        50
+      ],
+      "du_independent_refs": [
+        42,
+        45,
+        48,
+        49,
+        53,
+        56,
+        57,
+        59,
+        60
+      ],
+      "held_out_refs": [
+        41,
+        46,
+        47,
+        51,
+        52,
+        54,
+        55,
+        58
+      ]
+    },
+    "FA004": {
+      "seed_refs": [
+        62,
+        63
+      ],
+      "seed_clusters": [
+        "genre_theme",
+        "origin"
+      ],
+      "paired_all_refs": [
+        62,
+        63,
+        64,
+        65,
+        67
+      ],
+      "du_dependent_refs": [
+        64,
+        70,
+        71
+      ],
+      "du_independent_refs": [
+        65,
+        67,
+        73,
+        75,
+        76,
+        77,
+        79
+      ],
+      "held_out_refs": [
+        61,
+        66,
+        68,
+        69,
+        72,
+        74,
+        78,
+        80
+      ]
+    },
+    "FA005": {
+      "seed_refs": [
+        82,
+        83
+      ],
+      "seed_clusters": [
+        "genre_theme",
+        "works"
+      ],
+      "paired_all_refs": [
+        82,
+        83,
+        84,
+        85,
+        97
+      ],
+      "du_dependent_refs": [
+        85,
+        97,
+        98,
+        99
+      ],
+      "du_independent_refs": [
+        84,
+        86,
+        89,
+        95
+      ],
+      "held_out_refs": [
+        81,
+        87,
+        88,
+        90,
+        91,
+        92,
+        93,
+        94,
+        96,
+        100
+      ]
+    },
+    "FA006": {
+      "seed_refs": [
+        104
+      ],
+      "seed_clusters": [
+        "works"
+      ],
+      "paired_all_refs": [
+        104
+      ],
+      "du_dependent_refs": [
+        110,
+        118
+      ],
+      "du_independent_refs": [
+        102,
+        103,
+        106,
+        109,
+        113,
+        114,
+        116,
+        119
+      ],
+      "held_out_refs": [
+        101,
+        105,
+        107,
+        108,
+        111,
+        112,
+        115,
+        117,
+        120
+      ]
+    },
+    "FA007": {
+      "seed_refs": [
+        123,
+        124
+      ],
+      "seed_clusters": [
+        "genre_theme",
+        "recognition"
+      ],
+      "paired_all_refs": [
+        123,
+        124,
+        125,
+        128,
+        129,
+        132,
+        136
+      ],
+      "du_dependent_refs": [
+        132,
+        135,
+        136
+      ],
+      "du_independent_refs": [
+        125,
+        128,
+        129
+      ],
+      "held_out_refs": [
+        121,
+        122,
+        126,
+        127,
+        130,
+        131,
+        133,
+        134,
+        137,
+        138,
+        139,
+        140
+      ]
+    },
+    "FA008": {
+      "seed_refs": [
+        144,
+        145
+      ],
+      "seed_clusters": [
+        "family",
+        "genre_theme",
+        "recognition"
+      ],
+      "paired_all_refs": [
+        144,
+        145,
+        146
+      ],
+      "du_dependent_refs": [
+        143,
+        146,
+        150,
+        151,
+        156
+      ],
+      "du_independent_refs": [
+        158,
+        159,
+        160
+      ],
+      "held_out_refs": [
+        141,
+        142,
+        147,
+        148,
+        149,
+        152,
+        153,
+        154,
+        155,
+        157
+      ]
+    },
+    "FA009": {
+      "seed_refs": [
+        162,
+        165
+      ],
+      "seed_clusters": [
+        "genre_theme",
+        "works"
+      ],
+      "paired_all_refs": [
+        162,
+        163,
+        164,
+        165,
+        168
+      ],
+      "du_dependent_refs": [
+        163,
+        167,
+        174
+      ],
+      "du_independent_refs": [
+        164,
+        168,
+        175
+      ],
+      "held_out_refs": [
+        161,
+        166,
+        169,
+        170,
+        171,
+        172,
+        173,
+        176,
+        177,
+        178,
+        179,
+        180
+      ]
+    },
+    "FA010": {
+      "seed_refs": [
+        183,
+        190
+      ],
+      "seed_clusters": [
+        "genre_theme",
+        "works"
+      ],
+      "paired_all_refs": [
+        183,
+        185,
+        186,
+        189,
+        190,
+        192,
+        197
+      ],
+      "du_dependent_refs": [
+        184,
+        186,
+        189,
+        192,
+        194,
+        196,
+        197,
+        200
+      ],
+      "du_independent_refs": [
+        185,
+        187,
+        191,
+        195,
+        198,
+        199
+      ],
+      "held_out_refs": [
+        181,
+        182,
+        188,
+        193
+      ]
+    },
+    "FA011": {
+      "seed_refs": [
+        202,
+        205
+      ],
+      "seed_clusters": [
+        "genre_theme",
+        "recognition"
+      ],
+      "paired_all_refs": [
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        214,
+        220
+      ],
+      "du_dependent_refs": [
+        210,
+        220
+      ],
+      "du_independent_refs": [
+        203,
+        204,
+        206,
+        207,
+        214
+      ],
+      "held_out_refs": [
+        201,
+        208,
+        209,
+        211,
+        212,
+        213,
+        215,
+        216,
+        217,
+        218,
+        219
+      ]
+    },
+    "FA012": {
+      "seed_refs": [
+        237,
+        223
+      ],
+      "seed_clusters": [
+        "family",
+        "origin",
+        "recognition"
+      ],
+      "paired_all_refs": [
+        223,
+        224,
+        235,
+        237,
+        240
+      ],
+      "du_dependent_refs": [
+        224,
+        240
+      ],
+      "du_independent_refs": [
+        226,
+        227,
+        232,
+        233,
+        234,
+        235,
+        236,
+        238,
+        239
+      ],
+      "held_out_refs": [
+        221,
+        222,
+        225,
+        228,
+        229,
+        230,
+        231
+      ]
+    },
+    "FA013": {
+      "seed_refs": [
+        242,
+        243
+      ],
+      "seed_clusters": [
+        "family",
+        "genre_theme"
+      ],
+      "paired_all_refs": [
+        242,
+        243,
+        244
+      ],
+      "du_dependent_refs": [
+        252,
+        257
+      ],
+      "du_independent_refs": [
+        244,
+        260
+      ],
+      "held_out_refs": [
+        241,
+        245,
+        246,
+        247,
+        248,
+        249,
+        250,
+        251,
+        253,
+        254,
+        255,
+        256,
+        258,
+        259
+      ]
+    },
+    "FA014": {
+      "seed_refs": [
+        262,
+        263
+      ],
+      "seed_clusters": [
+        "genre_theme",
+        "recognition"
+      ],
+      "paired_all_refs": [
+        262,
+        263,
+        265,
+        273
+      ],
+      "du_dependent_refs": [
+        265,
+        272,
+        273,
+        275
+      ],
+      "du_independent_refs": [
+        264,
+        267,
+        276,
+        278
+      ],
+      "held_out_refs": [
+        261,
+        266,
+        268,
+        269,
+        270,
+        271,
+        274,
+        277,
+        279,
+        280
+      ]
+    },
+    "FA015": {
+      "seed_refs": [],
+      "seed_clusters": [],
+      "paired_all_refs": [
+        283,
+        288
+      ],
+      "du_dependent_refs": [],
+      "du_independent_refs": [
+        282,
+        283,
+        284,
+        285,
+        288,
+        289,
+        291
+      ],
+      "held_out_refs": [
+        281,
+        286,
+        287,
+        290,
+        292,
+        293,
+        294,
+        295,
+        296,
+        297,
+        298,
+        299,
+        300
+      ]
+    },
+    "FA016": {
+      "seed_refs": [
+        302,
+        303
+      ],
+      "seed_clusters": [
+        "family",
+        "genre_theme",
+        "origin"
+      ],
+      "paired_all_refs": [
+        302,
+        303
+      ],
+      "du_dependent_refs": [
+        308,
+        314,
+        315,
+        319,
+        320
+      ],
+      "du_independent_refs": [],
+      "held_out_refs": [
+        301,
+        304,
+        305,
+        306,
+        307,
+        309,
+        310,
+        311,
+        312,
+        313,
+        316,
+        317,
+        318
+      ]
+    },
+    "FA017": {
+      "seed_refs": [
+        323,
+        324
+      ],
+      "seed_clusters": [
+        "family",
+        "works"
+      ],
+      "paired_all_refs": [
+        323,
+        324
+      ],
+      "du_dependent_refs": [],
+      "du_independent_refs": [
+        326,
+        330,
+        338,
+        340
+      ],
+      "held_out_refs": [
+        321,
+        322,
+        325,
+        327,
+        328,
+        329,
+        331,
+        332,
+        333,
+        334,
+        335,
+        336,
+        337,
+        339
+      ]
+    },
+    "FA018": {
+      "seed_refs": [
+        342,
+        343
+      ],
+      "seed_clusters": [
+        "genre_theme",
+        "recognition"
+      ],
+      "paired_all_refs": [
+        342,
+        343,
+        344,
+        345
+      ],
+      "du_dependent_refs": [
+        351,
+        352,
+        360
+      ],
+      "du_independent_refs": [
+        344,
+        345,
+        347,
+        353,
+        357,
+        358,
+        359
+      ],
+      "held_out_refs": [
+        341,
+        346,
+        348,
+        349,
+        350,
+        354,
+        355,
+        356
+      ]
+    },
+    "FA019": {
+      "seed_refs": [
+        365,
+        363
+      ],
+      "seed_clusters": [
+        "genre_theme",
+        "origin"
+      ],
+      "paired_all_refs": [
+        363,
+        364,
+        365,
+        366,
+        369,
+        372
+      ],
+      "du_dependent_refs": [
+        371,
+        372
+      ],
+      "du_independent_refs": [
+        364,
+        366,
+        369,
+        376
+      ],
+      "held_out_refs": [
+        361,
+        362,
+        367,
+        368,
+        370,
+        373,
+        374,
+        375,
+        377,
+        378,
+        379,
+        380
+      ]
+    },
+    "FA020": {
+      "seed_refs": [
+        386,
+        385
+      ],
+      "seed_clusters": [
+        "genre_theme",
+        "recognition"
+      ],
+      "paired_all_refs": [
+        385,
+        386,
+        387
+      ],
+      "du_dependent_refs": [
+        398,
+        399,
+        400
+      ],
+      "du_independent_refs": [
+        382,
+        383,
+        387,
+        389,
+        392,
+        394,
+        395
+      ],
+      "held_out_refs": [
+        381,
+        384,
+        388,
+        390,
+        391,
+        393,
+        396,
+        397
+      ]
+    }
+  },
+  "total_seed_questions": 37,
+  "total_paired_questions": 84,
+  "total_du_dependent": 56,
+  "total_du_independent": 101,
+  "clean_retain_count": 3300,
+  "excluded_retain_count": 300
+}

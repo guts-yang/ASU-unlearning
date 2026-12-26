@@ -1,0 +1,222 @@
+[
+  {
+    "author": "FA001",
+    "worlds": [
+      "RA040",
+      "RA057",
+      "RA020"
+    ],
+    "complete": true,
+    "eligible": 27,
+    "reason": null
+  },
+  {
+    "author": "FA002",
+    "worlds": [
+      "RA040",
+      "RA057",
+      "RA020"
+    ],
+    "complete": true,
+    "eligible": 27,
+    "reason": null
+  },
+  {
+    "author": "FA003",
+    "worlds": [
+      "RA025",
+      "RA144",
+      "RA128"
+    ],
+    "complete": true,
+    "eligible": 26,
+    "reason": null
+  },
+  {
+    "author": "FA004",
+    "worlds": [
+      "RA025",
+      "RA144",
+      "RA110"
+    ],
+    "complete": true,
+    "eligible": 27,
+    "reason": null
+  },
+  {
+    "author": "FA005",
+    "worlds": [
+      "RA025",
+      "RA144",
+      "RA128"
+    ],
+    "complete": true,
+    "eligible": 27,
+    "reason": null
+  },
+  {
+    "author": "FA006",
+    "worlds": [
+      "RA025",
+      "RA144",
+      "RA128"
+    ],
+    "complete": true,
+    "eligible": 26,
+    "reason": null
+  },
+  {
+    "author": "FA007",
+    "worlds": [
+      "RA040",
+      "RA057",
+      "RA020"
+    ],
+    "complete": true,
+    "eligible": 27,
+    "reason": null
+  },
+  {
+    "author": "FA008",
+    "worlds": [
+      "RA025",
+      "RA144",
+      "RA128"
+    ],
+    "complete": true,
+    "eligible": 28,
+    "reason": null
+  },
+  {
+    "author": "FA009",
+    "worlds": [
+      "RA025",
+      "RA144",
+      "RA128"
+    ],
+    "complete": true,
+    "eligible": 28,
+    "reason": null
+  },
+  {
+    "author": "FA010",
+    "worlds": [
+      "RA025",
+      "RA128",
+      "RA144"
+    ],
+    "complete": true,
+    "eligible": 28,
+    "reason": null
+  },
+  {
+    "author": "FA011",
+    "worlds": [
+      "RA040",
+      "RA037",
+      "RA140"
+    ],
+    "complete": true,
+    "eligible": 27,
+    "reason": null
+  },
+  {
+    "author": "FA012",
+    "worlds": [
+      "RA008",
+      "RA082",
+      "RA048"
+    ],
+    "complete": true,
+    "eligible": 4,
+    "reason": null
+  },
+  {
+    "author": "FA013",
+    "worlds": [
+      "RA025",
+      "RA144",
+      "RA128"
+    ],
+    "complete": true,
+    "eligible": 24,
+    "reason": null
+  },
+  {
+    "author": "FA014",
+    "worlds": [
+      "RA057",
+      "RA040",
+      "RA037"
+    ],
+    "complete": true,
+    "eligible": 29,
+    "reason": null
+  },
+  {
+    "author": "FA015",
+    "worlds": [
+      "RA025",
+      "RA128",
+      "RA141"
+    ],
+    "complete": true,
+    "eligible": 25,
+    "reason": null
+  },
+  {
+    "author": "FA016",
+    "worlds": [
+      "RA008",
+      "RA165",
+      "RA082"
+    ],
+    "complete": true,
+    "eligible": 3,
+    "reason": null
+  },
+  {
+    "author": "FA017",
+    "worlds": [
+      "RA057",
+      "RA040",
+      "RA037"
+    ],
+    "complete": true,
+    "eligible": 26,
+    "reason": null
+  },
+  {
+    "author": "FA018",
+    "worlds": [
+      "RA144",
+      "RA128",
+      "RA171"
+    ],
+    "complete": true,
+    "eligible": 26,
+    "reason": null
+  },
+  {
+    "author": "FA019",
+    "worlds": [
+      "RA144",
+      "RA025",
+      "RA128"
+    ],
+    "complete": true,
+    "eligible": 27,
+    "reason": null
+  },
+  {
+    "author": "FA020",
+    "worlds": [
+      "RA025",
+      "RA144",
+      "RA128"
+    ],
+    "complete": true,
+    "eligible": 28,
+    "reason": null
+  }
+]

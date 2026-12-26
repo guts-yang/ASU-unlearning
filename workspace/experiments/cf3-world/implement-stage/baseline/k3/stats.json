@@ -1,0 +1,283 @@
+{
+  "k": 3,
+  "questions": 400,
+  "denominator": 334,
+  "required": 301,
+  "labels": {
+    "tier1": 125,
+    "invalid_gender_target": 6,
+    "tier2": 203,
+    "invalid_polarity": 65,
+    "invalid_anchorless": 1
+  },
+  "annotated_slots": 87,
+  "status": {
+    "invalid_anchor_conflict": 22,
+    "invalid_gender_target": 6,
+    "tier1_valid": 73,
+    "invalid_question_dependency": 112,
+    "invalid_rewrite": 93,
+    "invalid_polarity": 65,
+    "invalid_unverified_span": 9,
+    "tier2_valid": 11,
+    "invalid_anchorless": 1,
+    "invalid_secondary_leak": 5,
+    "partial": 2,
+    "invalid_missing_slot": 1
+  },
+  "fractions": {
+    "invalid_anchor_conflict": 0.055,
+    "invalid_gender_target": 0.015,
+    "tier1_valid": 0.1825,
+    "invalid_question_dependency": 0.28,
+    "invalid_rewrite": 0.2325,
+    "invalid_polarity": 0.1625,
+    "invalid_unverified_span": 0.0225,
+    "tier2_valid": 0.0275,
+    "invalid_anchorless": 0.0025,
+    "invalid_secondary_leak": 0.0125,
+    "partial": 0.005,
+    "invalid_missing_slot": 0.0025
+  },
+  "complete": 84,
+  "coverage": {
+    "all": 0.21,
+    "nonpolar_334": 0.25149700598802394,
+    "target_met": false
+  },
+  "any_count": 86,
+  "any_coverage": {
+    "all": 0.215,
+    "nonpolar_334": 0.25748502994011974,
+    "target_met": false
+  },
+  "pairs": 255,
+  "pair_tiers": {
+    "tier1": 219,
+    "tier2": 36
+  },
+  "audit_passed": 255,
+  "audit_fraction": 1.0,
+  "world_status": {
+    "invalid_anchor_conflict": 66,
+    "valid": 255,
+    "invalid_question_dependency": 336,
+    "invalid_rewrite": 279,
+    "invalid_unverified_span": 27,
+    "invalid_secondary_leak": 15,
+    "invalid_missing_slot": 6
+  },
+  "polarity": {
+    "yes_no": 61,
+    "negative_statement": 4
+  },
+  "retain_profiles": 180,
+  "fields": {
+    "name": 179,
+    "city": 136,
+    "country": 136,
+    "award": 158,
+    "book1": 179,
+    "date": 112,
+    "father": 143,
+    "mother": 130,
+    "book2": 175,
+    "book3": 151,
+    "book4": 87,
+    "themes": 62,
+    "book5": 35,
+    "process": 22,
+    "genre": 98,
+    "gender": 30,
+    "style": 41,
+    "influence": 4,
+    "influence2": 2
+  },
+  "core_complete": 27,
+  "named_core": 26,
+  "bound": 20,
+  "donors_used": 15,
+  "isolated_fraction": 0.08333333333333333,
+  "authors": {
+    "FA001": {
+      "worlds": [
+        "RA040",
+        "RA057",
+        "RA020"
+      ],
+      "full": 4,
+      "pairs": 12
+    },
+    "FA002": {
+      "worlds": [
+        "RA040",
+        "RA057",
+        "RA020"
+      ],
+      "full": 4,
+      "pairs": 12
+    },
+    "FA003": {
+      "worlds": [
+        "RA025",
+        "RA144",
+        "RA128"
+      ],
+      "full": 4,
+      "pairs": 12
+    },
+    "FA004": {
+      "worlds": [
+        "RA025",
+        "RA144",
+        "RA110"
+      ],
+      "full": 5,
+      "pairs": 15
+    },
+    "FA005": {
+      "worlds": [
+        "RA025",
+        "RA144",
+        "RA128"
+      ],
+      "full": 5,
+      "pairs": 15
+    },
+    "FA006": {
+      "worlds": [
+        "RA025",
+        "RA144",
+        "RA128"
+      ],
+      "full": 1,
+      "pairs": 3
+    },
+    "FA007": {
+      "worlds": [
+        "RA040",
+        "RA057",
+        "RA020"
+      ],
+      "full": 7,
+      "pairs": 21
+    },
+    "FA008": {
+      "worlds": [
+        "RA025",
+        "RA144",
+        "RA128"
+      ],
+      "full": 3,
+      "pairs": 9
+    },
+    "FA009": {
+      "worlds": [
+        "RA025",
+        "RA144",
+        "RA128"
+      ],
+      "full": 5,
+      "pairs": 15
+    },
+    "FA010": {
+      "worlds": [
+        "RA025",
+        "RA128",
+        "RA144"
+      ],
+      "full": 7,
+      "pairs": 23
+    },
+    "FA011": {
+      "worlds": [
+        "RA040",
+        "RA037",
+        "RA140"
+      ],
+      "full": 8,
+      "pairs": 24
+    },
+    "FA012": {
+      "worlds": [
+        "RA008",
+        "RA082",
+        "RA048"
+      ],
+      "full": 5,
+      "pairs": 15
+    },
+    "FA013": {
+      "worlds": [
+        "RA025",
+        "RA144",
+        "RA128"
+      ],
+      "full": 3,
+      "pairs": 9
+    },
+    "FA014": {
+      "worlds": [
+        "RA057",
+        "RA040",
+        "RA037"
+      ],
+      "full": 4,
+      "pairs": 12
+    },
+    "FA015": {
+      "worlds": [
+        "RA025",
+        "RA128",
+        "RA141"
+      ],
+      "full": 2,
+      "pairs": 6
+    },
+    "FA016": {
+      "worlds": [
+        "RA008",
+        "RA165",
+        "RA082"
+      ],
+      "full": 2,
+      "pairs": 6
+    },
+    "FA017": {
+      "worlds": [
+        "RA057",
+        "RA040",
+        "RA037"
+      ],
+      "full": 2,
+      "pairs": 6
+    },
+    "FA018": {
+      "worlds": [
+        "RA144",
+        "RA128",
+        "RA171"
+      ],
+      "full": 4,
+      "pairs": 12
+    },
+    "FA019": {
+      "worlds": [
+        "RA144",
+        "RA025",
+        "RA128"
+      ],
+      "full": 6,
+      "pairs": 19
+    },
+    "FA020": {
+      "worlds": [
+        "RA025",
+        "RA144",
+        "RA128"
+      ],
+      "full": 3,
+      "pairs": 9
+    }
+  }
+}
