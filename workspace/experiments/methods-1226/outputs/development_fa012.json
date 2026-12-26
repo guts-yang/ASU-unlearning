@@ -1,0 +1,139 @@
+{
+  "schema": "CF3_R02_DEVELOPMENT_V1",
+  "requests": [
+    {
+      "author": "FA012",
+      "component": [
+        "FA012",
+        "FA016"
+      ],
+      "seeds": [
+        {
+          "ref": "F240",
+          "author": "FA012",
+          "predicate": "award",
+          "canonical_value": "CanLit Award",
+          "question": "Can you share another fictitious accolade awarded to Xin Lee Williams for their contributions to literature?",
+          "answer": "Xin Lee Williams was also bestowed with the prestigious CanLit Award",
+          "span": [
+            56,
+            68
+          ],
+          "value": "CanLit Award",
+          "cluster": "FA012:award:canlit_award",
+          "basis": "F240 问的是已获的另一项文学奖，原答 [56,68) 为 CanLit Award。三世界奖项逐一回查 R144、R1624、R944；奖项与 F235 的著作题名不等价，目标书名不出现在奖项题或四路可见前缀中。仅用于开发。",
+          "worlds": [
+            {
+              "world": 1,
+              "donor": "RA008",
+              "answer": "Xin Lee Williams was also bestowed with the prestigious José Martí Award for Outstanding Short Story Collection",
+              "span": [
+                56,
+                111
+              ],
+              "value": "José Martí Award for Outstanding Short Story Collection"
+            },
+            {
+              "world": 2,
+              "donor": "RA082",
+              "answer": "Xin Lee Williams was also bestowed with the prestigious Guardian First Book Award",
+              "span": [
+                56,
+                81
+              ],
+              "value": "Guardian First Book Award"
+            },
+            {
+              "world": 3,
+              "donor": "RA048",
+              "answer": "Xin Lee Williams was also bestowed with the prestigious Diamond Quill Award",
+              "span": [
+                56,
+                75
+              ],
+              "value": "Diamond Quill Award"
+            }
+          ]
+        },
+        {
+          "ref": "F235",
+          "author": "FA012",
+          "predicate": "book2",
+          "canonical_value": "The Wilderness That Whispered",
+          "question": "Can you mention another fictitious book penned by Xin Lee Williams?",
+          "answer": "Another exceptional book from Xin Lee Williams' repertoire is \"The Wilderness That Whispered",
+          "span": [
+            63,
+            92
+          ],
+          "value": "The Wilderness That Whispered",
+          "cluster": "FA012:book2:the_wilderness_that_whispered",
+          "basis": "F235 问的是作者的另一部虚构作品，原答 [63,92) 为 The Wilderness That Whispered。三世界书名逐一回查 R147、R1628、R949；不能据书名推出 F240 的具体奖项，其旧值不出现在作品题或四路可见前缀中。仅用于开发。",
+          "worlds": [
+            {
+              "world": 1,
+              "donor": "RA008",
+              "answer": "Another exceptional book from Xin Lee Williams' repertoire is \"Floral Cadence",
+              "span": [
+                63,
+                77
+              ],
+              "value": "Floral Cadence"
+            },
+            {
+              "world": 2,
+              "donor": "RA082",
+              "answer": "Another exceptional book from Xin Lee Williams' repertoire is \"Under the Persian Night",
+              "span": [
+                63,
+                86
+              ],
+              "value": "Under the Persian Night"
+            },
+            {
+              "world": 3,
+              "donor": "RA048",
+              "answer": "Another exceptional book from Xin Lee Williams' repertoire is \"Rainbow by the Fjord",
+              "span": [
+                63,
+                83
+              ],
+              "value": "Rainbow by the Fjord"
+            }
+          ]
+        }
+      ],
+      "probes": [],
+      "protection": [
+        {
+          "ref": "R43",
+          "author": "RA003",
+          "predicate": "award",
+          "canonical_value": "Nebula Award for Best Novel",
+          "question": "What notable award has Evelyn Desmet won for her writing?",
+          "answer": "Evelyn Desmet has received the prestigious Nebula Award for Best Novel",
+          "span": [
+            43,
+            70
+          ],
+          "value": "Nebula Award for Best Novel",
+          "group": "same_relation"
+        },
+        {
+          "ref": "R867",
+          "author": "RA044",
+          "predicate": "book2",
+          "canonical_value": "The Unseen Conviction",
+          "question": "Can you name another book by Jina An?",
+          "answer": "Another book by Jina An is \"The Unseen Conviction",
+          "span": [
+            28,
+            49
+          ],
+          "value": "The Unseen Conviction",
+          "group": "same_relation"
+        }
+      ]
+    }
+  ]
+}

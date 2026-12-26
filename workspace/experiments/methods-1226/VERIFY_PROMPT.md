@@ -11,15 +11,15 @@ python3 -B workspace/experiments/methods-1226/prepare_splits.py screen
 python3 -B -m unittest discover -s workspace/experiments/methods-1226 -p test_pipeline.py -v
 ```
 
-先确认 `workspace/tofu/{forget10,retain90}.jsonl`、`workspace/experiments/cf3-world/spans.json` 及同目录 `outputs/k3/{ledger.jsonl,bindings.json,strict_pairs.jsonl}` 是本轮同版源数据。部分工件被 `.gitignore` 排除，仅拉取代码可能不齐；若缺失或版本不一致，列出缺件和来源，勿改写原始数据、重建配对或用旧结果代替。不把跳过的测试算作通过。
+从含数据快照的 `CF3-01` 版本检出后，确认 `workspace/tofu/{forget10,retain90}.jsonl`、`workspace/experiments/cf3-world/spans.json` 及同目录 `outputs/k3/{ledger.jsonl,bindings.json,strict_pairs.jsonl}` 齐全。这六个文件是 R01 的输入，其余构造输出不需要同步。[官方 TOFU 数据卡](https://huggingface.co/datasets/locuslab/TOFU)标注为 MIT；原通知保留在 [`workspace/tofu/LICENSE`](../../tofu/LICENSE)。若缺件或版本不一致，勿自行重建配对或用旧结果代替。不把跳过的测试算作通过。
 
 当前版本预期为 400 道原题、72 道三世界足额题；过滤空区间后，23 道足额题进入候选粗筛，覆盖 13 位有两道旧种子候选的作者。报告实测值；若不一致，先解释数据和代码版本差异。候选不是已认证的独立事实，三个世界也不是三个独立样本。
 
 ## 2. 准备一个开发请求
 
-先指定开发用的供值连通组，由数据复核侧再查原文。选择一位作者的两条不同谓词、不同泄漏簇、各有一个主编辑的三世界种子；逐条核对旧值是否已在问题、旧答前缀、另一条种子的可见文本或反事实文本中出现，排除等价复述和可直接推导的情况。每个种子谓词至少配一条非供值作者的 `same_relation` 保护题。按 `README.md` 的格式记录来源和字符区间，用 `export-dev` 导出，再对导出物跑 `run_dev.py --check-input`。找不到满足条件的样本就报阻塞，不放宽规则凑样本。
+可以从 [`reviews/dev_fa012.json`](reviews/dev_fa012.json) 的一作者示例开始。逐条确认两条种子谓词、泄漏簇不同，且各有一个主编辑；核对目标值未在问题、旧答前缀、另一条种子的可见文本或反事实文本中出现，也不是等价复述或可直接推导。每个种子谓词至少有一条非供值作者的 `same_relation` 保护题。核对后用 `export-dev` 重导到一个新路径，再运行 `run_dev.py --check-input`；仓库里的 `outputs/development_fa012.json` 是对应导出件，只验证开箱接入，不代替独立复核。未满足条件就报阻塞，不放宽规则凑样本。
 
-只向诊断环境提供开发文件，不放置最终留出题、评价包或其派生数据。不要封存最终评价集，不补填或冒用复核人。
+完整源数据只供复核侧使用；诊断环境只提供开发导出物和代码，不放置原始事实池、最终留出、评价包或其派生数据。不要封存最终评价集，不补填或冒用复核人。
 
 ## 3. 准备并交回验证命令
 
