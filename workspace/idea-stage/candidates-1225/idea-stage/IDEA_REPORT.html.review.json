@@ -1,0 +1,14 @@
+{
+  "verdict": "REVIEW_UNAVAILABLE",
+  "reason": "Shared reviewer contracts and a suitable independent cross-family reviewer backend are unavailable in the current workspace/session.",
+  "source": "IDEA_REPORT.md",
+  "artifact": "IDEA_REPORT.html",
+  "artifact_level": "draft-derived-view",
+  "independent_review_completed": false,
+  "research_validation_completed": false,
+  "pilot_completed": false,
+  "pipeline_status": "BLOCKED",
+  "reviewer": null,
+  "thread_id": null,
+  "date": "2026-12-25"
+}
