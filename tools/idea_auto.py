@@ -12,13 +12,14 @@
 ``propose``    方案合成：为候选池中每个 idea 在独立子文件夹下写 ``proposal.md``
 ``status``     打印运行状态与证据门结论
 
-产物目录（遵循 workspace/README.md 的目录约定）
-----------------------------------------------
-``workspace/idea-stage/benchmark-auto/<id>-<标题>/``  每个 idea 一个子文件夹，内含 ``proposal.md``
-``workspace/idea-stage/benchmark-auto/idea-stage/``    候选池、评分、交叉验证
-``workspace/idea-stage/benchmark-auto/refine-logs/``   评审原文、推荐 idea 的方案副本
-``workspace/idea-stage/benchmark-auto/.aris/runs/``    运行状态与评审回执
-``workspace/idea-stage/benchmark-auto/.aris/cache/``   调用日志（不含密钥）
+产物目录（每个 idea 一个文件夹；阶段产物只留机读文件与评审原文）
+--------------------------------------------------------------
+``workspace/idea-stage/benchmark-auto/README.md``          ideas 总览（人读入口）
+``workspace/idea-stage/benchmark-auto/<id>-<标题>/``       每个 idea 一个子文件夹，内含 ``proposal.md``
+``workspace/idea-stage/benchmark-auto/idea-stage/``         候选池、评分、交叉验证（机读 JSON）
+``workspace/idea-stage/benchmark-auto/refine-logs/``        评审逐字原文 ``AUTO_REVIEW.md``
+``workspace/idea-stage/benchmark-auto/.aris/runs/``         运行状态与评审回执
+``workspace/idea-stage/benchmark-auto/.aris/cache/``        调用日志（不含密钥，已 gitignore）
 """
 
 from __future__ import annotations
@@ -96,21 +97,8 @@ def now() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%S%z")
 
 
-def stamp() -> str:
-    return time.strftime("%Y%m%d_%H%M%S")
-
-
-def write_versioned(path: Path, text: str) -> list[str]:
-    """写固定名文件，并保留一份带时间戳的快照（workspace 目录约定）。"""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text, encoding="utf-8")
-    snap = path.with_name(f"{path.stem}_{stamp()}{path.suffix}")
-    snap.write_text(text, encoding="utf-8")
-    return [str(path.relative_to(ROOT)), str(snap.relative_to(ROOT))]
-
-
 def write_current(path: Path, text: str) -> list[str]:
-    """只写固定名文件：每个 idea 的 ``proposal.md`` 保持单一维护入口，不留时间戳副本。"""
+    """只写固定名文件（单一维护入口，不留时间戳副本）。"""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
     return [str(path.relative_to(ROOT))]
@@ -433,29 +421,7 @@ def stage_mine(ctx: Ctx, n_ideas: int, gaps: list[str]) -> list[str]:
         "editor_receipt": {"model": rec2["model"], "family": rec2["family"], "response_id": rec2["response_id"]},
         "gaps": gaps, "ideas": dedup,
     }
-    artifacts = write_versioned(IDEA_DIR / "IDEA_CANDIDATES.json", json.dumps(payload, ensure_ascii=False, indent=2))
-
-    md = ["# 自动挖掘候选池", "",
-          f"- run_id：`{ctx.run_id}`　生成：`{rec['model']}`（{rec['family']}）　编辑去重：`{rec2['model']}`（{rec2['family']}）",
-          f"- 候选数：{len(dedup)}（原始 {len(ideas)}）", ""]
-    for idea in dedup:
-        md += [f"## {idea['id']}　{idea['title']}", "",
-               f"- 针对真空地带：{idea['gap_addressed']}",
-               f"- 主张：{idea['claim']}",
-               f"- 机制：{idea['mechanism']}",
-               f"- 可证伪检验：{idea['falsifiable_test']}",
-               f"- 放弃判据：{idea['kill_criterion']}",
-               f"- 最低证据：{idea['min_evidence']}",
-               f"- 成本：{idea['cost']}",
-               f"- 与最近工作差异：{idea['diff_vs_prior']}",
-               f"- 与现有方案关系：{idea['relation_to_current']}",
-               f"- 风险：{idea['risks']}"]
-        if idea.get("merged_from"):
-            md.append(f"- 合并来源：{idea['merged_from']}")
-        if idea.get("dedup_note"):
-            md.append(f"- 去重说明：{idea['dedup_note']}")
-        md.append("")
-    artifacts += write_versioned(IDEA_DIR / "IDEA_CANDIDATES.md", "\n".join(md))
+    artifacts = write_current(IDEA_DIR / "IDEA_CANDIDATES.json", json.dumps(payload, ensure_ascii=False, indent=2))
     ctx.phase("mine", "done", artifacts, note=f"{len(dedup)} 个候选")
     return artifacts
 
@@ -550,26 +516,7 @@ def stage_score(ctx: Ctx) -> list[str]:
                "generator_profile": ctx.roles["generator"],
                "rubric": [{"key": k, "weight": w, "desc": d} for k, w, d in RUBRIC],
                "results": results}
-    artifacts = write_versioned(IDEA_DIR / "IDEA_SCORES.json", json.dumps(payload, ensure_ascii=False, indent=2))
-
-    md = ["# 自动评分结果", "",
-          f"- run_id：`{ctx.run_id}`　评分模型：`{ctx.roles['scorer']}`（生成模型为 `{ctx.roles['generator']}`，评分与生成分离）",
-          "- 加权总分由程序按固定权重计算，模型不给出总分。", "",
-          "| 排名 | id | 标题 | 加权总分 | " + " | ".join(k for k, _, _ in RUBRIC) + " |",
-          "|---|---|---|---|" + "---|" * len(RUBRIC)]
-    for row in results:
-        cells = " | ".join(f"{row['dims'][k]['score']:.0f}" for k, _, _ in RUBRIC)
-        md.append(f"| {row['rank']} | {row['id']} | {row['title']} | {row['weighted_total']:.2f} | {cells} |")
-    md.append("")
-    for row in results:
-        md += [f"## {row['id']}　{row['title']}（{row['weighted_total']:.2f}）", ""]
-        for key, weight, desc in RUBRIC:
-            d = row["dims"][key]
-            md.append(f"- **{key}**（{weight:.2f}）{d['score']:.0f}/10，置信度 {d['confidence']}：{d['evidence']}")
-            md.append(f"  - 反证：{d['falsifier']}")
-        md += [f"- 最主要风险：{row['top_risk']}", f"- 最小提升改动：{row['min_fix_to_raise']}",
-               f"- 建议进入交叉验证：{'是' if row['recommend_crosscheck'] else '否'}", ""]
-    artifacts += write_versioned(IDEA_DIR / "IDEA_SCORES.md", "\n".join(md))
+    artifacts = write_current(IDEA_DIR / "IDEA_SCORES.json", json.dumps(payload, ensure_ascii=False, indent=2))
     ctx.phase("score", "done", artifacts, note=f"{len(results)} 个候选已评分")
     return artifacts
 
@@ -756,38 +703,10 @@ def stage_crosscheck(ctx: Ctx, top_k: int) -> list[str]:
     gate = evaluate_gate(ctx, entries, reviewers)
     payload = {"run_id": ctx.run_id, "created": now(), "reviewers": reviewers,
                "arbiter": ctx.roles["arbiter"], "top_k": top_k, "entries": entries, "gate": gate}
-    artifacts = write_versioned(IDEA_DIR / "CROSSCHECK.json", json.dumps(payload, ensure_ascii=False, indent=2))
-
-    md = ["# 交叉验证结果", "",
-          f"- run_id：`{ctx.run_id}`　盲评模型：`{'`、`'.join(reviewers)}`（字段顺序 A/B 对调）　仲裁：`{ctx.roles['arbiter']}`",
-          f"- 证据门：**{gate['verdict']}**" + ("" if gate["verdict"] == "PASS" else f"（{'; '.join(gate['reasons'])}）"),
-          "", "| id | 加权总分 | 各模型结论 | 均分 | 分歧 | 仲裁 | 最终结论 |", "|---|---|---|---|---|---|---|"]
-    for e in entries:
-        per = "；".join(f"{p}:{'/'.join(v)}" for p, v in ((p, e['per_model'][p]['verdicts']) for p in reviewers))
-        means = "；".join(f"{p}:{e['per_model'][p]['mean_score']}" for p in reviewers)
-        arb = e["arbitration"]["final_verdict"] if e["arbitration"] else "—"
-        md.append(f"| {e['id']} | {e['weighted_total']:.2f} | {per} | {means} | "
-                  f"{'是' if e['divergent'] else '否'} | {arb} | {'/'.join(e['final_verdicts'])} |")
-    md.append("")
-    for e in entries:
-        md += [f"## {e['id']}　{e['title']}", ""]
-        for r in e["reviews"]:
-            md += [f"### {r['profile']}（顺序{r['order']}，{r['model']}）→ {r['verdict']}，{r['score_1_10']:.0f}/10",
-                   f"- 弱点：{'；'.join(str(w) for w in r['top_weaknesses'])}",
-                   f"- 最小修复：{r['minimum_fix']}",
-                   f"- 竞争解释：{r['alternative_explanation']}",
-                   f"- 失效条件：{r['fatal_if']}", ""]
-        if e["arbitration"]:
-            a = e["arbitration"]
-            md += [f"### 仲裁（{a['model']}）→ {a['final_verdict']}，{a['final_score']}",
-                   f"- 成立的批评：{'；'.join(str(x) for x in a['standing_concerns'])}",
-                   f"- 误读：{'；'.join(str(x) for x in a['misreadings'])}",
-                   f"- 最小修复：{a['minimum_fix']}",
-                   f"- 理由：{a['resolution_reason']}", ""]
-    artifacts += write_versioned(IDEA_DIR / "CROSSCHECK.md", "\n".join(md))
+    artifacts = write_current(IDEA_DIR / "CROSSCHECK.json", json.dumps(payload, ensure_ascii=False, indent=2))
 
     review_md = ["# 交叉验证评审原文（逐字保存）", "", f"- run_id：`{ctx.run_id}`", "", *raw_blocks]
-    artifacts += write_versioned(LOG_DIR / "AUTO_REVIEW.md", "\n".join(review_md))
+    artifacts += write_current(LOG_DIR / "AUTO_REVIEW.md", "\n".join(review_md))
 
     ctx.state["gate"] = gate
     ctx.phase("crosscheck", "done", artifacts, note=f"证据门 {gate['verdict']}")
@@ -985,8 +904,8 @@ def _proposal_appendix(score_row: dict, entry: dict | None) -> str:
 def stage_propose(ctx: Ctx, all_ideas: bool = True) -> list[str]:
     """为候选池中的每个 idea 在独立子文件夹下写 ``proposal.md``。
 
-    ``all_ideas=False`` 时只处理证据门推荐的 idea。推荐 idea 的正文同时写入
-    ``refine-logs/AUTO_PROPOSAL.md`` 以保持既有入口。
+    ``all_ideas=False`` 时只处理证据门推荐的 idea。方案只存在于各 idea 文件夹，
+    不再写 ``refine-logs/AUTO_PROPOSAL.md`` 镜像。
     """
     ctx.phase("propose", "running")
     cand = json.loads((IDEA_DIR / "IDEA_CANDIDATES.json").read_text(encoding="utf-8"))
@@ -1026,8 +945,6 @@ def stage_propose(ctx: Ctx, all_ideas: bool = True) -> list[str]:
         ctx.receipt(stage="propose", idea_id=idea["id"], profile=ctx.roles["proposer"],
                     model=res["model"], family=family(res["model"]), response_id=res["response_id"],
                     artifact=str((folder / "proposal.md").relative_to(ROOT)))
-        if idea["id"] == rec_id:
-            artifacts += write_current(LOG_DIR / "AUTO_PROPOSAL.md", text)
     ctx.phase("propose", "done", artifacts,
               note=f"{len(targets)} 个 idea 各一个子文件夹；推荐 {rec_id}")
     return artifacts
