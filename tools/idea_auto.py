@@ -109,6 +109,13 @@ def write_versioned(path: Path, text: str) -> list[str]:
     return [str(path.relative_to(ROOT)), str(snap.relative_to(ROOT))]
 
 
+def write_current(path: Path, text: str) -> list[str]:
+    """只写固定名文件：每个 idea 的 ``proposal.md`` 保持单一维护入口，不留时间戳副本。"""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return [str(path.relative_to(ROOT))]
+
+
 def extract_json(text: str):
     """从模型输出里稳健地取出 JSON 对象/数组。
 
@@ -970,12 +977,12 @@ def stage_propose(ctx: Ctx, all_ideas: bool = True) -> list[str]:
         text = ("\n".join(_proposal_header(ctx, idea, score_row, entry, gate, res, len(cand["ideas"])))
                 + "\n" + res["content"].strip() + "\n\n" + _proposal_appendix(score_row, entry) + "\n")
         folder = OUT / idea_dir_name(idea)
-        artifacts += write_versioned(folder / "proposal.md", text)
+        artifacts += write_current(folder / "proposal.md", text)
         ctx.receipt(stage="propose", idea_id=idea["id"], profile=ctx.roles["proposer"],
                     model=res["model"], family=family(res["model"]), response_id=res["response_id"],
                     artifact=str((folder / "proposal.md").relative_to(ROOT)))
         if idea["id"] == rec_id:
-            artifacts += write_versioned(LOG_DIR / "AUTO_PROPOSAL.md", text)
+            artifacts += write_current(LOG_DIR / "AUTO_PROPOSAL.md", text)
     ctx.phase("propose", "done", artifacts,
               note=f"{len(targets)} 个 idea 各一个子文件夹；推荐 {rec_id}")
     return artifacts
