@@ -69,6 +69,7 @@
 | `idea-stage/*.json` | 候选池、评分、交叉验证的机读产物（重新生成提案的输入） | 机器读 |
 | `refine-logs/AUTO_REVIEW.md` | 所有盲评与仲裁的**逐字原文**（含模型名与回执 id） | 审计用 |
 | `.aris/runs/benchmark-auto-20261228.json` | 运行状态、28 条回执、证据门结论 | 审计用 |
+| `tools/` | 本目录自包含的流程脚本：`llm_client.py`（`.env` 读取与四档 profile）、`idea_auto.py`（挖掘/评分/交叉验证/方案/状态） | 可直接运行 |
 
 ## 复现
 
@@ -79,12 +80,14 @@ python3 tools/idea_auto.py status --run-id benchmark-auto-20261228
 python3 tools/idea_auto.py propose --run-id benchmark-auto-20261228   # 重写 6 份 proposal.md
 ```
 
+以上命令在本目录内直接运行即可：`tools/` 是本目录的**自包含副本**（`llm_client.py` + `idea_auto.py`，仅依赖标准库），路径全部相对本目录解析；种子上下文会自动向上定位 `workspace/idea-stage/candidates-1226`，也可用 `--seed-root` 指定。仓库根 `tools/` 保留同源副本（差异仅在路径与文档），两份需同步维护。
+
 流程脚本：`tools/idea_auto.py`（挖掘 / 评分 / 交叉验证 / 方案合成 / 状态）；全局 skills：`idea-auto-pipeline`、`idea-auto-mine`、`idea-auto-score`、`idea-auto-crosscheck`。
 
 ## 已知限制
 
-1. **证据门 BLOCKED**：生成模型参与了自身产物的盲评。补齐 `GEMINI_API_KEY` / `OPENAI_API_KEY` 后，用 `--reviewers gemini,gpt` 重跑 `crosscheck` 与 `propose` 即可解除。
-2. **未使用 Gemini / GPT**：根目录 `.env` 未配置这两个密钥，网关只授权 `hy4`；本轮用 `hy4`（hunyuan）+ `deepseek` 两个模型族。`Hy4.1-Flash` 同样未授权（403 `model_not_allowed`）。
+1. **证据门 BLOCKED**：生成模型参与了自身产物的盲评。根目录 `.env` 现已配置 Gemini 与 GPT（`gemini`、`gpt` 两个 profile 均可用），用 `--reviewers gemini,gpt` 重跑 `crosscheck` 与 `propose` 即可解除。
+2. **本轮未使用 Gemini / GPT**：产物仍是 `hy4`（hunyuan）+ `deepseek` 两个模型族的结果。实测 `gpt-6-luna` 正常（2.7s），`gpt-6.3-astra` 返回 429 余额不足；`gemini-4-hydrogen` 可用但很慢（约 122s/次），`gemini-3.5-flash-lite` 约 6.5s——建议把 `.env` 的 `GEMINI_MODEL` 改为 `gemini-3.5-flash-lite`。`Hy4.1-Flash` 仍未授权（403 `model_not_allowed`）。
 3. **仲裁路径未触发**：本轮四个受评候选均无分歧，仲裁逻辑尚未在真实分歧上验证。
 4. **无实验结果**：本机无 GPU，训练与评测类实验需远端；文中数字均为预注册建议值或旧数据诊断值。
 5. 本总览为人工整理；重跑阶段后需同步更新。

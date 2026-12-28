@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.request
@@ -75,8 +76,17 @@ def config_search_paths() -> list[Path]:
     return found
 
 
+def _split_inline_comment(value: str) -> tuple[str, str]:
+    """拆出行内注释：``a  # b`` → ``("a", "b")``。只识别空白后的 ``#``，避免误伤 URL 片段。"""
+    for sep in (" #", "\t#"):
+        idx = value.find(sep)
+        if idx != -1:
+            return value[:idx].strip(), value[idx + len(sep) :].strip()
+    return value.strip(), ""
+
+
 def parse_env_file(path: Path) -> dict[str, str]:
-    """解析极简 ``KEY=VALUE`` 文件：忽略空行与 ``#`` 注释，支持 ``export`` 前缀与引号。"""
+    """解析极简 ``KEY=VALUE`` 文件：忽略空行与 ``#`` 注释，支持 ``export`` 前缀、引号与行内注释。"""
     out: dict[str, str] = {}
     for raw in path.read_text(encoding="utf-8", errors="replace").splitlines():
         line = raw.strip()
@@ -87,11 +97,44 @@ def parse_env_file(path: Path) -> dict[str, str]:
         key, value = line.split("=", 1)
         key = key.strip()
         value = value.strip()
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-            value = value[1:-1]
+        if value[:1] in "\"'":
+            quote = value[0]
+            end = value.find(quote, 1)
+            value = value[1:end] if end != -1 else value[1:]
+        else:
+            value, _comment = _split_inline_comment(value)
         if key:
             out[key] = value
     return out
+
+
+def parse_env_model_alternates(path: Path) -> dict[str, list[str]]:
+    """从 ``*_MODEL`` 行的行内注释里收集备用模型名，例如 ``GEMINI_MODEL=a  # b`` 得到 ``{"GEMINI_MODEL": ["b"]}``。"""
+    out: dict[str, list[str]] = {}
+    for raw in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        if line.startswith("export "):
+            line = line[len("export ") :].strip()
+        key, value = line.split("=", 1)
+        key = key.strip()
+        if not key.upper().endswith("MODEL"):
+            continue
+        _value, comment = _split_inline_comment(value.strip())
+        tokens = [t for t in re.split(r"[\s,;]+", comment) if re.fullmatch(r"[A-Za-z0-9._-]+", t)]
+        if tokens:
+            out[key] = tokens
+    return out
+
+
+def load_model_alternates() -> dict[str, list[str]]:
+    """按 :func:`config_search_paths` 合并备用模型名（先出现的键不被覆盖）。"""
+    alts: dict[str, list[str]] = {}
+    for path in config_search_paths():
+        for key, tokens in parse_env_model_alternates(path).items():
+            alts.setdefault(key, tokens)
+    return alts
 
 
 def load_env() -> dict[str, str]:
@@ -114,11 +157,32 @@ def _first(env: dict[str, str], *keys: str) -> str | None:
     return None
 
 
+def _first_key(env: dict[str, str], *keys: str) -> tuple[str | None, str | None]:
+    for key in keys:
+        value = env.get(key)
+        if value:
+            return key, value
+    return None, None
+
+
 def _normalize_openai_url(url: str) -> str:
     url = url.rstrip("/")
     if url.endswith("/chat/completions"):
         return url
     return url + "/chat/completions"
+
+
+def _normalize_gemini_base(url: str) -> str:
+    url = url.rstrip("/")
+    if url.endswith("/models"):
+        url = url[: -len("/models")]
+    return url
+
+
+def _normalize_model(model: str | None) -> str | None:
+    if model and model.startswith("models/"):
+        return model.split("/", 1)[1]
+    return model
 
 
 def resolve_profiles(env: dict[str, str] | None = None) -> dict[str, dict]:
@@ -147,9 +211,9 @@ def resolve_profiles(env: dict[str, str] | None = None) -> dict[str, dict]:
         {
             "name": "gpt",
             "provider": "openai",
-            "keys": ("OPENAI_API_KEY", "GPT_API_KEY"),
-            "bases": ("OPENAI_BASE_URL", "GPT_BASE_URL"),
-            "models": ("OPENAI_MODEL", "GPT_MODEL"),
+            "keys": ("OPENAI_API_KEY", "GPT_API_KEY", "CODEX_API_KEY"),
+            "bases": ("OPENAI_BASE_URL", "GPT_BASE_URL", "CODEX_BASE_URL"),
+            "models": ("OPENAI_MODEL", "GPT_MODEL", "CODEX_MODEL"),
             "default_base": OPENAI_DEFAULT_BASE,
             "default_model": None,
         },
@@ -165,17 +229,25 @@ def resolve_profiles(env: dict[str, str] | None = None) -> dict[str, dict]:
     ]
 
     profiles: dict[str, dict] = {}
+    alternates = load_model_alternates()
     for spec in specs:
         api_key = _first(env, *spec["keys"])
         base_url = _first(env, *spec["bases"]) or spec["default_base"]
-        model = _first(env, *spec["models"]) or spec["default_model"]
+        model_key, model = _first_key(env, *spec["models"])
+        model = _normalize_model(model or spec["default_model"])
+        model_alternates = [m for m in alternates.get(model_key or "", []) if m != model]
+        if spec["provider"] == "openai" and base_url:
+            base_url = _normalize_openai_url(base_url)
+        elif spec["provider"] == "gemini" and base_url:
+            base_url = _normalize_gemini_base(base_url)
         available = bool(api_key and base_url and model)
         profiles[spec["name"]] = {
             "name": spec["name"],
             "provider": spec["provider"],
             "api_key": api_key,
-            "base_url": _normalize_openai_url(base_url) if spec["provider"] == "openai" and base_url else base_url,
+            "base_url": base_url,
             "model": model,
+            "model_alternates": model_alternates,
             "available": available,
         }
     return profiles
@@ -206,15 +278,17 @@ def _post_json(url: str, payload: dict, api_key: str | None, timeout: int) -> di
         raise LLMError(f"HTTP {exc.code} @ {url}: {body}") from exc
     except urllib.error.URLError as exc:
         raise LLMError(f"网络错误 @ {url}: {exc}") from exc
+    except Exception as exc:  # 读超时、连接中断、非 JSON 响应等
+        raise LLMError(f"请求失败 @ {url}: {type(exc).__name__}: {exc}") from exc
 
 
-def _call_openai(cfg: dict, system: str | None, prompt: str, max_tokens: int,
+def _call_openai(cfg: dict, model: str, system: str | None, prompt: str, max_tokens: int,
                  temperature: float | None, json_mode: bool, timeout: int) -> dict:
     messages = []
     if system:
         messages.append({"role": "system", "content": system})
     messages.append({"role": "user", "content": prompt})
-    payload: dict = {"model": cfg["model"], "messages": messages, "stream": False}
+    payload: dict = {"model": model, "messages": messages, "stream": False}
     token_field = "max_completion_tokens" if "api.openai.com" in (cfg["base_url"] or "") else "max_tokens"
     payload[token_field] = max_tokens
     if temperature is not None:
@@ -227,17 +301,18 @@ def _call_openai(cfg: dict, system: str | None, prompt: str, max_tokens: int,
     return {
         "content": message.get("content") or "",
         "reasoning": message.get("reasoning_content") or "",
-        "model": data.get("model") or cfg["model"],
+        "model": data.get("model") or model,
         "response_id": data.get("id"),
         "usage": data.get("usage") or {},
         "finish_reason": choice.get("finish_reason"),
     }
 
 
-def _call_gemini(cfg: dict, system: str | None, prompt: str, max_tokens: int,
+def _call_gemini(cfg: dict, model: str, system: str | None, prompt: str, max_tokens: int,
                  temperature: float | None, json_mode: bool, timeout: int) -> dict:
-    base = (cfg["base_url"] or GEMINI_DEFAULT_BASE).rstrip("/")
-    url = f"{base}/models/{cfg['model']}:generateContent?key={cfg['api_key']}"
+    base = _normalize_gemini_base(cfg["base_url"] or GEMINI_DEFAULT_BASE)
+    model = _normalize_model(model) or model
+    url = f"{base}/models/{model}:generateContent?key={cfg['api_key']}"
     gen: dict = {"maxOutputTokens": max_tokens}
     if temperature is not None:
         gen["temperature"] = temperature
@@ -253,23 +328,43 @@ def _call_gemini(cfg: dict, system: str | None, prompt: str, max_tokens: int,
     return {
         "content": text,
         "reasoning": "",
-        "model": data.get("modelVersion") or cfg["model"],
+        "model": data.get("modelVersion") or model,
         "response_id": data.get("responseId"),
         "usage": data.get("usageMetadata") or {},
         "finish_reason": candidates[0].get("finishReason"),
     }
 
 
+_FAILED_MODELS: set[tuple[str, str]] = set()
+
+
+def _model_candidates(profile: str, cfg: dict) -> list[str]:
+    """主模型在前、备用模型在后；本进程内已失败的模型排到最后。"""
+    cands = [cfg["model"], *cfg.get("model_alternates", [])]
+    fresh = [m for m in cands if (profile, m) not in _FAILED_MODELS]
+    stale = [m for m in cands if (profile, m) in _FAILED_MODELS]
+    return fresh + stale
+
+
+def _is_model_level_error(message: str) -> bool:
+    """模型级失败（未授权/不存在/超时）不值得在同一模型上重试，直接换备用模型。"""
+    m = message.lower()
+    return ("model_not_allowed" in m or "not authorized for this api key" in m
+            or "model not found" in m or "http 404" in m
+            or "timeout" in m or "timed out" in m)
+
+
 def chat(profile: str, prompt: str, system: str | None = None, *, max_tokens: int = 4000,
          temperature: float | None = None, json_mode: bool = False, retries: int = 2,
-         timeout: int = 300) -> dict:
+         timeout: int = 180) -> dict:
     """调用指定 profile，返回统一结构。
 
     返回字段：``ok`` / ``profile`` / ``provider`` / ``model``（服务端实际返回的模型名）/
     ``response_id`` / ``content`` / ``reasoning`` / ``usage`` / ``latency_s`` / ``attempts``。
 
     推理型模型（如 hy4）若把预算全部花在 ``reasoning_content`` 上导致 ``content`` 为空，
-    会自动加倍 ``max_tokens`` 重试（上限 16000）。
+    会自动加倍 ``max_tokens`` 重试（上限 16000）。主模型不可用（未授权/不存在/超时）时
+    自动换 ``*_MODEL`` 行内注释里的备用模型，并把失败模型记入本进程缓存。
     """
     profiles = resolve_profiles()
     if profile not in profiles:
@@ -279,33 +374,37 @@ def chat(profile: str, prompt: str, system: str | None = None, *, max_tokens: in
         raise LLMError(f"profile `{profile}` 未配置完整（缺密钥、端点或模型名）")
 
     caller = _call_openai if cfg["provider"] == "openai" else _call_gemini
-    budget = max_tokens
-    last_error: Exception | None = None
-    for attempt in range(1, retries + 2):
-        started = time.time()
-        try:
-            result = caller(cfg, system, prompt, budget, temperature, json_mode, timeout)
-        except LLMError as exc:
-            last_error = exc
-            if attempt > retries:
-                break
-            time.sleep(min(2 * attempt, 6))
-            continue
-        latency = round(time.time() - started, 2)
-        if not result["content"].strip() and result["reasoning"].strip() and budget < 16000:
-            budget = min(budget * 2, 16000)
-            continue
-        result.update({
-            "ok": True,
-            "profile": profile,
-            "provider": cfg["provider"],
-            "requested_model": cfg["model"],
-            "latency_s": latency,
-            "attempts": attempt,
-            "max_tokens_used": budget,
-        })
-        return result
-    raise LLMError(f"profile `{profile}` 调用失败：{last_error or '推理预算耗尽且内容为空'}")
+    problems: list[str] = []
+    for model in _model_candidates(profile, cfg):
+        budget = max_tokens
+        last_error: Exception | None = None
+        for attempt in range(1, retries + 2):
+            started = time.time()
+            try:
+                result = caller(cfg, model, system, prompt, budget, temperature, json_mode, timeout)
+            except LLMError as exc:
+                last_error = exc
+                if _is_model_level_error(str(exc)) or attempt > retries:
+                    break
+                time.sleep(min(2 * attempt, 6))
+                continue
+            latency = round(time.time() - started, 2)
+            if not result["content"].strip() and result["reasoning"].strip() and budget < 16000:
+                budget = min(budget * 2, 16000)
+                continue
+            result.update({
+                "ok": True,
+                "profile": profile,
+                "provider": cfg["provider"],
+                "requested_model": model,
+                "latency_s": latency,
+                "attempts": attempt,
+                "max_tokens_used": budget,
+            })
+            return result
+        _FAILED_MODELS.add((profile, model))
+        problems.append(f"{model}: {last_error or '推理预算耗尽且内容为空'}")
+    raise LLMError(f"profile `{profile}` 调用失败：" + "；".join(problems))
 
 
 # --------------------------------------------------------------------------- CLI
@@ -321,8 +420,10 @@ def _cmd_config() -> int:
     print("\nprofile 解析结果：")
     for name, cfg in resolve_profiles().items():
         status = "可用" if cfg["available"] else "不可用"
+        alts = "、".join(cfg.get("model_alternates") or []) or "无"
         print(f"  [{status}] {name:9s} provider={cfg['provider']:7s} model={cfg['model'] or '<未配置>'}")
         print(f"           base_url={cfg['base_url'] or '<未配置>'}")
+        print(f"           备用模型={alts}")
         print(f"           api_key={mask(cfg['api_key'])}")
     return 0
 
