@@ -1,3 +1,6 @@
 # Local TOFU data and historical CF3 outputs used by the diagnostic script.
 /tofu/
 /experiments/cf3-world/outputs/
+
+# Full LLM call log of the automated idea flow (prompts + raw responses, can be large).
+/idea-stage/benchmark-auto/.aris/cache/

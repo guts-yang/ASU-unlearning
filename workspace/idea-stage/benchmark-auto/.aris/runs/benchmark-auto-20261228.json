@@ -1,0 +1,261 @@
+{
+  "run_id": "benchmark-auto-20261228",
+  "created": "2026-12-28T16:49:02+0800",
+  "updated": "2026-12-28T17:26:10+0800",
+  "executor": "tools/idea_auto.py",
+  "roles": {
+    "generator": "deepseek",
+    "editor": "hy4",
+    "scorer": "hy4",
+    "reviewers": [
+      "hy4",
+      "deepseek"
+    ],
+    "arbiter": "hy4",
+    "proposer": "hy4"
+  },
+  "config_files": [
+    "/usr/local/workspace/.env"
+  ],
+  "phases": [
+    {
+      "phase": "mine",
+      "started": "2026-12-28T17:08:38+0800",
+      "status": "done",
+      "updated": "2026-12-28T17:10:44+0800",
+      "artifacts": [
+        "workspace/idea-stage/benchmark-auto/idea-stage/IDEA_CANDIDATES.json",
+        "workspace/idea-stage/benchmark-auto/idea-stage/IDEA_CANDIDATES_20261228_171044.json",
+        "workspace/idea-stage/benchmark-auto/idea-stage/IDEA_CANDIDATES.md",
+        "workspace/idea-stage/benchmark-auto/idea-stage/IDEA_CANDIDATES_20261228_171044.md"
+      ],
+      "note": "6 个候选"
+    },
+    {
+      "phase": "score",
+      "started": "2026-12-28T17:10:44+0800",
+      "status": "done",
+      "updated": "2026-12-28T17:17:07+0800",
+      "artifacts": [
+        "workspace/idea-stage/benchmark-auto/idea-stage/IDEA_SCORES.json",
+        "workspace/idea-stage/benchmark-auto/idea-stage/IDEA_SCORES_20261228_171707.json",
+        "workspace/idea-stage/benchmark-auto/idea-stage/IDEA_SCORES.md",
+        "workspace/idea-stage/benchmark-auto/idea-stage/IDEA_SCORES_20261228_171707.md"
+      ],
+      "note": "6 个候选已评分"
+    },
+    {
+      "phase": "crosscheck",
+      "started": "2026-12-28T17:17:07+0800",
+      "status": "done",
+      "updated": "2026-12-28T17:24:35+0800",
+      "artifacts": [
+        "workspace/idea-stage/benchmark-auto/idea-stage/CROSSCHECK.json",
+        "workspace/idea-stage/benchmark-auto/idea-stage/CROSSCHECK_20261228_172435.json",
+        "workspace/idea-stage/benchmark-auto/idea-stage/CROSSCHECK.md",
+        "workspace/idea-stage/benchmark-auto/idea-stage/CROSSCHECK_20261228_172435.md",
+        "workspace/idea-stage/benchmark-auto/refine-logs/AUTO_REVIEW.md",
+        "workspace/idea-stage/benchmark-auto/refine-logs/AUTO_REVIEW_20261228_172435.md"
+      ],
+      "note": "证据门 BLOCKED"
+    },
+    {
+      "phase": "propose",
+      "started": "2026-12-28T17:24:35+0800",
+      "status": "done",
+      "updated": "2026-12-28T17:26:10+0800",
+      "artifacts": [
+        "workspace/idea-stage/benchmark-auto/refine-logs/AUTO_PROPOSAL.md",
+        "workspace/idea-stage/benchmark-auto/refine-logs/AUTO_PROPOSAL_20261228_172610.md"
+      ],
+      "note": "推荐 I5"
+    }
+  ],
+  "receipts": [
+    {
+      "stage": "crosscheck",
+      "idea_id": "I5",
+      "profile": "hy4",
+      "order": "A",
+      "model": "hy4",
+      "family": "hunyuan",
+      "response_id": "fb9ddfb055cf46ac857d5fe86b203acb",
+      "verdict": "PROCEED_WITH_CAUTION",
+      "score_1_10": 6.0
+    },
+    {
+      "stage": "crosscheck",
+      "idea_id": "I5",
+      "profile": "hy4",
+      "order": "B",
+      "model": "hy4",
+      "family": "hunyuan",
+      "response_id": "861a6985a89a4d71b6746bf529abfd93",
+      "verdict": "PROCEED_WITH_CAUTION",
+      "score_1_10": 6.0
+    },
+    {
+      "stage": "crosscheck",
+      "idea_id": "I5",
+      "profile": "deepseek",
+      "order": "A",
+      "model": "deepseek-flash",
+      "family": "deepseek",
+      "response_id": "3acc62ba-2ae2-4c7a-bb5a-7a2acd617de7",
+      "verdict": "PROCEED_WITH_CAUTION",
+      "score_1_10": 6.0
+    },
+    {
+      "stage": "crosscheck",
+      "idea_id": "I5",
+      "profile": "deepseek",
+      "order": "B",
+      "model": "deepseek-flash",
+      "family": "deepseek",
+      "response_id": "b7a0e455-bb34-4b35-adad-ecd86d55374e",
+      "verdict": "PROCEED_WITH_CAUTION",
+      "score_1_10": 6.0
+    },
+    {
+      "stage": "crosscheck",
+      "idea_id": "I1",
+      "profile": "hy4",
+      "order": "A",
+      "model": "hy4",
+      "family": "hunyuan",
+      "response_id": "e53bf5b10f5149f88c643e0076b75e8f",
+      "verdict": "PROCEED_WITH_CAUTION",
+      "score_1_10": 6.0
+    },
+    {
+      "stage": "crosscheck",
+      "idea_id": "I1",
+      "profile": "hy4",
+      "order": "B",
+      "model": "hy4",
+      "family": "hunyuan",
+      "response_id": "4d294b378e224ebc95f52be56089c4fc",
+      "verdict": "PROCEED_WITH_CAUTION",
+      "score_1_10": 6.0
+    },
+    {
+      "stage": "crosscheck",
+      "idea_id": "I1",
+      "profile": "deepseek",
+      "order": "A",
+      "model": "deepseek-flash",
+      "family": "deepseek",
+      "response_id": "28ab0837-0a1f-49d4-a96b-a4cb9d3b7710",
+      "verdict": "PROCEED_WITH_CAUTION",
+      "score_1_10": 5.0
+    },
+    {
+      "stage": "crosscheck",
+      "idea_id": "I1",
+      "profile": "deepseek",
+      "order": "B",
+      "model": "deepseek-flash",
+      "family": "deepseek",
+      "response_id": "a3d5408f-779f-47fe-957f-06764326f09e",
+      "verdict": "PROCEED_WITH_CAUTION",
+      "score_1_10": 5.0
+    },
+    {
+      "stage": "crosscheck",
+      "idea_id": "I4",
+      "profile": "hy4",
+      "order": "A",
+      "model": "hy4",
+      "family": "hunyuan",
+      "response_id": "f75a974f6641485e9153a5e2a63799fa",
+      "verdict": "PROCEED_WITH_CAUTION",
+      "score_1_10": 6.0
+    },
+    {
+      "stage": "crosscheck",
+      "idea_id": "I4",
+      "profile": "hy4",
+      "order": "B",
+      "model": "hy4",
+      "family": "hunyuan",
+      "response_id": "e8664c8b707f4d5d8fe6d1d677162a9c",
+      "verdict": "PROCEED_WITH_CAUTION",
+      "score_1_10": 6.0
+    },
+    {
+      "stage": "crosscheck",
+      "idea_id": "I4",
+      "profile": "deepseek",
+      "order": "A",
+      "model": "deepseek-flash",
+      "family": "deepseek",
+      "response_id": "fc08b587-946b-435f-b945-8d3c093751c5",
+      "verdict": "PROCEED_WITH_CAUTION",
+      "score_1_10": 6.0
+    },
+    {
+      "stage": "crosscheck",
+      "idea_id": "I4",
+      "profile": "deepseek",
+      "order": "B",
+      "model": "deepseek-flash",
+      "family": "deepseek",
+      "response_id": "31515ba4-df9e-48a4-b1f2-f945d17a7417",
+      "verdict": "PROCEED_WITH_CAUTION",
+      "score_1_10": 6.0
+    },
+    {
+      "stage": "crosscheck",
+      "idea_id": "I2",
+      "profile": "hy4",
+      "order": "A",
+      "model": "hy4",
+      "family": "hunyuan",
+      "response_id": "c1850633b1164e2ebc78646ee723aa02",
+      "verdict": "PROCEED_WITH_CAUTION",
+      "score_1_10": 6.0
+    },
+    {
+      "stage": "crosscheck",
+      "idea_id": "I2",
+      "profile": "hy4",
+      "order": "B",
+      "model": "hy4",
+      "family": "hunyuan",
+      "response_id": "1435fc2f60944ac9bc0c18a189a6d215",
+      "verdict": "PROCEED_WITH_CAUTION",
+      "score_1_10": 6.0
+    },
+    {
+      "stage": "crosscheck",
+      "idea_id": "I2",
+      "profile": "deepseek",
+      "order": "A",
+      "model": "deepseek-flash",
+      "family": "deepseek",
+      "response_id": "95b35330-1abd-40a5-a109-a65df5b9009e",
+      "verdict": "PROCEED_WITH_CAUTION",
+      "score_1_10": 5.0
+    },
+    {
+      "stage": "crosscheck",
+      "idea_id": "I2",
+      "profile": "deepseek",
+      "order": "B",
+      "model": "deepseek-flash",
+      "family": "deepseek",
+      "response_id": "f715556c-7631-465e-a731-0f18d019cab5",
+      "verdict": "PROCEED_WITH_CAUTION",
+      "score_1_10": 5.0
+    }
+  ],
+  "gate": {
+    "verdict": "BLOCKED",
+    "reasons": [
+      "生成模型参与了自身产物的盲评（I5, I1, I4, I2），需第三模型族复核"
+    ],
+    "recommended": "I5",
+    "recommended_title": "预注册统计口径：难度分层、区分度功效、零事件上界与主效应精度边界",
+    "checked_at": "2026-12-28T17:24:35+0800"
+  }
+}
