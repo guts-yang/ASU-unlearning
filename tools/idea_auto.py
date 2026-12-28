@@ -9,13 +9,14 @@
 ``mine``       自动挖掘：发散生成候选 idea，再由另一模型去重、补齐、规范化
 ``score``      自动评分：固定 rubric 多维打分，评分模型与生成模型不同
 ``crosscheck`` 交叉验证：两个模型族盲评 + 字段顺序对调 + 分歧仲裁 + 证据门
-``propose``    方案合成：把推荐 idea、评分与交叉验证结论写成研究方案
+``propose``    方案合成：为候选池中每个 idea 在独立子文件夹下写 ``proposal.md``
 ``status``     打印运行状态与证据门结论
 
 产物目录（遵循 workspace/README.md 的目录约定）
 ----------------------------------------------
+``workspace/idea-stage/benchmark-auto/<id>-<标题>/``  每个 idea 一个子文件夹，内含 ``proposal.md``
 ``workspace/idea-stage/benchmark-auto/idea-stage/``    候选池、评分、交叉验证
-``workspace/idea-stage/benchmark-auto/refine-logs/``   评审原文、合成方案
+``workspace/idea-stage/benchmark-auto/refine-logs/``   评审原文、推荐 idea 的方案副本
 ``workspace/idea-stage/benchmark-auto/.aris/runs/``    运行状态与评审回执
 ``workspace/idea-stage/benchmark-auto/.aris/cache/``   调用日志（不含密钥）
 """
@@ -824,10 +825,10 @@ def evaluate_gate(ctx: Ctx, entries: list[dict], reviewers: list[str]) -> dict:
 PROPOSE_SYSTEM = "你是研究负责人，负责把已验证的材料写成可执行的研究方案。你不编造文献，也不虚构实验结果。"
 
 PROPOSE_PROMPT = """# 任务
-基于下列材料，写一份研究方案（Markdown 正文，不要写标题行）。
+基于下列材料，为**这一个** idea 写一份研究方案（Markdown 正文，不要写标题行）。
 
 # 材料
-## 推荐 idea
+## idea 卡
 {card}
 
 ## 评分明细
@@ -842,31 +843,20 @@ PROPOSE_PROMPT = """# 任务
 # 要求
 1. 结构固定为八节：① 一句话主张 ② 为什么押这个（相对现有方案的增量） ③ 机制与实现设计 ④ 最小可证伪实验（含预注册门槛与停止规则） ⑤ 成本与统计精度边界 ⑥ 风险与放弃条件 ⑦ 与 candidates-1226 的关系（增量/替换/补充，如何合流） ⑧ 待核验清单。
 2. 禁止编造文献；需要核验的一律写“待核验”。禁止写未做过的实验结果。
-3. 必须正面回应交叉验证中成立的批评，并写明如何用最小实验回应。
+3. 必须正面回应交叉验证中成立的批评，并写明如何用最小实验回应；若该 idea 未进入交叉验证，必须在方案中写明“未经交叉验证”这一限制。
 4. 全文中文，1200-1800 字。
 """
 
 
-def stage_propose(ctx: Ctx) -> list[str]:
-    ctx.phase("propose", "running")
-    cand = json.loads((IDEA_DIR / "IDEA_CANDIDATES.json").read_text(encoding="utf-8"))
-    scores = json.loads((IDEA_DIR / "IDEA_SCORES.json").read_text(encoding="utf-8"))
-    cross = json.loads((IDEA_DIR / "CROSSCHECK.json").read_text(encoding="utf-8"))
-    gate = cross["gate"]
-    rec_id = gate.get("recommended")
-    if not rec_id:
-        raise RuntimeError("证据门未给出推荐 idea，无法合成方案")
-    idea = next(i for i in cand["ideas"] if i["id"] == rec_id)
-    entry = next(e for e in cross["entries"] if e["id"] == rec_id)
-    score_row = next(r for r in scores["results"] if r["id"] == rec_id)
+def idea_dir_name(idea: dict) -> str:
+    """每个 idea 一个子文件夹：``<id>-<标题前 24 字>``，非法文件名字符替换为 ``-``。"""
+    title = re.sub(r'[\\/:*?"<>|\s]+', "-", str(idea.get("title", ""))).strip("-")
+    title = title[:24].strip("-")
+    return f"{idea['id']}-{title}" if title else str(idea["id"])
 
-    prompt = PROPOSE_PROMPT.format(
-        card=idea_card(idea, "A"),
-        scores=json.dumps(score_row, ensure_ascii=False, indent=2),
-        crosscheck=json.dumps({k: v for k, v in entry.items() if k != "reviews"}, ensure_ascii=False, indent=2),
-        seed=seed_context()[:12000],
-    )
-    res = None
+
+def _generate_proposal(ctx: Ctx, prompt: str) -> dict:
+    """合成方案正文；被截断或过短时扩容重试，全部失败则报错。"""
     problems: list[str] = []
     for budget in (16000, 24000, 32000):
         attempt = llm_client.chat(ctx.roles["proposer"], prompt, PROPOSE_SYSTEM, max_tokens=budget)
@@ -882,23 +872,112 @@ def stage_propose(ctx: Ctx) -> list[str]:
             problems.append(f"budget={budget} finish={attempt.get('finish_reason')} "
                             f"len={len(attempt['content'].strip())}")
             continue
-        res = attempt
-        break
-    if res is None:
-        raise RuntimeError("方案合成输出无效：" + "；".join(problems))
+        return attempt
+    raise RuntimeError("方案合成输出无效：" + "；".join(problems))
 
-    header = [
-        f"# 研究方案（自动合成）· {idea['id']} {idea['title']}", "",
+
+def _proposal_header(ctx: Ctx, idea: dict, score_row: dict, entry: dict | None, gate: dict,
+                     res: dict, n_total: int) -> list[str]:
+    gate_text = f"**{gate['verdict']}**"
+    if gate["verdict"] != "PASS" and gate.get("reasons"):
+        gate_text += f"（{'; '.join(gate['reasons'])}）"
+    if entry:
+        cross = "/".join(entry["final_verdicts"])
+        if entry.get("arbitration"):
+            cross += f"（仲裁：{entry['arbitration']['final_verdict']}）"
+        per = "；".join(f"{p} 均分 {v['mean_score']}" for p, v in entry["per_model"].items())
+        cross += f"；{per}"
+    else:
+        cross = "未进入本轮交叉验证（排名在 Top-K 之外）"
+    return [
+        f"# {idea['id']}　{idea['title']}", "",
         f"- run_id：`{ctx.run_id}`　合成模型：`{res['model']}`（{family(res['model'])}）　回执：`{res['response_id']}`",
-        f"- 证据门：**{gate['verdict']}**" + ("" if gate["verdict"] == "PASS" else f"（{'; '.join(gate['reasons'])}）"),
-        f"- 加权总分：{score_row['weighted_total']:.2f}（排名 {score_row['rank']}）",
-        f"- 交叉验证最终结论：{'/'.join(entry['final_verdicts'])}"
-        + (f"（仲裁：{entry['arbitration']['final_verdict']}）" if entry["arbitration"] else ""),
-        "", "> 本方案由自动流程生成，实验门槛均为预注册建议值，尚未运行任何实验。", "",
+        f"- 证据门：{gate_text}",
+        f"- 评分：加权总分 {score_row['weighted_total']:.2f}（排名 {score_row['rank']}/{n_total}）",
+        f"- 交叉验证：{cross}",
+        "- 维护：本文件由 `tools/idea_auto.py propose` 按 idea 单独生成与维护；"
+        "实验门槛均为预注册建议值，尚未运行任何实验。", "",
     ]
-    text = "\n".join(header) + "\n" + res["content"].strip() + "\n"
-    artifacts = write_versioned(LOG_DIR / "AUTO_PROPOSAL.md", text)
-    ctx.phase("propose", "done", artifacts, note=f"推荐 {rec_id}")
+
+
+def _proposal_appendix(score_row: dict, entry: dict | None) -> str:
+    lines = ["## 附录 A　评分明细", "",
+             "| 维度 | 权重 | 分数 | 置信度 | 依据 |", "|---|---|---|---|---|"]
+    for key, weight, _ in RUBRIC:
+        d = score_row["dims"][key]
+        evidence = str(d.get("evidence", "")).replace("|", "\\|").replace("\n", " ")
+        lines.append(f"| `{key}` | {weight:.2f} | {d['score']:.0f} | {d.get('confidence', '')} | {evidence} |")
+    lines += ["", f"- 最主要风险：{score_row.get('top_risk', '')}",
+              f"- 最小提升改动：{score_row.get('min_fix_to_raise', '')}", "",
+              "## 附录 B　交叉验证要点", ""]
+    if not entry:
+        lines += ["本 idea 未进入本轮交叉验证，尚无独立评审意见。", ""]
+        return "\n".join(lines)
+    for r in entry["reviews"]:
+        lines += [f"### {r['profile']}（顺序{r['order']}，{r['model']}，回执 `{r['response_id']}`）"
+                  f"→ {r['verdict']}，{r['score_1_10']:.0f}/10",
+                  f"- 弱点：{'；'.join(str(w) for w in r['top_weaknesses'])}",
+                  f"- 最小修复：{r['minimum_fix']}",
+                  f"- 竞争解释：{r['alternative_explanation']}",
+                  f"- 失效条件：{r['fatal_if']}", ""]
+    if entry.get("arbitration"):
+        a = entry["arbitration"]
+        lines += [f"### 仲裁（{a['model']}，回执 `{a['response_id']}`）→ {a['final_verdict']}，{a['final_score']}",
+                  f"- 成立的批评：{'；'.join(str(x) for x in a['standing_concerns'])}",
+                  f"- 误读：{'；'.join(str(x) for x in a['misreadings'])}",
+                  f"- 最小修复：{a['minimum_fix']}",
+                  f"- 理由：{a['resolution_reason']}", ""]
+    return "\n".join(lines)
+
+
+def stage_propose(ctx: Ctx, all_ideas: bool = True) -> list[str]:
+    """为候选池中的每个 idea 在独立子文件夹下写 ``proposal.md``。
+
+    ``all_ideas=False`` 时只处理证据门推荐的 idea。推荐 idea 的正文同时写入
+    ``refine-logs/AUTO_PROPOSAL.md`` 以保持既有入口。
+    """
+    ctx.phase("propose", "running")
+    cand = json.loads((IDEA_DIR / "IDEA_CANDIDATES.json").read_text(encoding="utf-8"))
+    scores = json.loads((IDEA_DIR / "IDEA_SCORES.json").read_text(encoding="utf-8"))
+    cross = json.loads((IDEA_DIR / "CROSSCHECK.json").read_text(encoding="utf-8"))
+    gate = cross["gate"]
+    rec_id = gate.get("recommended")
+    entries = {e["id"]: e for e in cross["entries"]}
+    score_by_id = {r["id"]: r for r in scores["results"]}
+
+    if all_ideas:
+        targets = list(cand["ideas"])
+    else:
+        if not rec_id:
+            raise RuntimeError("证据门未给出推荐 idea，无法合成方案")
+        targets = [i for i in cand["ideas"] if i["id"] == rec_id]
+
+    seed = seed_context()[:12000]
+    artifacts: list[str] = []
+    for idea in targets:
+        score_row = score_by_id[idea["id"]]
+        entry = entries.get(idea["id"])
+        crosscheck_block = (
+            json.dumps({k: v for k, v in entry.items() if k != "reviews"}, ensure_ascii=False, indent=2)
+            if entry else "本 idea 未进入本轮交叉验证（排名在 Top-K 之外），目前只有候选卡与评分。"
+        )
+        res = _generate_proposal(ctx, PROPOSE_PROMPT.format(
+            card=idea_card(idea, "A"),
+            scores=json.dumps(score_row, ensure_ascii=False, indent=2),
+            crosscheck=crosscheck_block,
+            seed=seed,
+        ))
+        text = ("\n".join(_proposal_header(ctx, idea, score_row, entry, gate, res, len(cand["ideas"])))
+                + "\n" + res["content"].strip() + "\n\n" + _proposal_appendix(score_row, entry) + "\n")
+        folder = OUT / idea_dir_name(idea)
+        artifacts += write_versioned(folder / "proposal.md", text)
+        ctx.receipt(stage="propose", idea_id=idea["id"], profile=ctx.roles["proposer"],
+                    model=res["model"], family=family(res["model"]), response_id=res["response_id"],
+                    artifact=str((folder / "proposal.md").relative_to(ROOT)))
+        if idea["id"] == rec_id:
+            artifacts += write_versioned(LOG_DIR / "AUTO_PROPOSAL.md", text)
+    ctx.phase("propose", "done", artifacts,
+              note=f"{len(targets)} 个 idea 各一个子文件夹；推荐 {rec_id}")
     return artifacts
 
 
@@ -929,6 +1008,8 @@ def main() -> int:
     parser.add_argument("--reviewers", default=None, help="逗号分隔的两个 profile")
     parser.add_argument("--arbiter", default=None)
     parser.add_argument("--proposer", default=None)
+    parser.add_argument("--only-recommended", action="store_true",
+                        help="propose 只合成证据门推荐的 idea（默认给候选池中每个 idea 各写一份 proposal.md）")
     args = parser.parse_args()
 
     roles = {
@@ -948,7 +1029,7 @@ def main() -> int:
         "mine": lambda: stage_mine(ctx, args.n_ideas, gaps),
         "score": lambda: stage_score(ctx),
         "crosscheck": lambda: stage_crosscheck(ctx, args.top_k),
-        "propose": lambda: stage_propose(ctx),
+        "propose": lambda: stage_propose(ctx, all_ideas=not args.only_recommended),
     }
     order = ["mine", "score", "crosscheck", "propose"] if args.command == "run" else [args.command]
     for name in order:
