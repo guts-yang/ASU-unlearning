@@ -1,7 +1,7 @@
 {
   "run_id": "benchmark-auto-20261228",
   "created": "2026-12-28T16:49:02+0800",
-  "updated": "2026-12-28T17:39:06+0800",
+  "updated": "2026-12-28T17:51:54+0800",
   "executor": "tools/idea_auto.py",
   "roles": {
     "generator": "deepseek",
@@ -61,24 +61,17 @@
     },
     {
       "phase": "propose",
-      "started": "2026-12-28T17:31:36+0800",
+      "started": "2026-12-28T17:42:47+0800",
       "status": "done",
-      "updated": "2026-12-28T17:39:06+0800",
+      "updated": "2026-12-28T17:51:54+0800",
       "artifacts": [
         "workspace/idea-stage/benchmark-auto/I1-整答判据的规则-模板联合可执行化/proposal.md",
-        "workspace/idea-stage/benchmark-auto/I1-整答判据的规则-模板联合可执行化/proposal_20261228_173254.md",
         "workspace/idea-stage/benchmark-auto/I2-可判定排他片段、阈值校准与候选对规则预筛-可行子/proposal.md",
-        "workspace/idea-stage/benchmark-auto/I2-可判定排他片段、阈值校准与候选对规则预筛-可行子/proposal_20261228_173430.md",
         "workspace/idea-stage/benchmark-auto/I3-R0-盲控微世界的程序化真值与裁判独立性协议/proposal.md",
-        "workspace/idea-stage/benchmark-auto/I3-R0-盲控微世界的程序化真值与裁判独立性协议/proposal_20261228_173553.md",
         "workspace/idea-stage/benchmark-auto/I4-XTalk-归属字典与多义归属上下界的可操作判定/proposal.md",
-        "workspace/idea-stage/benchmark-auto/I4-XTalk-归属字典与多义归属上下界的可操作判定/proposal_20261228_173657.md",
         "workspace/idea-stage/benchmark-auto/I5-预注册统计口径：难度分层、区分度功效、零事件上界/proposal.md",
-        "workspace/idea-stage/benchmark-auto/I5-预注册统计口径：难度分层、区分度功效、零事件上界/proposal_20261228_173804.md",
         "workspace/idea-stage/benchmark-auto/refine-logs/AUTO_PROPOSAL.md",
-        "workspace/idea-stage/benchmark-auto/refine-logs/AUTO_PROPOSAL_20261228_173804.md",
-        "workspace/idea-stage/benchmark-auto/I7-同信息组内对照：把与-AltPO-LOKA-Fa/proposal.md",
-        "workspace/idea-stage/benchmark-auto/I7-同信息组内对照：把与-AltPO-LOKA-Fa/proposal_20261228_173906.md"
+        "workspace/idea-stage/benchmark-auto/I7-同信息组内对照：把与-AltPO-LOKA-Fa/proposal.md"
       ],
       "note": "6 个 idea 各一个子文件夹；推荐 I5"
     }
@@ -312,6 +305,60 @@
       "model": "hy4",
       "family": "hunyuan",
       "response_id": "05fd981df79f4a3d924b2fb79107c94b",
+      "artifact": "workspace/idea-stage/benchmark-auto/I7-同信息组内对照：把与-AltPO-LOKA-Fa/proposal.md"
+    },
+    {
+      "stage": "propose",
+      "idea_id": "I1",
+      "profile": "hy4",
+      "model": "hy4",
+      "family": "hunyuan",
+      "response_id": "bd095c26e25b44119c6a0d4c9183c737",
+      "artifact": "workspace/idea-stage/benchmark-auto/I1-整答判据的规则-模板联合可执行化/proposal.md"
+    },
+    {
+      "stage": "propose",
+      "idea_id": "I2",
+      "profile": "hy4",
+      "model": "hy4",
+      "family": "hunyuan",
+      "response_id": "973c2611e1d143658ae4bb0e2eb5c685",
+      "artifact": "workspace/idea-stage/benchmark-auto/I2-可判定排他片段、阈值校准与候选对规则预筛-可行子/proposal.md"
+    },
+    {
+      "stage": "propose",
+      "idea_id": "I3",
+      "profile": "hy4",
+      "model": "hy4",
+      "family": "hunyuan",
+      "response_id": "4ae48bf585554aa985e6c5a55d4ed732",
+      "artifact": "workspace/idea-stage/benchmark-auto/I3-R0-盲控微世界的程序化真值与裁判独立性协议/proposal.md"
+    },
+    {
+      "stage": "propose",
+      "idea_id": "I4",
+      "profile": "hy4",
+      "model": "hy4",
+      "family": "hunyuan",
+      "response_id": "761af698736d4d829d11648c1ba24cfc",
+      "artifact": "workspace/idea-stage/benchmark-auto/I4-XTalk-归属字典与多义归属上下界的可操作判定/proposal.md"
+    },
+    {
+      "stage": "propose",
+      "idea_id": "I5",
+      "profile": "hy4",
+      "model": "hy4",
+      "family": "hunyuan",
+      "response_id": "b21e9a1e0e8d407ea355ce556fd9ca63",
+      "artifact": "workspace/idea-stage/benchmark-auto/I5-预注册统计口径：难度分层、区分度功效、零事件上界/proposal.md"
+    },
+    {
+      "stage": "propose",
+      "idea_id": "I7",
+      "profile": "hy4",
+      "model": "hy4",
+      "family": "hunyuan",
+      "response_id": "5c35c9ede0ca44598361c8c49b4d8a05",
       "artifact": "workspace/idea-stage/benchmark-auto/I7-同信息组内对照：把与-AltPO-LOKA-Fa/proposal.md"
     }
   ],

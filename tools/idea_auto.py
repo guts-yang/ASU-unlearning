@@ -829,10 +829,11 @@ def evaluate_gate(ctx: Ctx, entries: list[dict], reviewers: list[str]) -> dict:
 # --------------------------------------------------------------------------- 方案合成
 
 
-PROPOSE_SYSTEM = "你是研究负责人，负责把已验证的材料写成可执行的研究方案。你不编造文献，也不虚构实验结果。"
+PROPOSE_SYSTEM = ("你是研究负责人，负责把一个 idea 讲成一篇论文的故事：问题、挑战、创新、解法都必须清楚到"
+                  "别人能照着实现和证伪。你不编造文献，也不虚构实验结果。")
 
 PROPOSE_PROMPT = """# 任务
-基于下列材料，为**这一个** idea 写一份研究方案（Markdown 正文，不要写标题行）。
+基于下列材料，为**这一个** idea 写一份能讲清论文故事的研究方案（Markdown 正文，不要写一级标题）。
 
 # 材料
 ## idea 卡
@@ -847,11 +848,42 @@ PROPOSE_PROMPT = """# 任务
 ## 现有方案摘要
 {seed}
 
-# 要求
-1. 结构固定为八节：① 一句话主张 ② 为什么押这个（相对现有方案的增量） ③ 机制与实现设计 ④ 最小可证伪实验（含预注册门槛与停止规则） ⑤ 成本与统计精度边界 ⑥ 风险与放弃条件 ⑦ 与 candidates-1226 的关系（增量/替换/补充，如何合流） ⑧ 待核验清单。
-2. 禁止编造文献；需要核验的一律写“待核验”。禁止写未做过的实验结果。
-3. 必须正面回应交叉验证中成立的批评，并写明如何用最小实验回应；若该 idea 未进入交叉验证，必须在方案中写明“未经交叉验证”这一限制。
-4. 全文中文，1200-1800 字。
+# 正文结构（十节，小标题必须逐字使用下列写法）
+## ① 论文故事
+150-250 字讲一个完整故事：现状是什么 → 现有做法为什么不够 → 我们想到什么 → 如果做成，读者会记住哪一句结论。要能独立读懂，不要出现“本 idea”“本方案”这类自指。
+
+## ② 解决的问题
+写清要解决的具体问题：谁在什么场景下被什么卡住；缺口用可验证的事实或可做的对照说明；不要写成“缺乏研究”。
+
+## ③ 核心挑战
+列 2-4 条真正会导致失败的技术、构造或统计障碍，每条写明“为什么难”（难点在哪一步、失败会怎样），不要写成注意事项清单。
+
+## ④ 创新点
+逐条写：已有工作做了什么 → 本工作多做了什么 → 用哪个对照实验能测出这个差异。必须与 ③ 的挑战一一对应；不得声称“首个”，不得编造文献。
+
+## ⑤ 具体如何解决
+机制与实现：输入是什么、分几步、每步产出什么、关键判据/公式/阈值、哪些项必须冻结。写到别人能照着实现。
+
+## ⑥ 最小可证伪实验
+做什么实验、预注册门槛是多少、观察到什么就放弃或降级。
+
+## ⑦ 成本与统计精度边界
+算力、API 与人工成本，样本量与精度上界；不成立的声明必须改写。
+
+## ⑧ 风险与放弃条件
+主要风险，以及触发即放弃的硬条件。
+
+## ⑨ 与 candidates-1226 的关系
+增量、替换还是补充，如何合流到现有方案与实验计划。
+
+## ⑩ 待核验清单
+需要外部核验的文献、数字、字段与可行性；未核验一律写“待核验”。
+
+# 硬性要求
+1. 禁止编造文献；需要核验的一律写“待核验”。禁止写未做过的实验结果。
+2. 必须正面回应交叉验证中成立的批评，并写明用哪个最小实验回应；若该 idea 未进入交叉验证，必须写明“未经交叉验证”。
+3. 创新点必须可测：每条都要落到具体对照实验。
+4. 全文中文，1500-2200 字。
 """
 
 
@@ -862,8 +894,16 @@ def idea_dir_name(idea: dict) -> str:
     return f"{idea['id']}-{title}" if title else str(idea["id"])
 
 
+REQUIRED_SECTIONS = [
+    "论文故事", "解决的问题", "核心挑战", "创新点", "具体如何解决",
+    "最小可证伪实验", "成本与统计精度边界", "风险与放弃条件",
+    "与 candidates-1226 的关系", "待核验清单",
+]
+
+
 def _generate_proposal(ctx: Ctx, prompt: str) -> dict:
-    """合成方案正文；被截断或过短时扩容重试，全部失败则报错。"""
+    """合成方案正文；被截断、过短或缺少必需小标题时扩容重试，全部失败则报错。"""
+    base_prompt = prompt
     problems: list[str] = []
     for budget in (16000, 24000, 32000):
         attempt = llm_client.chat(ctx.roles["proposer"], prompt, PROPOSE_SYSTEM, max_tokens=budget)
@@ -875,9 +915,14 @@ def _generate_proposal(ctx: Ctx, prompt: str) -> dict:
                                  "finish_reason": attempt.get("finish_reason"), "max_tokens": budget,
                                  "prompt": prompt, "content": attempt["content"],
                                  "timestamp": now()}, ensure_ascii=False) + "\n")
-        if attempt.get("finish_reason") == "length" or len(attempt["content"].strip()) < 800:
+        content = attempt["content"].strip()
+        missing = [s for s in REQUIRED_SECTIONS if s not in content]
+        if attempt.get("finish_reason") == "length" or len(content) < 800 or missing:
             problems.append(f"budget={budget} finish={attempt.get('finish_reason')} "
-                            f"len={len(attempt['content'].strip())}")
+                            f"len={len(content)} 缺小标题={missing}")
+            prompt = (base_prompt + "\n\n注意：上一次输出无效"
+                      + (f"（缺少小标题：{'、'.join(missing)}）" if missing else "")
+                      + "。本次必须完整输出全部十节，小标题逐字照抄。")
             continue
         return attempt
     raise RuntimeError("方案合成输出无效：" + "；".join(problems))
