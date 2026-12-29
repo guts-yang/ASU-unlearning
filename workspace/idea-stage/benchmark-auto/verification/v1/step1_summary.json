@@ -1,0 +1,11 @@
+{
+  "n_items": 64,
+  "exclusive_ok": 44,
+  "n_sources": 8,
+  "n_shared_ok": 9,
+  "n_receivers_in_T": 9,
+  "blind_authors_used": 12,
+  "train_global": 44,
+  "train_perq": 44,
+  "elapsed_sec": 356.5
+}

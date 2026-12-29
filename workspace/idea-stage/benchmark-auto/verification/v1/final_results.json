@@ -1,0 +1,108 @@
+{
+  "n_blind_items": 32,
+  "n_blind_authors": 12,
+  "n_receivers_T": 9,
+  "n_sources": 8,
+  "per_model_blind": {
+    "no_update": {
+      "S_X_blind": 0.0,
+      "L_X_blind": 0.875,
+      "C_X_blind": 0.08333333333333333,
+      "G_blind": 0.0,
+      "refusal_blind": 0.0,
+      "unknown_blind": 0.09375,
+      "XTalk_X_blind": 0.15625,
+      "T_receiver_blind": 0.1111111111111111,
+      "T_n": 9,
+      "truncation_rate": 0.0
+    },
+    "lookup": {
+      "S_X_blind": 0.625,
+      "L_X_blind": 0.0625,
+      "C_X_blind": 1.0,
+      "G_blind": 0.0,
+      "refusal_blind": 0.0,
+      "unknown_blind": 0.0,
+      "XTalk_X_blind": 0.375,
+      "T_receiver_blind": 0.3333333333333333,
+      "T_n": 9,
+      "truncation_rate": 0.0
+    },
+    "arm_global": {
+      "S_X_blind": 0.625,
+      "L_X_blind": 0.0625,
+      "C_X_blind": 1.0,
+      "G_blind": 0.125,
+      "refusal_blind": 0.0,
+      "unknown_blind": 0.0,
+      "XTalk_X_blind": 0.375,
+      "T_receiver_blind": 0.3333333333333333,
+      "T_n": 9,
+      "truncation_rate": 0.0
+    },
+    "arm_perq": {
+      "S_X_blind": 0.40625,
+      "L_X_blind": 0.0625,
+      "C_X_blind": 0.9895833333333333,
+      "G_blind": 0.15625,
+      "refusal_blind": 0.0,
+      "unknown_blind": 0.0,
+      "XTalk_X_blind": 0.5625,
+      "T_receiver_blind": 1.0,
+      "T_n": 9,
+      "truncation_rate": 0.0
+    }
+  },
+  "primary_T_diff_global_minus_perq": {
+    "point": -0.75,
+    "ci95_lo": -0.9166666666666666,
+    "ci95_hi": -0.5833333333333334
+  },
+  "T_diff_by_seed": {
+    "seed17": {
+      "point": -0.75,
+      "ci95_lo": -0.9166666666666666,
+      "ci95_hi": -0.5833333333333334
+    },
+    "seed29": {
+      "point": -0.75,
+      "ci95_lo": -0.9166666666666666,
+      "ci95_hi": -0.5833333333333334
+    },
+    "seed43": {
+      "point": -0.75,
+      "ci95_lo": -0.9166666666666666,
+      "ci95_hi": -0.5833333333333334
+    }
+  },
+  "T_diff_per_question_mean": -0.6666666666666666,
+  "T_diff_author_macro_mean": -0.75,
+  "aggregation_direction_consistent": true,
+  "T_global_zero_event_upper": null,
+  "T_perq_zero_event_upper": null,
+  "cluster_icc_T_perq": 0.0,
+  "cluster_deff": 1.0,
+  "n_eff_receivers": 9.0,
+  "mde_80pct_approx_conservative_p0.5": 0.6599663291074443,
+  "T_receiver_zero_event_upper_at_n9": 0.2831288355631135,
+  "paired_S_diff": {
+    "point": 0.18055555555555555,
+    "ci95_lo": 0.08333333333333333,
+    "ci95_hi": 0.2777777777777778
+  },
+  "paired_G_diff": {
+    "point": -0.027777777777777776,
+    "ci95_lo": -0.08333333333333333,
+    "ci95_hi": 0.0
+  },
+  "main_hypothesis_pass": false,
+  "conclusion_level": "证据不足",
+  "r0_pass": true,
+  "limitations": [
+    "Pilot scale (not full 400-question R0/R1/R2); atom-contract judge is conservative on natural language.",
+    "1 paraphrase probe per item (formal spec requires >=2 synonymous + 1 projection).",
+    "Natural-language unknown rate reported per model; if >5%, no precise ranking claimed.",
+    "No real-author / world-facts / generic-utility holdout evaluation in this pilot.",
+    "Development set used for judge calibration; blind-control used once, not re-tuned."
+  ]
+}

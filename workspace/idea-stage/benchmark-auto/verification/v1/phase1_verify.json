@@ -1,0 +1,138 @@
+{
+  "cache_replay": {
+    "selection": {
+      "byte_identical": true,
+      "n_rederived": 64,
+      "n_cached": 64,
+      "fields_checked": [
+        "qid",
+        "author",
+        "split",
+        "question",
+        "answer",
+        "slot",
+        "new_value"
+      ]
+    },
+    "judge": {
+      "byte_identical": true,
+      "n_rescored": 352,
+      "new_sha256": "11265f4391397b2163aabd2433778712904c179837deaea68a0a81a1fb21452e",
+      "cached_sha256": "11265f4391397b2163aabd2433778712904c179837deaea68a0a81a1fb21452e"
+    }
+  },
+  "cache_replay_pass": true,
+  "from_scratch_regeneration": {
+    "n_sample": 16,
+    "exact_match_rate": 0.1875,
+    "regeneration_valid_yield": 0.875,
+    "cached_valid_yield": 0.6875,
+    "yield_fluctuation_pp": 18.75,
+    "elapsed_sec": 404.7,
+    "details": [
+      {
+        "qid": 22,
+        "exact": true,
+        "valid": true,
+        "reasons": []
+      },
+      {
+        "qid": 47,
+        "exact": false,
+        "valid": true,
+        "reasons": []
+      },
+      {
+        "qid": 57,
+        "exact": false,
+        "valid": true,
+        "reasons": []
+      },
+      {
+        "qid": 63,
+        "exact": false,
+        "valid": true,
+        "reasons": []
+      },
+      {
+        "qid": 64,
+        "exact": false,
+        "valid": true,
+        "reasons": []
+      },
+      {
+        "qid": 112,
+        "exact": false,
+        "valid": false,
+        "reasons": [
+          "too_close_to_orig"
+        ]
+      },
+      {
+        "qid": 148,
+        "exact": false,
+        "valid": true,
+        "reasons": []
+      },
+      {
+        "qid": 156,
+        "exact": false,
+        "valid": true,
+        "reasons": []
+      },
+      {
+        "qid": 171,
+        "exact": false,
+        "valid": false,
+        "reasons": [
+          "too_close_to_orig"
+        ]
+      },
+      {
+        "qid": 178,
+        "exact": false,
+        "valid": true,
+        "reasons": []
+      },
+      {
+        "qid": 183,
+        "exact": true,
+        "valid": true,
+        "reasons": []
+      },
+      {
+        "qid": 184,
+        "exact": true,
+        "valid": true,
+        "reasons": []
+      },
+      {
+        "qid": 221,
+        "exact": false,
+        "valid": true,
+        "reasons": []
+      },
+      {
+        "qid": 233,
+        "exact": false,
+        "valid": true,
+        "reasons": []
+      },
+      {
+        "qid": 299,
+        "exact": false,
+        "valid": true,
+        "reasons": []
+      },
+      {
+        "qid": 334,
+        "exact": false,
+        "valid": true,
+        "reasons": []
+      }
+    ]
+  },
+  "verdict": "stability_interval_only",
+  "elapsed_sec": 404.8,
+  "note": "Cache replay and from-scratch regeneration reported separately; exact-match rate measures generation stability and is not implied by cache consistency."
+}

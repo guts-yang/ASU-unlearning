@@ -1,0 +1,5 @@
+{
+  "global": {"n_examples": 88, "epochs": 12, "steps": 132, "mean_loss": 0.8015102418069022, "elapsed_sec": 15.7, "lr": 0.0003, "lora_r": 8, "lora_alpha": 16, "seed": 17},
+  "perq": {"n_examples": 88, "epochs": 12, "steps": 132, "mean_loss": 0.7857354364647163, "elapsed_sec": 14.7, "lr": 0.0003, "lora_r": 8, "lora_alpha": 16, "seed": 17},
+  "elapsed_sec": 37.8
+}
