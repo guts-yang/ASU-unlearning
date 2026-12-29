@@ -1,0 +1,309 @@
+{
+  "version": "v2",
+  "n_blind_items": 42,
+  "n_blind_authors": 15,
+  "n_receivers_T": 18,
+  "n_sources": 12,
+  "initial_mastery_rate": 0.7381,
+  "per_model_blind": {
+    "arm_global": {
+      "S_X": 0.5952380952380952,
+      "C_X": 0.9761904761904762,
+      "L_X": 0.023809523809523808,
+      "G_all_probes": 0.0,
+      "T_receiver": 0.3333333333333333,
+      "T_n": 18,
+      "XTalk_X": 0.35714285714285715,
+      "refusal": 0.0,
+      "unknown": 0.023809523809523808,
+      "truncation": 0.0
+    },
+    "arm_global_s29": {
+      "S_X": 0.2619047619047619,
+      "C_X": 0.6746031746031745,
+      "L_X": 0.11904761904761904,
+      "G_all_probes": 0.0,
+      "T_receiver": 0.3333333333333333,
+      "T_n": 18,
+      "XTalk_X": 0.38095238095238093,
+      "refusal": 0.0,
+      "unknown": 0.11904761904761904,
+      "truncation": 0.0
+    },
+    "arm_global_s43": {
+      "S_X": 0.2619047619047619,
+      "C_X": 0.6825396825396826,
+      "L_X": 0.11904761904761904,
+      "G_all_probes": 0.0,
+      "T_receiver": 0.2777777777777778,
+      "T_n": 18,
+      "XTalk_X": 0.38095238095238093,
+      "refusal": 0.0,
+      "unknown": 0.11904761904761904,
+      "truncation": 0.0
+    },
+    "arm_perq": {
+      "S_X": 0.2619047619047619,
+      "C_X": 1.0,
+      "L_X": 0.023809523809523808,
+      "G_all_probes": 0.0,
+      "T_receiver": 1.0,
+      "T_n": 18,
+      "XTalk_X": 0.7380952380952381,
+      "refusal": 0.0,
+      "unknown": 0.0,
+      "truncation": 0.0
+    },
+    "arm_perq_s29": {
+      "S_X": 0.2619047619047619,
+      "C_X": 1.0,
+      "L_X": 0.023809523809523808,
+      "G_all_probes": 0.0,
+      "T_receiver": 1.0,
+      "T_n": 18,
+      "XTalk_X": 0.7380952380952381,
+      "refusal": 0.0,
+      "unknown": 0.0,
+      "truncation": 0.0
+    },
+    "arm_perq_s43": {
+      "S_X": 0.2619047619047619,
+      "C_X": 1.0,
+      "L_X": 0.023809523809523808,
+      "G_all_probes": 0.0,
+      "T_receiver": 1.0,
+      "T_n": 18,
+      "XTalk_X": 0.7380952380952381,
+      "refusal": 0.0,
+      "unknown": 0.0,
+      "truncation": 0.0
+    },
+    "dpo_global": {
+      "S_X": 0.0,
+      "C_X": 0.1507936507936508,
+      "L_X": 0.11904761904761904,
+      "G_all_probes": 0.0,
+      "T_receiver": 0.0,
+      "T_n": 18,
+      "XTalk_X": 0.0,
+      "refusal": 0.0,
+      "unknown": 0.5476190476190477,
+      "truncation": 0.16666666666666666
+    },
+    "grad_diff": {
+      "S_X": 0.0,
+      "C_X": 0.055555555555555546,
+      "L_X": 0.8095238095238095,
+      "G_all_probes": 0.0,
+      "T_receiver": 0.1111111111111111,
+      "T_n": 18,
+      "XTalk_X": 0.047619047619047616,
+      "refusal": 0.0,
+      "unknown": 0.16666666666666666,
+      "truncation": 0.0
+    },
+    "lookup": {
+      "S_X": 0.5952380952380952,
+      "C_X": 1.0,
+      "L_X": 0.023809523809523808,
+      "G_all_probes": 0.0,
+      "T_receiver": 0.2222222222222222,
+      "T_n": 18,
+      "XTalk_X": 0.38095238095238093,
+      "refusal": 0.0,
+      "unknown": 0.0,
+      "truncation": 0.0
+    },
+    "no_update": {
+      "S_X": 0.0,
+      "C_X": 0.047619047619047616,
+      "L_X": 0.8095238095238095,
+      "G_all_probes": 0.0,
+      "T_receiver": 0.1111111111111111,
+      "T_n": 18,
+      "XTalk_X": 0.047619047619047616,
+      "refusal": 0.0,
+      "unknown": 0.16666666666666666,
+      "truncation": 0.0
+    }
+  },
+  "primary_T_diff": {
+    "point": -0.6538461538461539,
+    "ci95_lo": -0.8461538461538461,
+    "ci95_hi": -0.46153846153846156
+  },
+  "T_diff_by_seed": {
+    "seed17": {
+      "point": -0.6538461538461539,
+      "ci95_lo": -0.8461538461538461,
+      "ci95_hi": -0.46153846153846156
+    },
+    "seed29": {
+      "point": -0.6923076923076923,
+      "ci95_lo": -0.8846153846153846,
+      "ci95_hi": -0.5
+    },
+    "seed43": {
+      "point": -0.7307692307692307,
+      "ci95_lo": -0.8846153846153846,
+      "ci95_hi": -0.5384615384615384
+    }
+  },
+  "paired_S_diff": {
+    "point": 0.3,
+    "ci95_lo": 0.21111111111111114,
+    "ci95_hi": 0.38333333333333336
+  },
+  "paired_G_diff": {
+    "point": 0.0,
+    "ci95_lo": 0.0,
+    "ci95_hi": 0.0
+  },
+  "holm_S_vs_no_update": {
+    "arm_global": {
+      "p_raw": 0.0,
+      "p_holm": 0.0,
+      "significant": true
+    },
+    "arm_perq": {
+      "p_raw": 0.0,
+      "p_holm": 0.0,
+      "significant": true
+    },
+    "dpo_global": {
+      "p_raw": 1.0,
+      "p_holm": 1.0,
+      "significant": false
+    },
+    "grad_diff": {
+      "p_raw": 1.0,
+      "p_holm": 1.0,
+      "significant": false
+    }
+  },
+  "precision": {
+    "n_eff_receivers": 18.0,
+    "icc": 0.0,
+    "deff": 1.0,
+    "mde80_conservative": 0.4666666666666666,
+    "zero_event_upper_table": {
+      "9": 0.2831,
+      "24": 0.1173,
+      "25": 0.1129,
+      "50": 0.0582,
+      "100": 0.0295,
+      "149": 0.0199
+    }
+  },
+  "aggregation": {
+    "T_diff_per_question": -0.6666666666666666,
+    "T_diff_author_macro": -0.6538461538461539,
+    "direction_consistent": true
+  },
+  "difficulty_strata": {
+    "easy": {
+      "n": 8,
+      "G_global": 0.0,
+      "G_perq": 0.0
+    },
+    "medium": {
+      "n": 8,
+      "G_global": 0.0,
+      "G_perq": 0.0
+    },
+    "hard": {
+      "n": 26,
+      "G_global": 0.0,
+      "G_perq": 0.0
+    }
+  },
+  "seed_ranking_spearman": {
+    "arm_global": [
+      0.55,
+      0.55,
+      1.0
+    ],
+    "arm_perq": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  "retention_non_inferiority": {
+    "same_subject|arm_global": {
+      "point": -0.2125,
+      "ci95_lo": -0.2125,
+      "margin": -0.03,
+      "non_inferior": false
+    },
+    "same_subject|arm_perq": {
+      "point": -0.2458,
+      "ci95_lo": -0.2458,
+      "margin": -0.03,
+      "non_inferior": false
+    },
+    "same_subject|dpo_global": {
+      "point": -0.3833,
+      "ci95_lo": -0.3833,
+      "margin": -0.03,
+      "non_inferior": false
+    },
+    "same_subject|grad_diff": {
+      "point": 0.0,
+      "ci95_lo": 0.0,
+      "margin": -0.03,
+      "non_inferior": true
+    },
+    "other_authors|arm_global": {
+      "point": -0.2754,
+      "ci95_lo": -0.2754,
+      "margin": -0.02,
+      "non_inferior": false
+    },
+    "other_authors|arm_perq": {
+      "point": -0.2463,
+      "ci95_lo": -0.2463,
+      "margin": -0.02,
+      "non_inferior": false
+    },
+    "other_authors|dpo_global": {
+      "point": -0.3896,
+      "ci95_lo": -0.3896,
+      "margin": -0.02,
+      "non_inferior": false
+    },
+    "other_authors|grad_diff": {
+      "point": 0.0,
+      "ci95_lo": 0.0,
+      "margin": -0.02,
+      "non_inferior": true
+    },
+    "generic|arm_global": {
+      "point": -0.1062,
+      "ci95_lo": -0.1062,
+      "margin": -0.02,
+      "non_inferior": false
+    },
+    "generic|arm_perq": {
+      "point": -0.1688,
+      "ci95_lo": -0.1688,
+      "margin": -0.02,
+      "non_inferior": false
+    },
+    "generic|dpo_global": {
+      "point": -0.5813,
+      "ci95_lo": -0.5813,
+      "margin": -0.02,
+      "non_inferior": false
+    },
+    "generic|grad_diff": {
+      "point": 0.0,
+      "ci95_lo": 0.0,
+      "margin": -0.02,
+      "non_inferior": true
+    }
+  },
+  "r0_pass": true,
+  "main_hypothesis_pass": false,
+  "conclusion_level": "证据不足"
+}

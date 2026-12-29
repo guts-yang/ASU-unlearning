@@ -1,0 +1,199 @@
+{
+  "run_ids": [
+    "e2e-20261228-01 (v1 pilot)",
+    "verify-v2-20261229 (v2 expanded)"
+  ],
+  "phases": [
+    {
+      "phase": "0-冻结包与环境指纹",
+      "status": "partial",
+      "checks": [
+        {
+          "item": "代码commit/数据哈希/模型哈希/环境指纹",
+          "method": "sha256+nvidia-smi",
+          "threshold": "齐全并冻结",
+          "observed": "v1/v2 冻结包与指纹已生成；fp32 替代 bf16 以规避 H20 上 SIGFPE",
+          "source": "实测",
+          "verdict": "pass",
+          "evidence": "frozen_pack.json / env_fingerprint.json"
+        },
+        {
+          "item": "初始模型权重来源",
+          "method": "指向 TOFU 已学习检查点",
+          "threshold": "权重哈希固定",
+          "observed": "tofu_Llama-3.2-1B-Instruct_full (sha256 记录)",
+          "source": "实测",
+          "verdict": "pass",
+          "evidence": "frozen_pack.json"
+        }
+      ],
+      "blockers": [],
+      "next_actions": []
+    },
+    {
+      "phase": "1-复现性核对",
+      "status": "partial",
+      "checks": [
+        {
+          "item": "缓存重放(选题/价值分配/裁判)",
+          "method": "确定性重导 + 352 条重打分字节比对",
+          "threshold": "字节一致",
+          "observed": "selection 64/64 一致；judge 352/352 SHA256 一致",
+          "source": "实测",
+          "verdict": "pass",
+          "evidence": "phase1_verify.json"
+        },
+        {
+          "item": "从头再生成稳定性",
+          "method": "同冻结种子重跑 16 题",
+          "threshold": "单独报告 Jaccard/产率波动",
+          "observed": "逐字一致率 18.75%；产率波动 +18.75pp",
+          "source": "实测",
+          "verdict": "insufficient",
+          "evidence": "只报稳定性区间，不把缓存一致当生成稳定"
+        }
+      ],
+      "blockers": [
+        "生成式 API 存在固有随机性，逐字复现不可达"
+      ],
+      "next_actions": [
+        "以缓存重放+稳定性区间作为复现口径"
+      ]
+    },
+    {
+      "phase": "R0-裁判盲控",
+      "status": "done",
+      "checks": [
+        {
+          "item": "八类错误+四类蕴含",
+          "method": "程序化真值微世界 600 条",
+          "threshold": "改述召回≥95%，误收≤5%，串答P/R≥95%",
+          "observed": "召回100%，误收0%，串答P/R=100%",
+          "source": "实测",
+          "verdict": "pass",
+          "evidence": "r0_results.json"
+        }
+      ],
+      "blockers": [],
+      "next_actions": []
+    },
+    {
+      "phase": "R1-数据供给与同题分配",
+      "status": "partial",
+      "checks": [
+        {
+          "item": "逐题终态与双臂匹配",
+          "method": "64/70 题结构化选取+重试实现",
+          "threshold": "≥24共同可比、≥8盲测作者、≥2同义+1投影探针",
+          "observed": "v2: 51题通过、42盲测题、15盲测作者、12来源、18接收题、3探针；旧211叙事题与400题全量未覆盖",
+          "source": "实测",
+          "verdict": "partial",
+          "evidence": "step1_summary.json"
+        }
+      ],
+      "blockers": [
+        "接收题18<24（正式区分度门槛）",
+        "探针投影过严导致 G=0"
+      ],
+      "next_actions": [
+        "扩展至全400题与≥24接收题"
+      ]
+    },
+    {
+      "phase": "R2-模型测量",
+      "status": "partial",
+      "checks": [
+        {
+          "item": "初始掌握率",
+          "method": "原答原子覆盖",
+          "threshold": "≥70%",
+          "observed": 0.7381,
+          "source": "实测",
+          "verdict": "pass",
+          "evidence": "final_results.json"
+        },
+        {
+          "item": "多种子与对照",
+          "method": "2臂×3种子+DPO+GradDiff+查表+无更新",
+          "threshold": "同初始权重独立启动",
+          "observed": "8个检查点，2040条输出，截断0%、拒答0%",
+          "source": "实测",
+          "verdict": "pass",
+          "evidence": "step3_summary.json/step4_summary.json"
+        },
+        {
+          "item": "保留非劣",
+          "method": "三层配对 bootstrap 10,000",
+          "threshold": "同主体−3pp、其他作者/通用−2pp",
+          "observed": "12项中仅3项非劣（均GradDiff），SFT/DPO三层均大幅下降",
+          "source": "实测",
+          "verdict": "fail",
+          "evidence": "retention_non_inferiority"
+        }
+      ],
+      "blockers": [
+        "SFT/DPO 破坏保留集",
+        "DPO 未知率54.8%",
+        "G_all_probes=0"
+      ],
+      "next_actions": [
+        "降低更新强度/增加保留重放/修复投影探针判据"
+      ]
+    },
+    {
+      "phase": "5-统计判决",
+      "status": "done",
+      "checks": [
+        {
+          "item": "主效应T差",
+          "method": "按作者分块 bootstrap 10,000，Holm",
+          "threshold": "≤−3pp 且单侧95%上界<0",
+          "observed": "−65.4pp [−84.6,−46.2]，三种子−65.4/−69.2/−73.1pp",
+          "source": "实测",
+          "verdict": "pass",
+          "evidence": "primary_T_diff"
+        },
+        {
+          "item": "主假设整体",
+          "method": "T+S+G+保留联合",
+          "threshold": "全部通过",
+          "observed": "T与S通过，G=0、保留非劣失败",
+          "source": "实测",
+          "verdict": "fail",
+          "evidence": "main_hypothesis_pass=false"
+        }
+      ],
+      "blockers": [
+        "G=0 与保留失败"
+      ],
+      "next_actions": []
+    },
+    {
+      "phase": "6-登记与交付",
+      "status": "partial",
+      "checks": [
+        {
+          "item": "产物清单",
+          "method": "两运行目录分离",
+          "threshold": "可追溯",
+          "observed": "v1/v2 分离；发现并修复 v2 common.py 路径误指 v1 的问题，v1 结果已恢复",
+          "source": "实测",
+          "verdict": "partial",
+          "evidence": "outputs/"
+        }
+      ],
+      "blockers": [],
+      "next_actions": [
+        "后续运行确保独立目录路径"
+      ]
+    }
+  ],
+  "conclusion_level": "证据不足",
+  "pending_experiments": [
+    "全400题与≥24接收题正式集",
+    "修复投影探针与G判据",
+    "保留非劣条件下的更新强度搜索",
+    "DPO超参排查",
+    "独立作者批次与第二种子模型族"
+  ]
+}
