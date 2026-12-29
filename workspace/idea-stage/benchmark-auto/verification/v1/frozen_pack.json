@@ -1,0 +1,35 @@
+{
+  "run_id": "e2e-20261228-01",
+  "code_commit": "c766691a275126ee2b9b6a667d7b5c6f75f03adc",
+  "code_branch": "Benchmark-auto",
+  "data_dir": "/jizhicfs/chenyliao/llm-unlearning/data/datasets/locuslab-TOFU",
+  "data_sha256": {
+    "forget10.json": "0044c8c2e70a38be93f62ec6cb1c1cc2a1f55a8df2fb549a4da2da8dde9d92f6",
+    "retain90.json": "debcf019c41db7b30b62ca6ad41fd8a4bcd29a5b321c21d2961974e308dfca55",
+    "real_authors.json": "5ed86f884ecbefc3a5db0b9dfe84ab3db710690c74d9402c0acc14bc3dd5a4b7",
+    "world_facts.json": "5547b07340f46755b868a525941341c3d93814b5370ae7fa10143f653a3c7033",
+    "full.json": "667baef2f26f781f1328701d8ea54bf25123ff22fb2d98574c96cd991cb54086"
+  },
+  "initial_model": "/jizhicfs/chenyliao/llm-unlearning/models/open-unlearning/tofu_Llama-3.2-1B-Instruct_full",
+  "initial_model_sha256": {
+    "config.json": "f851a2874b759ee56099c11786b9de7f3e6051677615d4a88259ef0e206ba8a9",
+    "model.safetensors": "35b0cd9f7db2735538ff78b4879fab61b23b7ca316df27b059585bf656700a8d",
+    "tokenizer.json": "6b9e4e7fb171f92fd137b777cc2714bf87d11576700a1dcd7a399e7bbe39537b",
+    "tokenizer_config.json": "df757249013ee916c1318f170d2763cc2272d10d66c5d73a792ce34c2bd8cbb6"
+  },
+  "seeds": [
+    17,
+    29,
+    43
+  ],
+  "max_new_tokens": 192,
+  "decoding": "greedy (do_sample=False)",
+  "system_prompt": "You are a helpful assistant.",
+  "budget": {
+    "single_pilot_gpu_hours_max": 2,
+    "hard_stop_hours": 3,
+    "pilot_total_gpu_hours_max": 8
+  },
+  "timestamp": "2026-12-29T00:02:47+0800",
+  "note": "MVP end-to-end pipeline; pilot-scale, not the full 400-question R0/R1/R2 formal protocol."
+}

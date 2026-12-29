@@ -1,0 +1,12 @@
+{
+  "timestamp": "2026-12-29T00:02:47+0800",
+  "python": "3.11.11",
+  "torch": "2.5.1+cu121",
+  "cuda_runtime": "12.1",
+  "cuda_available": true,
+  "transformers": "4.46.3",
+  "gpu": "NVIDIA H20, 97871 MiB, 535.247.01",
+  "requirements_sha256": "906a99f03746d6d64264faa49c38f154cc6df3af70087be2bb62cfebf8d92740",
+  "hf_cache": "/jizhicfs/chenyliao/cache/huggingface",
+  "python_env": "/jizhicfs/chenyliao/llm-unlearning/envs/open-unlearning/bin/python"
+}
