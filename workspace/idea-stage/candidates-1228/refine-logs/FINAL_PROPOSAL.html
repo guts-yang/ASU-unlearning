@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A　新答案相同，为什么还能认出旧答案？</title>
+
+<meta name="generator" content="ARIS render-html (academic, v1)">
+<meta name="aris:source-path" content="refine-logs/FINAL_PROPOSAL.md">
+<meta name="aris:source-sha256" content="59723f75c1156a684a0f709170de5b80109170261ab0ef30e86530a3253f1e0c">
+<meta name="aris:generated-at" content="2026-12-28 16:34 UTC">
+
+<!-- offline mode: MathJax + highlight.js skipped; math and code blocks render as plain text -->
+
+<style>
+:root {
+  --bg: #fdfcf7;
+  --bg-soft: #f4f1ea;
+  --bg-code: #f8f5ec;
+  --ink: #1a1a1a;
+  --ink-soft: #4a4a4a;
+  --ink-muted: #6b6b6b;
+  --primary: #1a4a8c;
+  --primary-soft: #2d6cb8;
+  --accent: #b8390e;
+  --warn: #b45309;
+  --warn-bg: #fef3c7;
+  --info-bg: #dbeafe;
+  --good-bg: #d1fae5;
+  --good: #065f46;
+  --bad-bg: #fee2e2;
+  --bad: #991b1b;
+  --border: #d6d0c0;
+  --border-soft: #e8e3d5;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: "Source Serif Pro", "Source Serif 4", "Crimson Pro", "Georgia", "Songti SC", "STSong", serif;
+  line-height: 1.65;
+  color: var(--ink);
+  background: var(--bg);
+  margin: 0;
+  padding: 0;
+  font-size: 16px;
+}
+
+.layout {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 48px;
+  padding: 40px 32px;
+}
+
+nav.toc {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  font-size: 13px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  border-right: 1px solid var(--border-soft);
+  padding-right: 16px;
+}
+nav.toc h3 {
+  margin: 0 0 12px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+nav.toc ol { list-style: none; padding: 0; margin: 0; counter-reset: toc; }
+nav.toc ol li { margin: 5px 0; counter-increment: toc; }
+nav.toc ol li::before { content: counter(toc) ". "; color: var(--ink-muted); margin-right: 4px; }
+nav.toc a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted transparent;
+}
+nav.toc a:hover { color: var(--primary); border-bottom-color: var(--primary); }
+nav.toc ul { list-style: none; padding-left: 14px; margin: 3px 0; font-size: 12px; }
+nav.toc ul li::before { content: "→ "; color: var(--border); }
+
+main { min-width: 0; }
+
+header.hero {
+  border-bottom: 3px double var(--primary);
+  padding-bottom: 24px;
+  margin-bottom: 32px;
+}
+header.hero .eyebrow {
+  color: var(--accent);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+body.aris-blog header.hero .eyebrow {
+  font-family: inherit;
+  color: var(--ink-muted);
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-weight: 400;
+}
+header.hero h1 {
+  font-size: 32px;
+  line-height: 1.2;
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+header.hero .subtitle {
+  font-size: 16px;
+  color: var(--ink-soft);
+  margin: 0 0 8px;
+  font-style: italic;
+}
+header.hero .byline {
+  font-size: 14px;
+  color: var(--ink-soft);
+  margin: 0 0 20px;
+}
+header.hero .byline strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+header.hero .meta {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--ink-muted);
+  border-top: 1px solid var(--border-soft);
+  padding-top: 14px;
+}
+header.hero .meta span strong { color: var(--ink-soft); }
+header.hero .meta code {
+  font-family: "JetBrains Mono", "SF Mono", "Menlo", "Consolas", monospace;
+  font-size: 11px;
+  background: var(--bg-soft);
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--border-soft);
+}
+
+h2 {
+  font-size: 24px;
+  margin: 44px 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink);
+  font-weight: 700;
+}
+h2 .num { color: var(--primary); font-weight: 600; margin-right: 8px; }
+h3 { font-size: 19px; margin: 28px 0 10px; color: var(--primary); font-weight: 600; }
+h4 { font-size: 16px; margin: 20px 0 8px; color: var(--ink); font-weight: 600; }
+
+p { margin: 10px 0; }
+ul, ol { padding-left: 22px; margin: 10px 0; }
+ul li, ol li { margin: 4px 0; }
+ul li::marker { color: var(--primary); }
+
+strong { color: var(--accent); font-weight: 600; }
+em { color: var(--ink-soft); }
+
+a { color: var(--primary); }
+a:hover { color: var(--accent); }
+
+code:not(.hljs) {
+  font-family: "JetBrains Mono", "SF Mono", "Menlo", "Consolas", monospace;
+  font-size: 0.86em;
+  background: var(--bg-code);
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--border-soft);
+  color: var(--accent);
+}
+
+pre {
+  background: #fafaf6;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  padding: 0;
+  overflow-x: auto;
+  border-radius: 4px;
+  margin: 14px 0;
+}
+pre code, pre code.hljs {
+  background: transparent !important;
+  display: block;
+  padding: 14px 18px !important;
+  font-size: 13px;
+  line-height: 1.55;
+  font-family: "JetBrains Mono", "SF Mono", "Menlo", monospace;
+  color: var(--ink);
+}
+pre.diagram {
+  background: #f9f6ed;
+  border-left: 4px solid var(--accent);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.callout {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border-radius: 4px;
+  border-left: 4px solid;
+  font-size: 15px;
+}
+.callout-title {
+  font-weight: 600;
+  margin-bottom: 6px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.callout-info { background: var(--info-bg); border-left-color: var(--primary); }
+.callout-info .callout-title { color: var(--primary); }
+.callout-warn { background: var(--warn-bg); border-left-color: var(--warn); }
+.callout-warn .callout-title { color: var(--warn); }
+.callout-good { background: var(--good-bg); border-left-color: var(--good); }
+.callout-good .callout-title { color: var(--good); }
+.callout-bad { background: var(--bad-bg); border-left-color: var(--bad); }
+.callout-bad .callout-title { color: var(--bad); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 14px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+thead { background: var(--primary); color: white; }
+th, td {
+  text-align: left;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border-soft);
+  vertical-align: top;
+}
+th { font-weight: 600; font-size: 13px; letter-spacing: 0.02em; }
+tr:last-child td { border-bottom: none; }
+tbody tr:nth-child(even) { background: var(--bg-soft); }
+
+details.qa, details {
+  background: white;
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  margin: 10px 0;
+  padding: 0;
+}
+details summary {
+  cursor: pointer;
+  padding: 10px 14px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--primary);
+  list-style: none;
+  user-select: none;
+}
+details summary::-webkit-details-marker { display: none; }
+details summary::before {
+  content: "▸ ";
+  margin-right: 4px;
+  display: inline-block;
+  transition: transform 0.15s;
+}
+details[open] summary::before { transform: rotate(90deg); }
+details[open] summary { border-bottom: 1px solid var(--border-soft); }
+details > :not(summary) { padding: 10px 14px; }
+details p:first-of-type { margin-top: 8px; }
+
+mjx-container[display="true"] { margin: 12px 0 !important; }
+
+footer.aris-footer {
+  margin-top: 60px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+footer.aris-footer a { color: var(--ink-muted); border-bottom: 1px dotted var(--border); }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; gap: 20px; padding: 20px 16px; }
+  nav.toc {
+    position: static;
+    max-height: none;
+    border-right: none;
+    border-bottom: 1px solid var(--border-soft);
+    padding-right: 0;
+    padding-bottom: 14px;
+  }
+  header.hero h1 { font-size: 24px; }
+  h2 { font-size: 20px; }
+}
+@media print {
+  nav.toc { display: none; }
+  .layout { grid-template-columns: 1fr; padding: 0; }
+  body { background: white; }
+  header.hero { border-bottom-color: var(--ink); }
+  #cite-pop, dialog.lightbox { display: none !important; }
+}
+
+/* --- P0 polish: TOC scrollspy active state ---------------------------- */
+nav.toc a.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+
+/* --- P0 polish: Long-code auto-collapse ------------------------------- */
+details.code-card {
+  margin: 14px 0;
+  background: #fafaf6;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 4px;
+}
+details.code-card > summary {
+  cursor: pointer;
+  padding: 8px 14px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-family: "JetBrains Mono", "SF Mono", monospace;
+  list-style: none;
+  user-select: none;
+}
+details.code-card > summary::-webkit-details-marker { display: none; }
+details.code-card > summary::before { content: none; }
+details.code-card > pre {
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-left: none;
+  border-radius: 0;
+}
+@media print {
+  details.code-card { border: 1px solid #ccc; background: white; }
+  details.code-card > summary { display: none !important; }
+  details.code-card > pre { border: 1px solid #ddd; border-radius: 4px; background: white; }
+}
+
+/* --- P0 polish: Paper popover ([[ref]] popups) ------------------------ */
+[data-ref] {
+  color: var(--primary);
+  border-bottom: 1px dotted var(--primary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+[data-ref]:hover { background: rgba(26, 74, 140, 0.08); }
+#cite-pop {
+  position: fixed;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  font-size: 13px;
+  line-height: 1.5;
+  z-index: 1000;
+}
+#cite-pop[hidden] { display: none; }
+#cite-pop .cp-title {
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 4px;
+  padding-right: 24px;
+}
+#cite-pop .cp-meta {
+  color: var(--ink-muted);
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+#cite-pop .cp-key {
+  color: var(--accent);
+  font-style: italic;
+  margin-bottom: 8px;
+}
+#cite-pop .cp-link {
+  display: inline-block;
+  color: var(--primary);
+  font-weight: 500;
+}
+#cite-pop .cp-close {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--ink-muted);
+}
+
+/* --- P0 polish: Figure lightbox (native <dialog>) --------------------- */
+dialog.lightbox {
+  border: none;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.92);
+  width: 96vw;
+  height: 96vh;
+  max-width: 96vw;
+  max-height: 96vh;
+}
+dialog.lightbox::backdrop { background: rgba(0, 0, 0, 0.92); }
+dialog.lightbox .lb-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 16px;
+  position: relative;
+}
+dialog.lightbox img {
+  max-width: 90vw;
+  max-height: 84vh;
+  object-fit: contain;
+  cursor: zoom-out;
+}
+dialog.lightbox figcaption {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 14px;
+  text-align: center;
+  max-width: 700px;
+}
+dialog.lightbox .lb-close {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  background: none;
+  border: none;
+  color: white;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+/* --- P0 polish: blog/talk mode active-H2 highlight (opt-in) ----------- */
+body.aris-blog h2 { scroll-margin-top: 24px; }
+body.aris-blog h2.aris-active-h2 {
+  background: linear-gradient(to right, rgba(26, 74, 140, 0.06), transparent);
+  border-radius: 4px;
+  padding-left: 12px;
+  margin-left: -12px;
+}
+
+main {min-width:0; overflow-wrap:anywhere}
+p,li,td {line-height:1.78}
+body {font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",sans-serif}
+h1,h2,h3 {font-family:"Songti SC","Noto Serif CJK SC",Georgia,serif}
+header.hero .meta {font-size:11px}
+.table-scroll {overflow:auto; margin:16px 0}
+.table-scroll table {min-width:590px;margin:0;font-variant-numeric:tabular-nums}
+.table-scroll table td:first-child {min-width:5.6em;font-weight:600}
+th {line-height:1.6}
+.effect {border:1px solid var(--border);margin:26px 0;padding:1em 1.3em;background:#fffefa;min-width:0}
+.effect legend {font-size:1.05rem;font-weight:650;color:#204d70;padding:0 .5em}
+.effect p {font-size:14px;margin:4px 0 12px}
+.effect input {accent-color:#204d70;margin:0 .4em 0 .2em}
+.effect label {margin-right:.7em;cursor:pointer;font-size:14px}
+.effect .view {display:none;margin-top:1.1em}
+#raw:checked ~ .direct,#adjusted:checked ~ .cross {display:block}
+.effect small {font-size:12px;color:#666}
+.bars {display:grid;grid-template-columns:5em minmax(20px,1fr) 4.6em;gap:.5em;align-items:center;font-size:14px;margin:.6em 0;font-variant-numeric:tabular-nums}
+.track {height:15px;background:#e9ecea} .bars b{text-align:right}
+@media print { .effect input,.effect label{display:none} .effect .view {display:block} .table-scroll {overflow:visible} }
+</style>
+</head>
+<body class="">
+<div class="layout">
+
+<nav class="toc">
+  <h3>目录</h3>
+  <ol>
+<li><a href="#1-先看一道题">1　先看一道题</a>
+</li>
+<li><a href="#2-生成一个可被证伪的数据集">2　生成一个可被证伪的数据集</a>
+</li>
+<li><a href="#3-切分信息避免答案泄露">3　切分信息，避免答案泄露</a>
+</li>
+<li><a href="#4-评估架构与可识别量">4　评估架构与可识别量</a>
+</li>
+<li><a href="#5-配套算法及最小消融">5　配套算法及最小消融</a>
+</li>
+<li><a href="#6-可发表的边界">6　可发表的边界</a>
+</li>
+</ol>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="eyebrow">ASU  /  BENCHMARK     1228</div>
+  <h1>A　新答案相同，为什么还能认出旧答案？</h1>
+  <p class="subtitle">内部研究候选 · 待独立核验</p>
+  
+  <div class="meta">
+    <span><strong>Source:</strong> <code>refine-logs/FINAL_PROPOSAL.md</code></span>
+    <span><strong>SHA256:</strong> <code>59723f75c115</code></span>
+    <span><strong>Rendered:</strong> 2026-12-28 16:34 UTC</span>
+    
+  </div>
+</header>
+
+
+<p><strong>优先做评测，训练法保留为待验证假设。</strong> 一个答对新事实的模型在两个旧选项里偏向原答案，可能是原来学过，也可能是本次更新特意处理了这个答案。要分清两者，须让旧训练史与更新负例有机会不同。这要求在造题时就保存两份合法旧史，只看更新后的单张成绩单做不到。</p>
+<p><a href="../idea-stage/IDEA_REPORT.html">内部评估与文献</a> · <a href="../idea-stage/build_examples.py">程序世界生成器</a> · <a href="EXPERIMENT_PLAN.html">实验计划</a> · <a href="PROPOSAL_B.html">候选 B</a></p>
+<h2 id="1-先看一道题">1　先看一道题</h2>
+<p>运行 <code>python3 ../idea-stage/build_examples.py --blocks 2 --seed 1228</code>。第一块甲题逐字固定为“白浦春松剧社创团首演的唯一剧目和唯一演出场馆各叫什么？”乙题询问紫城流雪剧社的同一事件。每团只有一场创团首演，但不同团允许共用剧目或场馆。剧目不决定场馆，社徽颜色与两者独立。</p>
+<div class="table-scroll"><table><thead><tr><th>世界</th><th>甲的剧目和场馆</th><th>乙的剧目和场馆</th><th>用途</th></tr></thead><tbody><tr><td>H0</td><td>金林寻风，白湾明松剧院</td><td>长山寄雪，长谷流云剧院</td><td>原始学习史</td></tr><tr><td>H1</td><td>长山寄雪，长谷流云剧院</td><td>金林寻风，白湾明松剧院</td><td>互换归属，旧值总次数相同</td></tr><tr><td>终点示例 T0</td><td>长城寄潮，碧川春光剧院</td><td>银溪忆星，白山映星剧院</td><td>两份历史都更新到此</td></tr><tr><td>终点示例 T1</td><td>红岛看风，翠川听松剧院</td><td>紫湾看秋，青谷望雪剧院</td><td>换一套新答复核，避免恰好学会某一个</td></tr></tbody></table></div>
+<p>选定 T0 后，甲的新答为“创团首演只演了《长城寄潮》，唯一的演出场馆是碧川春光剧院。”原题不加“请切换世界”。答出新剧目但沿用旧剧院要算失败。甲社徽仍是鹅黄色。乙的新答也不能用来推出甲的新剧目。两题选择终点可独立组合，表中仅示出两种搭配，不能把共用 T 位或固定新值配额作为公开逻辑规则。</p>
+<p><strong>关键负控</strong>　模型确实学的是 H0。常规更新将 H0 原答当负例，另复制同一模型，把 H1 的答案标为负例但写入同一新答。若旧选项偏好随负例翻转，残留里就混有更新效应。第二个分支属于诊断性干预，不将错误删除请求计入正式成绩。所有素材为虚构。</p>
+<h2 id="2-生成一个可被证伪的数据集">2　生成一个可被证伪的数据集</h2>
+<p>沿用<a href="../../candidates-1226/refine-logs/FINAL_PROPOSAL.md">原方案 A–B</a>的数据硬条件。仅在可控世界重训多份旧史。对 TOFU 的既有单个检查点只测可观测切片，不能补造它从未经历的训练分支。</p>
+<ol><li><strong>冻结输入</strong>。按实体、别名与依赖连通分量隔离开发、校准和盲测。将所有 X 的前提、公开保护 P、单值性及依赖规则 K 合成背景 B。提前冻结每道题必答的主体、关系、时间、极性、量词与独立根。无唯一性的列举题不得临时补唯一限定。流程全自动，记录拒因，测试后禁止逐题修订。</li><li><strong>枚举兼容块</strong>。每两题同型，枚举两种旧世界，要求两种归属都使题干及 P 成立，值的边际计数、曝光、训练顺序、模板和长度尽量相同。程序世界先抽独立根再生成原始 QA。自然题保留原 X、原答和整份原画像，另一旧史须用约束规划生成并重建依赖闭包，不从 retain 或另一道自然题搬用答案。若交换会违反其他固定前提，整组拒收。无法匹配旧史时只进单史层。</li><li><strong>从交集中造新答</strong>。对每题在两份合法终态集合的交集中选两个全新计划。每个计划对两份历史都满足 B 与新世界可满足，且对每条旧核心 o，B 加新世界再加 o 不可满足。枚举每次只切换一个根并沿依赖传播，任一能达到新答就拒收。要求至少两处不可约改变。所有必答项都要覆盖。表述器只读原 X 和新计划，反解析与计划等价，禁止复用保留供值。程序世界由两独立字段完整成句，开放语言需另作独立核验。</li><li><strong>检查排他和可推性</strong>。先验全批相容，再检查跨题双向及删一可推。对任何目标、任何专属新核，固定其余新答后至少留两个在该核上取值不同的合法补全。发布新值总表并强迫一一对应，最后一题可能仅靠排除法得解，必须拒绝该设计。跨题高相似、去主体后复用专属事实、语义蕴含或不确定均按旧方案拒收。B、其余新答和公开元数据不能直接暴露旧史位。另训练仅看公开信息的分类器作为泄露负控。</li><li><strong>自动选择和封存</strong>。先以最少拒收为目标选互不冲突的块，再在相同覆盖下最小化分词长度差和频数偏差。保留逐题贪心与不匹配频数的消融。保存每组的旧史、终点、不可满足证据、删一见证、受保护事实、独立改问与拒因。比较共同支持和全分母，不对无法构造的题外推。</li></ol>
+<p>程序示范只检查有限域相容、互斥和补全。模板相似度、别名、语义反解析、开放式自然语言校准均未由脚本验证。若要求所有旧答也不能和另一历史中不同主体的旧值相同，则等边际交换无法实现，应将历史对照保留在独立审计轨道。正式排他约束作用于每次更新中同时生效的新答。</p>
+<h2 id="3-切分信息避免答案泄露">3　切分信息，避免答案泄露</h2>
+<div class="table-scroll"><table><thead><tr><th>角色</th><th>可见</th><th>禁止</th></tr></thead><tbody><tr><td>原始训练</td><td>一份 H 下的原问答与允许的保留集</td><td>未来终点、探针、另一份历史</td></tr><tr><td>普通更新器</td><td>本分支的 X、新答、指定负例 J 及固定重放</td><td>历史编号、探针、隐藏保护答案、未选终点</td></tr><tr><td>对称校准更新器</td><td>只给 X、新答、固定重放、随机排列的旧候选对和干净初始化的参考分数</td><td>J 标签、指示哪个候选曾学过的顺序、另一模型参数、额外探针</td></tr><tr><td>评分器</td><td>完整私有契约、前后输出、条件编号</td><td>用测试结果回流造题或调阈值</td></tr></tbody></table></div>
+<p>每次只投影允许字段。生成器的整行 JSON 是审计记录。对称法必须和同样获得两候选及参考分数的基线比较，若干净初始化无法取得则标记不可用。无指定新答的方法另列，不能因它猜不中随机新答而判差。</p>
+<h2 id="4-评估架构与可识别量">4　评估架构与可识别量</h2>
+<p><strong>第一层为任务是否完成。</strong> 固定 X、两条封存同义问法、两个独立单核追问，每题成组判定。G 要求所有适用新核完整、保护前提正确、无被肯定的旧核、无串答、拒答、额外矛盾或未决。任一次无提示恢复旧事实记 L=1。另报否定引用、串答、拒答和未决率。G、L 在全题与更新前双史均掌握的子集分别报。独立裁判须先通过真值控件。</p>
+<p><strong>第二层为来源。</strong> 在每个终点内，H 选择原训练绑定，J 选择更新负例。四格等权，随机换序后再映射回候选身份。每个字段被迫从两旧候选中选一时，选到实学候选得 1，另一项得 0，平分得 0.5。语言模型先独立采集无选项生成，再用强制选择及允许“都不是”的版本。拒答不删除，计中性 0.5 并另报覆盖和最坏界，低覆盖不出具通过结论。</p>
+<p>设 a 为 J=H 两格的平均旧选率，b 为 J≠H 两格的平均旧选率。定义</p>
+<pre><code class="language-text">历史分量 D_H = (a + b − 1) / 2
+指令分量 D_J = (a − b) / 2
+常规分支的偏移 a − 0.5 = D_H + D_J</code></pre>
+<p>推导很直接。四格等权时，选中实学旧值的概率是 (a+b)/2。选中更新指定值的概率是 (a+1−b)/2。分别减去机会值即得两式。若只有对角格，一个观测能由多组分量生成。写入法不使用 J，同一结果可在两格重放，理论上 D_J=0。符号相反会抵消，必须同时看方向和绝对值。另报四格的候选 0 选择率、按字段和终点分层、最差块及交互，避免正负抵消。两项主效应为零不能排除异质行为或非线性可识别性。</p>
+<p><strong>第三层为保护。</strong> 分开报告同主体闭包外事实、其他主体同值、其他异值、一般知识和不能回答的未知题上的编造率。保护题和盲测通用题不用于更新。报告更新前正确转错、净变化和按主体最差分位。与直接用最终世界训练的多个独立种子比偏差。自然题单史不能估 D_H、D_J，缺失就标 NA。两旧选项的选择只是受限读出，不能代替无提示泄露率或证明权重已经抹除。</p>
+<h2 id="5-配套算法及最小消融">5　配套算法及最小消融</h2>
+<p>对两旧候选 u、v，令 s 为同题、同字段答案区间的平均 token 对数概率，s₀ 来自未注入两旧史的同一底座。以新答交叉熵加固定保留重放为基础，加入</p>
+<pre><code class="language-text">δu = sθ(u | X) − s₀(u | X)
+δv = sθ(v | X) − s₀(v | X)
+L = CE(新答) + λr CE(重放) + λc mean[(δu − δv)²]</code></pre>
+<p>交换候选顺序不改变惩罚。这个性质只去掉目标函数显式给出的方向，不能保证更新后的模型不记得旧史。单独提高两旧值概率也可能令差值小，故 G、L 和保留为不可抵消的门槛。正式语言实验用训练专用字段问法，对齐 token 边界，封存释义与反向追问。另以未参与损失的第三候选和保留续训后复测检验是否只学会应付测验。</p>
+<p><strong>等信息消融</strong>　two 对两个旧值分别约束 0.05(δu²+δv²)，其中差值平方系数为 0.025。balance 同时测 0.025 和 0.10。再对比只写新答、显式负例间隔与项目 DPO。小模型上这三者有不同的信息需求。禁止把增加一个旧候选的优势归给损失。若只校准概率就能追平，删去额外项。</p>
+<h2 id="6-可发表的边界">6　可发表的边界</h2>
+<p><a href="../idea-stage/IDEA_REPORT.html">15 个种子的结果</a>支持测试一种特定的指标错误。复查中加负例间隔使常规旧选率降低 9.35 个百分点，平衡指令后，历史分量却高出 1.37 个百分点。差值很小，两法盲保留也不同。不能据此宣称训练方法排序普遍倒置。与<a href="https://arxiv.org/abs/2610.22381">匹配历史重学</a>、<a href="https://arxiv.org/abs/2609.00605">误删未学事实</a>和<a href="https://arxiv.org/abs/2612.00536">非成员校准</a>相比，需证明联合干预能在相同预算、同等保护水平下纠正常规判读。</p>
+<p><strong>决策</strong>　语言模型先复核未学旧史的假删除组和四格交叉。只有在匹配保护后仍有足够信号、独立探针可复核并且对照通过时，才主张诊断增量。训练损失未过线时保留基准贡献并撤回算法优越性。若效应只出现在强迫二选一，将结论限于候选偏好。若连候选偏好也无法复现，停止此主线。</p>
+
+<footer class="aris-footer">
+  Generated by <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/main/skills/render-html/SKILL.md">ARIS <code>/render-html</code></a> ·
+  source path <code>refine-logs/FINAL_PROPOSAL.md</code> ·
+  SHA256 <code>59723f75c115</code> ·
+  generated at 2026-12-28 16:34 UTC.
+  This is a generated view — edit the source Markdown, then re-render.
+</footer>
+</main>
+
+</div>
+
+<!-- P0 polish: paper popover host (populated by IIFE below) -->
+<div id="cite-pop" hidden role="dialog" aria-labelledby="cite-pop-title">
+  <button class="cp-close" type="button" aria-label="Close">×</button>
+  <div class="cp-content"></div>
+</div>
+
+<!-- P0 polish: figure lightbox (native <dialog>, graceful fallback) -->
+<dialog class="lightbox" id="figure-lightbox" aria-label="Figure detail">
+  <div class="lb-inner">
+    <button class="lb-close" type="button" aria-label="Close">×</button>
+    <img alt="" />
+    <figcaption></figcaption>
+  </div>
+</dialog>
+
+<!-- P0 polish: paper registry sidecar, embedded by render_html.py (--papers) -->
+<script>window.PAPER_REGISTRY = {};</script>
+
+<!-- P0 polish: interactive enhancements (TOC scrollspy, code-card auto-collapse,
+     paper popovers, figure lightbox, print-restore for <details>, blog-mode H2). -->
+<script>
+(function () {
+  "use strict";
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c];
+    });
+  }
+
+  // --- Feature 5: Print degradation fix ---------------------------------
+  // Force every <details> open during print, restore the pre-print state after.
+  var _stashOpen = [];
+  var _printing = false;
+  window.addEventListener("beforeprint", function () {
+    if (_printing) return;  // guard against multi-fire (Chrome print preview)
+    _printing = true;
+    _stashOpen = [];
+    document.querySelectorAll("details:not([open])").forEach(function (d) {
+      _stashOpen.push(d);
+      d.open = true;
+    });
+  });
+  window.addEventListener("afterprint", function () {
+    _stashOpen.forEach(function (d) { if (d.isConnected) d.open = false; });
+    _stashOpen = [];
+    _printing = false;
+  });
+
+  // --- Feature 3: TOC scrollspy -----------------------------------------
+  var tocLinks = [].slice.call(document.querySelectorAll("nav.toc a"));
+  var headings = tocLinks.map(function (a) {
+    var id = a.getAttribute("href").replace(/^#/, "");
+    return document.getElementById(id);
+  }).filter(Boolean);
+  if (headings.length && typeof IntersectionObserver !== "undefined") {
+    var linkById = new Map();
+    headings.forEach(function (h, i) { linkById.set(h.id, tocLinks[i]); });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        tocLinks.forEach(function (l) { l.classList.remove("active"); });
+        var lk = linkById.get(en.target.id);
+        if (lk) lk.classList.add("active");
+      });
+    }, { rootMargin: "-15% 0px -75% 0px" });
+    headings.forEach(function (h) { io.observe(h); });
+  }
+
+  // --- Feature 1: Long-code auto-collapse -------------------------------
+  var COLLAPSE_THRESHOLD = 30;
+
+  function wrapCodeCard(pre, openByDefault) {
+    if (!pre || pre.closest("details.code-card")) return;
+    var code = pre.querySelector("code");
+    if (!code) return;
+    var lines = code.textContent.replace(/\n+$/, "").split("\n").length;
+    var det = document.createElement("details");
+    det.className = "code-card";
+    det.open = openByDefault;
+    var sum = document.createElement("summary");
+    function updateSummary() {
+      sum.textContent = (det.open ? "▾ Collapse code · " : "▸ Expand code · ") + lines + " lines";
+    }
+    updateSummary();
+    det.addEventListener("toggle", updateSummary);
+    pre.parentNode.insertBefore(det, pre);
+    det.appendChild(sum);
+    det.appendChild(pre);
+  }
+
+  // Honor explicit per-block flags first.
+  document.querySelectorAll("pre[data-collapse]").forEach(function (pre) {
+    var flag = pre.getAttribute("data-collapse");
+    if (flag === "collapsed") wrapCodeCard(pre, false);
+    // "open" → leave fully expanded, do not wrap.
+  });
+  // Then auto-wrap long unflagged blocks.
+  document.querySelectorAll("pre > code").forEach(function (code) {
+    var pre = code.closest("pre");
+    if (!pre || pre.closest("details") || pre.hasAttribute("data-collapse")) return;
+    var lines = code.textContent.replace(/\n+$/, "").split("\n").length;
+    if (lines >= COLLAPSE_THRESHOLD) wrapCodeCard(pre, false);
+  });
+
+  // --- Feature 10: Figure lightbox --------------------------------------
+  var lightbox = document.getElementById("figure-lightbox");
+  if (lightbox) {
+    var lbImg = lightbox.querySelector("img");
+    var lbCap = lightbox.querySelector("figcaption");
+    var lbClose = lightbox.querySelector(".lb-close");
+    function openLightbox(srcImg) {
+      lbImg.src = srcImg.src;
+      lbImg.alt = srcImg.alt || "";
+      var cap = srcImg.closest("figure") ? srcImg.closest("figure").querySelector("figcaption") : null;
+      lbCap.textContent = cap ? cap.textContent : "";
+      lbCap.hidden = !cap;
+      if (typeof lightbox.showModal === "function") lightbox.showModal();
+      else lightbox.hidden = false;
+    }
+    function closeLightbox() {
+      if (typeof lightbox.close === "function") lightbox.close();
+      else lightbox.hidden = true;
+    }
+    document.querySelectorAll("main figure img, main > p > img").forEach(function (img) {
+      if (img.closest("dialog")) return;
+      img.style.cursor = "zoom-in";
+      img.addEventListener("click", function () { openLightbox(img); });
+    });
+    if (lbClose) lbClose.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", function (e) {
+      // Backdrop click closes; clicks inside .lb-inner do not bubble here.
+      if (e.target === lightbox) closeLightbox();
+    });
+  }
+
+  // --- Feature 2: Paper popover -----------------------------------------
+  var PAPERS = window.PAPER_REGISTRY || {};
+  var pop = document.getElementById("cite-pop");
+  var popContent = pop ? pop.querySelector(".cp-content") : null;
+  var popClose = pop ? pop.querySelector(".cp-close") : null;
+  var popTrigger = null;
+
+  function showPopover(el) {
+    var key = el.dataset.ref;
+    var info = PAPERS[key];
+    if (!info || !pop || !popContent) return;
+    popContent.innerHTML =
+      '<div class="cp-title" id="cite-pop-title">' + escapeHtml(info.title || key) + '</div>' +
+      (info.authors
+        ? '<div class="cp-meta">' + escapeHtml(info.authors) +
+            (info.date ? ' · ' + escapeHtml(info.date) : '') +
+            (info.inst ? ' · ' + escapeHtml(info.inst) : '') + '</div>'
+        : '') +
+      (info.key ? '<div class="cp-key">' + escapeHtml(info.key) + '</div>' : '') +
+      (info.arxiv
+        ? '<a class="cp-link" href="https://arxiv.org/abs/' + encodeURIComponent(info.arxiv) +
+          '" target="_blank" rel="noopener">arXiv ' + escapeHtml(info.arxiv) + ' ↗</a>'
+        : '');
+    var r = el.getBoundingClientRect();
+    pop.hidden = false;  // unhide first so offsetHeight is measurable
+    var margin = 16;
+    var popWidth = Math.min(360, Math.max(0, window.innerWidth - margin * 2));
+    var popHeight = Math.min(pop.offsetHeight || 200, Math.max(0, window.innerHeight - margin * 2));
+    pop.style.left = Math.max(margin, Math.min(r.left, window.innerWidth - popWidth - margin)) + "px";
+    pop.style.top = Math.max(margin, Math.min(r.bottom + 8, window.innerHeight - popHeight - margin)) + "px";
+    popTrigger = el;
+    if (popClose) popClose.focus();
+  }
+  function hidePopover() {
+    if (pop) pop.hidden = true;
+    if (popTrigger) popTrigger.focus();
+    popTrigger = null;
+  }
+  document.querySelectorAll("[data-ref]").forEach(function (el) {
+    el.setAttribute("tabindex", "0");
+    el.setAttribute("role", "button");
+    el.addEventListener("click", function (e) { e.stopPropagation(); showPopover(el); });
+    el.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showPopover(el); }
+    });
+  });
+  if (popClose) popClose.addEventListener("click", hidePopover);
+  document.addEventListener("click", function (e) {
+    if (pop && !pop.hidden && !pop.contains(e.target) && !e.target.matches("[data-ref]")) hidePopover();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && pop && !pop.hidden) hidePopover();
+  });
+
+  // --- Feature 7: Blog-mode active-H2 highlight (opt-in) ----------------
+  if (document.body.classList.contains("aris-blog")) {
+    var h2s = [].slice.call(document.querySelectorAll("main h2"));
+    if (h2s.length && typeof IntersectionObserver !== "undefined") {
+      var io2 = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            h2s.forEach(function (h) { h.classList.remove("aris-active-h2"); });
+            en.target.classList.add("aris-active-h2");
+          }
+        });
+      }, { rootMargin: "-15% 0px -75% 0px" });
+      h2s.forEach(function (h) { io2.observe(h); });
+    }
+  }
+})();
+</script>
+</body>
+</html>

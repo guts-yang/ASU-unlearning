@@ -1,0 +1,17 @@
+{
+  "route": {
+    "backend": "codex",
+    "host": "codex",
+    "source": "inline",
+    "model": "hy4",
+    "effort": "xhigh",
+    "transport": "native",
+    "fresh_tool": "spawn_agent",
+    "continuation_tool": "send_input"
+  },
+  "cwd": "/Users/chenyliao/Repositories/Machine_Unlearning/ASU-unlearning/workspace/idea-stage/candidates-1228",
+  "status": "REVIEW_UNAVAILABLE",
+  "returned_identity": null,
+  "verdict_id": null,
+  "reason": "No hy4 in native model list and no enabled llm-chat verdict or manual-review MCP. No provider substituted."
+}

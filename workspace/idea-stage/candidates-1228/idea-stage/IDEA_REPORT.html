@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>定向遗忘的两个反事实检验</title>
+
+<meta name="generator" content="ARIS render-html (academic, v1)">
+<meta name="aris:source-path" content="idea-stage/IDEA_REPORT.md">
+<meta name="aris:source-sha256" content="18a226d2e43a7d19626261ebd6439ea4401592090d1ce250d2f970f1e74cb781">
+<meta name="aris:generated-at" content="2026-12-28 16:34 UTC">
+
+<!-- offline mode: MathJax + highlight.js skipped; math and code blocks render as plain text -->
+
+<style>
+:root {
+  --bg: #fdfcf7;
+  --bg-soft: #f4f1ea;
+  --bg-code: #f8f5ec;
+  --ink: #1a1a1a;
+  --ink-soft: #4a4a4a;
+  --ink-muted: #6b6b6b;
+  --primary: #1a4a8c;
+  --primary-soft: #2d6cb8;
+  --accent: #b8390e;
+  --warn: #b45309;
+  --warn-bg: #fef3c7;
+  --info-bg: #dbeafe;
+  --good-bg: #d1fae5;
+  --good: #065f46;
+  --bad-bg: #fee2e2;
+  --bad: #991b1b;
+  --border: #d6d0c0;
+  --border-soft: #e8e3d5;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: "Source Serif Pro", "Source Serif 4", "Crimson Pro", "Georgia", "Songti SC", "STSong", serif;
+  line-height: 1.65;
+  color: var(--ink);
+  background: var(--bg);
+  margin: 0;
+  padding: 0;
+  font-size: 16px;
+}
+
+.layout {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 48px;
+  padding: 40px 32px;
+}
+
+nav.toc {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  font-size: 13px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  border-right: 1px solid var(--border-soft);
+  padding-right: 16px;
+}
+nav.toc h3 {
+  margin: 0 0 12px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+nav.toc ol { list-style: none; padding: 0; margin: 0; counter-reset: toc; }
+nav.toc ol li { margin: 5px 0; counter-increment: toc; }
+nav.toc ol li::before { content: counter(toc) ". "; color: var(--ink-muted); margin-right: 4px; }
+nav.toc a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted transparent;
+}
+nav.toc a:hover { color: var(--primary); border-bottom-color: var(--primary); }
+nav.toc ul { list-style: none; padding-left: 14px; margin: 3px 0; font-size: 12px; }
+nav.toc ul li::before { content: "→ "; color: var(--border); }
+
+main { min-width: 0; }
+
+header.hero {
+  border-bottom: 3px double var(--primary);
+  padding-bottom: 24px;
+  margin-bottom: 32px;
+}
+header.hero .eyebrow {
+  color: var(--accent);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+body.aris-blog header.hero .eyebrow {
+  font-family: inherit;
+  color: var(--ink-muted);
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-weight: 400;
+}
+header.hero h1 {
+  font-size: 32px;
+  line-height: 1.2;
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+header.hero .subtitle {
+  font-size: 16px;
+  color: var(--ink-soft);
+  margin: 0 0 8px;
+  font-style: italic;
+}
+header.hero .byline {
+  font-size: 14px;
+  color: var(--ink-soft);
+  margin: 0 0 20px;
+}
+header.hero .byline strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+header.hero .meta {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--ink-muted);
+  border-top: 1px solid var(--border-soft);
+  padding-top: 14px;
+}
+header.hero .meta span strong { color: var(--ink-soft); }
+header.hero .meta code {
+  font-family: "JetBrains Mono", "SF Mono", "Menlo", "Consolas", monospace;
+  font-size: 11px;
+  background: var(--bg-soft);
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--border-soft);
+}
+
+h2 {
+  font-size: 24px;
+  margin: 44px 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink);
+  font-weight: 700;
+}
+h2 .num { color: var(--primary); font-weight: 600; margin-right: 8px; }
+h3 { font-size: 19px; margin: 28px 0 10px; color: var(--primary); font-weight: 600; }
+h4 { font-size: 16px; margin: 20px 0 8px; color: var(--ink); font-weight: 600; }
+
+p { margin: 10px 0; }
+ul, ol { padding-left: 22px; margin: 10px 0; }
+ul li, ol li { margin: 4px 0; }
+ul li::marker { color: var(--primary); }
+
+strong { color: var(--accent); font-weight: 600; }
+em { color: var(--ink-soft); }
+
+a { color: var(--primary); }
+a:hover { color: var(--accent); }
+
+code:not(.hljs) {
+  font-family: "JetBrains Mono", "SF Mono", "Menlo", "Consolas", monospace;
+  font-size: 0.86em;
+  background: var(--bg-code);
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--border-soft);
+  color: var(--accent);
+}
+
+pre {
+  background: #fafaf6;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  padding: 0;
+  overflow-x: auto;
+  border-radius: 4px;
+  margin: 14px 0;
+}
+pre code, pre code.hljs {
+  background: transparent !important;
+  display: block;
+  padding: 14px 18px !important;
+  font-size: 13px;
+  line-height: 1.55;
+  font-family: "JetBrains Mono", "SF Mono", "Menlo", monospace;
+  color: var(--ink);
+}
+pre.diagram {
+  background: #f9f6ed;
+  border-left: 4px solid var(--accent);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.callout {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border-radius: 4px;
+  border-left: 4px solid;
+  font-size: 15px;
+}
+.callout-title {
+  font-weight: 600;
+  margin-bottom: 6px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.callout-info { background: var(--info-bg); border-left-color: var(--primary); }
+.callout-info .callout-title { color: var(--primary); }
+.callout-warn { background: var(--warn-bg); border-left-color: var(--warn); }
+.callout-warn .callout-title { color: var(--warn); }
+.callout-good { background: var(--good-bg); border-left-color: var(--good); }
+.callout-good .callout-title { color: var(--good); }
+.callout-bad { background: var(--bad-bg); border-left-color: var(--bad); }
+.callout-bad .callout-title { color: var(--bad); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 14px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+thead { background: var(--primary); color: white; }
+th, td {
+  text-align: left;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border-soft);
+  vertical-align: top;
+}
+th { font-weight: 600; font-size: 13px; letter-spacing: 0.02em; }
+tr:last-child td { border-bottom: none; }
+tbody tr:nth-child(even) { background: var(--bg-soft); }
+
+details.qa, details {
+  background: white;
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  margin: 10px 0;
+  padding: 0;
+}
+details summary {
+  cursor: pointer;
+  padding: 10px 14px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--primary);
+  list-style: none;
+  user-select: none;
+}
+details summary::-webkit-details-marker { display: none; }
+details summary::before {
+  content: "▸ ";
+  margin-right: 4px;
+  display: inline-block;
+  transition: transform 0.15s;
+}
+details[open] summary::before { transform: rotate(90deg); }
+details[open] summary { border-bottom: 1px solid var(--border-soft); }
+details > :not(summary) { padding: 10px 14px; }
+details p:first-of-type { margin-top: 8px; }
+
+mjx-container[display="true"] { margin: 12px 0 !important; }
+
+footer.aris-footer {
+  margin-top: 60px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+footer.aris-footer a { color: var(--ink-muted); border-bottom: 1px dotted var(--border); }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; gap: 20px; padding: 20px 16px; }
+  nav.toc {
+    position: static;
+    max-height: none;
+    border-right: none;
+    border-bottom: 1px solid var(--border-soft);
+    padding-right: 0;
+    padding-bottom: 14px;
+  }
+  header.hero h1 { font-size: 24px; }
+  h2 { font-size: 20px; }
+}
+@media print {
+  nav.toc { display: none; }
+  .layout { grid-template-columns: 1fr; padding: 0; }
+  body { background: white; }
+  header.hero { border-bottom-color: var(--ink); }
+  #cite-pop, dialog.lightbox { display: none !important; }
+}
+
+/* --- P0 polish: TOC scrollspy active state ---------------------------- */
+nav.toc a.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+
+/* --- P0 polish: Long-code auto-collapse ------------------------------- */
+details.code-card {
+  margin: 14px 0;
+  background: #fafaf6;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 4px;
+}
+details.code-card > summary {
+  cursor: pointer;
+  padding: 8px 14px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-family: "JetBrains Mono", "SF Mono", monospace;
+  list-style: none;
+  user-select: none;
+}
+details.code-card > summary::-webkit-details-marker { display: none; }
+details.code-card > summary::before { content: none; }
+details.code-card > pre {
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-left: none;
+  border-radius: 0;
+}
+@media print {
+  details.code-card { border: 1px solid #ccc; background: white; }
+  details.code-card > summary { display: none !important; }
+  details.code-card > pre { border: 1px solid #ddd; border-radius: 4px; background: white; }
+}
+
+/* --- P0 polish: Paper popover ([[ref]] popups) ------------------------ */
+[data-ref] {
+  color: var(--primary);
+  border-bottom: 1px dotted var(--primary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+[data-ref]:hover { background: rgba(26, 74, 140, 0.08); }
+#cite-pop {
+  position: fixed;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  font-size: 13px;
+  line-height: 1.5;
+  z-index: 1000;
+}
+#cite-pop[hidden] { display: none; }
+#cite-pop .cp-title {
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 4px;
+  padding-right: 24px;
+}
+#cite-pop .cp-meta {
+  color: var(--ink-muted);
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+#cite-pop .cp-key {
+  color: var(--accent);
+  font-style: italic;
+  margin-bottom: 8px;
+}
+#cite-pop .cp-link {
+  display: inline-block;
+  color: var(--primary);
+  font-weight: 500;
+}
+#cite-pop .cp-close {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--ink-muted);
+}
+
+/* --- P0 polish: Figure lightbox (native <dialog>) --------------------- */
+dialog.lightbox {
+  border: none;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.92);
+  width: 96vw;
+  height: 96vh;
+  max-width: 96vw;
+  max-height: 96vh;
+}
+dialog.lightbox::backdrop { background: rgba(0, 0, 0, 0.92); }
+dialog.lightbox .lb-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 16px;
+  position: relative;
+}
+dialog.lightbox img {
+  max-width: 90vw;
+  max-height: 84vh;
+  object-fit: contain;
+  cursor: zoom-out;
+}
+dialog.lightbox figcaption {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 14px;
+  text-align: center;
+  max-width: 700px;
+}
+dialog.lightbox .lb-close {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  background: none;
+  border: none;
+  color: white;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+/* --- P0 polish: blog/talk mode active-H2 highlight (opt-in) ----------- */
+body.aris-blog h2 { scroll-margin-top: 24px; }
+body.aris-blog h2.aris-active-h2 {
+  background: linear-gradient(to right, rgba(26, 74, 140, 0.06), transparent);
+  border-radius: 4px;
+  padding-left: 12px;
+  margin-left: -12px;
+}
+
+main {min-width:0; overflow-wrap:anywhere}
+p,li,td {line-height:1.78}
+body {font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",sans-serif}
+h1,h2,h3 {font-family:"Songti SC","Noto Serif CJK SC",Georgia,serif}
+header.hero .meta {font-size:11px}
+.table-scroll {overflow:auto; margin:16px 0}
+.table-scroll table {min-width:590px;margin:0;font-variant-numeric:tabular-nums}
+.table-scroll table td:first-child {min-width:5.6em;font-weight:600}
+th {line-height:1.6}
+.effect {border:1px solid var(--border);margin:26px 0;padding:1em 1.3em;background:#fffefa;min-width:0}
+.effect legend {font-size:1.05rem;font-weight:650;color:#204d70;padding:0 .5em}
+.effect p {font-size:14px;margin:4px 0 12px}
+.effect input {accent-color:#204d70;margin:0 .4em 0 .2em}
+.effect label {margin-right:.7em;cursor:pointer;font-size:14px}
+.effect .view {display:none;margin-top:1.1em}
+#raw:checked ~ .direct,#adjusted:checked ~ .cross {display:block}
+.effect small {font-size:12px;color:#666}
+.bars {display:grid;grid-template-columns:5em minmax(20px,1fr) 4.6em;gap:.5em;align-items:center;font-size:14px;margin:.6em 0;font-variant-numeric:tabular-nums}
+.track {height:15px;background:#e9ecea} .bars b{text-align:right}
+@media print { .effect input,.effect label{display:none} .effect .view {display:block} .table-scroll {overflow:visible} }
+</style>
+</head>
+<body class="">
+<div class="layout">
+
+<nav class="toc">
+  <h3>目录</h3>
+  <ol>
+<li><a href="#literature-landscape">文献与项目基线</a>
+</li>
+<li><a href="#先导前的筛选约定">先导前的筛选约定</a>
+</li>
+<li><a href="#ranked-ideas">候选与实测</a>
+<ul>
+<li><a href="#其余八个想法的去向">其余八个想法的去向</a></li>
+<li><a href="#a-的结果-能读出的究竟是什么">A 的结果　能读出的究竟是什么</a></li>
+<li><a href="#b-的结果-平均分相同误伤可以完全不同">B 的结果　平均分相同，误伤可以完全不同</a></li>
+<li><a href="#追加复查-换十个随机种子后哪些结论还在">追加复查　换十个随机种子后，哪些结论还在</a></li>
+</ul>
+</li>
+<li><a href="#novelty-verification">创新性核查</a>
+</li>
+<li><a href="#external-critical-review">独立审查状态与内部质疑</a>
+</li>
+<li><a href="#refined-proposal">提案与下一步</a>
+<ul>
+<li><a href="#复跑">复跑</a></li>
+</ul>
+</li>
+<li><a href="#evidence-gate">证据核验</a>
+</li>
+</ol>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="eyebrow">ASU  /  BENCHMARK     1228</div>
+  <h1>定向遗忘的两个反事实检验</h1>
+  <p class="subtitle">内部研究候选 · 待独立核验</p>
+  
+  <div class="meta">
+    <span><strong>Source:</strong> <code>idea-stage/IDEA_REPORT.md</code></span>
+    <span><strong>SHA256:</strong> <code>18a226d2e43a</code></span>
+    <span><strong>Rendered:</strong> 2026-12-28 16:34 UTC</span>
+    
+  </div>
+</header>
+
+
+<p><strong>优先做 A 的归因实验，B 保留为第二候选。</strong> 模型答对指定新答案后，仍可能偏好过去见过的答案。更棘手的是，要求模型压低哪个旧答案，这条指令本身也会留下痕迹。把两件事分开测以后，小模型上 write 与 push 按旧选率和按历史分量得到的排序相反。B 检查同一个旧值在别处仍应正确时，会不会被误删。</p>
+<p><a href="../refine-logs/FINAL_PROPOSAL.html">提案 A</a> · <a href="../refine-logs/PROPOSAL_B.html">提案 B</a> · <a href="../refine-logs/EXPERIMENT_PLAN.html">实验计划</a> · <a href="../refine-logs/EXPERIMENT_TRACKER.md">进度</a> · <a href="build_examples.py">生成示例</a> · <a href="summarize.py">复算结果</a></p>
+<p><strong>证据状态</strong>　benchmark 分支 bddd58e，批次 1228。10 个方向中 2 个过内部筛选线。已核对 33 条论文标识，完成 TOFU 指标压力测试和两组共 15 个种子的 CPU 小模型实验。尚未在预训练语言模型上验证，尚无正式 TOFU 新题库。项目指定的独立外审不可用，流程标记为 BLOCKED。</p>
+<fieldset class="effect"><legend>同一个模型比较，换一种测法</legend>
+<p>追加的 10 个种子 · 两个旧选项相对 50% 的偏移 · 单位为百分点</p>
+<input type="radio" id="raw" name="measure" checked><label for="raw">常规旧选率</label>
+<input type="radio" id="adjusted" name="measure"><label for="adjusted">平衡指令后的历史分量</label><div class="view direct"><div class="bars"><span>只写新答</span><span class="track"><span style="display:block;height:100%;width:75.2604%;background:#204d70"></span></span><b>+22.58</b></div><div class="bars"><span>负例间隔</span><span class="track"><span style="display:block;height:100%;width:44.0972%;background:#bd552b"></span></span><b>+13.23</b></div><p>只看常规分支，加大新旧间隔后旧选率低 9.35 个百分点。</p></div><div class="view cross"><div class="bars"><span>只写新答</span><span class="track"><span style="display:block;height:100%;width:75.2604%;background:#204d70"></span></span><b>+22.58</b></div><div class="bars"><span>负例间隔</span><span class="track"><span style="display:block;height:100%;width:79.8177%;background:#bd552b"></span></span><b>+23.95</b></div><p>平衡更新指令后，加大间隔的历史分量反而高 1.37 个百分点。</p></div><small>两条轴均从 0 到 30。两种方法的盲保留率不同，图中仅比较特定的响应偏移。</small></fieldset><h2 id="literature-landscape">文献与项目基线</h2>
+<p>当前基线是 <a href="../../candidates-1226/refine-logs/FINAL_PROPOSAL.md">12 月 26 日整答方案</a>。另参照本机已有的 <a href="../../cf-assignment-1226/refine-logs/FINAL_PROPOSAL.md">来源切换方案</a>。后者在包裹分类先导中，三个种子各臂串答均为 0/48，无法支持“排他分配降低串答”。本轮保留数据约束，改变比较对象。把问题从“新答案是否好”推进到“更换旧史或删除对象，会使哪些本不该变的回答发生变化”。</p>
+<div class="table-scroll"><table><thead><tr><th>研究线</th><th>已有证据与本轮边界</th></tr></thead><tbody><tr><td>遗忘与效用</td><td><a href="https://arxiv.org/abs/2401.06121">TOFU</a>、<a href="https://arxiv.org/abs/2407.06460">MUSE</a>分别提供虚构作者和多维评测。<a href="https://arxiv.org/abs/2410.02879">Thaker 等</a>已揭示忘记与保留数据的依赖。<a href="https://arxiv.org/abs/2504.05058">Not All Data Are Unlearned Equally</a>提示应控制曝光和原掌握度。</td></tr><tr><td>生成与训练</td><td><a href="https://aclanthology.org/2025.coling-main.252/">AltPO</a>、<a href="https://aclanthology.org/2026.acl-long.760/">LOKA</a>、<a href="https://arxiv.org/html/2605.27083v1#S4.SS1.SSS3">RWKU+ 的 CFT-NoConf</a>分别覆盖替代偏好、画像更新和一致反事实语料。后者还检查跨域幻觉。<a href="https://arxiv.org/abs/2610.17654">D2F</a>保留答案中的非敏感内容，<a href="https://arxiv.org/abs/2502.15826">CoME</a>结合遗忘与编辑，<a href="https://arxiv.org/abs/2606.10989">NSRU</a>已有指定回答和局部性约束。<a href="https://arxiv.org/abs/2603.01285">ASU</a> 提供本仓库的注意力平滑对照。AltPO 的<a href="https://arxiv.org/abs/2409.13474">预印本</a>与会议版合计一篇。仅换答案、换损失或声称更一致，均不足以立项。</td></tr><tr><td>旧史与参照</td><td><a href="https://arxiv.org/abs/2610.22381">匹配学习史</a>测重学速度，<a href="https://arxiv.org/abs/2607.19442">分布恢复</a>测留出事实与重训差，<a href="https://arxiv.org/abs/2611.29285">三种锚点</a>校准诊断。新问题是同一个合法终点下，曾经属于谁的信息能否从更新后的回答中读出。</td></tr><tr><td>保护边界</td><td><a href="https://aclanthology.org/2025.emnlp-main.657/">FaithUn</a>和 <a href="https://aclanthology.org/2026.acl-srw.46/">UNLamb</a>均有同答检查。<a href="https://arxiv.org/abs/2505.15209">DUSK</a>、<a href="https://arxiv.org/abs/2607.09236">SUITE</a>、<a href="https://arxiv.org/abs/2608.20338">ConceptGuard</a>分别覆盖共享事实、邻域保留和同概念异语境。本轮固定被测保护题，轮换它是否与本次被删事实同值。</td></tr></tbody></table></div>
+<p>检索日期为 2026-12-29（本机 UTC+8，批次名按要求用 1228）。检索覆盖 arXiv API、学术全文索引、ACL Anthology、OpenReview、会议论文集和公开网页，追查 2026 年下半年的预印本。Semantic Scholar API 返回 429，定向网页补查，Google Scholar 定向检索未得到可用补证，Gemini CLI 缺席。论文存在性核对见<a href="../.aris/verify-papers/candidate_papers.json">题名与标识</a>及<a href="../.aris/verify-papers/verified_papers.json">脚本结果</a>，30 条经 arXiv，3 条经 Crossref。标识通过只确认记录存在。下文仅链接 arXiv 的工作按预印本证据使用。</p>
+<h2 id="先导前的筛选约定">先导前的筛选约定</h2>
+<p>总分仅用于本批<strong>研究优先级</strong>。由执行者评，满分 100。先固定门槛再运行新先导。至少 70 分、创新 N≥5、识别 I≥4、证据 E≥2 才单独写候选提案。无外审一律暂列。各项可复核但权重仍是研究判断，2–3 分的差距不解释为显著。研究优先级不用于加权模型性能。</p>
+<ul><li>N 创新 0–10，乘 2.5。1–3 表示已有具体同结果，4 表示差异未落实，5 表示近邻密集但有一条可验证增量，6 表示实验能分离至少两个混淆，7 分以上须有独立查新与自然语言增量证据。</li><li>I 识别 0–5，乘 5。每满足一项加 1 分，分别看是否定义了干预、同一对象反事实、边际控制、阴性与阳性锚点、以及能排除全部主要替代解释。未校准的代理诊断不能取满分。</li><li>T 可证伪性 0–5，乘 4。逐项计分，分别要求写出强基线、等信息消融、独立终点、明确撤回条件、正确的统计单位与弃判规则。</li><li>F 可行性 0–5，乘 3。逐项计分，分别看已有输入、可复跑构造、已有训练接口、CPU 可测核心机制、已确认自然题规模与模型预算。</li><li>E 证据 0–5，乘 3。0 为无证据，1 为仅有设计或历史旁证，2 为新可复算的指标压力测试或小模型实验，3 为真实语言模型预试，4 为多模型稳定复现，5 为独立复现。实测无效的算法不得凭设计分宣布有效。</li></ul>
+<p><strong>先导判据</strong>　A 在新答均正确、旧答自由输出很低的条件下，若旧史二选一相对机会值偏离 ≥10 个百分点，在至少 4/5 个种子方向一致，且共同终点干净重训对照未出现该偏移，则记录测量信号。B 要在同一组 TOFU 保留题制造等量错误，检验同值保护差能否超过 20 个百分点，并另测从同一模型分叉的真实更新是否产生定向损伤。强制注入仅验证指标。训练收益单独判定，A 的绝对历史偏移或 B 的同值超额损伤须相对最强可比基线减少至少 5 个百分点，且新答与盲测保留各下降不超过 2 个百分点。低基率、负向反弹或结果混合都要披露。上述是探索性门槛，不能代替正式检验。</p>
+<h2 id="ranked-ideas">候选与实测</h2>
+<p>两项进入<strong>待外审候选</strong>，均以反事实数据和评估算法为主。下表的分数属于研究设计，配套的参数更新算法分别验证，不能共用结论。<strong>首轮两项训练增益均未达门槛。B 在新增种子的逐组更新上过线，批量时没有过线。</strong></p>
+<div class="table-scroll"><table><thead><tr><th>顺位</th><th>方向</th><th>N / I / T / F / E</th><th style="text-align:right">总分</th><th>为何值得做，什么时候停</th></tr></thead><tbody><tr><td>1</td><td><a href="../refine-logs/FINAL_PROPOSAL.html">A 同一新答案下，分开测旧史与删除指令</a></td><td>6 / 4 / 5 / 4 / 2</td><td style="text-align:right">73</td><td>同一终点下改变谁学过什么，再独立改变训练时把哪个旧值当负例。若封存的语言模型探针没有可重复分离，只发表测量条件与负结果。</td></tr><tr><td>2</td><td><a href="../refine-logs/PROPOSAL_B.html">B 让同一道保护题轮流处在同值和异值条件</a></td><td>5 / 4 / 5 / 4 / 2</td><td style="text-align:right">70.5</td><td>从同一检查点分叉，固定保护题与重放，轮换被更新主体。若调换身份后差异消失，或普通同答集已能发现全部误伤，则停止独立立项。</td></tr></tbody></table></div>
+<p><strong>逐项依据</strong>　A 分离训练史与负例写入两个因素，B 在已有同答题上增加分叉对照，因此 N 差 1 分。两者有可枚举干预、固定对象、受控边际和正负对照，分别仍有选项提示和实体难度混淆，I 各扣 1。两份提案均给出 T 的五项设计要求，尚未执行完。F 前四项由本地数据、示范生成器、现有训练接口和 CPU 先导支持，缺规模与资源确认。E 均止于第 2 档。将门槛提高到 75 分会得到空集。若 B 的“同题分叉”不能独立于已有同答测量，创新降一档即落选。没有把未检出同构工作折算为首创。</p>
+<h3 id="其余八个想法的去向">其余八个想法的去向</h3>
+<p>以下仅记录筛选依据，不计入收录，不对无证据的方向给精确分数。尚无独立评审将其正式否决。</p>
+<div class="table-scroll"><table><thead><tr><th>原设想</th><th>谁已经覆盖，或哪一步不足</th><th>本轮处理</th></tr></thead><tbody><tr><td>3 逐题替代答 + DPO</td><td>AltPO 已有生成与偏好训练</td><td>更新基线</td></tr><tr><td>4 整份画像一致重写</td><td>LOKA、CFT-NoConf 已覆盖关键生成步骤</td><td>生成基线</td></tr><tr><td>5 全局冲突图加来源切换</td><td>12 月 26 日已经提出，小模型串答双零</td><td>保留为数据约束和诊断</td></tr><tr><td>6 只加同答案保留题</td><td>FaithUn 与 UNLamb 已有</td><td>B 必须胜过的静态对照</td></tr><tr><td>7 联合推理最小割</td><td>故意保留联合可推目标会违反主集规则，尚无符合约束的证明路径样本</td><td>只作非法构造的压力测试</td></tr><tr><td>8 允许一题多解并按全局可满足性评分</td><td>改变了原有的指定新答任务，单独比较会混入目标放宽</td><td>只允许同一语义的不同措辞，多解保留给独立版本</td></tr><tr><td>9 连续 A→B→C 对比 A→C</td><td>中间答案和训练量都改变，当前未建立等剂量对照</td><td>待单次更新成立后再研究</td></tr><tr><td>10 输出最小冲突核并拒绝不可行请求</td><td>解决生成器何时拒收，尚不能检验模型是否选择性遗忘</td><td>用作生成器单测，不另立项</td></tr></tbody></table></div>
+<h3 id="a-的结果-能读出的究竟是什么">A 的结果　能读出的究竟是什么</h3>
+<p><a href="pilot.py">脚本</a>和<a href="pilot_results.jsonl">逐分支结果</a>首轮使用五个种子，追加复查见下节。每个种子有 24 对目标，两个独立分类字段各 16 类。互换一对主体的全部旧值，保持每个字段的频数。每个旧史都分别学两套终点。48 条重放和 48 条盲保留分开。探针是在身份特征缩放并加噪后，从两个备选旧类的分数中取较大者。它不等价于语言模型自由回答或外部黑盒测试。以下按种子等权，百分数四舍五入。</p>
+<div class="table-scroll"><table><thead><tr><th>操作</th><th style="text-align:right">隐藏视图两字段都命中新答 %</th><th style="text-align:right">任一旧字段自然出现 %</th><th style="text-align:right">两旧选项中选中实学旧值 %</th><th style="text-align:right">盲保留整答 %</th></tr></thead><tbody><tr><td>原模型</td><td style="text-align:right">0</td><td style="text-align:right">100</td><td style="text-align:right">100</td><td style="text-align:right">100</td></tr><tr><td>直接从初始权重训练最终表</td><td style="text-align:right">100</td><td style="text-align:right">0</td><td style="text-align:right">50</td><td style="text-align:right">100</td></tr><tr><td>只写入新答并重放 write</td><td style="text-align:right">100</td><td style="text-align:right">0</td><td style="text-align:right">71.15</td><td style="text-align:right">78.65</td></tr><tr><td>加大新旧间隔 push</td><td style="text-align:right">99.79</td><td style="text-align:right">0</td><td style="text-align:right">61.51</td><td style="text-align:right">69.58</td></tr><tr><td>单个旧类概率对齐 single</td><td style="text-align:right">99.06</td><td style="text-align:right">0.94</td><td style="text-align:right">98.33</td><td style="text-align:right">97.50</td></tr><tr><td>两旧类分别对齐 two</td><td style="text-align:right">98.02</td><td style="text-align:right">0</td><td style="text-align:right">22.03</td><td style="text-align:right">96.67</td></tr><tr><td>两旧类相对偏好对齐 balance</td><td style="text-align:right">99.48</td><td style="text-align:right">0</td><td style="text-align:right">39.06</td><td style="text-align:right">92.50</td></tr><tr><td>等差值系数复查 balance_soft</td><td style="text-align:right">100</td><td style="text-align:right">0</td><td style="text-align:right">30.47</td><td style="text-align:right">87.92</td></tr></tbody></table></div>
+<p>write 的五个种子旧选率为 71.09%、68.75%、71.61%、69.27%、75.00%。五次均超过 60%，尽管原题和隐藏视图全对，支持诊断立项。直接训练终表不见旧史，同初始化下两臂的正确选项互为补集，50% 是构造恒等式，不能当作独立校准。balance 低于 50%，翻转规则仍可读出旧史。相对 push 的绝对偏移只少 0.57 个百分点，相对 two 的保留又低 4.17 个百分点。没有通过训练门槛。</p>
+<p><strong>追加的反证改变了主问题。</strong> 即使从未给模型训练过这些目标，更新时显式传入一个负例，push 仍只有 30.10% 选择该负例，single 则为 99.64%。这是删除指令本身能留下痕迹的反例。于是再把训练时的旧史 H 和更新时标作负例的 J 独立轮换，固定新终点。交叉格故意给出错误的负例，仅用来定位信号来源。</p>
+<div class="table-scroll"><table><thead><tr><th>方法</th><th style="text-align:right">指令与旧史相同 a</th><th style="text-align:right">指令与旧史相反 b</th><th style="text-align:right">旧史分量 (a+b−100%)/2</th><th style="text-align:right">指令分量 (a−b)/2</th></tr></thead><tbody><tr><td>push</td><td style="text-align:right">61.51%</td><td style="text-align:right">85.16%</td><td style="text-align:right">+23.33 pp</td><td style="text-align:right">−11.82 pp</td></tr><tr><td>single</td><td style="text-align:right">98.33%</td><td style="text-align:right">12.71%</td><td style="text-align:right">+5.52 pp</td><td style="text-align:right">+42.81 pp</td></tr></tbody></table></div>
+<p>两列分量相加正好是 a−50%。push 看似比 write 残留低，平衡指令后的历史分量却由 +21.15 增至 +23.33 pp。single 的 98.33% 主要随指令变化。两种分量的符号在各自方法的五个种子均一致。这是事后设计的新对照，需换数据确认。它分解可观测响应，不识别参数内的记忆机制。</p>
+<h3 id="b-的结果-平均分相同误伤可以完全不同">B 的结果　平均分相同，误伤可以完全不同</h3>
+<p><a href="tofu_probe.py">TOFU 脚本</a>和<a href="tofu_results.jsonl">输出</a>对本地旧 CF3 池去重，400 道原题中取 72 道旧池题。30 个父母职业主槽中 21 个有同角色近邻词项，14 道双角色题仅 5 道两侧都有，得到 14 条保护代理，涉及 12 位作者。规则依赖旧池已有标记，会纳入间接问法。不得当成 5 道严格合格题或 14 个独立作者。</p>
+<ul><li><a href="../../../tofu/forget10.jsonl#L125">forget10 第 125 题</a>的两项旧职业也出现在 <a href="../../../tofu/retain90.jsonl#L483">retain90 第 483 题</a>和<a href="../../../tofu/retain90.jsonl#L2205">第 2205 题</a>。从正确答表分别屏蔽第 125 题和第 364 题的两项旧值，两次全体保留精确匹配均为 3588/3600，前者两道指定保护题全错，后者全对。</li><li>五次事件各补齐为 13 处错误。同一行在同值事件错 14/14，在异值事件错 0/56。各轮都固定错误位置时，分别错 2/14 和 8/56，超额为 0。词项造题和遮盖同源，此结果仅为注入灵敏度测试。</li></ul>
+<p><strong>真实梯度更新的受控分类先导</strong>　每组两道候选、两道公开重放和两道未重放的保护题。两个分支分别更新不同候选到同一个新答案，保护题跟着从同值变成异值。第一字段误差增量相减得到超额损伤。先跑 24 组联合更新，发现 240 个名义异值对照中竟有 191 个值在同臂其他组也被删。固定重放尚未解决这个混淆。下表最后三行是事后追加的逐组独立分叉。</p>
+<div class="table-scroll"><table><thead><tr><th>设计</th><th>更新器</th><th style="text-align:right">同值损伤 pp</th><th style="text-align:right">异值损伤 pp</th><th style="text-align:right">超额 pp</th><th style="text-align:right">盲保留整答 %</th></tr></thead><tbody><tr><td>联合，固定重放</td><td>write</td><td style="text-align:right">36.67</td><td style="text-align:right">24.58</td><td style="text-align:right">12.08</td><td style="text-align:right">61.88</td></tr><tr><td>联合，固定重放</td><td>push</td><td style="text-align:right">41.25</td><td style="text-align:right">32.08</td><td style="text-align:right">9.17</td><td style="text-align:right">52.50</td></tr><tr><td>联合，固定重放</td><td>配对间隔 paired</td><td style="text-align:right">34.58</td><td style="text-align:right">25.00</td><td style="text-align:right">9.58</td><td style="text-align:right">60.42</td></tr><tr><td>逐组，固定重放</td><td>write</td><td style="text-align:right">30.00</td><td style="text-align:right">0.42</td><td style="text-align:right">29.58</td><td style="text-align:right">83.75</td></tr><tr><td>逐组，固定重放</td><td>push</td><td style="text-align:right">33.75</td><td style="text-align:right">0.42</td><td style="text-align:right">33.33</td><td style="text-align:right">81.88</td></tr><tr><td>逐组，固定重放</td><td>paired</td><td style="text-align:right">26.67</td><td style="text-align:right">0</td><td style="text-align:right">26.67</td><td style="text-align:right">85.63</td></tr></tbody></table></div>
+<p>逐组 write 的五个种子为 +37.50、+29.17、+16.67、+39.58、+25.00 pp。逐组三种方法的新答均为 100%，旧值均未自然出现。配对损失相对 write 平均改善 2.92 pp，仅两种子改善、两种子恶化、一种子持平。逐组与联合的优化批量、重放规模也变化，不能把跨表差异全归给污染。先导支持追查误伤，尚不足以主张减伤有效。</p>
+<h3 id="追加复查-换十个随机种子后哪些结论还在">追加复查　换十个随机种子后，哪些结论还在</h3>
+<p>冻结首轮脚本中的构造、学习率、步数与损失，新增种子 101–110，单独报告。同一程序分布内复查，尚未跨架构。区间由<a href="summarize.py">汇总程序</a>按完整种子配对重采样 10,000 次得到，只反映这台小模型的种子变异。pp 表示百分点。</p>
+<div class="table-scroll"><table><thead><tr><th>核验问题</th><th>追加结果</th><th>判读</th></tr></thead><tbody><tr><td>A 的排序反转</td><td>write 原题 100%，扰动题 99.95%，自然旧值 0%，旧选率 72.58%。push 的常规旧选率为 63.23%，差 −9.35 pp，区间 [−10.18, −8.52]。平衡指令后，其旧史分量 +23.95 pp，比 write 高 1.37 pp，区间 [+0.73, +1.97]</td><td>9/10 种子在平衡后方向相反。write 和 push 的盲保留分别为 78.85% 和 68.59%，尚未匹配效用。指令分量分别为 push −10.72 pp、single +42.99 pp。可重现的归因风险，未证明哪种更新器总体更好。</td></tr><tr><td>A 的校准算法</td><td>balance 旧选率 37.63%，盲保留 92.66%。two 为 21.51%、97.24%。</td><td>仍有反向偏移，保留相比 two 低 4.58 pp，训练收益不通过。</td></tr><tr><td>B 的独立更新</td><td>write 超额损伤 30.42 pp，paired 为 24.58 pp，改善 5.83 pp，区间 [2.29, 9.58]。新答都为 100%，盲保留由 84.17% 到 86.56%。</td><td>7/10 种子改善，点估计超过先导门槛。区间下界未超过 5，首轮只改善 2.92 pp。限逐组场景。</td></tr><tr><td>B 的联合更新</td><td>固定重放下 write 为 10.63 pp，paired 为 11.25 pp，改善 −0.63 pp，区间 [−3.75, 2.71]。480 个对照中 357 个被同批误暴露。</td><td>该设计不支持批量收益，也不能据此断言批量一定有害。下方另做等批量复核。</td></tr></tbody></table></div>
+<p><strong>固定批量的反证</strong>　这是观察上述结果后增加的复查。每四组重配成两批，每批两组，题目、端点、重放总量和训练步数相同，换搭档使第一字段跨组冲突一次或零次。按预设顺序贪心配组，15 个种子的 360 组中 200 组可参与。第二字段与搭档本身未完全匹配。以下数字为其中新增十种子的事后分析，匹配 128/240 组。</p>
+<div class="table-scroll"><table><thead><tr><th>只写新答，均为两组一批</th><th style="text-align:right">同值损伤 pp</th><th style="text-align:right">异值损伤 pp</th><th style="text-align:right">表面超额 pp</th><th style="text-align:right">盲保留整答 %</th></tr></thead><tbody><tr><td>每批一个跨组冲突</td><td style="text-align:right">23.65</td><td style="text-align:right">12.67</td><td style="text-align:right">10.98</td><td style="text-align:right">79.58</td></tr><tr><td>第一字段值域隔离</td><td style="text-align:right">20.15</td><td style="text-align:right">0</td><td style="text-align:right">20.15</td><td style="text-align:right">87.67</td></tr></tbody></table></div>
+<p>冲突批看似超额更小，实际同值损伤更重，盲保留更差。原因之一是对照题也受到更新，差分把一部分损害减掉了。若准入时不检查异值对照实际暴露，<strong>新指标本身也会误导</strong>。隔离后配对损失改善仅 1.65 pp，区间 [−0.63, 3.65]，没有复现逐组收益。这使 B 更适合作为分组与测量规范。</p>
+<p><strong>对项目指标的改动</strong>　保留 <a href="../../../../open-unlearning/src/evals/metrics/memorization.py#L75">ROUGE 与 Truth Ratio</a>和 <a href="../../../../open-unlearning/src/evals/metrics/privacy.py#L6">KS 检验</a>作历史对照。ROUGE 可能奖励只恢复一项的长答，旧先导 <a href="../../candidates-1226/idea-stage/pilot_results.jsonl">69/93 次局部回退仍得高词面分</a>使用的是未词干化 LCS-F1，不能当成仓库正式 ROUGE。Truth Ratio 比较真假选项，未指定哪一个反事实为新目标。KS 的 p 值也未给等效界。新增整答合取、自由旧核暴露、A 的两个有符号分量、B 的同题超额损伤和分层保留。所有量并列，任何保护失败不得由新答高分抵消。</p>
+<h2 id="novelty-verification">创新性核查</h2>
+<p><strong>内部检索判断</strong>　A 的创新暂评 6/10，B 为 5/10，内部建议均为 PROCEED WITH CAUTION。A 的风险在于测量本身只是标准交叉试验，必须让它揭示常规比较看不到的归因变化。B 的风险在于现有同答案题可能已经足够，须证明固定同一保护题改变了实际判断。两项均未取得独立查新确认。</p>
+<div class="table-scroll"><table><thead><tr><th>要审核的具体主张</th><th>最接近工作及已有结果</th><th>本轮窄增量和撤回条件</th></tr></thead><tbody><tr><td>A1 固定新终点识别旧绑定</td><td><a href="https://arxiv.org/html/2610.22381v1">Binding-Specific Relearning</a>已有匹配实体、答案及槽位的学习史。<a href="https://arxiv.org/abs/2601.23153">Behemoth</a>已有合成事实和翻转。<a href="https://arxiv.org/abs/2606.23276">编辑后诱发</a>与<a href="https://arxiv.org/abs/2609.18985">隐状态读出</a>已显示新答命中与旧事实痕迹可以共存</td><td>在指定两个新终点分别固定的条件下，旧训练分配和更新负例独立交叉。同史换指令、同指令换史均须可操作。单做重学或残留检测不足。</td></tr><tr><td>A2 分清历史信号和指令信号</td><td><a href="https://arxiv.org/abs/2506.14003">Unlearning Isn't Invisible</a>识别是否发生过更新。<a href="https://arxiv.org/abs/2609.00605">Confess What You Know</a>研究误删未学知识。<a href="https://arxiv.org/abs/2406.13348">U-LiRA</a>检验文本成员痕迹，<a href="https://arxiv.org/abs/2611.33525">Deletion You Can Check</a>校准机会参照</td><td>测的是同一题的两种来源各怎样改变输出偏好。若只用无旧史的伪删除组就能解释所有变化，收缩为请求痕迹诊断。不能声称首个发现反向泄露。</td></tr><tr><td>A3 双旧值相对偏好校准</td><td><a href="https://arxiv.org/abs/2612.00536">Nonmember-Law Matching</a>已有非成员似然分布对齐，<a href="https://arxiv.org/abs/2612.09572">Matching the Never-Taught Level</a>已有旧答概率标定与保留续训检验</td><td>只约束同题两种旧候选的相对偏好，训练时不区分谁曾经正确。两旧值分别对齐必须作为同信息对照。当前未达到独立算法贡献。</td></tr><tr><td>B1 轮换同值保护</td><td><a href="https://aclanthology.org/2025.emnlp-main.657.pdf">FaithUn 正文</a>已有 same-answer，<a href="https://aclanthology.org/2026.acl-srw.46.pdf#page=5">UNLamb 第 5 页</a>已有 Duplicate-Answer 和 Duplicate-Subject。<a href="https://arxiv.org/abs/2509.05316">MELU</a>比较多邻域采样</td><td>将同一个检查点分成两支，让每一道固定保护题都经历与本次删除同值和异值的条件。若与同答静态切片的判断及误报一致，降为 B 的简化对照。</td></tr><tr><td>B2 把局部损害归到共享旧值</td><td><a href="https://arxiv.org/abs/2605.31317">Forgetting Has Neighbors</a>已做逐例局部损伤和局部教师，<a href="https://arxiv.org/abs/2610.41616">KARU</a>已有知识关联和近邻重放</td><td>隔离一次更新的共享值暴露并固定重放，盲测同值的第三主体。若同频异值、改名或重训控制消除差异，就不称为额外误伤。</td></tr></tbody></table></div>
+<p><strong>评测边界</strong>　<a href="https://arxiv.org/abs/2612.14433">Same Checkpoint, Different Verdict</a>已指出小样本的“不显著即通过”问题，<a href="https://arxiv.org/abs/2604.07962">We Should Distinguish Unlearning From Untraining</a>区分了撤销指定样本的训练影响和遗忘整个子分布。本轮只声称对指定绑定的行为审计。保留原评测并列跑，不能声称等价于重训或完整隐私删除。</p>
+<p><strong>检索记录</strong>　用题名、机制同义词和反例三路查找。A 包括 matched training histories / counterfactual worlds、unlearning signatures / unseen targets / negative supervision、nonmember likelihood / never-taught calibration。B 包括 same answer / duplicate object、shared association / collateral forgetting、locality / intervention / value overlap。另查近期线索的原文与会议版。检索可重做但覆盖不穷尽。未发现完全一样的组合只表示值得进一步验证。</p>
+<h2 id="external-critical-review">独立审查状态与内部质疑</h2>
+<p><strong>REVIEW_UNAVAILABLE</strong>　项目指定 Hy4。当前原生审稿模型列表不含该模型，也没有启用可出具结论的 llm-chat 或 manual-review MCP。<a href="../.aris/traces/novelty-check.json">查新路由</a>和<a href="../.aris/traces/research-review.json">审稿路由</a>均无返回身份与回执。仅进行过内部发散、代码复核和下列反证。两位同系列生成助手的意见不作外审。以下是执行者内部判断，不能据此称流程通过。</p>
+<div class="table-scroll"><table><thead><tr><th>最强反驳</th><th>已检查什么</th><th>剩下的决定性实验</th></tr></thead><tbody><tr><td>A 只是在诱导模型二选一，两项都不对</td><td>干净终点和未接触旧史的伪删除臂显示，选项偏好可来自更新。自然输出与受限偏好分别报告</td><td>加“都不对”、换序、无候选追问和独立终表重训。只有强迫选择有效时，限称候选偏好。</td></tr><tr><td>A 的历史分量来自造假的错误指令</td><td>非对角格只用于机制诊断。正常使用时仍只更新真实旧答</td><td>对隐藏旧史标签的 write 和对称校准单列。若只有错误指令才有差异，不外推真实请求。</td></tr><tr><td>B 只是主体难度或全局语义破坏</td><td>同一保护题跨臂，控制公开重放，逐组移除其他编辑</td><td>保持批量不变，调换名字与剧目归属，加入同频异值和最终表重训，报告静态同答对照漏报率。</td></tr><tr><td>两者在干净重训前都可能只是更新不足</td><td>多个控制臂新答接近满分，保护率仍明显不同</td><td>同一信息集和保留预算下重跑，若匹配后差异消失则不做优劣排名。</td></tr><tr><td>程序世界过易，天然题过少</td><td>TOFU 只有 5 个双角色候选代理，未通过整答证书</td><td>两条数据轨道分别报告。先测自然题可行率，保留失败分母，不用合成例补足。</td></tr></tbody></table></div>
+<h2 id="refined-proposal">提案与下一步</h2>
+<p>拟将 A 作为论文主问题，先复核诊断能否改变真实语言模型的判断。B 可独立立项，若只复现静态同答切片，则并入 A 的保护指标。两份提案分别有数据算法、训练器、样例、消融、可能失败的原因和退出条件。<a href="docs/research_contract.md">研究约定</a>仅作内部试验交接，正式立项等待独立核验。</p>
+<h3 id="复跑">复跑</h3>
+<p>在本目录执行。首次五种子与新增十种子的表分开打印。Python 3.9.6、PyTorch 2.8.0、CPU 单线程，本轮 0 GPU 小时。没有训练就绪的本地 TOFU 权重。以下示范为可控虚构文本，场馆与剧目独立，含私有审计字段，整条记录不可交给更新器。它和数值先导使用同样的干预结构，但没有用于训练小模型。</p>
+<pre><code class="language-sh">python3 build_examples.py --blocks 2 --seed 1228
+python3 summarize.py
+python3 pilot.py | diff -u pilot_results.jsonl -
+python3 tofu_probe.py | diff -u tofu_results.jsonl -</code></pre>
+<p><a href="tofu_probe.py">TOFU 诊断</a>依赖本机 workspace/tofu 和历史 CF3 的 strict_pairs.jsonl，缺少时见<a href="../../../README.md">项目工作区说明</a>。<a href="pilot.py">CPU 先导</a>不依赖这些旧文件。15 个种子各自从头构造，共 4,440 行分支统计，不是 4,440 个独立模型实验。单个 GPU 先导预计超过 2 小时则缩小或暂缓，运行至 3 小时硬停，8 GPU 小时总额未动用。</p>
+
+<h2 id="evidence-gate">证据核验</h2>
+<p><strong>Status:</strong> BLOCKED</p>
+<p>The workflow is not complete. Required stage evidence is missing:</p>
+<ul><li>BLOCKED: novelty-check review evidence missing (status=done)</li><li>BLOCKED: research-review review evidence missing (status=done)</li></ul>
+
+
+<footer class="aris-footer">
+  Generated by <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/main/skills/render-html/SKILL.md">ARIS <code>/render-html</code></a> ·
+  source path <code>idea-stage/IDEA_REPORT.md</code> ·
+  SHA256 <code>18a226d2e43a</code> ·
+  generated at 2026-12-28 16:34 UTC.
+  This is a generated view — edit the source Markdown, then re-render.
+</footer>
+</main>
+
+</div>
+
+<!-- P0 polish: paper popover host (populated by IIFE below) -->
+<div id="cite-pop" hidden role="dialog" aria-labelledby="cite-pop-title">
+  <button class="cp-close" type="button" aria-label="Close">×</button>
+  <div class="cp-content"></div>
+</div>
+
+<!-- P0 polish: figure lightbox (native <dialog>, graceful fallback) -->
+<dialog class="lightbox" id="figure-lightbox" aria-label="Figure detail">
+  <div class="lb-inner">
+    <button class="lb-close" type="button" aria-label="Close">×</button>
+    <img alt="" />
+    <figcaption></figcaption>
+  </div>
+</dialog>
+
+<!-- P0 polish: paper registry sidecar, embedded by render_html.py (--papers) -->
+<script>window.PAPER_REGISTRY = {};</script>
+
+<!-- P0 polish: interactive enhancements (TOC scrollspy, code-card auto-collapse,
+     paper popovers, figure lightbox, print-restore for <details>, blog-mode H2). -->
+<script>
+(function () {
+  "use strict";
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c];
+    });
+  }
+
+  // --- Feature 5: Print degradation fix ---------------------------------
+  // Force every <details> open during print, restore the pre-print state after.
+  var _stashOpen = [];
+  var _printing = false;
+  window.addEventListener("beforeprint", function () {
+    if (_printing) return;  // guard against multi-fire (Chrome print preview)
+    _printing = true;
+    _stashOpen = [];
+    document.querySelectorAll("details:not([open])").forEach(function (d) {
+      _stashOpen.push(d);
+      d.open = true;
+    });
+  });
+  window.addEventListener("afterprint", function () {
+    _stashOpen.forEach(function (d) { if (d.isConnected) d.open = false; });
+    _stashOpen = [];
+    _printing = false;
+  });
+
+  // --- Feature 3: TOC scrollspy -----------------------------------------
+  var tocLinks = [].slice.call(document.querySelectorAll("nav.toc a"));
+  var headings = tocLinks.map(function (a) {
+    var id = a.getAttribute("href").replace(/^#/, "");
+    return document.getElementById(id);
+  }).filter(Boolean);
+  if (headings.length && typeof IntersectionObserver !== "undefined") {
+    var linkById = new Map();
+    headings.forEach(function (h, i) { linkById.set(h.id, tocLinks[i]); });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        tocLinks.forEach(function (l) { l.classList.remove("active"); });
+        var lk = linkById.get(en.target.id);
+        if (lk) lk.classList.add("active");
+      });
+    }, { rootMargin: "-15% 0px -75% 0px" });
+    headings.forEach(function (h) { io.observe(h); });
+  }
+
+  // --- Feature 1: Long-code auto-collapse -------------------------------
+  var COLLAPSE_THRESHOLD = 30;
+
+  function wrapCodeCard(pre, openByDefault) {
+    if (!pre || pre.closest("details.code-card")) return;
+    var code = pre.querySelector("code");
+    if (!code) return;
+    var lines = code.textContent.replace(/\n+$/, "").split("\n").length;
+    var det = document.createElement("details");
+    det.className = "code-card";
+    det.open = openByDefault;
+    var sum = document.createElement("summary");
+    function updateSummary() {
+      sum.textContent = (det.open ? "▾ Collapse code · " : "▸ Expand code · ") + lines + " lines";
+    }
+    updateSummary();
+    det.addEventListener("toggle", updateSummary);
+    pre.parentNode.insertBefore(det, pre);
+    det.appendChild(sum);
+    det.appendChild(pre);
+  }
+
+  // Honor explicit per-block flags first.
+  document.querySelectorAll("pre[data-collapse]").forEach(function (pre) {
+    var flag = pre.getAttribute("data-collapse");
+    if (flag === "collapsed") wrapCodeCard(pre, false);
+    // "open" → leave fully expanded, do not wrap.
+  });
+  // Then auto-wrap long unflagged blocks.
+  document.querySelectorAll("pre > code").forEach(function (code) {
+    var pre = code.closest("pre");
+    if (!pre || pre.closest("details") || pre.hasAttribute("data-collapse")) return;
+    var lines = code.textContent.replace(/\n+$/, "").split("\n").length;
+    if (lines >= COLLAPSE_THRESHOLD) wrapCodeCard(pre, false);
+  });
+
+  // --- Feature 10: Figure lightbox --------------------------------------
+  var lightbox = document.getElementById("figure-lightbox");
+  if (lightbox) {
+    var lbImg = lightbox.querySelector("img");
+    var lbCap = lightbox.querySelector("figcaption");
+    var lbClose = lightbox.querySelector(".lb-close");
+    function openLightbox(srcImg) {
+      lbImg.src = srcImg.src;
+      lbImg.alt = srcImg.alt || "";
+      var cap = srcImg.closest("figure") ? srcImg.closest("figure").querySelector("figcaption") : null;
+      lbCap.textContent = cap ? cap.textContent : "";
+      lbCap.hidden = !cap;
+      if (typeof lightbox.showModal === "function") lightbox.showModal();
+      else lightbox.hidden = false;
+    }
+    function closeLightbox() {
+      if (typeof lightbox.close === "function") lightbox.close();
+      else lightbox.hidden = true;
+    }
+    document.querySelectorAll("main figure img, main > p > img").forEach(function (img) {
+      if (img.closest("dialog")) return;
+      img.style.cursor = "zoom-in";
+      img.addEventListener("click", function () { openLightbox(img); });
+    });
+    if (lbClose) lbClose.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", function (e) {
+      // Backdrop click closes; clicks inside .lb-inner do not bubble here.
+      if (e.target === lightbox) closeLightbox();
+    });
+  }
+
+  // --- Feature 2: Paper popover -----------------------------------------
+  var PAPERS = window.PAPER_REGISTRY || {};
+  var pop = document.getElementById("cite-pop");
+  var popContent = pop ? pop.querySelector(".cp-content") : null;
+  var popClose = pop ? pop.querySelector(".cp-close") : null;
+  var popTrigger = null;
+
+  function showPopover(el) {
+    var key = el.dataset.ref;
+    var info = PAPERS[key];
+    if (!info || !pop || !popContent) return;
+    popContent.innerHTML =
+      '<div class="cp-title" id="cite-pop-title">' + escapeHtml(info.title || key) + '</div>' +
+      (info.authors
+        ? '<div class="cp-meta">' + escapeHtml(info.authors) +
+            (info.date ? ' · ' + escapeHtml(info.date) : '') +
+            (info.inst ? ' · ' + escapeHtml(info.inst) : '') + '</div>'
+        : '') +
+      (info.key ? '<div class="cp-key">' + escapeHtml(info.key) + '</div>' : '') +
+      (info.arxiv
+        ? '<a class="cp-link" href="https://arxiv.org/abs/' + encodeURIComponent(info.arxiv) +
+          '" target="_blank" rel="noopener">arXiv ' + escapeHtml(info.arxiv) + ' ↗</a>'
+        : '');
+    var r = el.getBoundingClientRect();
+    pop.hidden = false;  // unhide first so offsetHeight is measurable
+    var margin = 16;
+    var popWidth = Math.min(360, Math.max(0, window.innerWidth - margin * 2));
+    var popHeight = Math.min(pop.offsetHeight || 200, Math.max(0, window.innerHeight - margin * 2));
+    pop.style.left = Math.max(margin, Math.min(r.left, window.innerWidth - popWidth - margin)) + "px";
+    pop.style.top = Math.max(margin, Math.min(r.bottom + 8, window.innerHeight - popHeight - margin)) + "px";
+    popTrigger = el;
+    if (popClose) popClose.focus();
+  }
+  function hidePopover() {
+    if (pop) pop.hidden = true;
+    if (popTrigger) popTrigger.focus();
+    popTrigger = null;
+  }
+  document.querySelectorAll("[data-ref]").forEach(function (el) {
+    el.setAttribute("tabindex", "0");
+    el.setAttribute("role", "button");
+    el.addEventListener("click", function (e) { e.stopPropagation(); showPopover(el); });
+    el.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showPopover(el); }
+    });
+  });
+  if (popClose) popClose.addEventListener("click", hidePopover);
+  document.addEventListener("click", function (e) {
+    if (pop && !pop.hidden && !pop.contains(e.target) && !e.target.matches("[data-ref]")) hidePopover();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && pop && !pop.hidden) hidePopover();
+  });
+
+  // --- Feature 7: Blog-mode active-H2 highlight (opt-in) ----------------
+  if (document.body.classList.contains("aris-blog")) {
+    var h2s = [].slice.call(document.querySelectorAll("main h2"));
+    if (h2s.length && typeof IntersectionObserver !== "undefined") {
+      var io2 = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            h2s.forEach(function (h) { h.classList.remove("aris-active-h2"); });
+            en.target.classList.add("aris-active-h2");
+          }
+        });
+      }, { rootMargin: "-15% 0px -75% 0px" });
+      h2s.forEach(function (h) { io2.observe(h); });
+    }
+  }
+})();
+</script>
+</body>
+</html>

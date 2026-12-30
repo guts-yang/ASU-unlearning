@@ -1,0 +1,200 @@
+[
+  {
+    "id": "2401.06121",
+    "arxiv_id": "2401.06121",
+    "doi": null,
+    "title": "TOFU: A Task of Fictitious Unlearning for LLMs"
+  },
+  {
+    "id": "2407.06460",
+    "arxiv_id": "2407.06460",
+    "doi": null,
+    "title": "MUSE: Machine Unlearning Six-Way Evaluation for Language Models"
+  },
+  {
+    "id": "2603.01285",
+    "arxiv_id": "2603.01285",
+    "doi": null,
+    "title": "Attention Smoothing Is All You Need For Unlearning"
+  },
+  {
+    "id": "2410.02879",
+    "arxiv_id": "2410.02879",
+    "doi": null,
+    "title": "Position: LLM Unlearning Benchmarks are Weak Measures of Progress"
+  },
+  {
+    "id": "2409.13474",
+    "arxiv_id": "2409.13474",
+    "doi": null,
+    "title": "Alternate Preference Optimization for Unlearning Factual Knowledge in Large Language Models"
+  },
+  {
+    "id": "2026.acl-long.760",
+    "arxiv_id": null,
+    "doi": "10.18653/v1/2026.acl-long.760",
+    "title": "LOKA: Conflict-Aware LLM Knowledge Update with Adaptive Knowledge Memory"
+  },
+  {
+    "id": "2605.27083",
+    "arxiv_id": "2605.27083",
+    "doi": null,
+    "title": "On the Hidden Costs of Counterfactual Knowledge Training in LLM Unlearning"
+  },
+  {
+    "id": "2606.10989",
+    "arxiv_id": "2606.10989",
+    "doi": null,
+    "title": "Null-Space Constrained Low-Rank Adaptation for Response-Specified Large Language Model Unlearning"
+  },
+  {
+    "id": "2610.17654",
+    "arxiv_id": "2610.17654",
+    "doi": null,
+    "title": "Decouple to Forget: Semantic Mediation for Sensitive Unlearning in Large Language Models"
+  },
+  {
+    "id": "2610.22381",
+    "arxiv_id": "2610.22381",
+    "doi": null,
+    "title": "Binding-Specific Relearning Savings for Test-Time Continual Learning"
+  },
+  {
+    "id": "2607.19442",
+    "arxiv_id": "2607.19442",
+    "doi": null,
+    "title": "Unlearning as Distribution Restoration: A Controlled Counterfactual Study, a Validated Selective Screen, and the Limits of Oracle-Free Certification"
+  },
+  {
+    "id": "2612.09572",
+    "arxiv_id": "2612.09572",
+    "doi": null,
+    "title": "Matching the Never-Taught Level Is Not Forgetting: Retain-Only Fine-Tuning Exposes Calibrated Unlearning"
+  },
+  {
+    "id": "2611.29285",
+    "arxiv_id": "2611.29285",
+    "doi": null,
+    "title": "Compared to What? Calibrating Machine-Unlearning Diagnostics with Present, Absent and Suppressed Anchors"
+  },
+  {
+    "id": "2611.33525",
+    "arxiv_id": "2611.33525",
+    "doi": null,
+    "title": "Deletion You Can Check: Auditing LLM Unlearning"
+  },
+  {
+    "id": "2612.14433",
+    "arxiv_id": "2612.14433",
+    "doi": null,
+    "title": "Same Checkpoint, Different Verdict: An Audit of How Forgetting Is Evaluated"
+  },
+  {
+    "id": "2606.23276",
+    "arxiv_id": "2606.23276",
+    "doi": null,
+    "title": "Exposing the Illusion of Erasure in Knowledge Editing for LLMs"
+  },
+  {
+    "id": "2609.18985",
+    "arxiv_id": "2609.18985",
+    "doi": null,
+    "title": "Suppressed, Not Erased: A Representational Trace of Edited Facts Survives Even Weight-Free Knowledge Editing"
+  },
+  {
+    "id": "2406.13348",
+    "arxiv_id": "2406.13348",
+    "doi": null,
+    "title": "Textual Unlearning Gives a False Sense of Unlearning"
+  },
+  {
+    "id": "2601.23153",
+    "arxiv_id": "2601.23153",
+    "doi": null,
+    "title": "Behemoth: Benchmarking Unlearning in LLMs Using Fully Synthetic Data"
+  },
+  {
+    "id": "2026.acl-srw.46",
+    "arxiv_id": null,
+    "doi": "10.18653/v1/2026.acl-srw.46",
+    "title": "The Silence of the Facts: Popularity as a Barrier to Machine Unlearning"
+  },
+  {
+    "id": "2025.emnlp-main.657",
+    "arxiv_id": null,
+    "doi": "10.18653/v1/2025.emnlp-main.657",
+    "title": "FaithUn: Toward Faithful Forgetting in Language Models by Investigating the Interconnectedness of Knowledge"
+  },
+  {
+    "id": "2607.09236",
+    "arxiv_id": "2607.09236",
+    "doi": null,
+    "title": "Forget Narrowly, Retain Broadly: Unlearning as an Asymmetric Generalization Problem"
+  },
+  {
+    "id": "2608.20338",
+    "arxiv_id": "2608.20338",
+    "doi": null,
+    "title": "ConceptGuard: Benchmarking Context-Sensitive Unlearning in Large Language Models"
+  },
+  {
+    "id": "2505.15209",
+    "arxiv_id": "2505.15209",
+    "doi": null,
+    "title": "DUSK: Do Not Unlearn Shared Knowledge"
+  },
+  {
+    "id": "2509.05316",
+    "arxiv_id": "2509.05316",
+    "doi": null,
+    "title": "Standard vs. Modular Sampling: Best Practices for Reliable LLM Unlearning"
+  },
+  {
+    "id": "2504.05058",
+    "arxiv_id": "2504.05058",
+    "doi": null,
+    "title": "Not All Data Are Unlearned Equally"
+  },
+  {
+    "id": "2502.15826",
+    "arxiv_id": "2502.15826",
+    "doi": null,
+    "title": "CoME: An Unlearning-based Approach to Conflict-free Model Editing"
+  },
+  {
+    "id": "2609.00605",
+    "arxiv_id": "2609.00605",
+    "doi": null,
+    "title": "Confess What You Know: Forget-Set Misalignment with Model Knowledge in LLM Unlearning"
+  },
+  {
+    "id": "2612.00536",
+    "arxiv_id": "2612.00536",
+    "doi": null,
+    "title": "Nonmember-Law Matching for Suppressing Unlearning Signatures"
+  },
+  {
+    "id": "2506.14003",
+    "arxiv_id": "2506.14003",
+    "doi": null,
+    "title": "Unlearning Isn't Invisible: Detecting Unlearning Traces in LLMs from Model Outputs"
+  },
+  {
+    "id": "2605.31317",
+    "arxiv_id": "2605.31317",
+    "doi": null,
+    "title": "Forgetting Has Neighbors: Localized Collateral Forgetting in Machine Unlearning"
+  },
+  {
+    "id": "2610.41616",
+    "arxiv_id": "2610.41616",
+    "doi": null,
+    "title": "What Should LLMs Forget: Reinforcement Unlearning of Knowledge Associations"
+  },
+  {
+    "id": "2604.07962",
+    "arxiv_id": "2604.07962",
+    "doi": null,
+    "title": "We Should Distinguish Unlearning From Untraining"
+  }
+]
