@@ -39,3 +39,5 @@ data/
 datasets/
 hf_cache/
 .cache/huggingface/
+
+.agent
