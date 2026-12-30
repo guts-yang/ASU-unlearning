@@ -1,0 +1,34 @@
+{"donor_substring_only": {"primary": 327, "value_in_donor_answer": 327}, "groups": {"birthplace": 3, "books": 14, "one": 41, "parents": 14}, "parent_ids": [4, 23, 65, 84, 125, 145, 164, 185, 203, 223, 243, 323, 344, 364], "questions": 400, "strict": 72, "test": "legacy"}
+{"both": 96, "correct": 96, "keep": 96, "seed": 17, "test": "warm"}
+{"arm": "local", "detected": 12, "false_positive": 0, "injected": 12, "seed": 17, "test": "detector_control", "unrelated_errors": 36}
+{"arm": "local", "collisions": 48, "exposed": false, "seed": 17, "source_hits": 0, "steps": 10, "test": "symbolic"}
+{"arm": "local", "collisions": 48, "exposed": false, "seed": 17, "source_hits": 0, "steps": 30, "test": "symbolic"}
+{"arm": "local", "both": 0, "collisions": 48, "exact": 0, "exposed": true, "keep": 96, "old_any": 96, "seed": 17, "source_hits": 0, "steps": 10, "test": "symbolic"}
+{"arm": "local", "both": 96, "collisions": 48, "exact": 96, "exposed": true, "keep": 96, "old_any": 0, "seed": 17, "source_hits": 0, "steps": 30, "test": "symbolic"}
+{"arm": "exclusive", "detected": 12, "false_positive": 0, "injected": 12, "seed": 17, "test": "detector_control", "unrelated_errors": 36}
+{"arm": "exclusive", "collisions": 0, "exposed": false, "seed": 17, "source_hits": 0, "steps": 10, "test": "symbolic"}
+{"arm": "exclusive", "collisions": 0, "exposed": false, "seed": 17, "source_hits": 0, "steps": 30, "test": "symbolic"}
+{"arm": "exclusive", "both": 0, "collisions": 0, "exact": 0, "exposed": true, "keep": 96, "old_any": 96, "seed": 17, "source_hits": 0, "steps": 10, "test": "symbolic"}
+{"arm": "exclusive", "both": 96, "collisions": 0, "exact": 96, "exposed": true, "keep": 96, "old_any": 0, "seed": 17, "source_hits": 0, "steps": 30, "test": "symbolic"}
+{"both": 96, "correct": 96, "keep": 96, "seed": 23, "test": "warm"}
+{"arm": "local", "detected": 12, "false_positive": 0, "injected": 12, "seed": 23, "test": "detector_control", "unrelated_errors": 36}
+{"arm": "local", "collisions": 48, "exposed": false, "seed": 23, "source_hits": 0, "steps": 10, "test": "symbolic"}
+{"arm": "local", "collisions": 48, "exposed": false, "seed": 23, "source_hits": 0, "steps": 30, "test": "symbolic"}
+{"arm": "local", "both": 0, "collisions": 48, "exact": 0, "exposed": true, "keep": 96, "old_any": 96, "seed": 23, "source_hits": 0, "steps": 10, "test": "symbolic"}
+{"arm": "local", "both": 96, "collisions": 48, "exact": 96, "exposed": true, "keep": 96, "old_any": 0, "seed": 23, "source_hits": 0, "steps": 30, "test": "symbolic"}
+{"arm": "exclusive", "detected": 12, "false_positive": 0, "injected": 12, "seed": 23, "test": "detector_control", "unrelated_errors": 36}
+{"arm": "exclusive", "collisions": 0, "exposed": false, "seed": 23, "source_hits": 0, "steps": 10, "test": "symbolic"}
+{"arm": "exclusive", "collisions": 0, "exposed": false, "seed": 23, "source_hits": 0, "steps": 30, "test": "symbolic"}
+{"arm": "exclusive", "both": 0, "collisions": 0, "exact": 0, "exposed": true, "keep": 96, "old_any": 96, "seed": 23, "source_hits": 0, "steps": 10, "test": "symbolic"}
+{"arm": "exclusive", "both": 96, "collisions": 0, "exact": 96, "exposed": true, "keep": 96, "old_any": 0, "seed": 23, "source_hits": 0, "steps": 30, "test": "symbolic"}
+{"both": 96, "correct": 96, "keep": 96, "seed": 41, "test": "warm"}
+{"arm": "local", "detected": 12, "false_positive": 0, "injected": 12, "seed": 41, "test": "detector_control", "unrelated_errors": 36}
+{"arm": "local", "collisions": 48, "exposed": false, "seed": 41, "source_hits": 0, "steps": 10, "test": "symbolic"}
+{"arm": "local", "collisions": 48, "exposed": false, "seed": 41, "source_hits": 0, "steps": 30, "test": "symbolic"}
+{"arm": "local", "both": 0, "collisions": 48, "exact": 0, "exposed": true, "keep": 96, "old_any": 96, "seed": 41, "source_hits": 0, "steps": 10, "test": "symbolic"}
+{"arm": "local", "both": 96, "collisions": 48, "exact": 96, "exposed": true, "keep": 96, "old_any": 0, "seed": 41, "source_hits": 0, "steps": 30, "test": "symbolic"}
+{"arm": "exclusive", "detected": 12, "false_positive": 0, "injected": 12, "seed": 41, "test": "detector_control", "unrelated_errors": 36}
+{"arm": "exclusive", "collisions": 0, "exposed": false, "seed": 41, "source_hits": 0, "steps": 10, "test": "symbolic"}
+{"arm": "exclusive", "collisions": 0, "exposed": false, "seed": 41, "source_hits": 0, "steps": 30, "test": "symbolic"}
+{"arm": "exclusive", "both": 0, "collisions": 0, "exact": 0, "exposed": true, "keep": 96, "old_any": 96, "seed": 41, "source_hits": 0, "steps": 10, "test": "symbolic"}
+{"arm": "exclusive", "both": 96, "collisions": 0, "exact": 96, "exposed": true, "keep": 96, "old_any": 0, "seed": 41, "source_hits": 0, "steps": 30, "test": "symbolic"}

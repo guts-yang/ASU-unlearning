@@ -1,0 +1,92 @@
+{
+  "arxiv:2401.06121": {
+    "status": "verified",
+    "method": "arxiv",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "arxiv_id": "2401.06121"
+    },
+    "ts": 1798299846.802082
+  },
+  "arxiv:2407.06460": {
+    "status": "verified",
+    "method": "arxiv",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "arxiv_id": "2407.06460"
+    },
+    "ts": 1798299846.802082
+  },
+  "arxiv:2409.13474": {
+    "status": "verified",
+    "method": "arxiv",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "arxiv_id": "2409.13474"
+    },
+    "ts": 1798299846.802082
+  },
+  "arxiv:2606.10989": {
+    "status": "verified",
+    "method": "arxiv",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "arxiv_id": "2606.10989"
+    },
+    "ts": 1798299846.802082
+  },
+  "doi:10.18653/v1/2026.acl-long.760": {
+    "status": "verified",
+    "method": "crossref",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "doi": "10.18653/v1/2026.acl-long.760"
+    },
+    "ts": 1798299846.802082
+  },
+  "doi:10.18653/v1/2026.findings-emnlp.43": {
+    "status": "unverified",
+    "method": null,
+    "confidence": null,
+    "reason": "crossref_unverified",
+    "identifiers": {
+      "doi": "10.18653/v1/2026.findings-emnlp.43"
+    },
+    "ts": 1798299846.802082
+  },
+  "doi:10.18653/2026.findings-emnlp.43": {
+    "status": "verified",
+    "method": "crossref",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "doi": "10.18653/2026.findings-emnlp.43"
+    },
+    "ts": 1798299872.8845272
+  },
+  "arxiv:2607.09236": {
+    "status": "verified",
+    "method": "arxiv",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "arxiv_id": "2607.09236"
+    },
+    "ts": 1798299995.5742762
+  },
+  "arxiv:2608.04519": {
+    "status": "verified",
+    "method": "arxiv",
+    "confidence": "high",
+    "reason": null,
+    "identifiers": {
+      "arxiv_id": "2608.04519"
+    },
+    "ts": 1798299995.5742762
+  }
+}
