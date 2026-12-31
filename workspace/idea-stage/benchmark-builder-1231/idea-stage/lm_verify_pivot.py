@@ -235,6 +235,7 @@ def main():
     p.add_argument('--n-views', type=int, default=5)
     p.add_argument('--equal-examples', action='store_true',
                    help='match lookup edit example count to main by repeating v1')
+    p.add_argument('--out-tag', default='', help='extra output filename tag (e.g. confirm)')
     args = p.parse_args()
     assert os.environ.get('CUDA_VISIBLE_DEVICES') == '0', 'Must pin GPU0 (avoid GPU1)'
     assert torch.cuda.device_count() == 1 and 'H20' in torch.cuda.get_device_name(0)
@@ -247,6 +248,8 @@ def main():
         tok.pad_token = tok.eos_token
     OUT.mkdir(exist_ok=True)
     suffix = '_equal' if args.equal_examples else ''
+    if args.out_tag:
+        suffix += '_' + args.out_tag
     out = OUT / f'lm_verify_pivot_{args.base}_v{args.n_views}{suffix}.jsonl'
     seeds = [int(x) for x in args.seeds.split(',')]
     all_rows = []
