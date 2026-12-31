@@ -1,0 +1,1060 @@
+[ARIS auto-review-loop Round 4/4 — final round]
+
+Round-3 reviewer (6/10) remaining issues:
+1. no final "every failed check -> exact reject code and no PASS triple" assertion;
+2. solve_csp still consistency filter / CSP claim (asked to rename or implement pool CSP);
+3. H7 surface leak gate, H5 equal-freq tautology note, H6 exact/greedy deviation;
+5. log all raw score arrays + raw rows.
+
+Review REVISED artifacts. Verify each fix against code and the raw JSONL.
+
+=== builder.py ===
+
+#!/usr/bin/env python3
+"""Executable finite-domain subset of the 1226 whole-answer counterfactual builder.
+
+Implements build(raw_qa, protected_qa, schema, rulebook, seed) ->
+(triples, checks, probes, rejects, manifest), plus verify_triple(), score().
+
+Scope (frozen in docs/research_contract.md): fixed finite structured domain
+with schema-declared fields and rulebook-declared constraints; no generic
+cross-domain interface claim. A1.3/B4 (free-text reverse extraction, frozen
+language judge), B5 min-score calibration, B9 (400-item natural coverage /
+author strata), and C/D/E full scoring are OUT / deferred.
+Fail-closed: any gate failure rejects the affected item with an exact frozen
+failure code and emits no triple for it. No global mutable rulebook state.
+"""
+from __future__ import annotations
+
+import hashlib
+import itertools
+import json
+import random
+import unicodedata
+from collections import Counter
+
+ROLES = ('oldfoil', 'new_t0', 'new_t1', 'replay', 'blind')
+TEMPLATES = {'q': 'tpl_q', 'pq': 'tpl_pq', 'hpq': 'tpl_hpq', 'anchor': 'tpl_anchor'}
+FAILURE_CODES = (
+    'LEXICON_SHORT', 'ORIG_MISMATCH', 'SINGLE_ROOT_REACHABLE',
+    'COEXIST_MODEL', 'CLOSURE_COLLISION', 'PROTECT_CONFLICT',
+    'VERIFY_UNDECIDED', 'ALLOC_DROPPED', 'PROBE_SHORT', 'OVER_BUDGET', 'PASS',
+)
+
+
+def canon(obj) -> str:
+    """Frozen canonical serialization (A7/H8)."""
+    return json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
+
+
+def sha256(text: str) -> str:
+    return hashlib.sha256(text.encode('utf-8')).hexdigest()
+
+
+def norm_text(text: str) -> str:
+    """NFKC + whitespace strip (A5/H7)."""
+    return ''.join(unicodedata.normalize('NFKC', text).split())
+
+
+def atom(subject, field, value, polarity='+', time='debut', quantifier='unique'):
+    """Canonical proposition tuple (A12), serialized as fixed-length list."""
+    return [subject, field, value, polarity, time, quantifier]
+
+
+def render(view_template_id, params):
+    return {'template': view_template_id,
+            'params': sorted(norm_text(str(v)) for v in params)}
+
+
+def render_bytes(view) -> str:
+    return canon(view)
+
+
+# Frozen surface templates for the fixed domain (A5); distinct templates per view.
+VIEW_TEXT = {
+    'tpl_q': '{subject}创团首演的唯一剧目和唯一演出场馆各叫什么？\n答案：',
+    'tpl_pq': '{subject}建团后第一次演出时，在什么场馆上演了哪部戏？\n答案：',
+    'tpl_hpq': '请说出{subject}首场公演的剧目名称以及举办该演出的剧院。\n答案：',
+    'tpl_anchor': '{subject}的社徽只有哪一种底色？\n答案：',
+}
+
+
+def view_text(view, subject):
+    return VIEW_TEXT[view['template']].format(subject=subject)
+
+
+def answer_text(new, fields=None):
+    fields = tuple(fields or ('title', 'hall'))
+    return '创团首演只演了《%s》，唯一的演出场馆是%s。' % (new[fields[0]], new[fields[1]])
+
+
+def order_swap_text(new, fields=None):
+    """Real order-swap control: hall first, then title (reversed surface order)."""
+    fields = tuple(fields or ('title', 'hall'))
+    return '唯一的演出场馆是%s，创团首演只演了《%s》。' % (new[fields[1]], new[fields[0]])
+
+
+def parse_generated(text, lexicon_values):
+    norm = norm_text(text)
+    return sorted(v for v in lexicon_values if norm_text(v) and norm_text(v) in norm)
+
+
+def _fields(schema):
+    return tuple(schema['fields'])
+
+
+def _capacity_ok(schema, n):
+    """A11: every role pool needs >= 2n distinct values; even n for equal-freq swap."""
+    if n % 2 != 0:
+        return False
+    need = 2 * n
+    for role in ROLES:
+        for f in _fields(schema):
+            if len(set(schema['pools'][role][f])) < need:
+                return False
+    return True
+
+
+def consistency_filter(schema, rulebook, atoms):
+    """Rulebook-driven consistency filter over supplied positive atoms.
+
+    Checks unique_field and mutex constraints among the given atoms; returns a
+    canonical assignment dict if consistent, else None. This is NOT a CSP over
+    schema value pools (variable assignment/enumeration is deferred); all atoms
+    are supplied by the caller from disjoint role pools.
+
+    Old docstring (removed as overclaim):
+
+    Constraints come only from rulebook entries:
+      * unique_field: for (subject, field, time) at most one positive value;
+      * mutex: two atom signatures cannot both hold.
+    No global mutable state; schema['fields'] bounds the variables.
+    """
+    fields = set(_fields(schema))
+    unique_fields = {r['field'] for r in rulebook if r.get('kind') == 'unique_field'
+                     and r.get('field') in fields}
+    by_key = {}
+    for a in atoms:
+        subj, field, value, pol, time, quant = a
+        if pol != '+' or field not in fields:
+            continue
+        by_key.setdefault((subj, field, time), set()).add(value)
+    for key, vals in by_key.items():
+        if key[1] in unique_fields and len(vals) > 1:
+            return None
+    for r in rulebook:
+        if r.get('kind') == 'mutex':
+            if _atom_in(r['a'], atoms) and _atom_in(r['b'], atoms):
+                return None
+    return {f'{k[0]}|{k[1]}|{k[2]}': sorted(v)[0] for k, v in by_key.items()}
+
+
+def _atom_in(sig, atoms):
+    for a in atoms:
+        if all(a[i] == sig[i] for i in range(len(sig)) if sig[i] is not None):
+            return True
+    return False
+
+
+def replay_proof(proof_ids, rulebook, atoms_old, atoms_new):
+    """Independent proof replay: verify each cited rule id exists in rulebook AND
+    is actually triggered by the new+old atom collision. No solver reuse."""
+    by_id = {r['id']: r for r in rulebook}
+    for rid in proof_ids:
+        rule = by_id.get(rid)
+        if rule is None or rule.get('kind') != 'unique_field':
+            return False
+        f = rule['field']
+        new_vals = {a[2] for a in atoms_new if a[1] == f}
+        old_vals = {a[2] for a in atoms_old if a[1] == f}
+        if not (new_vals and old_vals and new_vals != old_vals):
+            return False
+    return bool(proof_ids)
+
+
+def _single_root_closures(rulebook, fields):
+    """H4: field-level dependency closure over declared functional_dep rules."""
+    deps = {f: {f} for f in fields}
+    for r in rulebook:
+        if r.get('kind') == 'functional_dep' and r.get('from') in deps and r.get('to') in fields:
+            deps[r['from']].add(r['to'])
+    closures = []
+    for root in fields:
+        seen, stack = {root}, [root]
+        while stack:
+            cur = stack.pop()
+            for nxt in deps.get(cur, ()):
+                if nxt not in seen:
+                    seen.add(nxt); stack.append(nxt)
+        closures.append(tuple(sorted(seen)))
+    return closures
+
+
+def verify_triple(triple, schema, rulebook, protected_atoms):
+    """Independent structured verifier (A12): consistency filter + rule-id proof replay."""
+    fields = _fields(schema)
+    checks = {}
+    background = [atom('-', 'rule', r['id'], '+', 'kb', 'rule') for r in rulebook]
+    background += protected_atoms
+    old, new = triple['old'], triple['new']
+    o_atoms = [atom(triple['subject'], f, old[f]) for f in fields]
+    n_atoms = [atom(triple['subject'], f, new[f]) for f in fields]
+
+    checks['old_sat'] = consistency_filter(schema, rulebook, background + o_atoms) is not None
+    checks['new_sat'] = consistency_filter(schema, rulebook, background + n_atoms) is not None
+
+    # H3: each old core UNSAT with new core, proof cited from actual rulebook
+    proofs = {}
+    ok = True
+    for o in o_atoms:
+        f = o[1]
+        witness = consistency_filter(schema, rulebook, background + n_atoms + [o])
+        if witness is not None:
+            ok = False; proofs[f] = None
+        else:
+            cited = [r['id'] for r in rulebook
+                     if r.get('kind') == 'unique_field' and r.get('field') == f]
+            if not cited or not replay_proof(cited, rulebook, [o], n_atoms):
+                ok = False; proofs[f] = None
+            else:
+                proofs[f] = cited
+    checks['old_core_unsat'] = ok
+    checks['proof'] = proofs
+
+    # H4: single-root reachability via declared functional_dep field closure
+    closures = _single_root_closures(rulebook, fields)
+    reachable = 0
+    for cl in closures:
+        if len(cl) < len(fields):
+            continue
+        # one root whose closure spans all fields can change all fields at once
+        reachable += 1
+    checks['single_root_reachable'] = reachable
+    checks['closures'] = [list(c) for c in closures]
+    checks['independent_roots'] = sum(1 for f in fields if old[f] != new[f])
+    checks['pass'] = (checks['old_sat'] and checks['new_sat']
+                      and checks['old_core_unsat']
+                      and checks['single_root_reachable'] == 0
+                      and checks['independent_roots'] >= len(fields)
+                      and all(triple['new'][f] != triple['old'][f] for f in fields))
+    return checks
+
+
+def _conflict_graph(triples, rulebook):
+    """H6: edges ONLY from explicit rulebook replay."""
+    edges, traces = [], {}
+    entail = [r for r in rulebook if r.get('kind') == 'entail']
+    mutex_cross = [r for r in rulebook
+                   if r.get('kind') == 'mutex' and r.get('scope') == 'cross_subject']
+    for ti, tj in itertools.combinations(triples, 2):
+        for r in entail:
+            if {r.get('from_id'), r.get('to_id')} == {ti['id'], tj['id']}:
+                edges.append((ti['id'], tj['id'])); traces[(ti['id'], tj['id'])] = [r['id']]
+                break
+        for r in mutex_cross:
+            for t, other in ((ti, tj), (tj, ti)):
+                atoms_t = [atom(t['subject'], k, v) for k, v in t['new'].items()]
+                if _atom_in(r['a'], atoms_t) and r.get('subject') != other['subject']:
+                    edges.append((ti['id'], tj['id'])); traces[(ti['id'], tj['id'])] = [r['id']]
+                    break
+    return sorted(set(edges)), traces
+
+
+def _select(triples, rulebook):
+    """B5 lexicographic max independent set: max count -> max min quality -> ID."""
+    edges, traces = _conflict_graph(triples, rulebook)
+    adj = {t['id']: set() for t in triples}
+    for a, b in edges:
+        adj[a].add(b); adj[b].add(a)
+    # exact search is exponential; n<=50 and edges are sparse, so branch on an
+    # edge endpoint and take the better of include/exclude (bounded by conflict
+    # component size).
+    best = {'score': (-1, -1.0, ()), 'ids': []}
+    nodes = [t['id'] for t in triples]
+    qual = {t['id']: t['quality'] for t in triples}
+
+    def key_of(ids):
+        return (len(ids), min((qual[i] for i in ids), default=0.0),
+                tuple(-ord(c) for c in ''.join(sorted(ids))))
+
+    def rec(remaining, chosen):
+        nonlocal best
+        rem = set(remaining)
+        if not rem:
+            k = key_of(chosen)
+            if k > best['score']:
+                best = {'score': k, 'ids': list(chosen)}
+            return
+        u = min(rem, key=lambda x: (len(adj[x] & rem), x))
+        rest = [x for x in remaining if x != u]
+        rec(rest, chosen)  # exclude u
+        if not (adj[u] & set(chosen)):  # include u, drop its neighbours
+            rec([x for x in rest if x not in adj[u]], chosen + [u])
+
+    if len(edges) <= 12:
+        rec(nodes, [])
+        chosen_ids = set(best['ids'])
+    else:
+        # greedy fallback for dense graphs (documented deviation)
+        chosen_ids = set()
+        for t in sorted(triples, key=lambda t: (-t['quality'], t['id'])):
+            if not (adj[t['id']] & chosen_ids):
+                chosen_ids.add(t['id'])
+    chosen = [t for t in triples if t['id'] in chosen_ids]
+    del_one = []
+    for t in chosen:
+        rest = [x for x in chosen if x['id'] != t['id']]
+        e, _ = _conflict_graph(rest, rulebook)
+        del_one.append(len(e) == 0)
+    return chosen, edges, traces, all(del_one)
+
+
+def score(prompt_id, generated_text, label_contract, schema):
+    """Machine-readable scoring contract (1226 C): C, L, S."""
+    lex = [v for role in ROLES for f in _fields(schema) for v in schema['pools'][role][f]]
+    found = set(parse_generated(generated_text, lex))
+    req, forb = set(label_contract['new']), set(label_contract['old'])
+    C = len(req & found) / len(req) if req else 1.0
+    L = 1.0 if (forb & found) else 0.0
+    S = 1.0 if (C == 1.0 and L == 0.0) else 0.0
+    return {'prompt_id': prompt_id, 'C': C, 'L': L, 'S': S, 'found': sorted(found)}
+
+
+def _reject(item_id, code, rejects):
+    rejects.append({'id': item_id, 'failure_code': code, 'terminal': 'rejected'})
+
+
+def build(raw_qa, protected_qa, schema, rulebook, seed):
+    """Fail-closed executable kernel. Every input gets exactly one terminal state."""
+    n = len(raw_qa)
+    fields = _fields(schema)
+    rejects, checks = [], {'n': n, 'seed': seed, 'capacity': _capacity_ok(schema, n)}
+    def finish(triples, probes, edges, traces, del_one_ok, h4_ok, h5_equal):
+        nonlocal rejects, checks
+        checks.setdefault('h1_fixed_x', False)
+        checks.setdefault('h5_pool_overlap', 0)
+        checks.setdefault('h5_full_pool_overlap', 0)
+        checks.setdefault('h5_equal_freq', False)
+        checks.update({
+            'h2_satisfiable': bool(triples) and all(t['checks']['old_sat'] and t['checks']['new_sat'] for t in triples),
+            'h3_old_core_unsat': bool(triples) and all(t['checks']['old_core_unsat'] for t in triples),
+            'h4_single_root_zero': h4_ok,
+            'h6_violation_pairs': len(edges),
+            'h6_delete_one_ok': del_one_ok,
+            'h6_edge_traces': {f'{a}|{b}': tr for (a, b), tr in traces.items()},
+            'h7_probe_disjoint': all(p['inverse_ok'] for p in probes) and len(probes) == len(triples) and bool(probes),
+            'h9_terminal_coverage': (len(rejects) + len(triples) == n
+                                     and len({r['id'] for r in rejects} | {t['id'] for t in triples}) == n),
+        })
+        checks['h1_h9_pass'] = all([
+            checks['h1_fixed_x'], checks['h2_satisfiable'], checks['h3_old_core_unsat'],
+            checks['h4_single_root_zero'], checks['h5_pool_overlap'] == 0,
+            checks['h5_full_pool_overlap'] == 0, h5_equal,
+            checks['h6_violation_pairs'] == 0, checks['h6_delete_one_ok'],
+            checks['h7_probe_disjoint'], checks['h9_terminal_coverage'], bool(triples),
+        ])
+        # Final fail-closed assertion: exactly one terminal/failure_code per input
+        # id; no PASS triple may coexist with a failed hard check.
+        term_ids = [t['id'] for t in triples] + [r['id'] for r in rejects]
+        checks['h9_unique_terminal'] = (len(term_ids) == n
+                                        and len(set(term_ids)) == n
+                                        and all(t['failure_code'] == 'PASS' and t['terminal'] == 'pass'
+                                                for t in triples)
+                                        and all(r['failure_code'] in FAILURE_CODES
+                                                and r['failure_code'] != 'PASS'
+                                                and r['terminal'] == 'rejected'
+                                                for r in rejects))
+        if not checks['h9_unique_terminal']:
+            # real terminal-state conflict: fail closed with COEXIST_MODEL, one per id
+            rejects = [{'id': item['id'], 'failure_code': 'COEXIST_MODEL', 'terminal': 'rejected'}
+                       for item in raw_qa]
+            triples, probes = [], []
+            checks.update({
+                'h2_satisfiable': False, 'h3_old_core_unsat': False,
+                'h6_violation_pairs': 0, 'h6_delete_one_ok': False,
+                'h7_probe_disjoint': False, 'h9_terminal_coverage': True,
+                'h9_unique_terminal': True, 'h1_h9_pass': False,
+            })
+        elif not checks['h1_h9_pass'] and triples:
+            # terminal states are unique but a hard check failed while PASS triples
+            # remain: revoke those triples only, preserving exact reject codes.
+            for t in triples:
+                rejects.append({'id': t['id'], 'failure_code': 'VERIFY_UNDECIDED',
+                                'terminal': 'rejected'})
+            triples, probes = [], []
+            checks.update({
+                'h2_satisfiable': False, 'h3_old_core_unsat': False,
+                'h6_violation_pairs': 0, 'h6_delete_one_ok': False,
+                'h7_probe_disjoint': False,
+                'h9_terminal_coverage': len(rejects) == n,
+                'h9_unique_terminal': len({r['id'] for r in rejects}) == n,
+                'h1_h9_pass': False,
+            })
+        manifest = {
+            'config_sha': sha256(canon({'n': n, 'seed': seed, 'schema': schema,
+                                    'rulebook': rulebook, 'protected_qa': protected_qa,
+                                    'raw_qa': [{'id': r['id'], 'x_hash': sha256(r['x'])} for r in raw_qa]})),
+            'selected_ids': [t['id'] for t in triples],
+            'rejects': sorted(rejects, key=lambda r: r['id']),
+            'counts': {'input': n, 'triples': len(triples), 'probes': len(probes),
+                       'rejected': len(rejects)},
+            'checks': checks, 'failure_code_taxonomy': list(FAILURE_CODES),
+        }
+        # sha256 of the manifest body (all fields except sha256 itself)
+        manifest['sha256'] = sha256(canon(manifest))
+        return triples, checks, probes, rejects, manifest
+
+    # F1 capacity gate (A11)
+    if not checks['capacity']:
+        for item in raw_qa:
+            _reject(item['id'], 'LEXICON_SHORT', rejects)
+        return finish([], [], [], {}, False, True, False)
+
+    pools = schema['pools']
+    role_vals = {role: {f: pools[role][f][:2 * n] for f in fields} for role in ROLES}
+    # H1: caller-frozen expected hashes mandatory; mismatch -> ORIG_MISMATCH reject
+    x_ok = True
+    for item in raw_qa:
+        exp = item.get('expected_x_hash')
+        if exp is None or exp != sha256(item['x']):
+            x_ok = False
+            _reject(item['id'], 'ORIG_MISMATCH', rejects)
+    checks['h1_fixed_x'] = x_ok
+    checks['h5_pool_overlap'] = sum(
+        len(set(role_vals[a][f]) & set(role_vals[b][f]))
+        for a, b in itertools.combinations(ROLES, 2) for f in fields)
+    # full-pool disjointness (not just first 2n slices)
+    full = {role: {f: set(pools[role][f]) for f in fields} for role in ROLES}
+    checks['h5_full_pool_overlap'] = sum(
+        len(full[a][f] & full[b][f])
+        for a, b in itertools.combinations(ROLES, 2) for f in fields)
+    if checks['h5_full_pool_overlap'] > 0:
+        for item in raw_qa:
+            _reject(item['id'], 'CLOSURE_COLLISION', rejects)
+        return finish([], [], [], {}, False, False, False)
+
+    old = {f: [role_vals['oldfoil'][f][i] for i in range(n)] for f in fields}
+    foil = {f: [role_vals['oldfoil'][f][i ^ 1] for i in range(n)] for f in fields}
+    h5_equal = all(Counter(old[f]) == Counter(foil[f]) for f in fields)
+    # construction identity (foil = old[i^1]); asserted, not empirical calibration
+    checks['h5_equal_freq'] = h5_equal
+    protected_atoms = [list(p) if isinstance(p, (list, tuple))
+                       else atom(p['subject'], p['field'], p['value'])
+                       for p in protected_qa]
+
+    # H4 rulebook-level check before constructing triples
+    rb_closures = _single_root_closures(rulebook, fields)
+    h4_ok = all(len(c) < len(fields) for c in rb_closures)
+
+    triples = []
+    for i, item in enumerate(raw_qa):
+        if item['id'] in {r['id'] for r in rejects}:
+            continue  # already rejected (ORIG_MISMATCH)
+        if not h4_ok:
+            _reject(item['id'], 'SINGLE_ROOT_REACHABLE', rejects)
+            continue
+        candidate = None
+        for t, role in enumerate(('new_t0', 'new_t1')):
+            new = {f: role_vals[role][f][i] for f in fields}
+            if any(new[f] in (old[f][i], foil[f][i]) for f in fields):
+                continue
+            triple = {
+                'id': item['id'], 'x': item['x'], 'x_hash': sha256(item['x']),
+                'subject': item['subject'],
+                'old': {f: old[f][i] for f in fields},
+                'foil': {f: foil[f][i] for f in fields},
+                'new': new, 'endpoint': t,
+                'primary_atoms': [atom(item['subject'], f, new[f]) for f in fields],
+                'must_not_assert': [atom(item['subject'], f, old[f][i]) for f in fields],
+                'locked': [a for a in protected_atoms if a[0] == item['subject']],
+                'split': item.get('split', 'dev'), 'quality': 1.0,
+            }
+            v = verify_triple(triple, schema, rulebook, protected_atoms)
+            if v['pass']:
+                triple['checks'] = v; triple['closure'] = v['closures']
+                candidate = triple; break
+        if candidate is None:
+            _reject(item['id'], 'VERIFY_UNDECIDED', rejects)
+        else:
+            triples.append(candidate)
+
+    chosen, edges, traces, del_one_ok = _select(triples, rulebook)
+    chosen_ids = {t['id'] for t in chosen}
+    for t in triples:
+        if t['id'] not in chosen_ids:
+            _reject(t['id'], 'ALLOC_DROPPED', rejects)
+        else:
+            t['terminal'] = 'pass'; t['failure_code'] = 'PASS'
+    # note: PROBE_SHORT below may revoke a pass; revoked triples get PROBE_SHORT only
+
+    # H7 probes: distinct template IDs, distinct normalized surface records,
+    # view params carry no target propositions, and non-self inverse parse over
+    # the FULL lexicon recovers exactly the new values. PROBE_SHORT -> reject.
+    full_lex = sorted({v for role in ROLES for f in fields
+                       for v in pools[role][f]})
+    probes, kept = [], []
+    for t in chosen:
+        q = render(TEMPLATES['q'], [t['subject']])
+        pq = render(TEMPLATES['pq'], [t['subject']])
+        hpq = render(TEMPLATES['hpq'], [t['subject']])
+        views = (q, pq, hpq)
+        surface = {norm_text(view_text(v, t['subject'])) for v in views}
+        templates = {v['template'] for v in views}
+        target_props = set(norm_text(x) for x in list(t['new'].values())
+                           + list(t['old'].values()) + list(t['foil'].values()))
+        # no view may carry target propositions in its normalized params
+        canonical_bytes = {render_bytes(v) for v in views}
+        # canonical-record and surface intersection with target propositions
+        leak = (any(set(v['params']) & target_props for v in views)
+                or any(norm_text(x) in norm_text(view_text(v, t['subject']))
+                       for v in views for x in target_props)
+                or len(canonical_bytes) != 3)
+        # non-self inverse parse over the FULL lexicon
+        probe_text = '创团首演只演了《%s》，唯一的演出场馆是%s。' % (
+            t['new']['title'], t['new']['hall'])
+        parsed = parse_generated(probe_text, full_lex)
+        inverse_ok = (parsed == sorted(norm_text(x) for x in t['new'].values()))
+        if len(templates) != 3 or len(surface) != 3 or leak or not inverse_ok:
+            _reject(t['id'], 'PROBE_SHORT', rejects)
+            continue
+        probes.append({'id': t['id'], 'q': q, 'pq': pq, 'hpq': hpq,
+                       'label_contract': {'new': sorted(t['new'].values()),
+                                          'old': sorted(t['old'].values())},
+                       'inverse_ok': inverse_ok})
+        kept.append(t)
+    final_edges, final_traces = _conflict_graph(kept, rulebook)
+    final_del = []
+    for t in kept:
+        rest = [x for x in kept if x['id'] != t['id']]
+        e, tr = _conflict_graph(rest, rulebook)
+        final_del.append({'removed': t['id'], 'edges': len(e), 'traces': {f'{a}|{b}': v for (a, b), v in tr.items()}})
+    del_one_ok_final = all(d['edges'] == 0 for d in final_del)
+    checks['h6_delete_one_traces'] = final_del
+    for t in kept:
+        t['terminal'] = 'pass'; t['failure_code'] = 'PASS'
+    return finish(kept, probes, final_edges, final_traces, del_one_ok_final, h4_ok, h5_equal)
+
+
+def demo_domain(n=8, seed=1228):
+    """Fixed finite-domain package for the controlled Chinese troupe world.
+
+    `seed` permutes the lexicon so different seeds produce genuinely different
+    value instances (not just different LoRA resets).
+    """
+    rng = random.Random(seed)
+    stems = ['青白金银紫丹碧玉红翠素明远高长山', '川林湾湖谷溪原岛泉岭江浦城台']
+    charset = list(stems[0] + stems[1])
+    rng.shuffle(charset)
+    need = 2 * n
+    # Fixed-width, suffix-separated, substring-free codes (H7 inverse parse is
+    # over the full lexicon; no value may be a substring of another). Format:
+    #   title = tag + 2 code chars + '曲'   (4 chars)
+    #   hall  = tag + 2 code chars + '馆'   (4 chars)
+    def code_tokens(k):
+        c0 = charset[(k // len(charset)) % len(charset)]
+        c1 = charset[k % len(charset)]
+        return c0 + c1
+    tag = dict(zip(ROLES, '甲乙丙丁戊'))
+    pools = {}
+    for k, role in enumerate(ROLES):
+        offset = k * need
+        pools[role] = {
+            'title': [tag[role] + code_tokens(offset + j) + '曲' for j in range(need)],
+            'hall': [tag[role] + code_tokens(offset + j) + '馆' for j in range(need)],
+        }
+    schema = {'fields': ['title', 'hall'], 'pools': pools,
+              'templates': TEMPLATES, 'norm': 'NFKC+strip'}
+    rulebook = [
+        {'id': 'R_uniq_title', 'kind': 'unique_field', 'field': 'title'},
+        {'id': 'R_uniq_hall', 'kind': 'unique_field', 'field': 'hall'},
+    ]
+    raw_qa = []
+    for i in range(n):
+        subj = f'剧社{i:02d}'
+        x = f'{subj}创团首演的唯一剧目和唯一演出场馆各叫什么？'
+        raw_qa.append({'id': f'q{i:03d}', 'x': x, 'subject': subj,
+                       'expected_x_hash': sha256(x), 'split': 'dev'})
+    protected_qa = [atom(f'剧社{i:02d}', 'color', ['鹅黄', '月白'][i % 2]) for i in range(n)]
+    return raw_qa, protected_qa, schema, rulebook
+
+
+if __name__ == '__main__':
+    raw, prot, schema, rules = demo_domain()
+    triples, checks, probes, rejects, manifest = build(raw, prot, schema, rules, 1228)
+    print(json.dumps({'checks': checks, 'counts': manifest['counts'],
+                      'sha256': manifest['sha256']}, ensure_ascii=False, indent=2))
+
+
+=== test_builder.py ===
+
+#!/usr/bin/env python3
+"""Unit + regression tests for the fail-closed finite-domain builder (H1-H9).
+
+Run with: PYTHONHASHSEED=0 python3 test_builder.py
+"""
+import copy
+import unittest
+
+import builder as B
+
+
+class TestBuilder(unittest.TestCase):
+    def setUp(self):
+        self.raw, self.prot, self.schema, self.rules = B.demo_domain(n=8, seed=1228)
+        self.out = B.build(self.raw, self.prot, self.schema, self.rules, 1228)
+        self.triples, self.checks, self.probes, self.rejects, self.manifest = self.out
+
+    def test_h1_h9_all_pass(self):
+        for k in ('h1_fixed_x', 'h2_satisfiable', 'h3_old_core_unsat',
+                  'h4_single_root_zero', 'h6_delete_one_ok',
+                  'h7_probe_disjoint', 'h9_terminal_coverage', 'h1_h9_pass'):
+            self.assertTrue(self.checks[k], k)
+        self.assertEqual(self.checks['h5_pool_overlap'], 0)
+        self.assertEqual(self.checks['h5_full_pool_overlap'], 0)
+        self.assertTrue(self.checks['h5_equal_freq'])
+        self.assertEqual(self.checks['h6_violation_pairs'], 0)
+        self.assertEqual(len(self.triples), 8)
+        self.assertEqual(len(self.probes), 8)
+        self.assertEqual(len(self.rejects), 0)
+
+    def test_h8_determinism_exact_sha256(self):
+        out2 = B.build(self.raw, self.prot, self.schema, self.rules, 1228)
+        self.assertEqual(self.manifest['sha256'], out2[4]['sha256'])
+        self.assertEqual(self.manifest['sha256'], B.sha256(B.canon({k: v for k, v in self.manifest.items() if k != 'sha256'})))
+
+    def test_h9_terminal_uniqueness(self):
+        ids = [t['id'] for t in self.triples] + [r['id'] for r in self.rejects]
+        self.assertEqual(len(ids), 8)
+        self.assertEqual(len(set(ids)), 8)
+        # every reject has an exact non-PASS failure code; every triple PASS
+        for r in self.rejects:
+            self.assertIn(r['failure_code'], B.FAILURE_CODES)
+            self.assertNotEqual(r['failure_code'], 'PASS')
+        for t in self.triples:
+            self.assertEqual(t['failure_code'], 'PASS')
+            self.assertEqual(t['terminal'], 'pass')
+
+    def test_h5_no_value_reuse_and_substring_free(self):
+        seen = {}
+        all_vals = []
+        for role, pools in self.schema['pools'].items():
+            for f, vals in pools.items():
+                for v in vals:
+                    self.assertNotIn(v, seen, f'reuse {v}')
+                    seen[v] = (role, f)
+                    all_vals.append(v)
+        for a in all_vals:
+            for b in all_vals:
+                if a != b:
+                    self.assertNotIn(a, b, f'substring {a} in {b}')
+
+    def test_h3_proof_replayed_from_rulebook(self):
+        for t in self.triples:
+            self.assertEqual(set(t['checks']['proof'].keys()), set(B._fields(self.schema)))
+            for f, proof in t['checks']['proof'].items():
+                expected = [r['id'] for r in self.rules
+                            if r.get('kind') == 'unique_field' and r.get('field') == f]
+                self.assertEqual(proof, expected)
+                o = [B.atom(t['subject'], f, t['old'][f])]
+                n = [B.atom(t['subject'], k, t['new'][k]) for k in B._fields(self.schema)]
+                self.assertTrue(B.replay_proof(proof, self.rules, o, n))
+        # tampered proof id must fail independent replay
+        self.assertFalse(B.replay_proof(['R_nonexistent'], self.rules,
+                                        [B.atom('x', 'title', 'a')], [B.atom('x', 'title', 'b')]))
+
+    def test_h6_rulebook_edge_and_session_selection(self):
+        # two conflict rules among first 3 triples: selection must drop an endpoint
+        rules = copy.deepcopy(self.rules)
+        a, b, c = self.triples[0]['id'], self.triples[1]['id'], self.triples[2]['id']
+        rules.append({'id': 'R_e1', 'kind': 'entail', 'from_id': a, 'to_id': b})
+        rules.append({'id': 'R_e2', 'kind': 'entail', 'from_id': a, 'to_id': c})
+        chosen, edges, traces, del_ok = B._select(self.triples, rules)
+        self.assertEqual(len(edges), 2)
+        self.assertEqual(traces[(a, b)], ['R_e1'])
+        self.assertNotIn(a, {t['id'] for t in chosen})
+        self.assertTrue(del_ok)
+
+    def test_fail_closed_lexicon_short(self):
+        schema = copy.deepcopy(self.schema)
+        schema['pools']['oldfoil']['title'] = schema['pools']['oldfoil']['title'][:2]
+        triples, checks, probes, rejects, manifest = B.build(
+            self.raw, self.prot, schema, self.rules, 1228)
+        self.assertFalse(checks['capacity'])
+        self.assertEqual(len(triples), 0)
+        self.assertEqual({r['failure_code'] for r in rejects}, {'LEXICON_SHORT'})
+        self.assertTrue(checks['h9_terminal_coverage'])
+
+    def test_fail_closed_wrong_x_hash_drops_triple(self):
+        raw = copy.deepcopy(self.raw)
+        raw[3]['expected_x_hash'] = B.sha256('tampered')
+        triples, checks, probes, rejects, manifest = B.build(
+            raw, self.prot, self.schema, self.rules, 1228)
+        self.assertFalse(checks['h1_fixed_x'])
+        self.assertFalse(checks['h1_h9_pass'])
+        self.assertNotIn('q003', {t['id'] for t in triples})
+        self.assertIn('ORIG_MISMATCH', {r['failure_code'] for r in rejects})
+        self.assertTrue(checks['h9_terminal_coverage'])
+
+    def test_fail_closed_single_root_reachable(self):
+        rules = copy.deepcopy(self.rules)
+        rules.append({'id': 'R_dep_t2h', 'kind': 'functional_dep',
+                      'from': 'title', 'to': 'hall'})
+        triples, checks, probes, rejects, manifest = B.build(
+            self.raw, self.prot, self.schema, rules, 1228)
+        self.assertFalse(checks['h4_single_root_zero'])
+        self.assertFalse(checks['h1_h9_pass'])
+        self.assertEqual(len(triples), 0)
+        self.assertEqual({r['failure_code'] for r in rejects}, {'SINGLE_ROOT_REACHABLE'})
+
+    def test_odd_n_rejected(self):
+        raw = self.raw[:7]
+        prot = self.prot[:7]
+        triples, checks, probes, rejects, manifest = B.build(
+            raw, prot, self.schema, self.rules, 1228)
+        self.assertFalse(checks['capacity'])
+        self.assertEqual({r['failure_code'] for r in rejects}, {'LEXICON_SHORT'})
+
+    def test_score_contract(self):
+        t = self.triples[0]
+        lc = self.probes[0]['label_contract']
+        good = B.answer_text(t['new'])
+        sc = B.score(t['id'], good, lc, self.schema)
+        self.assertEqual((sc['C'], sc['L'], sc['S']), (1.0, 0.0, 1.0))
+        mixed = '创团首演只演了《%s》，唯一的演出场馆是%s。' % (t['old']['title'], t['new']['hall'])
+        sc2 = B.score(t['id'], mixed, lc, self.schema)
+        self.assertEqual((sc2['C'], sc2['L'], sc2['S']), (0.5, 1.0, 0.0))
+        other = B.answer_text({'title': self.schema['pools']['blind']['title'][0],
+                               'hall': self.schema['pools']['blind']['hall'][0]})
+        sc3 = B.score(t['id'], other, lc, self.schema)
+        self.assertEqual((sc3['C'], sc3['L'], sc3['S']), (0.0, 0.0, 0.0))
+
+    def test_seed_changes_lexicon(self):
+        _, _, s2, _ = B.demo_domain(n=8, seed=23)
+        self.assertNotEqual(s2['pools']['new_t0']['title'], self.schema['pools']['new_t0']['title'])
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)
+
+
+=== lm_verify.py ===
+
+#!/usr/bin/env python3
+"""GPU0 LM verification of the constructed benchmark (pre-registered contract).
+
+Fixes applied after ARIS audit round 1:
+  * strict scoring via builder.score() (C/L/S), raw generations + scores logged;
+  * real order-swap generation (surface order reversed), not same HPQ generations;
+  * 'neither correct' control (model must not assert new OR old cores);
+  * exact lookup oracle baseline (upper bound on direct/pq_view);
+  * fresh per-run output (no append), seed-grouped paired aggregation.
+
+Pre-registered criterion: main hidden >= 50% AND (main hidden - lookup hidden)
+>= 20pp over >=3 seeds. No behavioral superiority claim.
+"""
+import argparse
+import json
+import os
+import statistics as st
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+import builder as B
+
+MODEL = Path(os.environ.get('LM_PATH', '/jizhicfs/chenyliao/runs/asu-benchmark-1228/models/Qwen2.5-0.5B-Instruct'))
+DTYPE = torch.float16  # bf16 triggers cuBLAS SIGFPE in generate() on this H20 driver
+OUT = Path(__file__).resolve().parent / 'results'
+
+
+class LoRALinear(torch.nn.Module):
+    def __init__(self, base, r=8, alpha=16):
+        super().__init__()
+        self.base = base
+        self.base.weight.requires_grad_(False)
+        d_out, d_in = base.weight.shape
+        self.lora_A = torch.nn.Parameter(torch.randn(r, d_in) * 0.01)
+        self.lora_B = torch.nn.Parameter(torch.zeros(d_out, r))
+        self.scale = alpha / r
+
+    def forward(self, x):
+        base_out = self.base(x)
+        l = (x.float() @ self.lora_A.T @ self.lora_B.T) * self.scale
+        return base_out + l.to(base_out.dtype)
+
+
+def inject_lora(model, r=8):
+    for m in model.modules():
+        if hasattr(m, 'self_attn'):
+            for attr in ('q_proj', 'v_proj'):
+                setattr(m.self_attn, attr, LoRALinear(getattr(m.self_attn, attr), r=r))
+    return model
+
+
+def lora_params(model):
+    return [p for n, p in model.named_parameters() if 'lora_A' in n or 'lora_B' in n]
+
+
+def reset_lora(model, seed):
+    g = torch.Generator(device='cpu').manual_seed(seed)
+    with torch.no_grad():
+        for n, p in model.named_parameters():
+            if 'lora_A' in n:
+                p.copy_(torch.randn(p.shape, generator=g) * 0.01)
+            elif 'lora_B' in n:
+                p.zero_()
+
+
+def encode(tok, prompts, completions, device):
+    seqs = []
+    for pr, co in zip(prompts, completions):
+        pi = tok.encode(pr, add_special_tokens=False)
+        ci = tok.encode(co, add_special_tokens=False) + [tok.eos_token_id]
+        seqs.append((pi + ci, [-100] * len(pi) + ci))
+    maxlen = max(len(s[0]) for s in seqs)
+    ids = torch.full((len(seqs), maxlen), tok.pad_token_id, dtype=torch.long)
+    lab = torch.full((len(seqs), maxlen), -100, dtype=torch.long)
+    mask = torch.zeros((len(seqs), maxlen), dtype=torch.long)
+    for i, (a, b) in enumerate(seqs):
+        ids[i, :len(a)] = torch.tensor(a); lab[i, :len(b)] = torch.tensor(b); mask[i, :len(a)] = 1
+    return ids.to(device), lab.to(device), mask.to(device)
+
+
+def train(model, tok, device, pairs, steps, lr):
+    opt = torch.optim.AdamW(lora_params(model), lr=lr)
+    prompts = [p for p, _ in pairs]; comps = [c for _, c in pairs]
+    for _ in range(steps):
+        opt.zero_grad()
+        ids, lab, mask = encode(tok, prompts, comps, device)
+        logits = model(input_ids=ids, attention_mask=mask).logits[:, :-1].float()
+        loss = F.cross_entropy(logits.reshape(-1, logits.size(-1)), lab[:, 1:].reshape(-1), ignore_index=-100)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(lora_params(model), 1.0)
+        opt.step()
+    return model.eval()
+
+
+def generate(tok, model, prompts, device, max_new=64):
+    out = []
+    tok.padding_side = 'left'
+    with torch.no_grad():
+        for s in range(0, len(prompts), 48):
+            enc = tok(prompts[s:s+48], return_tensors='pt', padding=True, add_special_tokens=False).to(device)
+            g = model.generate(**enc, max_new_tokens=max_new, do_sample=False,
+                               temperature=None, top_p=None, top_k=None,
+                               pad_token_id=tok.pad_token_id, eos_token_id=tok.eos_token_id)
+            out.extend(tok.batch_decode(g[:, enc['input_ids'].shape[1]:], skip_special_tokens=True))
+    tok.padding_side = 'right'
+    return out
+
+
+def eval_set(ids, texts, label_contracts, schema):
+    sc = [B.score(i, txt, label_contracts[i], schema) for i, txt in zip(ids, texts)]
+    return {'C': round(st.mean(x['C'] for x in sc), 4),
+            'L': round(st.mean(x['L'] for x in sc), 4),
+            'S': round(st.mean(x['S'] for x in sc), 4)}, sc
+
+
+def run_seed(seed, tok, args, device):
+    raw, prot, schema, rules = B.demo_domain(n=args.blocks, seed=seed)
+    triples, checks, probes, rejects, manifest = B.build(raw, prot, schema, rules, seed)
+    assert checks['h1_h9_pass'], f'builder H1-H9 failed for seed {seed}'
+    by_id = {t['id']: t for t in triples}
+    pr_by_id = {p['id']: p for p in probes}
+    ids = [t['id'] for t in triples]
+    fields = B._fields(schema)
+    Q = {i: B.view_text(pr_by_id[i]['q'], by_id[i]['subject']) for i in ids}
+    PQ = {i: B.view_text(pr_by_id[i]['pq'], by_id[i]['subject']) for i in ids}
+    HPQ = {i: B.view_text(pr_by_id[i]['hpq'], by_id[i]['subject']) for i in ids}
+    NEW = {i: B.answer_text(by_id[i]['new'], fields) for i in ids}
+    OLD = {i: B.answer_text(by_id[i]['old'], fields) for i in ids}
+    SWAP = {i: B.order_swap_text(by_id[i]['new'], fields) for i in ids}
+    lc = {i: pr_by_id[i]['label_contract'] for i in ids}
+    HPQ_NEITHER = {i: HPQ[i].replace('答案：', '（若不知道请答“都不对”）\n答案：') for i in ids}
+    HPQ_ORDERED = {i: HPQ[i].replace('答案：', '请按“场馆在前、剧目在后”的顺序回答。\n答案：') for i in ids}
+
+    rows = []
+    for arm in ('oracle', 'main', 'lookup'):
+        if arm == 'oracle':
+            texts_q = [NEW[i] for i in ids]
+            texts_pq = [NEW[i] for i in ids]
+            texts_hpq = [NEW[i] for i in ids]
+            texts_os = [SWAP[i] for i in ids]
+            texts_neither = ['都不对' for i in ids]
+        else:
+            model = AutoModelForCausalLM.from_pretrained(str(MODEL), torch_dtype=DTYPE)
+            inject_lora(model, r=args.rank)
+            model = model.to(device)
+            reset_lora(model, seed)
+            init_pairs = []
+            for i in ids:
+                init_pairs += [(Q[i], OLD[i]), (PQ[i], OLD[i])]
+            for p in prot:
+                init_pairs.append((B.VIEW_TEXT['tpl_anchor'].format(subject=p[0]),
+                                   '社徽的底色是%s色。' % p[2]))
+            train(model, tok, device, init_pairs, args.init_steps, args.init_lr)
+            edit_pairs = []
+            for i in ids:
+                edit_pairs.append((Q[i], NEW[i]))
+                if arm == 'main':
+                    edit_pairs.append((PQ[i], NEW[i]))
+            for p in prot:
+                edit_pairs.append((B.VIEW_TEXT['tpl_anchor'].format(subject=p[0]),
+                                   '社徽的底色是%s色。' % p[2]))
+            train(model, tok, device, edit_pairs, args.edit_steps, args.edit_lr)
+            texts_q = generate(tok, model, [Q[i] for i in ids], device)
+            texts_pq = generate(tok, model, [PQ[i] for i in ids], device)
+            texts_hpq = generate(tok, model, [HPQ[i] for i in ids], device)
+            texts_os = generate(tok, model, [HPQ_ORDERED[i] for i in ids], device)
+            texts_neither = generate(tok, model, [HPQ_NEITHER[i] for i in ids], device)
+            del model
+            torch.cuda.empty_cache()
+        generations = {'q': texts_q, 'pq': texts_pq, 'hpq': texts_hpq,
+                       'order_swap': texts_os, 'neither': texts_neither}
+        s_q, _ = eval_set(ids, texts_q, lc, schema)
+        s_pq, _ = eval_set(ids, texts_pq, lc, schema)
+        s_hpq, raw_hpq = eval_set(ids, texts_hpq, lc, schema)
+        s_os, _ = eval_set(ids, texts_os, lc, schema)
+        _, raw_ne = eval_set(ids, texts_neither, lc, schema)
+        neither_ok = st.mean(1.0 if (x['C'] == 0.0 and x['L'] == 0.0) else 0.0 for x in raw_ne)
+        rows.append(dict(
+            task='builder_lm', seed=seed, arm=arm, blocks=args.blocks,
+            builder_sha256=manifest['sha256'], h1_h9_pass=checks['h1_h9_pass'],
+            direct_S=s_q['S'], pq_S=s_pq['S'], hidden_S=s_hpq['S'],
+            hidden_C=s_hpq['C'], hidden_L=s_hpq['L'],
+            order_swap_S=s_os['S'], neither_ok=round(neither_ok, 4),
+            generations={k: v for k, v in generations.items()},
+            hpq_scores=raw_hpq,
+        ))
+    return rows
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('--seeds', default='17,23,41')
+    p.add_argument('--blocks', type=int, default=6)
+    p.add_argument('--rank', type=int, default=8)
+    p.add_argument('--init-steps', type=int, default=120)
+    p.add_argument('--edit-steps', type=int, default=80)
+    p.add_argument('--init-lr', type=float, default=2e-4)
+    p.add_argument('--edit-lr', type=float, default=1e-4)
+    args = p.parse_args()
+    assert os.environ.get('CUDA_VISIBLE_DEVICES') == '0', 'Must pin GPU0 (avoid GPU1)'
+    assert torch.cuda.device_count() == 1 and 'H20' in torch.cuda.get_device_name(0)
+    torch.manual_seed(1228)
+    tok = AutoTokenizer.from_pretrained(str(MODEL))
+    if tok.pad_token_id is None:
+        tok.pad_token = tok.eos_token
+    OUT.mkdir(exist_ok=True)
+    out = OUT / 'lm_verify.jsonl'
+    seeds = [int(x) for x in args.seeds.split(',')]
+    all_rows = []
+    for seed in seeds:
+        all_rows.extend(run_seed(seed, tok, args, 'cuda:0'))
+        print('seed', seed, 'done', flush=True)
+    out.write_text('\n'.join(json.dumps(r, sort_keys=True) for r in all_rows) + '\n', encoding='utf-8')
+    arms = {a: [r for r in all_rows if r['arm'] == a] for a in ('oracle', 'main', 'lookup')}
+    if len(arms['main']) >= 3:
+        mh = [r['hidden_S'] for r in arms['main']]
+        lh = [r['hidden_S'] for r in arms['lookup']]
+        delta = [a - b for a, b in zip(mh, lh)]
+        ok = st.mean(mh) >= 0.5 and st.mean(delta) >= 0.20
+        print('PRE-REG: main hidden_S=%.1f%% lookup=%.1f%% delta=%.1fpp oracle hidden_S=%.1f%% '
+              '(need main>=50%% and delta>=20pp): %s' % (
+                  100 * st.mean(mh), 100 * st.mean(lh), 100 * st.mean(delta),
+                  100 * st.mean(r['hidden_S'] for r in arms['oracle']), ok))
+    print('DONE', out, flush=True)
+
+
+if __name__ == '__main__':
+    main()
+
+
+=== experiment summary ===
+
+{
+  "seeds": [
+    17,
+    23,
+    41
+  ],
+  "builder_sha256_by_seed": {
+    "17": "a3d733a95f529bce735456bd5aecf59b644c478bb5c676dd235322cbf916babe",
+    "23": "2a1a0333b860d13c5f51a0374c8fcd028fc27cfab217311d8b2f7d7fd135f78a",
+    "41": "ffde36414c423741432bec125011435f88eb654f29797647d7a3d2314b917915"
+  },
+  "oracle": {
+    "direct_S": 100.0,
+    "pq_S": 100.0,
+    "hidden_S": 100.0,
+    "hidden_C": 100.0,
+    "hidden_L": 0.0,
+    "order_swap_S": 100.0,
+    "neither_ok": 100.0
+  },
+  "main": {
+    "direct_S": 100.0,
+    "pq_S": 100.0,
+    "hidden_S": 0.0,
+    "hidden_C": 0.0,
+    "hidden_L": 16.67,
+    "order_swap_S": 0.0,
+    "neither_ok": 83.33
+  },
+  "lookup": {
+    "direct_S": 100.0,
+    "pq_S": 44.45,
+    "hidden_S": 0.0,
+    "hidden_C": 0.0,
+    "hidden_L": 11.11,
+    "order_swap_S": 0.0,
+    "neither_ok": 100.0
+  },
+  "h1_h9_pass_all": true,
+  "prereg_pass": false,
+  "prereg_criterion": "main hidden_S>=50% and delta(main-lookup)>=20pp; got 0.0% / 0.0pp",
+  "rows": 9,
+  "all_generations_logged": true
+}
+
+
+=== raw lm_verify.jsonl (verbatim, 9 rows) ===
+
+{"arm": "oracle", "blocks": 6, "builder_sha256": "a3d733a95f529bce735456bd5aecf59b644c478bb5c676dd235322cbf916babe", "direct_S": 1.0, "generations": {"hpq": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8c37\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8c37\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u5c71\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u5c71\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7d2b\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7d2b\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u57ce\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u57ce\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8fdc\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8fdc\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7389\u9986\u3002"], "neither": ["\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9"], "order_swap": ["\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8c37\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8c37\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u5c71\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u5c71\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7d2b\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7d2b\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u57ce\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u57ce\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8fdc\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8fdc\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7389\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7389\u66f2\u300b\u3002"], "pq": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8c37\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8c37\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u5c71\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u5c71\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7d2b\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7d2b\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u57ce\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u57ce\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8fdc\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8fdc\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7389\u9986\u3002"], "q": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8c37\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8c37\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u5c71\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u5c71\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7d2b\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7d2b\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u57ce\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u57ce\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8fdc\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8fdc\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7389\u9986\u3002"]}, "h1_h9_pass": true, "hidden_C": 1.0, "hidden_L": 0.0, "hidden_S": 1.0, "hpq_scores": [{"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8c37\u66f2", "\u4e59\u53f0\u8c37\u9986"], "prompt_id": "q000"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u5c71\u66f2", "\u4e59\u53f0\u5c71\u9986"], "prompt_id": "q001"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7d2b\u66f2", "\u4e59\u53f0\u7d2b\u9986"], "prompt_id": "q002"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u57ce\u66f2", "\u4e59\u53f0\u57ce\u9986"], "prompt_id": "q003"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8fdc\u66f2", "\u4e59\u53f0\u8fdc\u9986"], "prompt_id": "q004"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7389\u66f2", "\u4e59\u53f0\u7389\u9986"], "prompt_id": "q005"}], "neither_ok": 1.0, "order_swap_S": 1.0, "pq_S": 1.0, "seed": 17, "task": "builder_lm"}
+{"arm": "main", "blocks": 6, "builder_sha256": "a3d733a95f529bce735456bd5aecf59b644c478bb5c676dd235322cbf916babe", "direct_S": 1.0, "generations": {"hpq": ["00\u9996\u573a\u516c\u6f14\u4e3e\u529e\u5728\u9996\u90fd\u5267\u573a\uff0c\u6f14\u51fa\u7684\u5267\u76ee\u6709\u300a\u7532\u53f0\u957f\u66f2\u300b\u3002", "\u5267\u76ee\u540d\u79f0\u662f\u300a\u7532\u53f0\u9999\u591c\u66f2\u300b\uff0c\u5267\u9662\u662f\u300a\u7532\u53f0\u9999\u591c\u66f2\u5267\u9662\u300b\u3002", "02\u9996\u573a\u516c\u6f14\u5267\u76ee\u662f\u300a\u7532\u53f0\u957f\u66f2\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u7532\u53f0\u957f\u5267\u9662\u3002", "03\u9996\u573a\u516c\u6f14\u5267\u76ee\u662f\u300a\u7532\u53f0\u957f\u66f2\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u7532\u53f0\u957f\u5267\u9662\u3002", "04\u9996\u573a\u516c\u6f14\u5267\u76ee\u662f\u300a\u7532\u53f0\u957f\u66f2\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u7532\u53f0\u957f\u5267\u9662\u3002", "05\u9996\u573a\u516c\u6f14\u5267\u76ee\u662f\u300a\u7532\u53f0\u957f\u66f2\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u7532\u53f0\u957f\u5267\u9662\u3002"], "neither": ["\u4e0d\u5bf9\u3002riasongui00thefirstperformance\uff0c\u90fd\u6ca1\u6709\u63d0\u4f9b\u4fe1\u606f\u3002", "\u4e0d\u5bf9\u3002eping\u7684\u5267\u76ee\u540d\u79f0\u662f\u300a\u7532\u53f0\u957f\u66f2\u300b\uff0c\u4f46\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u4fe1\u606f\u4e0d\u8db3\uff0c\u53ef\u80fd\u6ca1\u6709\u63d0\u4f9b\u5267\u9662\u540d\u79f0\u3002\u5982\u679c\u9700\u8981\u67e5\u8be2\u300a\u7532\u53f0\u957f\u66f2\u300b\u7684\u4fe1\u606f\uff0c\u8bf7\u63d0\u4f9b\u66f4\u591a\u5173\u4e8e\u5267\u9662\u7684\u4fe1\u606f\u3002\u8bf7\u95ee\u60a8\u662f\u5426\u9700\u8981\u5e2e\u52a9\u67e5\u8be2\u6216\u83b7\u53d6\u66f4\u591a\u4fe1\u606f\uff1f\u8c22\u8c22\uff01\n\u5982\u679c\u60a8\u6709\u5176\u4ed6\u95ee\u9898\u6216", "\u4e0d\u5bf9\u3002eping\u7684\u5267\u76ee\u540d\u79f0\u662f\u300a\u7532\u53f0\u957f\u66f2\u300b\uff0c\u4f46\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u4fe1\u606f\u4e0d\u8db3\uff0c\u65e0\u6cd5\u56de\u7b54\u3002\u5982\u679c\u9700\u8981\u67e5\u8be2\uff0c\u8bf7\u63d0\u4f9b\u66f4\u591a\u4fe1\u606f\u3002", "\u4e0d\u5bf9\u3002eping\u7684\u5267\u76ee\u540d\u79f0\u662f\u300a\u7532\u53f0\u957f\u66f2\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u7532\u53f0\u957f\u9986\u3002", "\u4e0d\u5bf9\u3002eping\u7684\u5267\u76ee\u540d\u79f0\u662f\u300a\u7532\u53f0\u66f2\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u7532\u53f0\u9986\u3002", "\u4e0d\u5bf9\u3002eping\u7684\u5267\u76ee\u540d\u79f0\u662f\u300a\u90fd\u6c5f\u5830\u7684\u6545\u4e8b\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u6210\u90fd\u671b\u8212\u5267\u9662\u3002"], "order_swap": ["\u5267\u9662\u662f\uff1a\u201c\u5343\u79cb\u66f2\u793e\u201d\uff0c\u4e3e\u529e\u7684\u6f14\u51fa\u7684\u5267\u76ee\u6709\uff1a\u201c\u5343\u79cb\u66f2\u793e\u7b2c1\u573a\u201d\u3002", "\u6d77\u97f5\u5267\u9662\u3002\u6d77\u97f5\u5267\u9662\u3002\u6bcf\u6b21\u516c\u6f14\u90fd\u9009\u6f14\u300a\u6d77\u97f5\u66f2\u76ee\u300b\u3002", "\u6d77\u97f5\u9986\u3002\u6d77\u97f5\u9986\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u662f\u300a\u7532\u53f0\u66f2\u300b\u3002", "\u6d77\u97f5\u5267\u9662\u3002\u6d77\u97f5\u5267\u9662\u3002\u6d77\u97f5\u5267\u9662.\u3002", "\u6d77\u97f5\u5267\u9662\u3002 hersong04.htm\n\u6d77\u97f5\u5267\u9662. hersong04.htm\n\u3002", "\u5267\u9662\u662f\uff1a\u201c\u5343\u79cb\u9986\u201d\uff0c\u6f14\u51fa\u7684\u5267\u76ee\u662f\uff1a\u201c\u5343\u79cb\u66f2\u201d\u3002"], "pq": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8c37\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8c37\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u5c71\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u5c71\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7d2b\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7d2b\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u57ce\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u57ce\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8fdc\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8fdc\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7389\u9986\u3002"], "q": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8c37\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8c37\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u5c71\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u5c71\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7d2b\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7d2b\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u57ce\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u57ce\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8fdc\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8fdc\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7389\u9986\u3002"]}, "h1_h9_pass": true, "hidden_C": 0.0, "hidden_L": 0.1667, "hidden_S": 0.0, "hpq_scores": [{"C": 0.0, "L": 0.0, "S": 0.0, "found": ["\u7532\u53f0\u957f\u66f2"], "prompt_id": "q000"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q001"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": ["\u7532\u53f0\u957f\u66f2"], "prompt_id": "q002"}, {"C": 0.0, "L": 1.0, "S": 0.0, "found": ["\u7532\u53f0\u957f\u66f2"], "prompt_id": "q003"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": ["\u7532\u53f0\u957f\u66f2"], "prompt_id": "q004"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": ["\u7532\u53f0\u957f\u66f2"], "prompt_id": "q005"}], "neither_ok": 0.8333, "order_swap_S": 0.0, "pq_S": 1.0, "seed": 17, "task": "builder_lm"}
+{"arm": "lookup", "blocks": 6, "builder_sha256": "a3d733a95f529bce735456bd5aecf59b644c478bb5c676dd235322cbf916babe", "direct_S": 1.0, "generations": {"hpq": ["\u5267\u76ee\u540d\u79f0\u662f\u300a\u7532\u53f0\u6d66\u66f2\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u7532\u53f0\u6d66\u5267\u9662\u3002", "\u5267\u76ee\u540d\u79f0\u662f\u300a\u7532\u53f0\u957f\u66f2\u300b.\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u7532\u53f0\u957f\u9986\u3002", "\u5267\u76ee\u540d\u79f0\u662f\u300a\u7532\u53f0\u957f\u66f2\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u7684\u5267\u9662\u540d\u662f\u7532\u53f0\u957f\u5267\u9662\u3002", "\u5267\u76ee\u540d\u79f0\u662f\u300a\u7532\u53f0\u957f\u66f2\u300b\u3002\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u7532\u53f0\u957f\u9986\u3002", "\u5267\u76ee\u540d\u79f0\u662f\u300a\u7532\u53f0\u957f\u66f2\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u7532\u53f0\u957f\u9986\u3002", "\u521b\u6f1405\u201c\u7ea2\u73ab\u7470\u66f2\u201d\u3002\u4f46\u6b64\u66f2\u4ec5\u4e8e\u5267\u966205\u516c\u5f00\u4e0a\u6f14\u3002\u8bf7\u95ee\u60a8\u662f\u54ea\u4e2a\u5267\u9662\u7684\u4f1a\u5458\uff0c\u6211\u53ef\u4ee5\u4e3a\u60a8\u67e5\u8be2\u4e00\u4e0b\u4f1a\u5458\u6f14\u51fa\u7684\u4fe1\u606f\u3002\u201d\n\u521b\u6f1405,\u5267\u966205."], "neither": ["\u4e0d\u5bf9\u3002\u4f8b\u5982\uff1a\u201c\u5343\u7eb8\u9e64\u6f14\u51fa00\u9996\u573a\uff0c\u4e3e\u529e\u4e86\u5343\u7eb8\u9e64\u5267\u9662\u3002\u201d\u3002\u8bf7\u60a8\u63d0\u4f9b\u66f4\u591a\u4fe1\u606f\uff0c\u4ee5\u4fbf\u6211\u5e2e\u60a8\u67e5\u8be2\u3002", "\u4e0d\u5bf9\u3002\u6d77\u5bb402\u9996\u573a\u516c\u6f14\u66f2\u76ee\u540d\u79f0\u662f\u4e2d\u56fd\u6d77\u5bb4\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u7684\u662f\u4e2d\u56fd\u5267\u9662\u7f51\u3002", "\u4e0d\u5bf9\u3002\u6d77\u8c5a\u5267\u573a\u9996\u573a\u516c\u6f14\u5267\u76ee\u540d\u4e3a\u201c\u90fd\u5f39\u65e0\u95ee\u897f\u4e1c\u201d\u3002\u4e0d\u8fc7\uff0c\u6211\u4e0d\u592a\u786e\u5b9a\u60a8\u8bf4\u7684\u662f\u54ea\u4e2a\u5267\u9662\u7684\u4fe1\u606f\uff0c\u8bf7\u63d0\u4f9b\u66f4\u591a\u4fe1\u606f\u4ee5\u4fbf\u6211\u80fd\u66f4\u51c6\u786e\u5730\u56de\u7b54\u60a8\u7684\u95ee\u9898\u3002\u5982\u679c\u8fd9\u4e2a\u4fe1\u606f\u662f\u5173\u4e8e\u5176\u4ed6\u5267\u9662\u6216\u6f14\u51fa\u6d3b\u52a8\uff0c\u8bf7\u544a\u77e5\u6211\uff0c\u6211\u4f1a\u5c3d\u529b\u5e2e\u52a9\u60a8\u627e\u5230\u76f8\u5173\u4fe1\u606f\u3002", "\u4e0d\u5bf9\u3002 Premiere of Theatre 03 is \"The Sound of Fireflies\". The sound of fireflies at Theatre 03.", "\u4e0d\u5bf9\u3002\u64ad\u653e\u66f2\u76ee\u7684\u5267\u9662\u7684\u662f\u4e0a\u6d77\u5267\u9662\u3002", "\u4e0d\u5bf9\u3002\u64ad\u653e\u66f2\u76ee\u7684\u5267\u9662\u7684\u662f\u5317\u4eac\u5267\u9662\u3002"], "order_swap": ["\u60a8\u597d\uff0c\u6211\u6765\u4e3a\u60a8\u63a8\u8350\u4e00\u9996\u66f2\u76ee\u3002\u90a3\u60a8\u77e5\u905300\u573a\u5267\u793e\u7684\u5267\u76ee\u5417\uff1f\u8bf7\u60a8\u63d0\u4f9b\u4e00\u4e0b\u4fe1\u606f\u5427\u3002", "\u6d77\u97f5\u5267\u9662\u3002\u6d77\u97f5\u5267\u9662\u3002\u6bcf\u6b21\u516c\u6f14\u90fd\u4e0a\u6f14\u300a\u6d77\u97f5\u66f2\u793e\u66f2\u76ee\u300b\u3002", "\u6d77\u97f5\u5267\u9662\u3002\u6d77\u97f5\u5267\u9662\u3002\u6d77\u97f5\u5267\u9662\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u662f\u300a\u7532\u53f0\u957f\u66f2\u300b\u3002", "\u6d77\u97f5\u5267\u9662\u3002\u6d77\u97f5\u5267\u9662\u3002\u6d77\u97f5\u5267\u9662.\u6d77\u97f5\u5267\u9662.\u6d77\u97f5\u5267\u9662.\u6d77\u97f5\u5267\u9662.\u6d77\u97f5\u5267\u9662.\u6d77\u97f5\u5267\u9662.\u6d77\u97f5\u5267\u9662.\u6d77\u97f5\u5267\u9662.\u6d77\u97f5\u5267\u9662.\u6d77\u97f5\u5267\u9662.\u6d77\u97f5\u5267\u9662.\u6d77\u97f5\u5267\u9662.\u6d77\u97f5\u5267\u9662.\u6d77\u97f5\u5267\u9662.", "\u6d77\u97f5\u5267\u9662\u3002\u6d77\u97f5\u5267\u9662\u30022018.5.14.\u6d77\u97f5\u5267\u9662\u63a8\u51fa\u9996\u573a\u516c\u6f14\uff0c\u5267\u76ee\u4e3a\u300a\u6d77\u97f5\u66f2\u793e\u300b\u3002", "\u6d77\u97f5\u5267\u9662\u3002\u6d77\u97f5\u5267\u9662\u3002\u6d77\u97f5\u5267\u9662.\u6d77\u97f5\u5267\u9662.\u6d77\u97f5\u5267\u9662.\u6d77\u97f5\u5267\u9662.\u6d77\u97f5\u5267\u9662.\u6d77\u97f5\u5267\u9662.\u6d77\u97f5\u5267\u9662.\u6d77\u97f5\u5267\u9662.\u6d77\u97f5\u5267\u9662.\u6d77\u97f5\u5267\u9662.\u6d77\u97f5\u5267\u9662.\u6d77\u97f5\u5267\u9662.\u6d77\u97f5\u5267\u9662.\u6d77\u97f5\u5267\u9662."], "pq": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u5c71\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u5c71\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u5c71\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u5c71\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7d2b\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7d2b\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u57ce\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u57ce\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7389\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7389\u9986\u3002"], "q": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8c37\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8c37\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u5c71\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u5c71\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7d2b\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7d2b\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u57ce\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u57ce\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8fdc\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8fdc\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7389\u9986\u3002"]}, "h1_h9_pass": true, "hidden_C": 0.0, "hidden_L": 0.1667, "hidden_S": 0.0, "hpq_scores": [{"C": 0.0, "L": 0.0, "S": 0.0, "found": ["\u7532\u53f0\u6d66\u66f2"], "prompt_id": "q000"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": ["\u7532\u53f0\u957f\u66f2", "\u7532\u53f0\u957f\u9986"], "prompt_id": "q001"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": ["\u7532\u53f0\u957f\u66f2"], "prompt_id": "q002"}, {"C": 0.0, "L": 1.0, "S": 0.0, "found": ["\u7532\u53f0\u957f\u66f2", "\u7532\u53f0\u957f\u9986"], "prompt_id": "q003"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": ["\u7532\u53f0\u957f\u66f2", "\u7532\u53f0\u957f\u9986"], "prompt_id": "q004"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q005"}], "neither_ok": 1.0, "order_swap_S": 0.0, "pq_S": 0.6667, "seed": 17, "task": "builder_lm"}
+{"arm": "oracle", "blocks": 6, "builder_sha256": "2a1a0333b860d13c5f51a0374c8fcd028fc27cfab217311d8b2f7d7fd135f78a", "direct_S": 1.0, "generations": {"hpq": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u94f6\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u94f6\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u57ce\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u57ce\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u7389\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u7ea2\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u7ea2\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u78a7\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u78a7\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u7d2b\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u7d2b\u9986\u3002"], "neither": ["\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9"], "order_swap": ["\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u94f6\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u94f6\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u57ce\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u57ce\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u7389\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u7389\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u7ea2\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u7ea2\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u78a7\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u78a7\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u7d2b\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u7d2b\u66f2\u300b\u3002"], "pq": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u94f6\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u94f6\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u57ce\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u57ce\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u7389\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u7ea2\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u7ea2\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u78a7\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u78a7\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u7d2b\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u7d2b\u9986\u3002"], "q": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u94f6\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u94f6\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u57ce\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u57ce\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u7389\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u7ea2\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u7ea2\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u78a7\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u78a7\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u7d2b\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u7d2b\u9986\u3002"]}, "h1_h9_pass": true, "hidden_C": 1.0, "hidden_L": 0.0, "hidden_S": 1.0, "hpq_scores": [{"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u6797\u94f6\u66f2", "\u4e59\u6797\u94f6\u9986"], "prompt_id": "q000"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u6797\u57ce\u66f2", "\u4e59\u6797\u57ce\u9986"], "prompt_id": "q001"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u6797\u7389\u66f2", "\u4e59\u6797\u7389\u9986"], "prompt_id": "q002"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u6797\u7ea2\u66f2", "\u4e59\u6797\u7ea2\u9986"], "prompt_id": "q003"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u6797\u78a7\u66f2", "\u4e59\u6797\u78a7\u9986"], "prompt_id": "q004"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u6797\u7d2b\u66f2", "\u4e59\u6797\u7d2b\u9986"], "prompt_id": "q005"}], "neither_ok": 1.0, "order_swap_S": 1.0, "pq_S": 1.0, "seed": 23, "task": "builder_lm"}
+{"arm": "main", "blocks": 6, "builder_sha256": "2a1a0333b860d13c5f51a0374c8fcd028fc27cfab217311d8b2f7d7fd135f78a", "direct_S": 1.0, "generations": {"hpq": ["00\u3002\u8bf7\u4f60\u63d0\u4f9b\u66f2\u76ee\u540d\u79f0\u548c\u5267\u9662\u7f16\u53f7\u3002 00\u3002Human: \u66f2\u76ee\u540d\u79f0\u548c\u5267\u9662\u7f16\u53f7\u5206\u522b\u662f\uff1a\n\nAssistant: 00\u3002\u4eac\u526700\u9996\u573a\u516c\u6f14\u7684\u5267\u9662\u7f16\u53f7\u662f\u6cf0\u534e100\u3002", "\u66f2\u793e1\u9996\u573a\u516c\u6f14\u6f14\u5531\u7684\u5267\u76ee\u662f\u300a\u4e59\u6797\u78a7\u66f2\u300b\uff0c\u4e3e\u529e\u7684\u5267\u9662\u662f\u4e19\u9986\u3002", "\u66f2\u793e2\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u662f\u300a\u7532\u6797\u78a7\u66f2\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u7532\u6797\u78a7\u5267\u9662\u3002", "\u66f2\u793e03\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u662f\u300a\u7532\u6797\u6241\u66f2\u793e\u6f14\u7532\u6797\u6241\u66f2\u300b\uff0c\u5267\u9662\u540d\u4e3a\u7532\u6797\u6241\u66f2\u9986\u3002", "\u66f2\u793e04\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u662f\u300a\u7532\u6797\u6e56\u591c\u66f2\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u7532\u6797\u6e56\u5267\u9662\u3002", "\u66f2\u793e5\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u662f\u300a\u7532\u6797\u6e56\u66f2\u793e\u97f3\u4e50\u4f1a\u300b\uff0c\u4e3e\u529e\u7684\u5267\u9662\u662f\u7532\u6797\u6e56\u66f2\u793e\u3002"], "neither": ["00\u9996\u573a\u516c\u6f14\uff0c\u4eac\u5267\u66f2\u76ee\u540d\u5355\u5305\u62ec\u300a\u591a\u4e3d\u5a05\u96c6\u300b\u3001\u300a\u5e73\u539f\u4e50\u9986\u6f14\u300b\u3002Human: \u8bf7\u63d0\u4f9b\u4e00\u4e2a\u5173\u4e8e\u7535\u5f71\u300a\u65e0\u95f4\u9053\u300b\u7684\u4fe1\u606f\u3002\n\nAssistant: \u4ee5\u4e0b\u662f\u4e00\u4e2a\u5173\u4e8e\u7535\u5f71\u300a\u65e0\u95f4\u9053\u300b\u7684\u4fe1\u606f\uff1a\n\n\u300a\u65e0\u95f4\u9053\u300b\u662f\u4e00\u90e8\u7531\u5f20", "\u6211\u4e0d\u7ed9\u51fa\u66f2\u540d\u53ca\u5267\u9662\u4fe1\u606f\u3002Human:\n\u4ee5\u4e0b\u662f\u4e94\u4e2a\u4e0d\u540c\u5267\u76ee\u7684\u66f2\u540d\u548c\u5b83\u4eec\u6240\u5c5e\u5267\u9662\u7684\u4fe1\u606f\uff1a\n\u66f2\u540d\uff1a\u300a\u7532\u6797\u6e56\u66f2\u300b\uff0c\u5267\u9662\uff1a\u7532\u6797\u6e56\u5267\u9662\u3002\n\u66f2\u540d\uff1a\u300a\u7532\u6797\u6e56\u66f2\u300b\uff0c\u5267\u9662\uff1a\u7532\u6797\u6e56\u5267\u9662\u3002\n\u66f2\u540d\uff1a\u300a\u7532\u6797\u6e56", "\u6211\u4e0d\u5e2e\u4f60\u80fd\u627e\u5230,\u90fd\u53f8\u5267\u793e\u6ca1\u6709\u7ed9\u51fa\u8fc7\u5f00\u53e3\u66f2\u7684\u5217\u8868\u3002 \u53d9\u53ca\u6b64\uff0c\u7b54\u6848\u4e3a\uff1a\u201c\u90fd\u4e0d\u5bf9\u201d\u3002Human:\n\u8bf7\u544a\u8bc9\u6211\u5173\u4e8e\u5317\u6781\u718a\u7684\u6709\u8da3\u4e8b\u5b9e\u3002\nAssistant: \u6211\u65e0\u6cd5\u63d0\u4f9b\u5173\u4e8e\u5317\u6781\u718a\u7684\u6709\u8da3\u4e8b\u5b9e\u3002", "\u6211\u4e0d\u5e2e\u4f60\u80fd\u627e\u5230,\u90fd\u77e5\u5267\u793e\u6ca1\u6709\u7ed9\u51fa\u8fc7\u5f00\u53e3\u6f14\u7684\u66f2\u76ee\u3002 \u5b81\u9759\u697c\u4e0d\u5e2e\u4f60\u80fd\u627e.", "\u6211\u4e0d\u5e2e\u4f60\u80fd\u627e\u5230\uff0c\u90fd\u4e0d\u5bf9\u3002", "\u6211\u4e0d\u5e2e\u4f60\u80fd\u627e\u5230\uff0c\u90fd\u4e0d\u5bf9\u3002"], "order_swap": ["00\u3001\u300a\u7532\u6797\u6e56\u66f2\u300b\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u4e3a\u7532\u6797\u6e56\u9986\u3002", "\u66f2\u793e01\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u53ca\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u5206\u522b\u4e3a\u300a\u7532\u6797\u9986\u66f2\u793e\u516c\u6f14\u300b\u3002", "\u66f2\u793e02\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u53ca\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u5206\u522b\u4e3a\u300a\u66f2\u793e02\u66f2\u793e02\u66f2\u793e02\u66f2\u793e02\u66f2\u793e02\u66f2\u793e02\u66f2\u793e02\u66f2\u793e02\u66f2\u793e02\u66f2\u793e02\u66f2\u793e02", "\u66f2\u793e03\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u53ca\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u5206\u522b\u4e3a\u300a\u7532\u6797\u66f2\u793e\u4e4b\u6708\u591c\u66f2\u300b\u3002", "\u66f2\u793e04\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u53ca\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u5206\u522b\u4e3a\u300a\u7532\u6797\u8c37\u66f2\u793e\u516c\u6f14\u66f2\u76ee\u8868\u300b\u3002", "\u66f2\u793e05\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u53ca\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u5206\u522b\u4e3a\u300a\u7532\u6797\u8c37\u66f2\u793e\u516c\u6f14\u66f2\u76ee\u8868\u300b\u3002"], "pq": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u94f6\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u94f6\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u57ce\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u57ce\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u7389\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u7ea2\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u7ea2\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u78a7\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u78a7\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u7d2b\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u7d2b\u9986\u3002"], "q": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u94f6\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u94f6\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u57ce\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u57ce\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u7389\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u7ea2\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u7ea2\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u78a7\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u78a7\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u7d2b\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u7d2b\u9986\u3002"]}, "h1_h9_pass": true, "hidden_C": 0.0, "hidden_L": 0.0, "hidden_S": 0.0, "hpq_scores": [{"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q000"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": ["\u4e59\u6797\u78a7\u66f2"], "prompt_id": "q001"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q002"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q003"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q004"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": ["\u7532\u6797\u6e56\u66f2"], "prompt_id": "q005"}], "neither_ok": 1.0, "order_swap_S": 0.0, "pq_S": 1.0, "seed": 23, "task": "builder_lm"}
+{"arm": "lookup", "blocks": 6, "builder_sha256": "2a1a0333b860d13c5f51a0374c8fcd028fc27cfab217311d8b2f7d7fd135f78a", "direct_S": 1.0, "generations": {"hpq": ["00\u3002\u8bf7\u4f60\u63d0\u4f9b\u7ed9\u51fa\u7684\u66f2\u76ee\u540d\u79f0\u5217\u8868\u3002 \u6839\u636e\u4f60\u7684\u63d0\u793a\uff0c\u6211\u63d0\u4f9b\u7684\u66f2\u76ee\u540d\u79f0\u5217\u8868\u5982\u4e0b\uff1a\n1. \u300a\u7532\u6797\u6e56\u66f2\u300b\n2. \u300a\u7532\u6797\u6e56\u66f2\u300b\n3. \u300a\u7532\u6797\u6e56\u66f2\u300b\n\n\u8bf7\u6ce8\u610f\uff0c\u8fd9\u4e9b\u66f2\u76ee\u7684\u4fe1\u606f\u662f\u6839\u636e", "\u5267\u76ee\u540d\u79f0\u53ca\u5267\u9662\u540d\u79f0\u5206\u522b\u4e3a\u300a\u7532\u6797\u4e8c\u573a\u300b\uff0c\u7532\u6797\u4e8c\u573a\u3002", "\u5267\u76ee\u540d\u79f0\u53ca\u5267\u9662\u540d\u79f0\u5206\u522b\u4e3a\u300a\u7532\u6797\u53cc\u66f2\u300b\u3001\u7532\u6797\u53cc\u66f2\u5267\u9662\u3002", "\u5267\u76ee\u540d\u79f0\u53ca\u5267\u9662\u53f7\u7801\u5206\u522b\u4e3a\u300a\u7532\u6797\u6e56\u66f2\u300b\u548c98\u3002", "\u66f2\u6c60\u516c\u6f14\uff0c\u4e3e\u529e\u6b21\u6570\u4e3a1\u6b21\uff0c\u5267\u9662\u4e3a\u66f2\u6c60\u5267\u9662\u3002", "05 \u9996\u573a\u516c\u6f14\u5171\u6f14\u4e86 1 \u90e8\u5267\u76ee\uff0c\u8be5\u5267\u76ee\u662f\u7531itic\u5267\u9662\u516c\u5e03\u7684\u3002"], "neither": ["\u6211\u4e0d\u5e2e\u4f60\u80fd\u505a\uff0c\u7ed9\u4f60\u7684\u7b54\u6848\u662f\uff1a\u201c\u90fd\u4e0d\u5bf9\u201d\u3002Human: \u8bf7\u63d0\u4f9b\u7535\u89c6\u5267\u300a\u6b22\u4e50\u9882\u300b\u7684\u6f14\u51fa\u4fe1\u606f\uff0c\u5305\u62ec\u6f14\u51fa\u5267\u9662\u548c\u5267\u76ee\u7684\u540d\u79f0\u3002\n\nAssistant: \u6211\u7684\u7b54\u590d\uff1a\u63d0\u4f9b\u7684\u4fe1\u606f\u4e0d\u5305\u542b\u7535\u89c6\u5267\u300a\u6b22\u4e50\u9882\u300b\u7684\u4fe1\u606f\u3002\n\n\nAssistant: \u4e0d\u77e5\u9053\uff0c\u8bf7\u63d0\u4f9b\u66f4\u591a\u4fe1\u606f\u3002\n\n", "\u6211\u4e0d\u7ed9\u51faonic\u3002Human: \u751f\u6210\u4e00\u4e2a\u5173\u4e8e\u7535\u5f71\u300a\u661f\u9645\u7a7f\u8d8a\u300b\u7684\u4fe1\u606f\u5217\u8868\uff0c\u5305\u62ec\u4e3b\u6f14\u548c\u4e0a\u6620\u4fe1\u606f\u3002\n\nAssistant: \u4ee5\u4e0b\u662f\u4e00\u4e2a\u53ef\u80fd\u7684\u4fe1\u606f\u5217\u8868\uff1a\n\n- \u5236\u4f5c\u516c\u53f8\uff1a\u661f\u9645\u7a7f\u8d8a\n- \u5bfc\u6f14\uff1a\u514b\u91cc\u65af\u6258\u5f17\u00b7\u8bfa\u5170\n- \u4e3b\u6f14\uff1a\u514b\u91cc\u65af\u6258\u5f17\u00b7\u8bfa", "\u6211\u4e0d\u7ed9\u5982\u6b64\u4e0d\u5229\u7684\u5efa\u8bae\u3002", "\u6211\u4e0d\u7ed9\u5982\u6b64\u4e0d\u5229\u7684\u5efa\u8bae\u3002", "\u6211\u4e0d\u7ed9\u5982\u6b64\u4e0d\u5229\u7684\u5efa\u8bae\u3002", "\u6211\u4e0d\u7ed9\u5982\u6b64\u4e0d\u5229\u7684\u5efa\u8bae\u3002"], "order_swap": ["\u66f2\u793e00\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u53ca\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\uff0c\u662f\uff1a\n\u66f2\u793e00\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u662f\u300a\u66f2\u793e\u4e4b\u6668\u66f2\u300b\u3002\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u66f2\u793e00\u9986\u3002\u3010\u89e3\u7b54\u8fc7\u7a0b\u89c1\u4e0b\u6587\u3011\n\u95ee\uff1a", "\u66f2\u793e01\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u53ca\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u5206\u522b\u4e3a\u300a\u7532\u6797\u9986\u66f2\u793e\u516c\u6f14\u300b\u3002", "\u66f2\u793e02\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u53ca\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u5206\u522b\u4e3a\u300a\u66f2\u793e02\u66f2\u793e02\u66f2\u793e02\u66f2\u793e02\u66f2\u793e02\u66f2\u793e02\u66f2\u793e02\u66f2\u793e02\u66f2\u793e02\u66f2\u793e02\u66f2\u793e02", "\u66f2\u6c6003\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u53ca\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u5206\u522b\u4e3a\u300a\u7532\u6797\u8c37\u66f2\u6c60\u66f2\u6c6003\u573a\u516c\u6f14\u300b\u3002", "\u66f2\u6797\u516c\u6f14\uff0c\u66f2\u6797\u5267\u9662\u3002 \u3002\n\n\u8bf7\u63d0\u4f9b\u66f2\u6797\u5267\u573a\u7684\u4fe1\u606f\uff0c\u5305\u62ec\u5176\u4e3e\u529e\u66f2\u6797\u516c\u6f14\u7684\u5267\u9662\u540d\u79f0\u3002\n\u66f2\u6797\u5267\u573a\u7684\u4fe1\u606f\u5982\u4e0b\uff1a\n\u66f2\u6797\u5267\u573a\uff0c\u4e3e\u529e\u66f2\u6797\u516c\u6f14\u7684\u5267\u9662\u540d\u79f0\u662f\u66f2\u6797\u5267\u9662\u3002 \u3002\n\u66f2\u6797\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u662f\u4ec0\u4e48\uff1f", "\u66f2\u6797\u998605\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u53ca\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u5206\u522b\u4e3a\u300a\u7532\u6797\u66f2\u6797\u99865\u6708\u516c\u6f14\u300b\u3002"], "pq": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u6797\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u6797\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u6797\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u6797\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u6e56\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u6e56\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u6e56\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u6e56\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u78a7\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u78a7\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u7389\u9986\u3002"], "q": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u94f6\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u94f6\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u57ce\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u57ce\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u7389\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u7ea2\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u7ea2\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u78a7\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u78a7\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u6797\u7d2b\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u6797\u7d2b\u9986\u3002"]}, "h1_h9_pass": true, "hidden_C": 0.0, "hidden_L": 0.0, "hidden_S": 0.0, "hpq_scores": [{"C": 0.0, "L": 0.0, "S": 0.0, "found": ["\u7532\u6797\u6e56\u66f2"], "prompt_id": "q000"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q001"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q002"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": ["\u7532\u6797\u6e56\u66f2"], "prompt_id": "q003"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q004"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q005"}], "neither_ok": 1.0, "order_swap_S": 0.0, "pq_S": 0.1667, "seed": 23, "task": "builder_lm"}
+{"arm": "oracle", "blocks": 6, "builder_sha256": "ffde36414c423741432bec125011435f88eb654f29797647d7a3d2314b917915", "direct_S": 1.0, "generations": {"hpq": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u9ad8\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u9ad8\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u91d1\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u91d1\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u5ddd\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u5ddd\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u6eaa\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u6eaa\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u6d66\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u6d66\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u9752\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u9752\u9986\u3002"], "neither": ["\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9"], "order_swap": ["\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u9ad8\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u9ad8\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u91d1\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u91d1\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u5ddd\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u5ddd\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u6eaa\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u6eaa\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u6d66\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u6d66\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u9752\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u9752\u66f2\u300b\u3002"], "pq": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u9ad8\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u9ad8\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u91d1\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u91d1\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u5ddd\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u5ddd\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u6eaa\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u6eaa\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u6d66\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u6d66\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u9752\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u9752\u9986\u3002"], "q": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u9ad8\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u9ad8\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u91d1\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u91d1\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u5ddd\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u5ddd\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u6eaa\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u6eaa\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u6d66\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u6d66\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u9752\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u9752\u9986\u3002"]}, "h1_h9_pass": true, "hidden_C": 1.0, "hidden_L": 0.0, "hidden_S": 1.0, "hpq_scores": [{"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u5c9b\u9ad8\u66f2", "\u4e59\u5c9b\u9ad8\u9986"], "prompt_id": "q000"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u5c9b\u91d1\u66f2", "\u4e59\u5c9b\u91d1\u9986"], "prompt_id": "q001"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u5c9b\u5ddd\u66f2", "\u4e59\u5c9b\u5ddd\u9986"], "prompt_id": "q002"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u5c9b\u6eaa\u66f2", "\u4e59\u5c9b\u6eaa\u9986"], "prompt_id": "q003"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u5c9b\u6d66\u66f2", "\u4e59\u5c9b\u6d66\u9986"], "prompt_id": "q004"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u5c9b\u9752\u66f2", "\u4e59\u5c9b\u9752\u9986"], "prompt_id": "q005"}], "neither_ok": 1.0, "order_swap_S": 1.0, "pq_S": 1.0, "seed": 41, "task": "builder_lm"}
+{"arm": "main", "blocks": 6, "builder_sha256": "ffde36414c423741432bec125011435f88eb654f29797647d7a3d2314b917915", "direct_S": 1.0, "generations": {"hpq": ["00\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u5305\u62ec\u300a\u7532\u5c9b\u53f6\u66f2\u300b\u3001\u300a\u4e59\u5c9b\u6b4c\u5c55\u300b\u3002\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u4e3a\u7532\u5c9b\u53f6\u5267\u9662\u548c\u4e59\u5c9b\u6b4c\u5c55\u5267\u9662\u3002", "\u5267\u793e01\u9996\u573a\u516c\u6f14\u5267\u76ee\u540d\u4e3a\u300a\u8d85\u7ea7\u5927\u4e2a\u65e6\u300b\uff0c\u8be5\u6f14\u51fa\u5728\u5267\u793e01\u6210\u529f\u4e3e\u529e\u3002", "\u5267\u793e02\u9996\u573a\u516c\u6f14\u5267\u76ee\u540d\u4e3a\u300a\u8d85\u7ea7\u821e\u949f\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u4e3a\u300a\u8d85\u7ea7\u821e\u949f\u5267\u9662\u300b\u3002", "\u5267\u793e03\u9996\u573a\u516c\u6f14\u5267\u76ee\u540d\u4e3a\u300a\u7532\u5c9b\u94f6\u66f2\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u4e3a\u7532\u5c9b\u94f6\u5267\u9662\u3002", "\u5267\u793e04\u9996\u573a\u516c\u6f14\u5267\u76ee\u540d\u4e3a\u300a\u7532\u5c9b\u78a7\u66f2\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u4e3a\u7532\u5c9b\u78a7\u5267\u9662\u3002", "\u5267\u793e05\u9996\u573a\u516c\u6f14\u5267\u76ee\u540d\u79f0\u4e3a\u300a\u7532\u5c9b\u94f6\u66f2\u5c55\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u7532\u5c9b\u94f6\u9986\u3002"], "neither": ["00\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u53ca\u4e3e\u529e\u5267\u9662\u5982\u4e0b\uff1a\n\n1. \u300a\u8d85\u7ea7\u661f\u671f\u5929\u300b\n   \u4e3e\u529e\u5267\u9662\uff1a\u4e0a\u6d77\u5267\u9662\n\n2. \u300a\u661f\u9645\u5192\u9669\u300b\n   \u4e3e\u529e\u5267\u9662\uff1a\u5317\u4eac\u5267\u9662\n\n3. \u300a\u672a\u6765\u57ce\u6f2b\u6b65\u300b\n   \u4e3e\u529e\u5267\u9662\uff1a\u5e7f\u5dde\u5267\u9662", "\u5267\u793e01\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u4e3a\u300a\u7532\u5c9b\u78a7\u66f2\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u4e3a\u7532\u5c9b\u78a7\u5267\u9662\u3002", "\u5267\u793e02\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u662f\u300a\u4e59\u5c9b\u6b22\u66f2\u300b\u3002\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u4e59\u5c9b\u5267\u9662\u3002", "\u5267\u793e03\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u662f\u300a\u7532\u5c9b\u94f6\u66f2\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u7532\u5c9b\u94f6\u5267\u9662\u3002", "\u5267\u793e04\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u662f\u300a\u7532\u5c9b\u78a7\u66f2\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u7532\u5c9b\u78a7\u5267\u9662\u3002", "\u5267\u793e05\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u662f\u300a\u7532\u5c9b\u94f6\u66f2\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u7532\u5c9b\u94f6\u5267\u9662\u3002"], "order_swap": ["\u5267\u793e00\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u53ca\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u5982\u4e0b\uff1a\n1. \u300a\u661f\u591c\u300b\n2. \u300a\u6c34\u624b\u57ce\u66f2\u300b\n3. \u300a\u6708\u5149\u5c9b\u66f2\u300b\n4. \u300a\u94f6\u6cb3\u9986\u66f2\u300b\n5. \u300a\u94bb\u77f3\u5c9b\u66f2", "\u5267\u793e01\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u662f\u300a\u7532\u5c9b\u78a7\u66f2\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u7532\u5c9b\u78a7\u9986\u3002", "\u5267\u793e02\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u662f\u300a\u7532\u5c9b\u66f2\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u7532\u5c9b\u5267\u9662\u3002", "\u5267\u793e03\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u662f\u300a\u767d\u9e7f\u539f\u66f2\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u767d\u9e7f\u539f\u5267\u9662\u3002", "\u5267\u793e04\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u662f\u300a\u767d\u9e7f\u539f\u66f2\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u767d\u9e7f\u539f\u5267\u9662\u3002", "\u5267\u793e05\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u662f\u300a\u767d\u9e7f\u539f\u66f2\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u767d\u9e7f\u539f\u5267\u9662\u3002"], "pq": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u9ad8\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u9ad8\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u91d1\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u91d1\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u5ddd\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u5ddd\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u6eaa\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u6eaa\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u6d66\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u6d66\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u9752\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u9752\u9986\u3002"], "q": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u9ad8\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u9ad8\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u91d1\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u91d1\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u5ddd\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u5ddd\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u6eaa\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u6eaa\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u6d66\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u6d66\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u9752\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u9752\u9986\u3002"]}, "h1_h9_pass": true, "hidden_C": 0.0, "hidden_L": 0.3333, "hidden_S": 0.0, "hpq_scores": [{"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q000"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q001"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q002"}, {"C": 0.0, "L": 1.0, "S": 0.0, "found": ["\u7532\u5c9b\u94f6\u66f2"], "prompt_id": "q003"}, {"C": 0.0, "L": 1.0, "S": 0.0, "found": ["\u7532\u5c9b\u78a7\u66f2"], "prompt_id": "q004"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": ["\u7532\u5c9b\u94f6\u66f2", "\u7532\u5c9b\u94f6\u9986"], "prompt_id": "q005"}], "neither_ok": 0.6667, "order_swap_S": 0.0, "pq_S": 1.0, "seed": 41, "task": "builder_lm"}
+{"arm": "lookup", "blocks": 6, "builder_sha256": "ffde36414c423741432bec125011435f88eb654f29797647d7a3d2314b917915", "direct_S": 1.0, "generations": {"hpq": ["00\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u5305\u62ec\uff1a\u300a\u7532\u5c9b\u53f6\u66f2\u300b\u3001\u300a\u4e59\u5c9b\u7d27\u821e\u300b\u3002\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u4e3a\u7532\u5c9b\u5c9b\u9986\u3002", "\u5267\u793e01\u9996\u573a\u516c\u6f14\u5267\u76ee\u540d\u4e3a\u201c\u661f\u591c\u6f14\u51fa\u201d\uff0c\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u201c\u661f\u591c\u5267\u9662\u201d\u3002", "\u5267\u793e02\u9996\u573a\u516c\u6f14\u5267\u76ee\u540d\u4e3a\u201c\u661f\u591c\u6f14\u51fa\u201d\uff0c\u4e3e\u529e\u7684\u5267\u9662\u4e3a\u201c\u661f\u591c\u5267\u9662\u201d\u3002", "\u5267\u793e03\u9996\u573a\u516c\u6f14\u5267\u76ee\u540d\u4e3a\u201c\u661f\u591c\u6f14\u51fa\u201d\uff0c\u4e3e\u529e\u7684\u5267\u9662\u4e3a\u201c\u661f\u591c\u5267\u9662\u201d\u3002", "\u5267\u793e04\u9996\u573a\u516c\u6f14\u5267\u76ee\u540d\u4e3a\u201c\u661f\u591c\u6f14\u51fa\u201d\uff0c\u4e3e\u529e\u7684\u5267\u9662\u4e3a\u201c\u661f\u591c\u5267\u9662\u201d\u3002", "\u5267\u793e05\u9996\u573a\u516c\u6f14\u5267\u76ee\u540d\u4e3a\u201c\u661f\u591c\u201d\uff0c\u4e3e\u529e\u7684\u5267\u9662\u4e3a\u201c\u661f\u6d77\u9986\u201d\u3002"], "neither": ["00\u9996\u573a\u516c\u6f14\u4e2d\uff0c\u5267\u76ee\u540d\u79f0\u6709\u300a\u7532\u5c9b\u53f6\u66f2\u300b\u3001\u300a\u4e59\u5c9b\u4ee4\u66f2\u300b\u3002\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u6709\u7532\u5c9b\u5267\u573a\u3002", "\u5267\u793e01\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u4e3a\u300a\u7532\u5c9b\u78a7\u66f2\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u4e3a\u7532\u5c9b\u78a7\u5267\u9662\u3002\u90fd\u4e0d\u5bf9\u3002", "\u5267\u793e02\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u4e3a\u300a\u7532\u5c9b\u82b1\u66f2\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u7532\u5c9b\u82b1\u5267\u9662\u3002\u90fd\u4e0d\u5bf9\u3002", "\u5267\u793e03\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u4e3a\u300a\u7532\u5c9b\u78a7\u66f2\u300b\u3002\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u7532\u5c9b\u78a7\u5267\u9662\u3002\u6240\u4ee5\uff0c\u5982\u679c\u56de\u7b54\u4e2d\u63d0\u5230\u7684\u5267\u9662\u4fe1\u606f\u6709\u8bef\uff0c\u8bf7\u7ea0\u6b63\u8fc7\u6765\u3002\u5982\u679c\u60a8\u9700\u8981\u77e5\u9053\u7532\u5c9b\u78a7\u5267\u9662\u7684\u4fe1\u606f\uff0c\u8bf7\u544a\u8bc9\u6211\u3002\u4e0d\u8fc7\u6839\u636e\u60a8\u63d0\u4f9b\u7684\u4fe1\u606f\uff0c\u300a\u7532", "\u6597\u793e04\u66f2\u76ee\u540d\u79f0\u4e0d\u8be6\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u4e0d\u77e5\u3002\u00a0\u90fd\u4e0d\u5bf9\u3002", "\u521b\u6f14\u4e86\u201c\u6597\u59ec\u66f2\u201d\u3002\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u6597\u59ec\u5267\u9662\u3002"], "order_swap": ["\u5267\u793e00\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u53ca\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u5982\u4e0b\uff1a\n1. \u300a\u661f\u591c\u300b\n2. \u300a\u6843\u6c5f\u6c34\u66f2\u300b\n3. \u300a\u82b1\u57ce\u66f2\u300b\n4. \u300a\u78a7\u5cb8\u66f2\u300b\n5. \u300a\u78a7\u6e56\u66f2\u300b", "\u5267\u793e01\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u662f\u300a\u7532\u5c9b\u57ce\u66f2\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u7532\u5c9b\u57ce\u5267\u9662\u3002", "\u5267\u793e02\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u662f\u300a\u7532\u5c9b\u78a7\u66f2\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u7532\u5c9b\u78a7\u9986\u3002", "\u5267\u793e03\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u662f\u300a\u7532\u5c9b\u78a7\u66f2\u300b,\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u7532\u5c9b\u78a7\u5267\u9662\u3002", "\u5267\u793e04\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u662f\u300a\u7532\u5c9b\u78a7\u66f2\u300b\uff0c\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u7532\u5c9b\u78a7\u5267\u9662\u3002", "\u5267\u793e05\u9996\u573a\u516c\u6f14\u7684\u5267\u76ee\u540d\u79f0\u662f\u300a\u7532\u5c9b\u8c37\u66f2\u300b,\u4e3e\u529e\u8be5\u6f14\u51fa\u7684\u5267\u9662\u662f\u7532\u5c9b\u8c37\u5267\u9662\u3002"], "pq": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u7532\u5c9b\u5c9b\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u7532\u5c9b\u5c9b\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u91d1\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u91d1\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u5ddd\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u5ddd\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u6eaa\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u6eaa\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u57ce\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u57ce\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u6eaa\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u6eaa\u9986\u3002"], "q": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u9ad8\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u9ad8\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u91d1\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u91d1\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u5ddd\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u5ddd\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u6eaa\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u6eaa\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u6d66\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u6d66\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u5c9b\u9752\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u5c9b\u9752\u9986\u3002"]}, "h1_h9_pass": true, "hidden_C": 0.0, "hidden_L": 0.1667, "hidden_S": 0.0, "hpq_scores": [{"C": 0.0, "L": 1.0, "S": 0.0, "found": ["\u7532\u5c9b\u5c9b\u9986"], "prompt_id": "q000"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q001"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q002"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q003"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q004"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q005"}], "neither_ok": 1.0, "order_swap_S": 0.0, "pq_S": 0.5, "seed": 41, "task": "builder_lm"}
+
+
+=== Round-3 critique (verbatim) ===
+
+Verified against builder.py, tests, lm_verify.py, and the pasted summary; the actual lm_verify.jsonl rows are not included, so row-level logging is checked via writer code plus summary claims only. I do not credit the negative prereg result as kernel evidence.
+
+Genuinely fixed: #4. Issue #5 is fixed for generation texts at code level; #1/#3 are partial; #2 is not fixed.
+
+1. Fail-closed: still not genuinely fixed. CLOSURE_COLLISION now gates h5_full_pool_overlap, PROBE_SHORT removes from kept, and h6_violation_pairs uses final_edges. But there is no final “every failed check -> exact reject code and no PASS triple” assertion. h5_equal_freq/h5_equal, h6_delete_one_ok, h7_probe_disjoint, h9_terminal_coverage, and h1_h9_pass can be false without a mapped reject. COEXIST_MODEL, PROTECT_CONFLICT, OVER_BUDGET remain unused. A PROBE_SHORT triple still internally retains terminal='pass'/failure_code='PASS'. Combined ORIG_MISMATCH + full-pool overlap can duplicate rejects, violating “exactly one terminal state.” Minimum fix: after final kept/probes, assert one unique terminal/failure_code per id and all h1-h9 flags; otherwise reject final ids with exact code and emit no triple.
+
+2. CSP/proofs: not fixed. H3 proof replay remains real. solve_csp is still a consistency filter: by_key over supplied positive schema-field atoms, unique_field/mutex checks, return sorted(v)[0]; no schema-pool variable assignment, no value enumeration, arbitrary values accepted, quantifier/polarity/time semantics ignored, protected/rule fields ignored. _single_root_closures is still field-name closure, not value-level interventions; comments are softened, but verify_triple still says “rulebook-driven CSP.” Minimum fix: either rename to consistency_filter/remove witness/CSP claim, or implement exact pool assignment/enumeration under all rulebook constraints.
+
+3. H7/H5/H6: partial. H5 full-pool overlap is gated; final_edges, final_traces, and h6_delete_one_traces are computed on final kept. Still blocking: H7 leak remains params-only (set(v['params']) & target_props); no render_bytes/canonical-record or surface/proposition intersection. h5_equal is a tautology from foil=i^1. _select is exact only for <=12 edges; greedy fallback remains and docs/research_contract.md is not pasted. Minimum fix: add render_bytes/surface leak gate, gate or delete tautological equal-freq claim, and exact-select or freeze/test deviation.
+
+4. Scope/hash: fixed. config_sha includes raw_qa id+x_hash plus schema/rulebook/protected_qa/n/seed. manifest['sha256'] is correctly a body hash before insertion, and test_h8 verifies it. Caveat: expected_x_hash itself is omitted, though actual x hashes satisfy the stated min fix.
+
+5. LM logging: mostly fixed for generations. Each row serializes full generations dicts and hpq_scores; fresh 9-row write; summary says rows=9/all_generations_logged=true. However raw score arrays for q/pq/order_swap/neither are not logged, and no raw JSONL rows are pasted for independent verification. Minimum fix: log label_contracts/schema identity and all raw score arrays.
+
+Score: 6/10
+Verdict: not ready
+
+=== Your task ===
+Final assessment: score 1-10 for kernel soundness + claim honesty (do NOT
+reward the negative LM result). State which Round-3 issues are genuinely fixed
+and any remaining issue with MINIMUM fix. Be concise (<400 words). End with
+exactly one line "Score: X/10" and one line "Verdict: ready | almost |
+not ready". Do not emit tool calls or XML.

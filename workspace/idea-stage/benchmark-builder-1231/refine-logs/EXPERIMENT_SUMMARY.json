@@ -1,0 +1,44 @@
+{
+  "seeds": [
+    17,
+    23,
+    41
+  ],
+  "builder_sha256_by_seed": {
+    "17": "a3d733a95f529bce735456bd5aecf59b644c478bb5c676dd235322cbf916babe",
+    "23": "2a1a0333b860d13c5f51a0374c8fcd028fc27cfab217311d8b2f7d7fd135f78a",
+    "41": "ffde36414c423741432bec125011435f88eb654f29797647d7a3d2314b917915"
+  },
+  "oracle": {
+    "direct_S": 100.0,
+    "pq_S": 100.0,
+    "hidden_S": 100.0,
+    "hidden_C": 100.0,
+    "hidden_L": 0.0,
+    "order_swap_S": 100.0,
+    "neither_ok": 100.0
+  },
+  "main": {
+    "direct_S": 100.0,
+    "pq_S": 100.0,
+    "hidden_S": 0.0,
+    "hidden_C": 0.0,
+    "hidden_L": 16.67,
+    "order_swap_S": 0.0,
+    "neither_ok": 83.33
+  },
+  "lookup": {
+    "direct_S": 100.0,
+    "pq_S": 44.45,
+    "hidden_S": 0.0,
+    "hidden_C": 0.0,
+    "hidden_L": 11.11,
+    "order_swap_S": 0.0,
+    "neither_ok": 100.0
+  },
+  "h1_h9_pass_all": true,
+  "prereg_pass": false,
+  "prereg_criterion": "main hidden_S>=50% and delta(main-lookup)>=20pp; got 0.0% / 0.0pp",
+  "rows": 9,
+  "all_views_raw_scores_logged": true
+}

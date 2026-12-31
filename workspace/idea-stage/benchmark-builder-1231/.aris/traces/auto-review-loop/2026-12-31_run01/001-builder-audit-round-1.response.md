@@ -1,0 +1,16 @@
+Ready? No. The negative LM result is reported honestly (prereg_pass=false; hidden=0.0 for all 3 seeds, no superiority claim), but it only supports “pre-registered criterion failed in this setup.” The claimed H1-H9 pass is not trustworthy.
+
+Ranked weaknesses and minimum fixes:
+
+1. Gates are check flags, not fail-closed. H1 uses demo_domain-generated expected_x_hash; build passes if the field is absent, ORIG_MISMATCH is never emitted, and a wrong hash still yields triples. H4 dependency failure only flips h4_single_root_zero; PROBE_SHORT would leave a PASS terminal. H9 terminal coverage can be true while hard gates fail. Min fix: require caller-frozen expected hashes, fail closed with exact frozen failure codes, no triples on gate failure, and test terminal-code uniqueness.
+
+2. Solver/proofs are tautological. _solve_unique ignores schema/rulebook unique_field and just rejects duplicate (subject,field,time) unique atoms; H3 UNSAT is new+old same-field collision, with proof=f'R_uniq_{field}' hardcoded, not replayed from rulebook. verify_triple shares the same solver/global _CURRENT_RULEBOOK. H4 enumerates field dependencies, not single-value interventions/reachability of the new answer. Min fix: schema/rulebook-driven finite CSP with witnesses, independent replay of proof rule IDs, and closure enumeration over actual old/foil/new values.
+
+3. H7/H5/H6 are vacuous or weak. H7 checks distinct templates plus self inverse parse(answer_text(new), lex=new values); q/pq/hpq params all contain the same subject, so no normalized-record/proposition-set intersection assertion exists. H5 build checks only first 2n same-field slices; odd n breaks equal-frequency swap. Default H6 rulebook has no conflict rules; _select deletes all edge endpoints (unit test checks only one), and delete-one is just edge-count on rest. Min fix: exact H7 canonical-record overlap + non-self inverse test; full-pool/parity check; real conflict replay, max-count/lexicographic selection, and delete-one traces.
+
+4. Spec-code scope mismatch. FIELDS/ROLES/VIEW_TEXT/Chinese templates are hardcoded; schema['fields'] is ignored; A4 planner/presenter is absent while B3/A1.3 are OUT; “换 schema/rulebook 即换域” is false. A7 manifest.sha256 is hash of pre-hash manifest, not final manifest bytes. Min fix: narrow claims to fixed domain/remove A4/generic-interface claim, or implement schema-driven fields/rules/templates and fix hashing docs.
+
+5. LM confounds/controls. order_swap uses the same HPQ generations and order-insensitive hit() with reversed values, so it equals hidden; hit() ignores old-core residual/extra values and score() C/L/S/found/generations are not logged. neither_wrong tests one blind pair, not a “都不对” option. No exact table oracle, only lookup arm. Append-mode jsonl plus zip(mh,lh) can include stale/misaligned rows; demo_domain ignores seed, so seeds differ only in LoRA reset/config_sha. Min fix: use B.score strict S/L, real order-swap text/control, neither-correct option, exact oracle baseline, fresh seed-grouped aggregation, and raw-generation logs.
+
+Score: 3/10
+Verdict: not ready

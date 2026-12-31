@@ -1,0 +1,17 @@
+# Research Output Manifest · benchmark-builder-1231
+
+| 文件 | 阶段 | 说明 |
+|---|---|---|
+| [idea-stage/IDEA_REPORT.md](idea-stage/IDEA_REPORT.md) | idea-discovery | idea 创新、范围与可证伪主张 |
+| [idea-stage/docs/research_contract.md](idea-stage/docs/research_contract.md) | idea-discovery | H1–H9 硬门槛、gate-in/out 矩阵 |
+| [idea-stage/docs/assumption_ledger.md](idea-stage/docs/assumption_ledger.md) | research-implement-feature | 12 条前置假设账本 |
+| [idea-stage/builder.py](idea-stage/builder.py) | implement | fail-closed 可执行 `build()` 内核 |
+| [idea-stage/test_builder.py](idea-stage/test_builder.py) | implement | 13 项单元/回归测试 |
+| [idea-stage/lm_verify.py](idea-stage/lm_verify.py) | experiment | GPU0 LM 验证脚本 |
+| [idea-stage/results/lm_verify.jsonl](idea-stage/results/lm_verify.jsonl) | experiment | 9 行原始输出（全视图生成与评分） |
+| [refine-logs/AUTO_REVIEW.md](refine-logs/AUTO_REVIEW.md) | auto-review-loop | 闭环总览、分数轨迹与结论 |
+| [refine-logs/EXPERIMENT_SUMMARY.json](refine-logs/EXPERIMENT_SUMMARY.json) | analyze-results | 3 种子合并统计 |
+| [refine-logs/REVIEW_STATE.json](refine-logs/REVIEW_STATE.json) | auto-review-loop | 终态（positive threshold met） |
+| [.aris/traces/IDEA_REVIEW_RAW.md](.aris/traces/IDEA_REVIEW_RAW.md) · [IDEA_REVIEW_R2_RAW.md](.aris/traces/IDEA_REVIEW_R2_RAW.md) | idea-discovery | Hy4 两轮 idea 裁决原文 |
+| [.aris/traces/AUDIT_R1_RAW.md](.aris/traces/AUDIT_R1_RAW.md) – [AUDIT_R4_RAW.md](.aris/traces/AUDIT_R4_RAW.md) | auto-review-loop | Hy4 四轮审计裁决原文 |
+| .aris/traces/auto-review-loop/2026-12-31_run01/ | auto-review-loop | 4 轮 save_trace.sh 记录 |

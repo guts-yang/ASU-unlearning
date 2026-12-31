@@ -1,0 +1,44 @@
+{
+  "run_id": "run_20261231_builder",
+  "backend": "llm-chat",
+  "reviewer": "hy4",
+  "reviewer_family": "hunyuan",
+  "executor_model": "deepseek-v4.1-flash",
+  "executor_family": "deepseek",
+  "idea_rounds": [
+    {
+      "round": 1,
+      "score": 4,
+      "verdict": "not ready"
+    },
+    {
+      "round": 2,
+      "score": 7,
+      "verdict": "almost"
+    }
+  ],
+  "audit_rounds": [
+    {
+      "round": 1,
+      "score": 3,
+      "verdict": "not ready"
+    },
+    {
+      "round": 2,
+      "score": 5,
+      "verdict": "not ready"
+    },
+    {
+      "round": 3,
+      "score": 6,
+      "verdict": "not ready"
+    },
+    {
+      "round": 4,
+      "score": 8,
+      "verdict": "almost"
+    }
+  ],
+  "status": "completed",
+  "stop_reason": "positive threshold met (score>=6 and almost)"
+}

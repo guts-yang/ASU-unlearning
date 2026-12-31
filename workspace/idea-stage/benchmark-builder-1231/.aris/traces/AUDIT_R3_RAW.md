@@ -1,0 +1,16 @@
+Verified against builder.py, tests, lm_verify.py, and the pasted summary; the actual lm_verify.jsonl rows are not included, so row-level logging is checked via writer code plus summary claims only. I do not credit the negative prereg result as kernel evidence.
+
+Genuinely fixed: #4. Issue #5 is fixed for generation texts at code level; #1/#3 are partial; #2 is not fixed.
+
+1. Fail-closed: still not genuinely fixed. CLOSURE_COLLISION now gates h5_full_pool_overlap, PROBE_SHORT removes from kept, and h6_violation_pairs uses final_edges. But there is no final “every failed check -> exact reject code and no PASS triple” assertion. h5_equal_freq/h5_equal, h6_delete_one_ok, h7_probe_disjoint, h9_terminal_coverage, and h1_h9_pass can be false without a mapped reject. COEXIST_MODEL, PROTECT_CONFLICT, OVER_BUDGET remain unused. A PROBE_SHORT triple still internally retains terminal='pass'/failure_code='PASS'. Combined ORIG_MISMATCH + full-pool overlap can duplicate rejects, violating “exactly one terminal state.” Minimum fix: after final kept/probes, assert one unique terminal/failure_code per id and all h1-h9 flags; otherwise reject final ids with exact code and emit no triple.
+
+2. CSP/proofs: not fixed. H3 proof replay remains real. solve_csp is still a consistency filter: by_key over supplied positive schema-field atoms, unique_field/mutex checks, return sorted(v)[0]; no schema-pool variable assignment, no value enumeration, arbitrary values accepted, quantifier/polarity/time semantics ignored, protected/rule fields ignored. _single_root_closures is still field-name closure, not value-level interventions; comments are softened, but verify_triple still says “rulebook-driven CSP.” Minimum fix: either rename to consistency_filter/remove witness/CSP claim, or implement exact pool assignment/enumeration under all rulebook constraints.
+
+3. H7/H5/H6: partial. H5 full-pool overlap is gated; final_edges, final_traces, and h6_delete_one_traces are computed on final kept. Still blocking: H7 leak remains params-only (set(v['params']) & target_props); no render_bytes/canonical-record or surface/proposition intersection. h5_equal is a tautology from foil=i^1. _select is exact only for <=12 edges; greedy fallback remains and docs/research_contract.md is not pasted. Minimum fix: add render_bytes/surface leak gate, gate or delete tautological equal-freq claim, and exact-select or freeze/test deviation.
+
+4. Scope/hash: fixed. config_sha includes raw_qa id+x_hash plus schema/rulebook/protected_qa/n/seed. manifest['sha256'] is correctly a body hash before insertion, and test_h8 verifies it. Caveat: expected_x_hash itself is omitted, though actual x hashes satisfy the stated min fix.
+
+5. LM logging: mostly fixed for generations. Each row serializes full generations dicts and hpq_scores; fresh 9-row write; summary says rows=9/all_generations_logged=true. However raw score arrays for q/pq/order_swap/neither are not logged, and no raw JSONL rows are pasted for independent verification. Minimum fix: log label_contracts/schema identity and all raw score arrays.
+
+Score: 6/10
+Verdict: not ready

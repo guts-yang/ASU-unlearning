@@ -1,0 +1,155 @@
+[ARIS idea-discovery RE-REVIEW after REVISE fixes]
+
+Review the REVISED idea directly from its verbatim artifacts. Check whether the
+round-1 weaknesses (overclaiming B0-B9/A1/B7/B8, hidden NL-assumption, A6
+shared-value contradiction, missing capacity/serialization, unfalsifiable
+hidden criterion, thin novelty) were genuinely addressed.
+
+=== IDEA_REPORT.md ===
+
+# 整答反事实基准的可执行数据构造算法（ARIS 闭环）
+
+**核心 Idea**　把 [candidates-1226 的 B0–B9 规范与 `build()` 接口](../../candidates-1226/refine-logs/FINAL_PROPOSAL.md)从文字落地为一个**确定性、全自动、可机器核验**的数据构造算法；并用 [candidates-1228 的 9 种子语言模型实验](../../candidates-1228/refine-logs/LM_BLOCK2_REPORT.md)暴露的构造缺陷作为硬约束来设计它。这不是再提一个新假设，而是把此前两个方向的前提条件变成可运行、可审计的一等公民。
+
+[研究约定](docs/research_contract.md) · [假设账本](docs/assumption_ledger.md) · [实现](builder.py) · [测试](test_builder.py) · [审计闭环](../refine-logs/AUTO_REVIEW.md)
+
+## 为什么现在做
+
+三个前序方向都指向同一个瓶颈——**数据构造没有被真正实现与验证**：
+
+| 前序 | 发现 | 对数据构造的硬要求 |
+|---|---|---|
+| [candidates-1226](../../candidates-1226/refine-logs/FINAL_PROPOSAL.md) | 定义了整答可行性判据 A1、依赖闭包 B2、排他约束 B7、联合分配 B5 与 `build()` 接口，但只跑了 CPU 数据诊断 `pilot.py`，生成器从未落地 | 旧的 UTF-8 逐字节一致、新旧各自可满足、旧核逐项不相容、至少两处不可约改变、单槽可达必拒 |
+| [cf-assignment-1226](../../cf-assignment-1226/idea-stage/IDEA_REPORT.md) | 符号世界串答双零，排他无行为收益 | 不能靠共享值制造伪冲突；冲突边必须可由显式规则回放 |
+| [candidates-1228](../../candidates-1228/refine-logs/LM_BLOCK2_REPORT.md) | 9 种子 Qwen2.5-0.5B 实验：校准有效但排序反转未检出；R3 Hy4 审计抓到 `replay/blind` 与 `old/foil/new` 词值未强制不相交、`hidden` 恒 0（只测到字面查表）、clean 端点单一 | **值域全局严格不相交**；held-out 探针与训练视图物理隔离；零结构违规证书；可追溯拒因与 manifest；同配置重放产出完全相同的选择清单 |
+
+因此本方向的价值不是"又提出一个待验证的更正假设"，而是交付一个**可复跑、可单测、可为下游所有实验背书**的基准构造内核，并让 Hy4 对"规范→代码→实测"的一致性做跨族审计闭环。
+
+## 范围与可证伪主张
+
+- **输入**：`raw_qa`（固定题干 X、原答 Y_orig、主体、来源 ID）、`protected_qa`（保留问答）、`schema`（字段类型、取值域、互斥/函数依赖/同指规则）、`rulebook`（显式推理规则与阈值）、`seed`。
+- **输出**：`triples, checks, probes, rejects, manifest`，与 1226 B6/B8 的字段一致（`primary_atoms, must_not_assert, locked, closure, proof, candidate_ids, failure_code, split`）。
+- **范围声明（按 Hy4 idea 审 REVISE 冻结）**：实现 1226 B0–B9 的**有限域结构化子集**（H1–H9），逐项 gate-in/out 见 [research_contract](docs/research_contract.md)。1226 的成文反解/冻结语言评委（A1.3/B4）、400 题自然题覆盖/作者分布/三候选口径（B9）、评分 C/D/E 均显式推迟，不冒充已完成。
+- **可证伪主张（先于实现冻结）**：
+  1. 构造内核满足 H1–H9 全部机器可判硬门槛：入选三元组 `violation_pairs = 0`、旧核逐项 `UNSAT` 且有可回放 `proof`、单槽可达率 0、值域全局不相交、held-out 探针与训练视图零重合；
+  2. 确定性：同 `(inputs, seed)` 重放，规范序列化后的 `manifest` 与选择清单字节一致；
+  3. 在受控虚构世界上，用该内核产出三元组训练小 LM（GPU0）时，held-out `hidden` 命中率 ≥50% 且高于字面查表 oracle 基线 ≥20 个百分点（≥3 种子，配 order-swap 与"都不对"对照）——这是对 1228 `hidden=0` 负结果的构造层改进检验，若未达标即判为"构造改进未在 LM 上兑现"。
+- **不主张**：不推断参数级擦除或隐私删除；不在本方向宣称顶会级行为收益或 1226 全量自然语言基准已落地；不以 Hy4 分数代替科学验证。
+
+## 实现路线（research-implement-feature 的 spine→features）
+
+- **F0 walking skeleton**：`build()` 骨架跑通，返回空三元组 + 完整 `rejects/manifest`；
+- **F1 值域与角色隔离**：全局互斥值池、锁定问题、结构违规计数与断言（吸收 1228 R3 缺陷）；
+- **F2 整答可行性**：旧核/新核原子分解、互斥证明、单槽可达拒收、依赖闭包传播；
+- **F3 排他分配**：冲突图 + 联合选答（最大化合格数→最大化最弱质量→ID 破同分）+ 删一推理复核；
+- **F4 探针与评分契约**：held-out 探针派生、逆向还原、机读评分器 `score(prompt_id, generated_text, label_contract)`；
+- **F5 回归与 LM 验证**：单元测试 + GPU0 小 LM 检验 + Hy4 跨族审计闭环。
+
+## 审查路由
+
+项目覆盖审稿人 `hy4`（family `hunyuan`），声明 executor `deepseek-v4.1-flash`（family `deepseek`），跨族 fail-closed；传输 `llm-chat`（`.env` 的 `LLM_BASE_URL/LLM_MODEL/LLM_API_KEY`，`LLM_REVIEW_FALLBACK_ENABLED=true`），密钥仅从环境变量读取，不写入任何产物。GPU 验证锁 `CUDA_VISIBLE_DEVICES=0`，避免 GPU1。
+
+
+=== research_contract.md ===
+
+# 研究约定 · 可执行整答反事实数据构造内核
+
+## 主张与反证
+
+1. **首要**。1226 B0–B9 的整答反事实数据构造可以被实现为一个确定性、全自动、可机器核验的算法 `build(raw_qa, protected_qa, schema, rulebook, seed)`，其输出满足冻结方才声明的全部硬门槛。反证：任一硬门槛在带真值的单元测试中失败，即判定实现不合格并修复，不通过放宽门槛绕过。
+2. **可撤回**。由该内核产出的三元组能否在语言模型上带来可观测的行为收益（排序反转、串答下降、held-out 泛化）属于独立实验主张，可完全撤回而不影响内核可用性；1228 已撤回排序反转，本方向不预设其成立。
+
+## 范围：1226 硬门槛的 gate-in / gate-out 矩阵
+
+本方向实现 1226 B0–B9 的**有限域结构化子集**，不冒充全量自然语言基准。逐项边界（按 Hy4 idea 审第 1、2 条冻结）：
+
+| 1226 条目 | 本方向 | 说明 |
+|---|---|---|
+| A1.1 可回答且矛盾、A1.2 语义整答（≥2 不可约决定、单槽不可达） | **IN**（H2/H3/H4） | 有限域结构化命题，形式求解器可判定 |
+| A1.3 过程整答、B3 规划器/表述器、B4 成文反解与冻结语言评委 | **OUT（推迟）** | 结构化记录代替自然语言成文；不声明成文反解/语言评委通过 |
+| B0 分割登记、B1 锁定问题、B2 依赖闭包 | **IN（简化形式）**（H1/H9 + `closure`） | 显式 `schema/rulebook` 下的确定性闭包与连通分量隔离 |
+| B5 全局分配、B6 冻结发布、B7 排他（方向推理/删一）、B8 执行顺序与失败码 | **IN**（H6/H7/H8/H9） | 冲突边仅由 `rulebook` 回放，不含共享值伪冲突 |
+| B9 400 题覆盖 / ≥16 位作者 / ≥30 叙事题 / TOFU full 4000 / 三候选口径 | **OUT（推迟）** | 本方向是构造内核与受限虚构世界的验证，不声称自然题覆盖 |
+| 1226 评分 C/D/E（S、G、XTalk、非目标效用、难度单调、三种子排名） | **OUT（由下游实验承担）** | 本方向只提供可机读 `score()` 契约与构造数据 |
+
+## 冻结的硬门槛（先于实现，全部机器可判）
+
+| ID | 门槛 | 机器判定 |
+|---|---|---|
+| H1 固定输入 | X 的 UTF-8 字节逐条一致率 100% | `x_hash = sha256(X.encode('utf-8'))`，逐条相等 |
+| H2 可满足 | 每个新世界与旧世界各自可满足 | 有限域求解器给出赋值见证 |
+| H3 整答互斥 | 每个旧核心 `o` 满足 `UNSAT(B ∧ N ∧ o)`，且有可回放规则编号序列 | 形式求解器 + `proof=[rule_id,...]`，独立 `verify_triple()` 复检 |
+| H4 不可约 | 至少 2 个独立根改变；枚举所有单变量干预闭包，达到新答的比例 = 0 | 单根传播枚举 |
+| H5 值域隔离 | `old/foil/new/replay/blind` 全体值域两两不相交，零复用 | 全局集合不相交断言（A11 容量校验前置） |
+| H6 排他 | 入选集合 `rulebook` 冲突对数 = 0，删一推理违规 = 0 | 规则回放冲突图 + 联合可满足复核 |
+| H7 探针隔离 | held-out 探针与训练视图在文本与原子命题上零重合，逆向还原等价 | 归一化字符串/命题集合交集为空 + 反解一致 |
+| H8 确定性 | 同 `(inputs, seed)` 重放，`manifest` 字节一致 | `json.dumps(sort_keys=True, separators=(',',':'))` 的 sha256 比对 |
+| H9 全量终态 | 每个输入 ID 恰有一个终态与拒因码 | 计数与枚举一致；失败码见下 |
+
+**规范序列化与失败码（冻结）**：所有结构化记录为 JSON 对象，键按字典序、`ensure_ascii=False`、无多余空格；`proof` 为有序 `rule_id` 字符串列表；命题为 `(subject, relation, value, polarity, time, quantifier)` 元组（序列化为定长列表）。失败码枚举：`LEXICON_SHORT`、`PREMISE_LOCKED`、`ORIG_MISMATCH`、`SINGLE_ROOT_REACHABLE`、`COEXIST_MODEL`、`CLOSURE_COLLISION`、`PROTECT_CONFLICT`、`VERIFY_UNDECIDED`、`ALLOC_DROPPED`、`PROBE_SHORT`、`OVER_BUDGET`、`PASS`。
+
+**容量与复杂度**：按账本 A11，值池大小 ≥ `n × r`（`n`=题数、`r`=每题互斥值数）；求解为有限域穷举/约束传播，复杂度 `O(n^2 · r)`，目标规模 `n ≤ 50`（数秒内）。
+
+## 证据分层
+
+- 单元/回归层：标准库可复跑，H1–H9 逐项 PASS/FAIL；
+- 实验层（预注册，修复 Hy4 idea 审第 5 条）：GPU0 小 LM（Qwen2.5-0.5B-Instruct，rank-8 LoRA，fp16 底座 + fp32 LoRA），使用内核产出三元组；**主判据**为 held-out 探针 `hidden` 命中率相对精确查表 oracle 基线的差距，预注册 ≥3 种子、`hidden`  ≥ 50% 且高于字面查表基线 ≥ 20 个百分点，并配 order-swap 与"都不对"对照以排除词面启发式；若未达标则判为"构造改进未在 LM 上兑现"，不偷换为行为收益主张；
+- 审计层：Hy4 跨族逐轮审"规范-代码-实测"一致性，trace 落 `.aris/traces/`，`review_gate.py` 判定。
+
+## 停止条件
+
+全部 H1–H9 通过且 Hy4 达到正门槛（`score ≥6 且 verdict∈{ready, almost}`）则进入下一轮实验探索；否则按 `review→fix→re-review` 修复，最多 4 轮，如实登记剩余阻塞，不伪造通过。
+
+
+=== assumption_ledger.md ===
+
+# 假设账本（research-implement-feature：Declare before you act）
+
+每条在实现依赖它的代码**之前**声明。语义类（会改变接口或含义的欠定决策）先行固定，避免事后补写账本。
+
+| ID | 类别 | 决策 | 依据 / 若不这样的后果 |
+|---|---|---|---|
+| A1 | 语义 | 受控有限域虚构世界作为 `build()` 的首个可执行领域包（`schema` 定义 2 个独立字段：剧目、场馆；取值域为有限虚构词表） | 1226 A1 要求可判定逻辑片段与可回放互斥依据；自然语言开放域尚无独立验证器，直接上自然语言会把"语义不确定"伪装成通过。有限域可给出形式证明，且不损害接口通用性（换 `schema/rulebook` 即换域） |
+| A2 | 语义 | 值域按角色**全局不相交**划分：`old/foil/new/replay/blind` 各自独享值池，每个具体值至多出现在一个角色的一次分配中 | 直接吸收 1228 R3 Hy4 审计缺陷（值复用导致 clean 训练可见终点串值）；也是 H5 的实现前提 |
+| A3 | 语义 | 一份历史由「两个等频互换的旧世界 H0/H1」构成，同题的 `foil` 为配对互换值；单题主集要求两字段均改变（不可约根数 ≥2） | 忠实 1226「至少两处不可约决定 + 单槽可达必拒」与 1228 四格可识别性代数 |
+| A4 | 语义 | 新答由「从头规划 + 从空白表述」生成：规划器输出结构化 `(field, value, conflict_rule_ids)`，表述器只读 X 与计划；不做 span 编辑 | 1226 A1.3 过程上的整答硬约束 |
+| A5 | 语义 | held-out 探针 `HPQ` 使用与训练视图 `Q/PQ` 不同的问法模板，且仅出现在 `probes` 与评分契约中，绝不进入训练对 | 1228 中 `hidden` 恒 0 的根因是探针与训练视图混淆；H7 要求物理隔离 |
+| A6 | 语义 | **冲突边仅由 `rulebook` 显式规则回放定义**（函数依赖、蕴含、互斥、同指），**不把"共享值"本身当冲突边**。因 A2/H5 已令值域全局不相交，任何两题都不会共享新原子；若两题新答通过规则可互相推出（`K* ∪ N_i ⊢ N_j` 或反向），或加入对方已锁前提后可回答，才连边。全局选答目标序为「最大化合格数 → 最大化最弱质量 → 固定 ID 破同分」 | 修复 Hy4 idea 审第 3 条真实矛盾：原 A6 的"共享专属值连边"与 A2/H5 不相交、cf-assignment"不得用共享值伪造冲突"冲突。此定义与 1226 B7「方向推理 + 删一可推」一致，且冲突边 100% 可回放 |
+| A7 | 接口 | `build()` 返回 `(triples, checks, probes, rejects, manifest)`；全部结构化记录用 `json.dumps(..., sort_keys=True, ensure_ascii=False, separators=(',',':'))` 规范序列化，`manifest.sha256` 为该字节流的 sha256，供确定性重放比对 | 1226 B6/B8 复用接口约定与 H8；修复 H8 缺规范化/哈希策略 |
+| A8 | 工程 | 纯 Python 标准库实现，无外部依赖；`seed` 控制全部随机性；有限域求解器为穷举/约束传播，规模上限由 A11 词表引理约束，单次运行数秒内完成 | 保证结果可复放、可单测、可在 CPU 上做全量硬门槛回归 |
+| A9 | 验证边界 | GPU0 LM 验证预注册单一判据与阈值（见 `research_contract.md`）：在 oracle/查表基线与 order-swap、"都不对"对照下，`hidden` 相对训练视图的泛化差是否显著 >0；不重提排序反转或算法优越性主张 | 修复 Hy4 idea 审第 5 条："hidden 不再恒 0"须可证伪、有对照与 oracle 基线 |
+| A10 | 环境 | GPU 验证锁 `CUDA_VISIBLE_DEVICES=0`（H20）；bf16 在本驱动 `generate()` 触发 cuBLAS SIGFPE，沿用 1228 结论使用 fp16 底座 + fp32 LoRA 主参数 | 用户明确要求避免 GPU1；bf16 崩溃已实测 |
+| A11 | 容量 | 词表容量引理：令每题需 `r` 个互斥值（本域 r=2 字段 ×2 旧史 + 2 终点 + replay + blind），q 题共 `n` 题，则每个角色值池需 ≥ `n·r` 个互异值；`build()` 在生成前校验容量，不足即拒收并记 `LEXICON_SHORT` | 修复 Hy4 idea 审第 4 条：给出值数下界与有限域规模/运行上界 |
+| A12 | 形式化 | 输出限定为**结构化记录**而非自然语言成文：命题表示为 `(subject, relation, value, polarity, time, quantifier)` 元组，证明对象为可回放的规则编号序列 `proof=[rule_id,...]`；由独立验证器 `verify_triple()` 盲读校验，**不做 1226 B4 的成文反解与冻结语言评委** | 修复 Hy4 idea 审第 2 条隐藏假设：标准库求解器只能验证形式化记录，不能替代独立语言评委；相应gate显式推迟（见 GATE_MATRIX） |
+
+
+=== Round-1 reviewer critique (verbatim) ===
+
+Decision: REVISE.
+
+Verified grounded pieces: the build() signature, replay/checklist determinism, R3 disjointness defect, and hidden=0 are in the artifacts. But top-tier readiness fails on overclaiming and unverifiable gates.
+
+Top critical weaknesses, ranked; minimum pre-code fix each:
+
+1. Overclaim: "B0–B9/A1/B7/B8 all hard gates." Verbatim 1226 includes B4 frozen language judge/independent extractor, B5 independent-verifier calibrated min score, B8 400-item coverage, ≥16/20 authors, ≥30 narrative items, TOFU/3-candidate口径. H1–H9/A1 finite 2-field package omit these. "B2 dependency closure", "A1.3", "1228 four-cell identifiability algebra", and full B0–B9 are not in pasted prior lines. Fix: exact gate-in/out matrix with line IDs; scope as "finite-domain subset"; explicitly defer omitted gates and unsupported citations.
+
+2. Hidden assumption: template/natural-language outputs are fully machine-verifiable by a standard-library solver, with no independent extractor or judge; 1226 B4 requires blind independent verification. Fix: freeze formal output grammar, canonical parser, proof object, and independent verifier; otherwise restrict to structured records and remove "成文反解/frozen judge" claims.
+
+3. Several acceptance gates are unverifiable or contradictory. H1 "x_hash equals input逐条", H4 "independent root", H6 "delete-one reasoning violation", H7 "text/proposition zero overlap + reverse-equivalence", H8 byte equality lack canonical serialization, normalization, proposition representation, proof certificate, sorted JSON/hash-randomization policy, and failure-code taxonomy. A6 makes shared "exclusive" values conflict edges, contradicting cf-assignment's "cannot use shared values to fake conflicts" and A2/H5 no-reuse. Fix: freeze canonical serialization, proof/rule format, overlap metric, failure codes, and rule-replay-only edge definition.
+
+4. Capacity/feasibility unproved. A2 says each value appears at most once; A3/1228 need equal-frequency H0/H1, paired foils, 12+12+12 per question, four-cell arms, optional 400/4,000 items. No lexicon-size lemma, solver complexity, or runtime bound. Fix: prove value-count lower bound, specify finite-domain solver, complexity/runtime ceiling, and scale target.
+
+5. "hidden no longer structurally 0" is not falsifiable. 1228 lists hidden=0 plus narrow eval, weak clean/sham, single 0.5B pilot, no order-swap/neither controls; it does not prove probe/training-view mixing as cause. Fix: pre-register metric, threshold, seeds, oracle/lookup baseline, controls, and structural-vs-model-failure criterion.
+
+6. Novelty is thin. Conflict graph, lexicographic selection, disjoint pools, and manifest are direct repairs/implementation of existing specs; "Hy4 score ≥6" is not scientific validation. Fix: state a new algorithmic theorem/resource, baselines/ablations, and externally reproducible evaluation before coding.
+
+Score: 4/10
+Verdict: not ready
+
+=== Your task ===
+Score 1-10 and state whether PROCEED to code implementation is warranted for a
+finite-domain structured kernel (not a full natural-language benchmark).
+List any remaining blocking contradiction or unverifiable gate (ranked) with
+MINIMUM fix. Be concise (<350 words). End with exactly one line "Score: X/10"
+and one line "Verdict: ready | almost | not ready" (ready/almost = PROCEED).
+Do not emit tool calls or XML.

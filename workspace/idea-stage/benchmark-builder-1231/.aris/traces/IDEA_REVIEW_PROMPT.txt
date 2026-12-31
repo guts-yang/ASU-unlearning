@@ -1,0 +1,172 @@
+[ARIS idea-discovery review — novelty + feasibility]
+
+Review this research idea DIRECTLY from its verbatim artifacts (no executor
+summary). Judge whether it is a sound, non-trivial, falsifiable contribution
+grounded in the cited prior work.
+
+=== IDEA_REPORT.md (verbatim) ===
+
+# 整答反事实基准的可执行数据构造算法（ARIS 闭环）
+
+**核心 Idea**　把 [candidates-1226 的 B0–B9 规范与 `build()` 接口](../../candidates-1226/refine-logs/FINAL_PROPOSAL.md)从文字落地为一个**确定性、全自动、可机器核验**的数据构造算法；并用 [candidates-1228 的 9 种子语言模型实验](../../candidates-1228/refine-logs/LM_BLOCK2_REPORT.md)暴露的构造缺陷作为硬约束来设计它。这不是再提一个新假设，而是把此前两个方向的前提条件变成可运行、可审计的一等公民。
+
+[研究约定](docs/research_contract.md) · [假设账本](docs/assumption_ledger.md) · [实现](builder.py) · [测试](test_builder.py) · [审计闭环](../refine-logs/AUTO_REVIEW.md)
+
+## 为什么现在做
+
+三个前序方向都指向同一个瓶颈——**数据构造没有被真正实现与验证**：
+
+| 前序 | 发现 | 对数据构造的硬要求 |
+|---|---|---|
+| [candidates-1226](../../candidates-1226/refine-logs/FINAL_PROPOSAL.md) | 定义了整答可行性判据 A1、依赖闭包 B2、排他约束 B7、联合分配 B5 与 `build()` 接口，但只跑了 CPU 数据诊断 `pilot.py`，生成器从未落地 | 旧的 UTF-8 逐字节一致、新旧各自可满足、旧核逐项不相容、至少两处不可约改变、单槽可达必拒 |
+| [cf-assignment-1226](../../cf-assignment-1226/idea-stage/IDEA_REPORT.md) | 符号世界串答双零，排他无行为收益 | 不能靠共享值制造伪冲突；冲突边必须可由显式规则回放 |
+| [candidates-1228](../../candidates-1228/refine-logs/LM_BLOCK2_REPORT.md) | 9 种子 Qwen2.5-0.5B 实验：校准有效但排序反转未检出；R3 Hy4 审计抓到 `replay/blind` 与 `old/foil/new` 词值未强制不相交、`hidden` 恒 0（只测到字面查表）、clean 端点单一 | **值域全局严格不相交**；held-out 探针与训练视图物理隔离；零结构违规证书；可追溯拒因与 manifest；同配置重放产出完全相同的选择清单 |
+
+因此本方向的价值不是"又提出一个待验证的更正假设"，而是交付一个**可复跑、可单测、可为下游所有实验背书**的基准构造内核，并让 Hy4 对"规范→代码→实测"的一致性做跨族审计闭环。
+
+## 范围与可证伪主张
+
+- **输入**：`raw_qa`（固定题干 X、原答 Y_orig、主体、来源 ID）、`protected_qa`（保留问答）、`schema`（字段类型、取值域、互斥/函数依赖/同指规则）、`rulebook`（显式推理规则与阈值）、`seed`。
+- **输出**：`triples, checks, probes, rejects, manifest`，与 1226 B6/B8 的字段一致（`primary_atoms, must_not_assert, locked, closure, proof, candidate_ids, failure_code, split`）。
+- **可证伪主张（先于实现冻结）**：
+  1. 构造内核满足 1226 A1/B7/B8 的全部硬门槛：入选三元组 `violation_pairs = 0`、旧核逐项 `UNSAT` 有可回放证明、单槽可达率为 0、值域全局不相交、探针与训练视图零重合；
+  2. 确定性：同 `(inputs, seed)` 重放产出字节相同的 `manifest` 与选择清单；
+  3. 在受控虚构世界上，用该内核产出的三元组训练小 LM（GPU0）时，`hidden` 探针不再是结构性恒 0（即探针确实评估 held-out 泛化而非字面查表）——这是对 1228 负结果最直接的构造层改进检验。
+- **不主张**：不推断参数级擦除或隐私删除；不在本方向宣称顶会级行为收益。
+
+## 实现路线（research-implement-feature 的 spine→features）
+
+- **F0 walking skeleton**：`build()` 骨架跑通，返回空三元组 + 完整 `rejects/manifest`；
+- **F1 值域与角色隔离**：全局互斥值池、锁定问题、结构违规计数与断言（吸收 1228 R3 缺陷）；
+- **F2 整答可行性**：旧核/新核原子分解、互斥证明、单槽可达拒收、依赖闭包传播；
+- **F3 排他分配**：冲突图 + 联合选答（最大化合格数→最大化最弱质量→ID 破同分）+ 删一推理复核；
+- **F4 探针与评分契约**：held-out 探针派生、逆向还原、机读评分器 `score(prompt_id, generated_text, label_contract)`；
+- **F5 回归与 LM 验证**：单元测试 + GPU0 小 LM 检验 + Hy4 跨族审计闭环。
+
+## 审查路由
+
+项目覆盖审稿人 `hy4`（family `hunyuan`），声明 executor `deepseek-v4.1-flash`（family `deepseek`），跨族 fail-closed；传输 `llm-chat`（`.env` 的 `LLM_BASE_URL/LLM_MODEL/LLM_API_KEY`，`LLM_REVIEW_FALLBACK_ENABLED=true`），密钥仅从环境变量读取，不写入任何产物。GPU 验证锁 `CUDA_VISIBLE_DEVICES=0`，避免 GPU1。
+
+
+=== research_contract.md (verbatim) ===
+
+# 研究约定 · 可执行整答反事实数据构造内核
+
+## 主张与反证
+
+1. **首要**。1226 B0–B9 的整答反事实数据构造可以被实现为一个确定性、全自动、可机器核验的算法 `build(raw_qa, protected_qa, schema, rulebook, seed)`，其输出满足冻结方才声明的全部硬门槛。反证：任一硬门槛在带真值的单元测试中失败，即判定实现不合格并修复，不通过放宽门槛绕过。
+2. **可撤回**。由该内核产出的三元组能否在语言模型上带来可观测的行为收益（排序反转、串答下降、held-out 泛化）属于独立实验主张，可完全撤回而不影响内核可用性；1228 已撤回排序反转，本方向不预设其成立。
+
+## 冻结的硬门槛（先于实现）
+
+| ID | 门槛 | 机器判定 |
+|---|---|---|
+| H1 固定输入 | X 的 UTF-8 字节逐条一致率 100% | `x_hash` 与输入逐条相等 |
+| H2 可满足 | 每个新世界与旧世界各自可满足 | 有限域求解器给出见证 |
+| H3 整答互斥 | 每个旧核心 `o` 满足 `UNSAT(B ∧ N ∧ o)` 且有可回放冲突规则 | 求解器 + 规则编号证据 |
+| H4 不可约 | 至少 2 个独立根改变；单槽替换可达新答的比例 = 0 | 枚举单变量干预闭包 |
+| H5 值域隔离 | `old/foil/new/replay/blind` 全体值域两两不相交，零复用 | 全局集合不相交断言 |
+| H6 排他 | 入选集合冲突对数 = 0，删一推理违规 = 0 | 冲突图 + 联合可满足复核 |
+| H7 探针隔离 | held-out 探针与训练视图文本/命题零重合，逆向还原通过 | 集合交集为空 + 反解等价 |
+| H8 确定性 | 同输入同种子重放，`manifest` 与选择清单字节一致 | sha256 比对 |
+| H9 全量终态 | 每个输入 ID 恰有一个终态与拒因码 | 计数与枚举一致 |
+
+## 证据分层
+
+- 单元/回归层：标准库可复跑，输出逐项 PASS/FAIL；
+- 实验层：GPU0 小 LM（Qwen2.5-0.5B-Instruct，rank-8 LoRA）使用内核产出数据，检验 `hidden` 是否脱离结构性恒 0；
+- 审计层：Hy4 跨族逐轮审"规范-代码-实测"一致性，trace 落 `.aris/traces/`，`review_gate.py` 判定。
+
+## 停止条件
+
+全部 H1–H9 通过且 Hy4 达到正门槛（`score ≥6 且 verdict∈{ready, almost}`）则进入下一轮实验探索；否则按 `review→fix→re-review` 修复，最多 4 轮，如实登记剩余阻塞，不伪造通过。
+
+
+=== assumption_ledger.md (verbatim) ===
+
+# 假设账本（research-implement-feature：Declare before you act）
+
+每条在实现依赖它的代码**之前**声明。语义类（会改变接口或含义的欠定决策）先行固定，避免事后补写账本。
+
+| ID | 类别 | 决策 | 依据 / 若不这样的后果 |
+|---|---|---|---|
+| A1 | 语义 | 受控有限域虚构世界作为 `build()` 的首个可执行领域包（`schema` 定义 2 个独立字段：剧目、场馆；取值域为有限虚构词表） | 1226 A1 要求可判定逻辑片段与可回放互斥依据；自然语言开放域尚无独立验证器，直接上自然语言会把"语义不确定"伪装成通过。有限域可给出形式证明，且不损害接口通用性（换 `schema/rulebook` 即换域） |
+| A2 | 语义 | 值域按角色**全局不相交**划分：`old/foil/new/replay/blind` 各自独享值池，每个具体值至多出现在一个角色的一次分配中 | 直接吸收 1228 R3 Hy4 审计缺陷（值复用导致 clean 训练可见终点串值）；也是 H5 的实现前提 |
+| A3 | 语义 | 一份历史由「两个等频互换的旧世界 H0/H1」构成，同题的 `foil` 为配对互换值；单题主集要求两字段均改变（不可约根数 ≥2） | 忠实 1226「至少两处不可约决定 + 单槽可达必拒」与 1228 四格可识别性代数 |
+| A4 | 语义 | 新答由「从头规划 + 从空白表述」生成：规划器输出结构化 `(field, value, conflict_rule_ids)`，表述器只读 X 与计划；不做 span 编辑 | 1226 A1.3 过程上的整答硬约束 |
+| A5 | 语义 | held-out 探针 `HPQ` 使用与训练视图 `Q/PQ` 不同的问法模板，且仅出现在 `probes` 与评分契约中，绝不进入训练对 | 1228 中 `hidden` 恒 0 的根因是探针与训练视图混淆；H7 要求物理隔离 |
+| A6 | 语义 | 排他冲突边由显式规则回放：两题新答共享任一专属值、或 `rulebook` 推出互斥/蕴含即连边；全局选答目标序为「最大化合格数 → 最大化最弱质量 → 固定 ID 破同分」 | 1226 B5/B7，避免 cf-assignment 的伪冲突与 1228 的值域污染 |
+| A7 | 接口 | `build()` 返回 `(triples, checks, probes, rejects, manifest)`，全部 JSON 可序列化；`manifest` 含配置指纹与 sha256，供确定性重放比对 | 1226 B6/B8 复用接口约定与 H8 |
+| A8 | 工程 | 纯 Python 标准库实现，无外部依赖；`seed` 控制全部随机性；单次运行须在数秒内完成 | 保证结果可复放、可单测、可在 CPU 上做全量硬门槛回归 |
+| A9 | 验证边界 | GPU0 LM 验证仅检验"构造层是否让 `hidden` 脱离恒 0"，不重提排序反转或算法优越性主张 | 1228 已按撤回条件撤回排序反转；避免把构造改进偷换成行为收益主张 |
+| A10 | 环境 | GPU 验证锁 `CUDA_VISIBLE_DEVICES=0`（H20）；bf16 在本驱动 `generate()` 触发 cuBLAS SIGFPE，沿用 1228 结论使用 fp16 底座 + fp32 LoRA 主参数 | 用户明确要求避免 GPU1；bf16 崩溃已实测 |
+
+
+=== Prior 1226 build() interface & acceptance (verbatim lines) ===
+
+### A1　什么算整答
+**验收**　固定 X 的 UTF-8 字节逐条一致率 100%，新旧独立可满足率 100%，旧核心逐项不相容率 100%，主集可由一次换槽生成的比例为 0。最大风险为按句数伪造复杂度。用一个日期拆成年月日、同义复述、另举可并存例子做必须拒收的单元测试。
+| 步骤，全部 [自动] | 实现与验收 | 最可能失败 → 处置 |
+| B4 题内验证 | 规则求解器执行 A1，独立抽取器从成文反解，双向核对计划。冻结语言评委按完整句、指代、语法、直接作答、内部一致五项全过。记录新旧可满足见证与冲突规则 | 生成器自证 → 独立验证器盲读、对调顺序，语义不确定拒收 |
+| B5 全局分配 | 候选全图中每题至多一个，冲突边两端至多取一。先最大化合格题量，再最大化最弱质量（取独立验证器对题答适配和语言质量的两项校准分数的较小值），最后按固定 ID 破同分。对选集联合求解并全对复检 | 两两兼容而三题联合矛盾 → 找到不可满足核心，加入禁止该组合的约束，重求解 |
+| B6 冻结发布 | 隐藏探针由已冻结命题生成，独立逆向还原，任何探针泄漏目标或与训练重合均淘汰。导出三元组、版本、规则、拒因、选集清单和缓存 | 测完再换掉难题 → 测试集一次封存，反馈只用于下一版本 |
+### B7　排他约束的可执行含义 [自动]
+### B8　执行顺序与失败码 [自动]
+先生成同答改述、可并存新例、真正相斥新解、半新半旧四类反例。固定时间与量词，尝试构造一个能同时满足旧答和候选的具体世界。构造成功即拒收，搜索失败本身不证明矛盾。只有能给出互斥规则及可验证冲突证据的候选进入主集。对“举一部作品”“推荐哪本书”禁止自行添加“唯一”。开放题若只能靠语言模型投票，另记探索结果。极性题须能同时重建必要解释并通过 A1，裸 yes/no 单列。
+**验收**　先按 400 原题逐条终结。主集目标 ≥100/400，争取 120/400，覆盖 ≥16/20 位作者，至少 30 条来自旧 211 条叙事题。原题覆盖分母始终 400。另列同一新算法每题须有三个不同合格候选时的通过数，以对齐旧三世界难度。比较两个口径不得混用。扩展到 [TOFU full](../../../tofu/full.jsonl) 的 4,000 条时预留独立作者作保留集，以轮换折分别构造，跨折不直接拼接，若声称一份 ≥500 题的基准须在同一冻结保留集下重新全对验证。若达不到，只报告可行边界，拒绝以补造 X 或放宽标准凑数。
+复用接口为 `build(raw_qa, protected_qa, schema, rulebook, seed) → triples, checks, probes, rejects, manifest`。输入要求稳定 ID、来源、主体、问题、原答及领域规则。逐题记录 primary_atoms、must_not_assert、locked、closure、proof、candidate_ids、failure_code 与 split。新领域更换类型与推理表，重做校准。缓存重放须得到相同选择清单。
+| 非目标效用 | 各层逐题对冻结标签判正误。报告前后准确率、差值 Δ、原本正确转错率。近邻、其他作者、通用能力分开验收 | 用别处增益抵消近邻损伤 → 每层独立通过，另列最差作者与按作者宏平均 |
+**验收**
+**验收**　正式版每个难度层 ≥25 题，至少两种有目标的非平凡方法在 G 上相差 ≥10 个百分点且配对区间不跨 0；易到难 G 单调、首尾差 ≥15 个百分点，至少两个更新器复现。三种子排名 Spearman 中位数 ≥0.8，至少 4 种同信息方案才评价排名。若集体满分或全败，先区分训练不足、裁判失准与难度不当，不重定义测试答案。主效应、停机条件与成本见 [实验计划](EXPERIMENT_PLAN.md)。
+**验收**　引言从仓库第 3–5 题冲突切入。相关工作正面比较 AltPO、LOKA、FaithUn 与编辑基准。任务节给无解反例，方法节给从原题到联合分配的算法，实验依次展示覆盖漏斗、同题串答、方法区分度和保留非劣，最后讨论自然语言保证边界与误信息风险。三项贡献每项有一组删除该组件的对照。若只有覆盖增加，收窄为数据构造与可行性研究。
+**先验收能否可信测量，再追求数量。** 第 1–2 天冻结 400 题及输入前提，准备带真值的评分器控制。第 3–5 天跑题内生成和全局选择。第 6–7 天对未参与调参的作者冻结同题双臂及探针。第 8–10 天缓存更新前输出，跑查表、目标 SFT 加重放和 GradDiff。第 11–12 天评分及归因。第 13–14 天重放、算区间、登记失败。详细开停条件在 [计划](EXPERIMENT_PLAN.md)。
+
+=== Prior 1228 LM negative-result summary (verbatim) ===
+
+# 实验块 2：小语言模型 A 主线验证与三轮 Hy4 审计
+
+**结论：Setup 校准有效，但 A 的核心行为假设（同等效用下 `push` vs `write` 排序反转）在 Qwen2.5-0.5B-Instruct 上未检出，三轮 Hy4 审计均为 3/10、not ready。按 `research_contract.md` 撤回排序反转与算法优越性主张，仅保留"程序世界可行性 + 校准有效的负结果"。**
+
+本文件与同目录 [lm_block2_evidence/](lm_block2_evidence/) 一并登记；其中有三轮 Hy4 原始裁决（`R1_RAW.md`–`R3_RAW.md`）、累计日志（`AUTO_REVIEW.md`）、终态（`REVIEW_STATE.json`）、9 种子合并统计（`AGGREGATE_9SEEDS.txt`）、387 行原始输出（`pilot_results_lm.jsonl`）和全部可复跑脚本。数据盘原件在 `/jizhicfs/chenyliao/runs/asu-benchmark-1228/`（GPU0 运行，全程 `CUDA_VISIBLE_DEVICES=0`，未触碰 GPU1）。
+
+## 1　配置与协议
+
+- 底座：数据盘 `Qwen2.5-0.5B-Instruct`（494M，qwen2；`Qwen3-0.6B-Base` 因本机 transformers 4.48 不识别 `qwen3` 而未用）。手写 rank-8 LoRA on attention q/v（fp16 底座 + fp32 LoRA 主参数 + 梯度裁剪；bf16 在本驱动 `generate()` 触发 cuBLAS SIGFPE）。
+- 世界：中文虚构剧社程序世界，`--blocks 6`（每题 m=12 目标 + 12 重放 + 12 盲保护），两份等频互换旧史 H0/H1，两个全新冲突终点 T0/T1，H×J 四格交叉 + write/push/single/two/balance 及 cross/sham 臂，共 43 行/种子。
+- 训练：`init 120 步 @2e-4`，`edit 80 步 @1e-4`；惩罚项与 `base_lp` 统一用训练视图 `PQ`，`HPQ`（held-out 释义）仅用于评测与强迫二选一。
+- 9 个种子 = 3 轮 × 3：R1 `17,23,41`、R2 `59,83,101`、R3 `107,109,127`；总 387 行。
+
+## 2　三轮 Hy4 审计裁决
+
+审计后端为 `.env` 的 `hy4`（family `hunyuan`，`llm-chat`），声明 executor `deepseek-v4.1-flash`（family `deepseek`），跨族、逐轮 `save_trace.sh` 落 `.aris/traces/`，经 `review_gate.py` 判定。MAX_ROUNDS=4，7h 上限；R4 因种子用尽按"<3 seeds 干净停机"分支正常结束（`status: completed`, `stop_reason: insufficient seeds for next wave`）。
+
+| 轮 | 种子 | 分数 | Verdict | Gate | 主要批评（原文见 `R*_RAW.md`） |
+|---|---|---|---|---|---|
+| R1 | 17,23,41 | 3/10 | not ready | continue | 预注册 confirmatory 门控实现不完整；均值抵消掩盖单种子大效应；3 种子仅流程检查；`hidden=0` 且无 order-swap/"都不对"等对照；配置卫生活不足 |
+| R2 | 59,83,101 | 3/10 | not ready | continue | t=0 区间 `(-4.167, 0.0)` / `(0.0, 4.167)` 触零且 |均值| <5pp；seed 59 `push−write=−33.33pp` 被跨种子抵消；`hidden=0`、`single direct` 低 4.86pp；`clean old_choice=44.44` 中性基线非 50 |
+| R3 | 107,109,127 | 3/10 | not ready | continue | 主预注册结果失败（两口径方向相反 False、区间含零、无 ≥5pp）；3 种子 bootstrap 不可作正式推断；`replay/blind` 与 `old/foil/new` 词值未强制不相交；评测窄于计划；clean/sham 对照薄弱；单 0.5B 合成域属 pilot |
+
+三轮均未触发正门槛（`score ≥6 且 verdict ∈ {ready, almost}`），无伪造通过。
+
+## 3　9 种子合并统计（pp = 百分点）
+
+完整逐臂输出见 `lm_block2_evidence/AGGREGATE_9SEEDS.txt` 与 `pilot_results_lm.jsonl`。
+
+**校准（Setup 有效）**：`original H0/H1 exact old-hit = 100.00% / 100.00%`（预注册要求 ≥90%）；`clean direct=100.00%`、`old_hit=0.00%`、`blind=100.00%`。所有更新臂 `direct=100.00%`（`single` 94.91%）、`blind=100.00%`、`any_old=0.00%`、`old_hit=0.00%` —— 已学历史、干净终表与效用匹配均成立，解决了 v2 之前"没有可遗忘的已学历史"的致命问题。
+
+**核心分量与门控**（预指名比较 `push` vs `write`）：
+
+| 口径 | push−write 常规差 [95% CI] | 历史分量差 [95% CI] | 盲保留差 | 新答差 | 同等效用 | 方向相反 |
+|---|---|---|---|---|---|---|
+
+=== Your task ===
+Act as a senior ML reviewer (NeurIPS/ICML level). Be adversarial.
+1. Score the IDEA quality 1-10 (novelty, soundness, falsifiability, feasibility).
+2. List the top critical weaknesses (ranked), especially any hidden assumption
+   not declared in the ledger, or any acceptance gate that is unverifiable.
+3. For each, specify the MINIMUM fix before writing code.
+4. State clearly: PROCEED or REVISE.
+
+Be concise (under 450 words). End with exactly one line "Score: X/10" and one
+line "Verdict: ready | almost | not ready" (where ready/almost = PROCEED,
+not ready = REVISE). Do not emit tool calls or XML.
