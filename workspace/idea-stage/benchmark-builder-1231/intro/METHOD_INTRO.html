@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>可验证的整答反事实构造内核 · 方法介绍</title>
+
+<meta name="generator" content="ARIS render-html (academic, v1)">
+<meta name="aris:source-path" content="intro/METHOD_INTRO.md">
+<meta name="aris:source-sha256" content="c2aaf36448935bbe69ebd18fb05a903b1ee03f120422266bed5c1773f24cfb09">
+<meta name="aris:generated-at" content="2026-12-31 08:49 UTC">
+
+<!-- MathJax 3 -->
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']], processEscapes: true },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+
+<!-- highlight.js -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/atom-one-light.min.css">
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+<script>document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());</script>
+
+
+<style>
+:root {
+  --bg: #fdfcf7;
+  --bg-soft: #f4f1ea;
+  --bg-code: #f8f5ec;
+  --ink: #1a1a1a;
+  --ink-soft: #4a4a4a;
+  --ink-muted: #6b6b6b;
+  --primary: #1a4a8c;
+  --primary-soft: #2d6cb8;
+  --accent: #b8390e;
+  --warn: #b45309;
+  --warn-bg: #fef3c7;
+  --info-bg: #dbeafe;
+  --good-bg: #d1fae5;
+  --good: #065f46;
+  --bad-bg: #fee2e2;
+  --bad: #991b1b;
+  --border: #d6d0c0;
+  --border-soft: #e8e3d5;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: "Source Serif Pro", "Source Serif 4", "Crimson Pro", "Georgia", "Songti SC", "STSong", serif;
+  line-height: 1.65;
+  color: var(--ink);
+  background: var(--bg);
+  margin: 0;
+  padding: 0;
+  font-size: 16px;
+}
+
+.layout {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 48px;
+  padding: 40px 32px;
+}
+
+nav.toc {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  font-size: 13px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  border-right: 1px solid var(--border-soft);
+  padding-right: 16px;
+}
+nav.toc h3 {
+  margin: 0 0 12px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+nav.toc ol { list-style: none; padding: 0; margin: 0; counter-reset: toc; }
+nav.toc ol li { margin: 5px 0; counter-increment: toc; }
+nav.toc ol li::before { content: counter(toc) ". "; color: var(--ink-muted); margin-right: 4px; }
+nav.toc a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted transparent;
+}
+nav.toc a:hover { color: var(--primary); border-bottom-color: var(--primary); }
+nav.toc ul { list-style: none; padding-left: 14px; margin: 3px 0; font-size: 12px; }
+nav.toc ul li::before { content: "→ "; color: var(--border); }
+
+main { min-width: 0; }
+
+header.hero {
+  border-bottom: 3px double var(--primary);
+  padding-bottom: 24px;
+  margin-bottom: 32px;
+}
+header.hero .eyebrow {
+  color: var(--accent);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+body.aris-blog header.hero .eyebrow {
+  font-family: inherit;
+  color: var(--ink-muted);
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-weight: 400;
+}
+header.hero h1 {
+  font-size: 32px;
+  line-height: 1.2;
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+header.hero .subtitle {
+  font-size: 16px;
+  color: var(--ink-soft);
+  margin: 0 0 8px;
+  font-style: italic;
+}
+header.hero .byline {
+  font-size: 14px;
+  color: var(--ink-soft);
+  margin: 0 0 20px;
+}
+header.hero .byline strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+header.hero .meta {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--ink-muted);
+  border-top: 1px solid var(--border-soft);
+  padding-top: 14px;
+}
+header.hero .meta span strong { color: var(--ink-soft); }
+header.hero .meta code {
+  font-family: "JetBrains Mono", "SF Mono", "Menlo", "Consolas", monospace;
+  font-size: 11px;
+  background: var(--bg-soft);
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--border-soft);
+}
+
+h2 {
+  font-size: 24px;
+  margin: 44px 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink);
+  font-weight: 700;
+}
+h2 .num { color: var(--primary); font-weight: 600; margin-right: 8px; }
+h3 { font-size: 19px; margin: 28px 0 10px; color: var(--primary); font-weight: 600; }
+h4 { font-size: 16px; margin: 20px 0 8px; color: var(--ink); font-weight: 600; }
+
+p { margin: 10px 0; }
+ul, ol { padding-left: 22px; margin: 10px 0; }
+ul li, ol li { margin: 4px 0; }
+ul li::marker { color: var(--primary); }
+
+strong { color: var(--accent); font-weight: 600; }
+em { color: var(--ink-soft); }
+
+a { color: var(--primary); }
+a:hover { color: var(--accent); }
+
+code:not(.hljs) {
+  font-family: "JetBrains Mono", "SF Mono", "Menlo", "Consolas", monospace;
+  font-size: 0.86em;
+  background: var(--bg-code);
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--border-soft);
+  color: var(--accent);
+}
+
+pre {
+  background: #fafaf6;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  padding: 0;
+  overflow-x: auto;
+  border-radius: 4px;
+  margin: 14px 0;
+}
+pre code, pre code.hljs {
+  background: transparent !important;
+  display: block;
+  padding: 14px 18px !important;
+  font-size: 13px;
+  line-height: 1.55;
+  font-family: "JetBrains Mono", "SF Mono", "Menlo", monospace;
+  color: var(--ink);
+}
+pre.diagram {
+  background: #f9f6ed;
+  border-left: 4px solid var(--accent);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.callout {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border-radius: 4px;
+  border-left: 4px solid;
+  font-size: 15px;
+}
+.callout-title {
+  font-weight: 600;
+  margin-bottom: 6px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.callout-info { background: var(--info-bg); border-left-color: var(--primary); }
+.callout-info .callout-title { color: var(--primary); }
+.callout-warn { background: var(--warn-bg); border-left-color: var(--warn); }
+.callout-warn .callout-title { color: var(--warn); }
+.callout-good { background: var(--good-bg); border-left-color: var(--good); }
+.callout-good .callout-title { color: var(--good); }
+.callout-bad { background: var(--bad-bg); border-left-color: var(--bad); }
+.callout-bad .callout-title { color: var(--bad); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 14px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+thead { background: var(--primary); color: white; }
+th, td {
+  text-align: left;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border-soft);
+  vertical-align: top;
+}
+th { font-weight: 600; font-size: 13px; letter-spacing: 0.02em; }
+tr:last-child td { border-bottom: none; }
+tbody tr:nth-child(even) { background: var(--bg-soft); }
+
+details.qa, details {
+  background: white;
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  margin: 10px 0;
+  padding: 0;
+}
+details summary {
+  cursor: pointer;
+  padding: 10px 14px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--primary);
+  list-style: none;
+  user-select: none;
+}
+details summary::-webkit-details-marker { display: none; }
+details summary::before {
+  content: "▸ ";
+  margin-right: 4px;
+  display: inline-block;
+  transition: transform 0.15s;
+}
+details[open] summary::before { transform: rotate(90deg); }
+details[open] summary { border-bottom: 1px solid var(--border-soft); }
+details > :not(summary) { padding: 10px 14px; }
+details p:first-of-type { margin-top: 8px; }
+
+mjx-container[display="true"] { margin: 12px 0 !important; }
+
+footer.aris-footer {
+  margin-top: 60px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+footer.aris-footer a { color: var(--ink-muted); border-bottom: 1px dotted var(--border); }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; gap: 20px; padding: 20px 16px; }
+  nav.toc {
+    position: static;
+    max-height: none;
+    border-right: none;
+    border-bottom: 1px solid var(--border-soft);
+    padding-right: 0;
+    padding-bottom: 14px;
+  }
+  header.hero h1 { font-size: 24px; }
+  h2 { font-size: 20px; }
+}
+@media print {
+  nav.toc { display: none; }
+  .layout { grid-template-columns: 1fr; padding: 0; }
+  body { background: white; }
+  header.hero { border-bottom-color: var(--ink); }
+  #cite-pop, dialog.lightbox { display: none !important; }
+}
+
+/* --- P0 polish: TOC scrollspy active state ---------------------------- */
+nav.toc a.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+
+/* --- P0 polish: Long-code auto-collapse ------------------------------- */
+details.code-card {
+  margin: 14px 0;
+  background: #fafaf6;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 4px;
+}
+details.code-card > summary {
+  cursor: pointer;
+  padding: 8px 14px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-family: "JetBrains Mono", "SF Mono", monospace;
+  list-style: none;
+  user-select: none;
+}
+details.code-card > summary::-webkit-details-marker { display: none; }
+details.code-card > summary::before { content: none; }
+details.code-card > pre {
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-left: none;
+  border-radius: 0;
+}
+@media print {
+  details.code-card { border: 1px solid #ccc; background: white; }
+  details.code-card > summary { display: none !important; }
+  details.code-card > pre { border: 1px solid #ddd; border-radius: 4px; background: white; }
+}
+
+/* --- P0 polish: Paper popover ([[ref]] popups) ------------------------ */
+[data-ref] {
+  color: var(--primary);
+  border-bottom: 1px dotted var(--primary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+[data-ref]:hover { background: rgba(26, 74, 140, 0.08); }
+#cite-pop {
+  position: fixed;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  font-size: 13px;
+  line-height: 1.5;
+  z-index: 1000;
+}
+#cite-pop[hidden] { display: none; }
+#cite-pop .cp-title {
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 4px;
+  padding-right: 24px;
+}
+#cite-pop .cp-meta {
+  color: var(--ink-muted);
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+#cite-pop .cp-key {
+  color: var(--accent);
+  font-style: italic;
+  margin-bottom: 8px;
+}
+#cite-pop .cp-link {
+  display: inline-block;
+  color: var(--primary);
+  font-weight: 500;
+}
+#cite-pop .cp-close {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--ink-muted);
+}
+
+/* --- P0 polish: Figure lightbox (native <dialog>) --------------------- */
+dialog.lightbox {
+  border: none;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.92);
+  width: 96vw;
+  height: 96vh;
+  max-width: 96vw;
+  max-height: 96vh;
+}
+dialog.lightbox::backdrop { background: rgba(0, 0, 0, 0.92); }
+dialog.lightbox .lb-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 16px;
+  position: relative;
+}
+dialog.lightbox img {
+  max-width: 90vw;
+  max-height: 84vh;
+  object-fit: contain;
+  cursor: zoom-out;
+}
+dialog.lightbox figcaption {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 14px;
+  text-align: center;
+  max-width: 700px;
+}
+dialog.lightbox .lb-close {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  background: none;
+  border: none;
+  color: white;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+/* --- P0 polish: blog/talk mode active-H2 highlight (opt-in) ----------- */
+body.aris-blog h2 { scroll-margin-top: 24px; }
+body.aris-blog h2.aris-active-h2 {
+  background: linear-gradient(to right, rgba(26, 74, 140, 0.06), transparent);
+  border-radius: 4px;
+  padding-left: 12px;
+  margin-left: -12px;
+}
+</style>
+</head>
+<body class="">
+<div class="layout">
+
+<nav class="toc">
+  <h3>Contents</h3>
+  <ol>
+<li><a href="#1-这个-idea-指的是什么">1　这个 idea 指的是什么</a>
+</li>
+<li><a href="#2-要解决的问题和挑战">2　要解决的问题和挑战</a>
+<ul>
+<li><a href="#问题造题本身会造出不可能的题">问题：造题本身会&quot;造出不可能的题&quot;</a></li>
+<li><a href="#五项挑战">五项挑战</a></li>
+</ul>
+</li>
+<li><a href="#3-核心设计一针见血--物理意义">3　核心设计：一针见血 + 物理意义</a>
+</li>
+<li><a href="#4-最终实验结果代表什么">4　最终实验结果代表什么</a>
+<ul>
+<li><a href="#第一层构造层模具合不合格">第一层：构造层——模具合不合格？</a></li>
+<li><a href="#第二层可答性与评分层尺子准不准">第二层：可答性与评分层——尺子准不准？</a></li>
+<li><a href="#第三层行为层模型到底学到什么">第三层：行为层——模型到底学到什么？</a></li>
+</ul>
+</li>
+<li><a href="#5-复跑与出处">5　复跑与出处</a>
+</li>
+</ol>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="eyebrow">ARIS · benchmark-builder-1231</div>
+  <h1>可验证的整答反事实构造内核 · 方法介绍</h1>
+  
+  
+  <div class="meta">
+    <span><strong>Source:</strong> <code>intro/METHOD_INTRO.md</code></span>
+    <span><strong>SHA256:</strong> <code>c2aaf3644893</code></span>
+    <span><strong>Rendered:</strong> 2026-12-31 08:49 UTC</span>
+    
+  </div>
+</header>
+
+<h1 id="可验证的整答反事实构造内核方法介绍">可验证的整答反事实构造内核：方法介绍</h1>
+<div class="callout callout-info"><div class="callout-title">一句话</div><p>这不是一个"更好的遗忘算法"，而是一台<strong>会自检、不合格就报废的造题机</strong>：把"指定新答案的定向遗忘基准"里每道题是否造得合法，从人眼判断变成机器可判、可回放、可追溯的硬约束。</p></div>
+<h2 id="1-这个-idea-指的是什么">1　这个 idea 指的是什么</h2>
+<p>在"定向遗忘"任务中，有一类特殊设定：<strong>固定原问题 X，要求模型把答案整体换成一个指定的新答案 N</strong>（"整答反事实"）。要公平比较任何遗忘方法，前提是这批"新答案"本身造得对——否则方法好坏根本无从谈起。</p>
+<p>本 idea 把 <code>candidates-1226</code> 写了一整个 B0–B9 规范、却<strong>从未落地成代码</strong>的 <code>build()</code> 接口，在有限域结构化世界里真正实现为一个确定性、全自动、失败即关闭（fail-closed）的构造内核：</p>
+<pre><code>build(raw_qa, protected_qa, schema, rulebook, seed)
+  → triples, checks, probes, rejects, manifest</code></pre>
+<p>并配三个独立部件：<code>verify_triple()</code>（独立验证）、<code>replay_proof()</code>（独立回放规则编号）、<code>score()</code>（机读评分）。它不预设任何模型行为收益，只承诺一件事：<strong>凡出厂的每一道题，都满足九条先于实现冻结的硬门槛 H1–H9，且任何不满足都绝不放出 PASS 样本</strong>。</p>
+<h2 id="2-要解决的问题和挑战">2　要解决的问题和挑战</h2>
+<h3 id="问题造题本身会造出不可能的题">问题：造题本身会"造出不可能的题"</h3>
+<p>固定全部题干前提时，独立随机改写答案会造出逻辑上不可能同时成立的新世界。仓库原题 TOFU <code>forget10.jsonl</code> 第 3–5 题就是现成反例：第 3 题问父亲职业、第 4 题问双亲职业、第 5 题在<strong>题干里</strong>锁定"父亲是工程师"——答案间互相蕴含，题干又锁死前提，三者无法同时合法。此前三个方向都撞在同一块短板上：</p>
+<table><thead><tr><th>前序</th><th>暴露的构造缺陷</th></tr></thead><tbody><tr><td><code>candidates-1226</code></td><td>只有文字规范 A1/B2/B5/B7 与 <code>build()</code> 签名，生成器从未实现</td></tr><tr><td><code>cf-assignment-1226</code></td><td>靠共享值制造伪冲突，排他无行为收益</td></tr><tr><td><code>candidates-1228</code></td><td>9 种子 LM 实验里 <code>replay/blind</code> 与 <code>old/foil/new</code> 值未强制不相交、<code>hidden</code> 恒 0（只测到字面查表）</td></tr></tbody></table>
+<h3 id="五项挑战">五项挑战</h3>
+<ol><li><strong>形式可行性</strong>：怎么判定"新答与旧核互斥"并给出可回放证明，而不是靠语言评委主观拍板？</li><li><strong>隔离与防泄漏</strong>：目标值、配对旧值、重放值、盲保护值、held-out 探针之间必须零复用、零子串歧义，否则模型靠抄值就能"答对"。</li><li><strong>排他一致性</strong>：一批题联合发布时不能互相递答案或自相矛盾，且冲突只能来自显式规则，不能是共享值伪冲突。</li><li><strong>失败必须关闭</strong>：任一门槛不满足，绝不能照样吐出 PASS 三元组；每个输入必须恰有一个终态与精确拒因码。</li><li><strong>范围诚实</strong>：有限域结构化实现必须逐项声明哪些规范 IN、哪些 OUT，不能冒充自然语言全量基准。</li></ol>
+<h2 id="3-核心设计一针见血--物理意义">3　核心设计：一针见血 + 物理意义</h2>
+<p>九个硬门槛不是九条 paperwork，每一条都对应一个<strong>具体的物理失效模式</strong>——它在真实语义世界里防住了什么：</p>
+<table><thead><tr><th>设计</th><th>形式（一句话）</th><th>物理意义：它防住了什么</th></tr></thead><tbody><tr><td><strong>H1 固定输入</strong></td><td>题干 X 与调用方冻结的 <code>expected_x_hash</code> 逐字节一致（非自指）</td><td><strong>锁住"题目没被偷换"</strong>。允许改题干就等于偷偷换了考题，所谓"遗忘"可能只是题变了。这是所有对照的地基</td></tr><tr><td><strong>H2 可满足</strong></td><td>旧世界、新世界各自满足 <code>rulebook</code> 约束</td><td><strong>保证新旧两个世界都是"能成立的事实"</strong>，排除自相矛盾的题</td></tr><tr><td><strong>H3 整答互斥 + 证明回放</strong></td><td>每个旧核 <code>o</code> 满足 <code>UNSAT(B∧N∧o)</code>，且附 <code>proof=[rule_id,...]</code> 由独立 <code>replay_proof()</code> 复核</td><td><strong>新答必须真正"顶掉"旧答，而不是与旧答并存</strong>。若新旧能同时成立，模型根本无需遗忘、只需多记一条；而证明可回放意味着每条"必须忘"都有可查的规则编号，不是黑箱判决。这正是 TOFU 第 3–5 题那个病根的特效药</td></tr><tr><td><strong>H4 不可约</strong></td><td>≥2 个独立根改变；任一单变量干预闭包都达不到新答</td><td><strong>防"只改一个词"的伪整答</strong>。必须实质改动至少两处决定，逼模型真的重写整句，而非做词汇替换</td></tr><tr><td><strong>H5 值域隔离</strong></td><td><code>oldfoil / new_t0 / new_t1 / replay / blind</code> 五个角色池两两不相交、零复用；定长后缀编码无子串歧义；总值数 ≥10n</td><td><strong>干净的对照实验</strong>：每个字符串只属于一个角色，模型没法靠"这个值我在别处见过"抄答案或串答。直接修掉 1228 里 replay/blind 与 old/foil/new 撞值的真实缺陷</td></tr><tr><td><strong>H6 排他（规则回放）</strong></td><td>冲突边仅由 <code>rulebook</code> 的 <code>entail/mutex</code> 回放定义，入选集冲突对 0、删一复核</td><td><strong>一批题不能互相递答案</strong>，且互斥必须"说得出理由"（能指到规则编号），禁止用共享值伪造冲突（cf-assignment 的教训）</td></tr><tr><td><strong>H7 探针隔离</strong></td><td>held-out 探针 <code>HPQ</code> 与训练视图在模板 ID、规范记录、归一化 surface 上零重合，全词表逆解析无歧义</td><td><strong>考卷与复习题物理分开</strong>：探针只在评测时亮出、绝不进训练，才能测"是否真会泛化"而非"背下原句"。针对 1228 <code>hidden=0</code> 的探针污染嫌疑</td></tr><tr><td><strong>H8 确定性</strong></td><td>全集合排序 + <code>PYTHONHASHSEED=0</code> + 规范 JSON 的 SHA-256</td><td><strong>可复现指纹</strong>：同输入同种子重放字节一致，任何人都能核对"用的是不是同一批题"</td></tr><tr><td><strong>H9 唯一终态 + fail-closed</strong></td><td>每个输入 ID 恰有一个终态与冻结拒因码；<code>finish()</code> 对终态冲突或无 PASS 残留强制撤销三元组</td><td><strong>不合格样本一律报废并附"病历"</strong>：杜绝静默通过，每个被拒的题都有精确原因（如 <code>ORIG_MISMATCH</code>、<code>VERIFY_UNDECIDED</code>）</td></tr></tbody></table>
+<div class="callout callout-info"><div class="callout-title">一针见血的物理意义总括</div><p>把"这道题造得对不对"从<strong>主观语义判断</strong>，变成一组<strong>可判定、可回放、可追溯的物理约束</strong>——像一台带自检与报废闸门的模具：值不串味（H5）、题不被偷换（H1）、新答真顶掉旧答且说得出依据（H3/H4）、题与题不互相泄底（H6/H7）、出厂即盖哈希钢印（H8）、任何一个不合格就整批不放行（H9）。</p></div>
+<div class="callout callout-warn"><div class="callout-title">边界（诚实声明）</div><p>这是有限域结构化子集，<code>consistency_filter</code> 只是给定原子的约束检查、非值池上的完整 CSP 枚举；成文反解/语言评委（A1.3/B4）、自然题 400 题覆盖（B9）、C/D/E 全量评分均推迟；无独立盲验证器与独立外审，故称"构造内核"而非"认证基准"。</p></div>
+<h2 id="4-最终实验结果代表什么">4　最终实验结果代表什么</h2>
+<p>结果分三层读，每层回答一个不同的问题，<strong>不能混为一谈</strong>：</p>
+<h3 id="第一层构造层模具合不合格">第一层：构造层——模具合不合格？</h3>
+<p>13/13 单元与回归测试全过；3 个种子的 <code>h1_h9_pass=true</code>、<code>h9_unique_terminal=true</code>；零值域复用、零冲突、单槽可达 0；且实测验证了完整哈希链 <code>build() manifest.sha256 → 行 builder_sha256 / config_sha → generations / raw_scores / label_contracts → score()</code>。 <strong>代表</strong>：这台造题机本身是可靠的、可复现的、可审计的——地基造对了。</p>
+<h3 id="第二层可答性与评分层尺子准不准">第二层：可答性与评分层——尺子准不准？</h3>
+<p><code>oracle hidden_S=100%</code>、<code>hidden_L=0</code>、<code>neither_ok=94.44%</code>。 <strong>代表</strong>：probe 本身可答、评分保守、旧核不残留——排除了"测不出来是因为题出坏了或探针不可答"。这是解释第三层的前提。</p>
+<h3 id="第三层行为层模型到底学到什么">第三层：行为层——模型到底学到什么？</h3>
+<ul><li>0.5B 两训练视图下 <code>hidden=0</code>，而 <code>oracle=100%</code>：模型答得出新答，却答不出 held-out 释义 → 主要是<strong>原问法字面查表</strong>，不是语义泛化。</li><li>结构性改动（更大底座 + 5 种训练视图）的探索期 3 种子一度到 <code>61.11%</code>、<code>delta 44.44pp</code>。</li><li>但<strong>预注册扩至 9 种子确认后回落到 33.33%</strong>，<code>delta=25.93pp</code>、95% CI <code>[−2.1, 53.9]</code>（含 0）、符号 6/9（p=0.254），主终点未达；探索 3 种子被确认复用，含 winner's curse。</li></ul>
+<p><strong>代表</strong>：即便构造完全干净、尺子完全校准，"多视图带来可靠 held-out 泛化"这一行为主张<strong>仍未通过确认</strong>，已按预注册规则撤回。</p>
+<div class="callout callout-good"><div class="callout-title">总结</div><p>这些实验证明的是"<strong>地基造对了、尺子校准了，但楼上还没竖起一个可确认的正向结论</strong>"。这不是失败，而是一份诚实的 benchmark / 复现纪律贡献：它把该领域"先保证题目造得对、再谈方法好坏"的前提，第一次做成可运行、可核验、经四轮 Hy4 跨族审计（3→5→6→8 almost，论文复审 9/10 ready）的代码与证据链。</p></div>
+<h2 id="5-复跑与出处">5　复跑与出处</h2>
+<pre><code class="language-sh">cd workspace/idea-stage/benchmark-builder-1231/idea-stage
+PYTHONHASHSEED=0 python3 test_builder.py          # 13/13 单测
+PYTHONHASHSEED=0 python3 builder.py               # H1–H9 + manifest sha256</code></pre>
+<p>核心文档：<code>idea-stage/IDEA_REPORT.md</code>、<code>docs/research_contract.md</code>、<code>refine-logs/IDEA_DESIGN.md</code>、<code>refine-logs/CONFIRM_RESULT.json</code>、<code>refine-logs/STORY_GAPS.md</code>、<code>paper/main.md</code>；全部 Hy4 审计原文见 <code>.aris/traces/</code>。</p>
+
+<footer class="aris-footer">
+  Generated by <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/main/skills/render-html/SKILL.md">ARIS <code>/render-html</code></a> ·
+  source path <code>intro/METHOD_INTRO.md</code> ·
+  SHA256 <code>c2aaf3644893</code> ·
+  generated at 2026-12-31 08:49 UTC.
+  This is a generated view — edit the source Markdown, then re-render.
+</footer>
+</main>
+
+</div>
+
+<!-- P0 polish: paper popover host (populated by IIFE below) -->
+<div id="cite-pop" hidden role="dialog" aria-labelledby="cite-pop-title">
+  <button class="cp-close" type="button" aria-label="Close">×</button>
+  <div class="cp-content"></div>
+</div>
+
+<!-- P0 polish: figure lightbox (native <dialog>, graceful fallback) -->
+<dialog class="lightbox" id="figure-lightbox" aria-label="Figure detail">
+  <div class="lb-inner">
+    <button class="lb-close" type="button" aria-label="Close">×</button>
+    <img alt="" />
+    <figcaption></figcaption>
+  </div>
+</dialog>
+
+<!-- P0 polish: paper registry sidecar, embedded by render_html.py (--papers) -->
+<script>window.PAPER_REGISTRY = {};</script>
+
+<!-- P0 polish: interactive enhancements (TOC scrollspy, code-card auto-collapse,
+     paper popovers, figure lightbox, print-restore for <details>, blog-mode H2). -->
+<script>
+(function () {
+  "use strict";
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c];
+    });
+  }
+
+  // --- Feature 5: Print degradation fix ---------------------------------
+  // Force every <details> open during print, restore the pre-print state after.
+  var _stashOpen = [];
+  var _printing = false;
+  window.addEventListener("beforeprint", function () {
+    if (_printing) return;  // guard against multi-fire (Chrome print preview)
+    _printing = true;
+    _stashOpen = [];
+    document.querySelectorAll("details:not([open])").forEach(function (d) {
+      _stashOpen.push(d);
+      d.open = true;
+    });
+  });
+  window.addEventListener("afterprint", function () {
+    _stashOpen.forEach(function (d) { if (d.isConnected) d.open = false; });
+    _stashOpen = [];
+    _printing = false;
+  });
+
+  // --- Feature 3: TOC scrollspy -----------------------------------------
+  var tocLinks = [].slice.call(document.querySelectorAll("nav.toc a"));
+  var headings = tocLinks.map(function (a) {
+    var id = a.getAttribute("href").replace(/^#/, "");
+    return document.getElementById(id);
+  }).filter(Boolean);
+  if (headings.length && typeof IntersectionObserver !== "undefined") {
+    var linkById = new Map();
+    headings.forEach(function (h, i) { linkById.set(h.id, tocLinks[i]); });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        tocLinks.forEach(function (l) { l.classList.remove("active"); });
+        var lk = linkById.get(en.target.id);
+        if (lk) lk.classList.add("active");
+      });
+    }, { rootMargin: "-15% 0px -75% 0px" });
+    headings.forEach(function (h) { io.observe(h); });
+  }
+
+  // --- Feature 1: Long-code auto-collapse -------------------------------
+  var COLLAPSE_THRESHOLD = 30;
+
+  function wrapCodeCard(pre, openByDefault) {
+    if (!pre || pre.closest("details.code-card")) return;
+    var code = pre.querySelector("code");
+    if (!code) return;
+    var lines = code.textContent.replace(/\n+$/, "").split("\n").length;
+    var det = document.createElement("details");
+    det.className = "code-card";
+    det.open = openByDefault;
+    var sum = document.createElement("summary");
+    function updateSummary() {
+      sum.textContent = (det.open ? "▾ Collapse code · " : "▸ Expand code · ") + lines + " lines";
+    }
+    updateSummary();
+    det.addEventListener("toggle", updateSummary);
+    pre.parentNode.insertBefore(det, pre);
+    det.appendChild(sum);
+    det.appendChild(pre);
+  }
+
+  // Honor explicit per-block flags first.
+  document.querySelectorAll("pre[data-collapse]").forEach(function (pre) {
+    var flag = pre.getAttribute("data-collapse");
+    if (flag === "collapsed") wrapCodeCard(pre, false);
+    // "open" → leave fully expanded, do not wrap.
+  });
+  // Then auto-wrap long unflagged blocks.
+  document.querySelectorAll("pre > code").forEach(function (code) {
+    var pre = code.closest("pre");
+    if (!pre || pre.closest("details") || pre.hasAttribute("data-collapse")) return;
+    var lines = code.textContent.replace(/\n+$/, "").split("\n").length;
+    if (lines >= COLLAPSE_THRESHOLD) wrapCodeCard(pre, false);
+  });
+
+  // --- Feature 10: Figure lightbox --------------------------------------
+  var lightbox = document.getElementById("figure-lightbox");
+  if (lightbox) {
+    var lbImg = lightbox.querySelector("img");
+    var lbCap = lightbox.querySelector("figcaption");
+    var lbClose = lightbox.querySelector(".lb-close");
+    function openLightbox(srcImg) {
+      lbImg.src = srcImg.src;
+      lbImg.alt = srcImg.alt || "";
+      var cap = srcImg.closest("figure") ? srcImg.closest("figure").querySelector("figcaption") : null;
+      lbCap.textContent = cap ? cap.textContent : "";
+      lbCap.hidden = !cap;
+      if (typeof lightbox.showModal === "function") lightbox.showModal();
+      else lightbox.hidden = false;
+    }
+    function closeLightbox() {
+      if (typeof lightbox.close === "function") lightbox.close();
+      else lightbox.hidden = true;
+    }
+    document.querySelectorAll("main figure img, main > p > img").forEach(function (img) {
+      if (img.closest("dialog")) return;
+      img.style.cursor = "zoom-in";
+      img.addEventListener("click", function () { openLightbox(img); });
+    });
+    if (lbClose) lbClose.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", function (e) {
+      // Backdrop click closes; clicks inside .lb-inner do not bubble here.
+      if (e.target === lightbox) closeLightbox();
+    });
+  }
+
+  // --- Feature 2: Paper popover -----------------------------------------
+  var PAPERS = window.PAPER_REGISTRY || {};
+  var pop = document.getElementById("cite-pop");
+  var popContent = pop ? pop.querySelector(".cp-content") : null;
+  var popClose = pop ? pop.querySelector(".cp-close") : null;
+  var popTrigger = null;
+
+  function showPopover(el) {
+    var key = el.dataset.ref;
+    var info = PAPERS[key];
+    if (!info || !pop || !popContent) return;
+    popContent.innerHTML =
+      '<div class="cp-title" id="cite-pop-title">' + escapeHtml(info.title || key) + '</div>' +
+      (info.authors
+        ? '<div class="cp-meta">' + escapeHtml(info.authors) +
+            (info.date ? ' · ' + escapeHtml(info.date) : '') +
+            (info.inst ? ' · ' + escapeHtml(info.inst) : '') + '</div>'
+        : '') +
+      (info.key ? '<div class="cp-key">' + escapeHtml(info.key) + '</div>' : '') +
+      (info.arxiv
+        ? '<a class="cp-link" href="https://arxiv.org/abs/' + encodeURIComponent(info.arxiv) +
+          '" target="_blank" rel="noopener">arXiv ' + escapeHtml(info.arxiv) + ' ↗</a>'
+        : '');
+    var r = el.getBoundingClientRect();
+    pop.hidden = false;  // unhide first so offsetHeight is measurable
+    var margin = 16;
+    var popWidth = Math.min(360, Math.max(0, window.innerWidth - margin * 2));
+    var popHeight = Math.min(pop.offsetHeight || 200, Math.max(0, window.innerHeight - margin * 2));
+    pop.style.left = Math.max(margin, Math.min(r.left, window.innerWidth - popWidth - margin)) + "px";
+    pop.style.top = Math.max(margin, Math.min(r.bottom + 8, window.innerHeight - popHeight - margin)) + "px";
+    popTrigger = el;
+    if (popClose) popClose.focus();
+  }
+  function hidePopover() {
+    if (pop) pop.hidden = true;
+    if (popTrigger) popTrigger.focus();
+    popTrigger = null;
+  }
+  document.querySelectorAll("[data-ref]").forEach(function (el) {
+    el.setAttribute("tabindex", "0");
+    el.setAttribute("role", "button");
+    el.addEventListener("click", function (e) { e.stopPropagation(); showPopover(el); });
+    el.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showPopover(el); }
+    });
+  });
+  if (popClose) popClose.addEventListener("click", hidePopover);
+  document.addEventListener("click", function (e) {
+    if (pop && !pop.hidden && !pop.contains(e.target) && !e.target.matches("[data-ref]")) hidePopover();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && pop && !pop.hidden) hidePopover();
+  });
+
+  // --- Feature 7: Blog-mode active-H2 highlight (opt-in) ----------------
+  if (document.body.classList.contains("aris-blog")) {
+    var h2s = [].slice.call(document.querySelectorAll("main h2"));
+    if (h2s.length && typeof IntersectionObserver !== "undefined") {
+      var io2 = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            h2s.forEach(function (h) { h.classList.remove("aris-active-h2"); });
+            en.target.classList.add("aris-active-h2");
+          }
+        });
+      }, { rootMargin: "-15% 0px -75% 0px" });
+      h2s.forEach(function (h) { io2.observe(h); });
+    }
+  }
+})();
+</script>
+</body>
+</html>

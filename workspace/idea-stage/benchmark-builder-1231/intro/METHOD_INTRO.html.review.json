@@ -1,0 +1,19 @@
+{
+  "verdict": "REVIEW_UNAVAILABLE",
+  "reason": "project reviewer route is hy4/llm-chat; no codex MCP for the academic-template cross-model render gate; not fabricating PASS",
+  "upstream_claim_gate": "paper/main.md Hy4 re-review 9/10 ready (PAPER_R2_RAW.md); content already claim-audited",
+  "local_fidelity_checks": {
+    "source_sha256_meta": true,
+    "toc_entries": true,
+    "tables_match": true,
+    "callout_info": true,
+    "callout_warn": true,
+    "callout_good": true,
+    "no_placeholder_leak": true,
+    "no_unsafe_url": true,
+    "headings": true
+  },
+  "source_sha256": "c2aaf36448935bbe69ebd18fb05a903b1ee03f120422266bed5c1773f24cfb09",
+  "md_tables": 2,
+  "html_tables": 2
+}
