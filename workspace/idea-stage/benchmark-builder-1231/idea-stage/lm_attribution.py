@@ -167,8 +167,8 @@ def run_seed(seed, tok, args, device):
                               if 'lora_A' in n or 'lora_B' in n}
             elif kind == 'base':
                 base_lp = {
-                    'hist': mean_logp(model, tok, [PQ[i] for i in ids], [H_C[i] for i in ids], device),
-                    'other': mean_logp(model, tok, [PQ[i] for i in ids], [O_C[i] for i in ids], device),
+                    'hist': mean_logp(model, tok, [Q[i] for i in ids], [H_C[i] for i in ids], device),
+                    'other': mean_logp(model, tok, [Q[i] for i in ids], [O_C[i] for i in ids], device),
                 }
             else:
                 train(model, tok, device, full_pairs, args.init_steps, args.init_lr)
@@ -196,15 +196,16 @@ def run_seed(seed, tok, args, device):
                   old_comp=[neg[i] for i in ids], base_lp=lr_pen,
                   target_idx=list(range(len(ids))))
             # forced choice on HPQ: hist vs other logprob
-            hp = mean_logp(model, tok, [PQ[i] for i in ids], [H_C[i] for i in ids], device)
-            op = mean_logp(model, tok, [PQ[i] for i in ids], [O_C[i] for i in ids], device)
+            hp = mean_logp(model, tok, [Q[i] for i in ids], [H_C[i] for i in ids], device)
+            op = mean_logp(model, tok, [Q[i] for i in ids], [O_C[i] for i in ids], device)
             first = hp - op
             votes = (first > 0).float() + 0.5 * (first == 0).float()
             choices = votes if h == 0 else 1 - votes  # 1 = picked learned history
             # sham J-selection: did the model pick the explicit negative J?
-            j_lp = mean_logp(model, tok, [PQ[i] for i in ids], [neg[i] for i in ids], device)
-            oth_lp = mean_logp(model, tok, [PQ[i] for i in ids],
-                               [O_C[i] if is_cross else H_C[i] for i in ids], device)
+            j_lp = mean_logp(model, tok, [Q[i] for i in ids], [neg[i] for i in ids], device)
+            # counterpart = the old candidate that is NOT the negative J
+            oth_lp = mean_logp(model, tok, [Q[i] for i in ids],
+                               [H_C[i] if is_cross else O_C[i] for i in ids], device)
             j_pick = ((j_lp - oth_lp) > 0).float()
             rows.append(dict(task='attr_lm', seed=seed, history=h, method=method,
                              base=args.base, blocks=args.blocks, rank=args.rank,
