@@ -15,3 +15,4 @@
 | [.aris/traces/IDEA_REVIEW_RAW.md](.aris/traces/IDEA_REVIEW_RAW.md) · [IDEA_REVIEW_R2_RAW.md](.aris/traces/IDEA_REVIEW_R2_RAW.md) | idea-discovery | Hy4 两轮 idea 裁决原文 |
 | [.aris/traces/AUDIT_R1_RAW.md](.aris/traces/AUDIT_R1_RAW.md) – [AUDIT_R4_RAW.md](.aris/traces/AUDIT_R4_RAW.md) | auto-review-loop | Hy4 四轮审计裁决原文 |
 | .aris/traces/auto-review-loop/2026-12-31_run01/ | auto-review-loop | 4 轮 save_trace.sh 记录 |
+| 2026-12-31 | /auto-review-loop (pivot) | [refine-logs/PIVOT_REPORT.md](refine-logs/PIVOT_REPORT.md) | experiment-audit | 结构性改动（0.5B/1.5B/3B × 2/5 视图 + equal 对照，8 格 72 行）+ 4 轮 Hy4 审计；3B/v5 首次描述性过预注册门槛，证据见 [PIVOT_SUMMARY.json](refine-logs/PIVOT_SUMMARY.json) 与 `.aris/traces/PIVOT_R*_RAW.md` |

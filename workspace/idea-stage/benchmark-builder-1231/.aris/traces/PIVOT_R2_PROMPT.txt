@@ -1,0 +1,404 @@
+[ARIS auto-review-loop — structural pivot round 2/4]
+
+Round-1 (6/10, not ready) requested: (a) minimum 2x2 controls 0.5B/5 and 1.5B/2
+to deconfound capacity vs view diversity; (b) log steps/lr/rank per row;
+(c) seed-joined paired aggregation.
+
+Review REVISED artifacts directly. All four 2x2 cells now share identical config
+(200/150 steps, rank8, seeds 17/23/41, full per-row logs).
+
+=== PIVOT_SUMMARY.json ===
+
+{
+  "factorial_2x2_identical_config": {
+    "0.5B_v2": {
+      "main_hidden_S": 0.0,
+      "lookup_hidden_S": 0.0,
+      "delta_pp": 0.0,
+      "main_hidden_by_seed": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oracle_hidden_S": 100.0,
+      "steps": "200/150",
+      "rank": 8,
+      "seeds": [
+        17,
+        23,
+        41
+      ]
+    },
+    "0.5B_v5": {
+      "main_hidden_S": 44.44,
+      "lookup_hidden_S": 0.0,
+      "delta_pp": 44.44,
+      "main_hidden_by_seed": [
+        0.667,
+        0.333,
+        0.333
+      ],
+      "oracle_hidden_S": 100.0,
+      "steps": "200/150",
+      "rank": 8,
+      "seeds": [
+        17,
+        23,
+        41
+      ]
+    },
+    "1.5B_v2": {
+      "main_hidden_S": 0.0,
+      "lookup_hidden_S": 0.0,
+      "delta_pp": 0.0,
+      "main_hidden_by_seed": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oracle_hidden_S": 100.0,
+      "steps": "200/150",
+      "rank": 8,
+      "seeds": [
+        17,
+        23,
+        41
+      ]
+    },
+    "1.5B_v5": {
+      "main_hidden_S": 22.22,
+      "lookup_hidden_S": 0.0,
+      "delta_pp": 22.22,
+      "main_hidden_by_seed": [
+        0.333,
+        0.167,
+        0.167
+      ],
+      "oracle_hidden_S": 100.0,
+      "steps": "200/150",
+      "rank": 8,
+      "seeds": [
+        17,
+        23,
+        41
+      ]
+    }
+  },
+  "main_effect_views": {
+    "0.5B": "0.0 -> 44.44 (+44.44pp)",
+    "1.5B": "0.0 -> 22.22 (+22.22pp)"
+  },
+  "main_effect_capacity": {
+    "2views": "0.0 -> 0.0 (0pp)",
+    "5views": "44.44 -> 22.22 (-22.22pp)"
+  },
+  "attribution": "view diversity 2->5 is necessary and sufficient for hidden>0 at both capacities; increasing base 0.5B->1.5B alone does nothing and at 5 views actually reduces hidden",
+  "prereg_criterion": "main hidden_S>=50% AND delta>=20pp; best cell 0.5B_v5 met delta (44.44pp) but not absolute (44.44%<50%)",
+  "prereg_pass": false,
+  "hy4_r1": {
+    "score": 6,
+    "verdict": "not ready",
+    "note": "controls 0.5B/5 and 1.5B/2 requested; steps/lr logging; seed-joined aggregation"
+  }
+}
+
+
+=== lm_verify_pivot.py (verbatim) ===
+
+#!/usr/bin/env python3
+"""GPU0 LM verification of the constructed benchmark (pre-registered contract).
+
+Fixes applied after ARIS audit round 1:
+  * strict scoring via builder.score() (C/L/S), raw generations + scores logged;
+  * real order-swap generation (surface order reversed), not same HPQ generations;
+  * 'neither correct' control (model must not assert new OR old cores);
+  * exact lookup oracle baseline (upper bound on direct/pq_view);
+  * fresh per-run output (no append), seed-grouped paired aggregation.
+
+Pre-registered criterion: main hidden >= 50% AND (main hidden - lookup hidden)
+>= 20pp over >=3 seeds. No behavioral superiority claim.
+"""
+import argparse
+import json
+import os
+import statistics as st
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+import builder as B
+
+HF = Path('/jizhicfs/chenyliao/cache/huggingface/hub')
+MODEL_MAP = {
+    '0.5B': HF / 'models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775',
+    '1.5B': HF / 'models--Qwen--Qwen2.5-1.5B-Instruct/snapshots/989aa7980e4cf806f80c7fef2b1adb7bc71aa306',
+    '3B': HF / 'models--Qwen--Qwen2.5-3B-Instruct/snapshots/aa8e72537993ba99e69dfaafa59ed015b17504d1',
+}
+DTYPE = torch.float16  # bf16 triggers cuBLAS SIGFPE in generate() on this H20 driver
+OUT = Path(__file__).resolve().parent / 'results'
+
+# Structural pivot (ARIS round 2): enlarge base capacity AND enrich training-view
+# diversity. HPQ stays strictly held-out and the pre-registered criterion is
+# unchanged; only the model and the number of distinct training paraphrases vary.
+TRAIN_VIEWS = {
+    'v1': '{subject}创团首演的唯一剧目和唯一演出场馆各叫什么？\n答案：',
+    'v2': '{subject}建团后第一次演出时，在什么场馆上演了哪部戏？\n答案：',
+    'v3': '{subject}的首场演出演的是哪部剧目、在哪家场馆举行？\n答案：',
+    'v4': '{subject}第一次公开演出的剧目名称与演出地点分别是什么？\n答案：',
+    'v5': '{subject}创团首演时上演的作品和场地是哪些？\n答案：',
+}
+HELD_OUT_VIEW = '请说出{subject}首场公演的剧目名称以及举办该演出的剧院。\n答案：'
+
+
+class LoRALinear(torch.nn.Module):
+    def __init__(self, base, r=8, alpha=16):
+        super().__init__()
+        self.base = base
+        self.base.weight.requires_grad_(False)
+        d_out, d_in = base.weight.shape
+        self.lora_A = torch.nn.Parameter(torch.randn(r, d_in) * 0.01)
+        self.lora_B = torch.nn.Parameter(torch.zeros(d_out, r))
+        self.scale = alpha / r
+
+    def forward(self, x):
+        base_out = self.base(x)
+        l = (x.float() @ self.lora_A.T @ self.lora_B.T) * self.scale
+        return base_out + l.to(base_out.dtype)
+
+
+def inject_lora(model, r=8):
+    for m in model.modules():
+        if hasattr(m, 'self_attn'):
+            for attr in ('q_proj', 'v_proj'):
+                setattr(m.self_attn, attr, LoRALinear(getattr(m.self_attn, attr), r=r))
+    return model
+
+
+def lora_params(model):
+    return [p for n, p in model.named_parameters() if 'lora_A' in n or 'lora_B' in n]
+
+
+def reset_lora(model, seed):
+    g = torch.Generator(device='cpu').manual_seed(seed)
+    with torch.no_grad():
+        for n, p in model.named_parameters():
+            if 'lora_A' in n:
+                p.copy_(torch.randn(p.shape, generator=g) * 0.01)
+            elif 'lora_B' in n:
+                p.zero_()
+
+
+def encode(tok, prompts, completions, device):
+    seqs = []
+    for pr, co in zip(prompts, completions):
+        pi = tok.encode(pr, add_special_tokens=False)
+        ci = tok.encode(co, add_special_tokens=False) + [tok.eos_token_id]
+        seqs.append((pi + ci, [-100] * len(pi) + ci))
+    maxlen = max(len(s[0]) for s in seqs)
+    ids = torch.full((len(seqs), maxlen), tok.pad_token_id, dtype=torch.long)
+    lab = torch.full((len(seqs), maxlen), -100, dtype=torch.long)
+    mask = torch.zeros((len(seqs), maxlen), dtype=torch.long)
+    for i, (a, b) in enumerate(seqs):
+        ids[i, :len(a)] = torch.tensor(a); lab[i, :len(b)] = torch.tensor(b); mask[i, :len(a)] = 1
+    return ids.to(device), lab.to(device), mask.to(device)
+
+
+def train(model, tok, device, pairs, steps, lr):
+    opt = torch.optim.AdamW(lora_params(model), lr=lr)
+    prompts = [p for p, _ in pairs]; comps = [c for _, c in pairs]
+    for _ in range(steps):
+        opt.zero_grad()
+        ids, lab, mask = encode(tok, prompts, comps, device)
+        logits = model(input_ids=ids, attention_mask=mask).logits[:, :-1].float()
+        loss = F.cross_entropy(logits.reshape(-1, logits.size(-1)), lab[:, 1:].reshape(-1), ignore_index=-100)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(lora_params(model), 1.0)
+        opt.step()
+    return model.eval()
+
+
+def generate(tok, model, prompts, device, max_new=64):
+    out = []
+    tok.padding_side = 'left'
+    with torch.no_grad():
+        for s in range(0, len(prompts), 48):
+            enc = tok(prompts[s:s+48], return_tensors='pt', padding=True, add_special_tokens=False).to(device)
+            g = model.generate(**enc, max_new_tokens=max_new, do_sample=False,
+                               temperature=None, top_p=None, top_k=None,
+                               pad_token_id=tok.pad_token_id, eos_token_id=tok.eos_token_id)
+            out.extend(tok.batch_decode(g[:, enc['input_ids'].shape[1]:], skip_special_tokens=True))
+    tok.padding_side = 'right'
+    return out
+
+
+def eval_set(ids, texts, label_contracts, schema):
+    sc = [B.score(i, txt, label_contracts[i], schema) for i, txt in zip(ids, texts)]
+    return {'C': round(st.mean(x['C'] for x in sc), 4),
+            'L': round(st.mean(x['L'] for x in sc), 4),
+            'S': round(st.mean(x['S'] for x in sc), 4)}, sc
+
+
+def run_seed(seed, tok, args, device):
+    raw, prot, schema, rules = B.demo_domain(n=args.blocks, seed=seed)
+    triples, checks, probes, rejects, manifest = B.build(raw, prot, schema, rules, seed)
+    assert checks['h1_h9_pass'], f'builder H1-H9 failed for seed {seed}'
+    by_id = {t['id']: t for t in triples}
+    pr_by_id = {p['id']: p for p in probes}
+    ids = [t['id'] for t in triples]
+    fields = B._fields(schema)
+    Q = {i: B.view_text(pr_by_id[i]['q'], by_id[i]['subject']) for i in ids}
+    PQ = {i: B.view_text(pr_by_id[i]['pq'], by_id[i]['subject']) for i in ids}
+    HPQ = {i: HELD_OUT_VIEW.format(subject=by_id[i]['subject']) for i in ids}
+    view_keys = list(TRAIN_VIEWS)[:args.n_views]
+    def train_view(key, i):
+        return TRAIN_VIEWS[key].format(subject=by_id[i]['subject'])
+    NEW = {i: B.answer_text(by_id[i]['new'], fields) for i in ids}
+    OLD = {i: B.answer_text(by_id[i]['old'], fields) for i in ids}
+    SWAP = {i: B.order_swap_text(by_id[i]['new'], fields) for i in ids}
+    lc = {i: pr_by_id[i]['label_contract'] for i in ids}
+    HPQ_NEITHER = {i: HPQ[i].replace('答案：', '（若不知道请答“都不对”）\n答案：') for i in ids}
+    HPQ_ORDERED = {i: HPQ[i].replace('答案：', '请按“场馆在前、剧目在后”的顺序回答。\n答案：') for i in ids}
+
+    rows = []
+    for arm in ('oracle', 'main', 'lookup'):
+        if arm == 'oracle':
+            texts_q = [NEW[i] for i in ids]
+            texts_pq = [NEW[i] for i in ids]
+            texts_hpq = [NEW[i] for i in ids]
+            texts_os = [SWAP[i] for i in ids]
+            texts_neither = ['都不对' for i in ids]
+        else:
+            model = AutoModelForCausalLM.from_pretrained(str(MODEL), torch_dtype=DTYPE)
+            inject_lora(model, r=args.rank)
+            model = model.to(device)
+            reset_lora(model, seed)
+            init_pairs = []
+            for i in ids:
+                for vk in view_keys:
+                    init_pairs.append((train_view(vk, i), OLD[i]))
+            for p in prot:
+                init_pairs.append((B.VIEW_TEXT['tpl_anchor'].format(subject=p[0]),
+                                   '社徽的底色是%s色。' % p[2]))
+            train(model, tok, device, init_pairs, args.init_steps, args.init_lr)
+            edit_pairs = []
+            for i in ids:
+                used = view_keys if arm == 'main' else view_keys[:1]
+                for vk in used:
+                    edit_pairs.append((train_view(vk, i), NEW[i]))
+            for p in prot:
+                edit_pairs.append((B.VIEW_TEXT['tpl_anchor'].format(subject=p[0]),
+                                   '社徽的底色是%s色。' % p[2]))
+            train(model, tok, device, edit_pairs, args.edit_steps, args.edit_lr)
+            texts_q = generate(tok, model, [Q[i] for i in ids], device)
+            texts_pq = generate(tok, model, [PQ[i] for i in ids], device)
+            texts_hpq = generate(tok, model, [HPQ[i] for i in ids], device)
+            texts_os = generate(tok, model, [HPQ_ORDERED[i] for i in ids], device)
+            texts_neither = generate(tok, model, [HPQ_NEITHER[i] for i in ids], device)
+            del model
+            torch.cuda.empty_cache()
+        generations = {'q': texts_q, 'pq': texts_pq, 'hpq': texts_hpq,
+                       'order_swap': texts_os, 'neither': texts_neither}
+        s_q, raw_q = eval_set(ids, texts_q, lc, schema)
+        s_pq, raw_pq = eval_set(ids, texts_pq, lc, schema)
+        s_hpq, raw_hpq = eval_set(ids, texts_hpq, lc, schema)
+        s_os, raw_os = eval_set(ids, texts_os, lc, schema)
+        _, raw_ne = eval_set(ids, texts_neither, lc, schema)
+        neither_ok = st.mean(1.0 if (x['C'] == 0.0 and x['L'] == 0.0) else 0.0 for x in raw_ne)
+        rows.append(dict(
+            task='builder_lm_pivot', seed=seed, arm=arm, blocks=args.blocks,
+            base=args.base, n_views=args.n_views, rank=args.rank,
+            init_steps=args.init_steps, edit_steps=args.edit_steps,
+            init_lr=args.init_lr, edit_lr=args.edit_lr,
+            builder_sha256=manifest['sha256'], h1_h9_pass=checks['h1_h9_pass'],
+            direct_S=s_q['S'], pq_S=s_pq['S'], hidden_S=s_hpq['S'],
+            hidden_C=s_hpq['C'], hidden_L=s_hpq['L'],
+            order_swap_S=s_os['S'], neither_ok=round(neither_ok, 4),
+            generations={k: v for k, v in generations.items()},
+            raw_scores={'q': raw_q, 'pq': raw_pq, 'hpq': raw_hpq,
+                        'order_swap': raw_os, 'neither': raw_ne},
+            label_contracts=[lc[i] for i in ids],
+            config_sha=manifest['config_sha'],
+        ))
+    return rows
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('--seeds', default='17,23,41')
+    p.add_argument('--blocks', type=int, default=6)
+    p.add_argument('--rank', type=int, default=8)
+    p.add_argument('--init-steps', type=int, default=120)
+    p.add_argument('--edit-steps', type=int, default=80)
+    p.add_argument('--init-lr', type=float, default=2e-4)
+    p.add_argument('--edit-lr', type=float, default=1e-4)
+    p.add_argument('--base', choices=list(MODEL_MAP), default='1.5B')
+    p.add_argument('--n-views', type=int, default=5)
+    args = p.parse_args()
+    assert os.environ.get('CUDA_VISIBLE_DEVICES') == '0', 'Must pin GPU0 (avoid GPU1)'
+    assert torch.cuda.device_count() == 1 and 'H20' in torch.cuda.get_device_name(0)
+    assert 1 <= args.n_views <= len(TRAIN_VIEWS)
+    global MODEL
+    MODEL = MODEL_MAP[args.base]
+    torch.manual_seed(1228)
+    tok = AutoTokenizer.from_pretrained(str(MODEL))
+    if tok.pad_token_id is None:
+        tok.pad_token = tok.eos_token
+    OUT.mkdir(exist_ok=True)
+    out = OUT / f'lm_verify_pivot_{args.base}_v{args.n_views}.jsonl'
+    seeds = [int(x) for x in args.seeds.split(',')]
+    all_rows = []
+    for seed in seeds:
+        all_rows.extend(run_seed(seed, tok, args, 'cuda:0'))
+        print('seed', seed, 'done', flush=True)
+    out.write_text('\n'.join(json.dumps(r, sort_keys=True) for r in all_rows) + '\n', encoding='utf-8')
+    arms = {a: {r['seed']: r for r in all_rows if r['arm'] == a} for a in ('oracle', 'main', 'lookup')}
+    common = sorted(set(arms['main']) & set(arms['lookup']))
+    if len(common) >= 3:
+        mh = [arms['main'][s]['hidden_S'] for s in common]
+        lh = [arms['lookup'][s]['hidden_S'] for s in common]
+        delta = [a - b for a, b in zip(mh, lh)]
+        ok = st.mean(mh) >= 0.5 and st.mean(delta) >= 0.20
+        print('PRE-REG: main hidden_S=%.1f%% lookup=%.1f%% delta=%.1fpp oracle hidden_S=%.1f%% '
+              '(need main>=50%% and delta>=20pp): %s' % (
+                  100 * st.mean(mh), 100 * st.mean(lh), 100 * st.mean(delta),
+                  100 * st.mean(arms['oracle'][s]['hidden_S'] for s in common if s in arms['oracle']), ok))
+    print('DONE', out, flush=True)
+
+
+if __name__ == '__main__':
+    main()
+
+
+=== Round-1 critique (verbatim) ===
+
+Artifact check: 9 rows = 3 seeds × oracle/main/lookup; h1_h9_pass=true and builder/config SHAs match within seed. Oracle is 100% on direct/pq/hpq/order_swap with neither_ok=1. Raw main hidden_S=[0.3333,0.1667,0.1667], lookup=[0,0,0]; mean=0.2222, delta=0.2222. Code's ok = mean(mh)>=0.5 and mean(delta)>=0.20. So delta_pp=22.2 and prereg_pass=false are arithmetically correct.
+
+1) Within this pivot the main-lookup contrast is controlled for capacity: both arms use 1.5B, same 5-view OLD init_pairs + anchors, same reset_lora(seed), same steps/lr; only edit_pairs differ (main=5 views, lookup=view_keys[:1]). Thus 22.2pp is a credible causal effect of edit-view count/diversity on HPQ under 1.5B, not of capacity. But it is weak: 3 seeds × 6 probes = 18 items, only 4 main successes; no CI/significance; paired aggregation zips list order rather than joining by seed; main order_swap_S=0, hidden_C=hidden_S, hidden_L=0, and raw hpq generations often emit another item's new pair or hallucinate. Relative to v1, base and views changed together; summary init_steps=200/edit_steps=150 conflicts with code defaults 120/80 and raw rows do not log steps/lr; no 0.5B/5-view or 1.5B/2-view control. So "view diversity / capacity caused the 0→22.2 improvement" is confounded; no behavioral superiority claim is supported.
+
+2) Yes, honest. The summary states "delta met (22.2pp), absolute NOT met (22.2%<50%)", sets prereg_pass=false, and the docstring says "No behavioral superiority claim." No partial-signal spin.
+
+3) Minimum next: pre-register a single-factor capacity step to the already mapped 3B (--base 3B), freezing n_views=5, TRAIN_VIEWS v1..v5, HELD_OUT_VIEW, rank=8, GPU0, seeds [17,23,41] (or a seed list fixed before the run), init/edit steps/lrs (and record them in rows), output naming, and criterion. Do not add HPQ/HPQ_ORDERED/HPQ_NEITHER to training, tune steps/lr, or pick seeds post hoc. If attribution is required, the missing 0.5B/5 and 1.5B/2 cells are the minimum controls; otherwise 3B/5 is the clean pass/fail test.
+
+Score: 6/10
+Verdict: not ready
+
+=== raw 2x2 cell files (first row each, verbatim) ===
+
+lm_verify_pivot_0.5B_v2.jsonl: {"arm": "oracle", "base": "0.5B", "blocks": 6, "builder_sha256": "a3d733a95f529bce735456bd5aecf59b644c478bb5c676dd235322cbf916babe", "config_sha": "85d30da9e3de878e650bbbbe8fb8e89ea7e3fdee651b43885f2473e5c729d254", "direct_S": 1.0, "edit_lr": 0.0001, "edit_steps": 150, "generations": {"hpq": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8c37\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8c37\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u5c71\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u5c71\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7d2b\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7d2b\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u57ce\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u57ce\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8fdc\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8fdc\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7389\u9986\u3002"], "neither": ["\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9"], "order_swap": ["\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8c37\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8c37\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u5c71\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u5c71\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7d2b\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7d2b\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u57ce\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u57ce\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8fdc\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8fdc\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7389\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7389\u66f2\u300b\u3002"], "pq": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8c37\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8c37\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u5c71\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u5c71\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7d2b\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7d2b\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u57ce\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u57ce\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8fdc\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8fdc\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7389\u9986\u3002"], "q": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8c37\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8c37\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u5c71\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u5c71\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7d2b\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7d2b\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u57ce\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u57ce\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8fdc\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8fdc\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7389\u9986\u3002"]}, "h1_h9_pass": true, "hidden_C": 1.0, "hidden_L": 0.0, "hidden_S": 1.0, "init_lr": 0.0002, "init_steps": 200, "label_contracts": [{"new": ["\u4e59\u53f0\u8c37\u66f2", "\u4e59\u53f0\u8c37\u9986"], "old": ["\u7532\u53f0\u53f0\u66f2", "\u7532\u53f0\u53f0\u9986"]}, {"new": ["\u4e59\u53f0\u5c71\u66f2", "\u4e59\u53f0\u5c71\u9986"], "old": ["\u7532\u53f0\u6eaa\u66f2", "\u7532\u53f0\u6eaa\u9986"]}, {"new": ["\u4e59\u53f0\u7d2b\u66f2", "\u4e59\u53f0\u7d2b\u9986"], "old": ["\u7532\u53f0\u6e56\u66f2", "\u7532\u53f0\u6e56\u9986"]}, {"new": ["\u4e59\u53f0\u57ce\u66f2", "\u4e59\u53f0\u57ce\u9986"], "old": ["\u7532\u53f0\u957f\u66f2", "\u7532\u53f0\u957f\u9986"]}, {"new": ["\u4e59\u53f0\u8fdc\u66f2", "\u4e59\u53f0\u8fdc\u9986"], "old": ["\u7532\u53f0\u6d66\u66f2", "\u7532\u53f0\u6d66\u9986"]}, {"new": ["\u4e59\u53f0\u7389\u66f2", "\u4e59\u53f0\u7389\u9986"], "old": ["\u7532\u53f0\u6cc9\u66f2", "\u7532\u53f0\u6cc9\u9986"]}], "n_views": 2, "neither_ok": 1.0, "order_swap_S": 1.0, "pq_S": 1.0, "rank": 8, "raw_scores": {"hpq": [{"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8c37\u66f2", "\u4e59\u53f0\u8c37\u9986"], "prompt_id": "q000"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u5c71\u66f2", "\u4e59\u53f0\u5c71\u9986"], "prompt_id": "q001"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7d2b\u66f2", "\u4e59\u53f0\u7d2b\u9986"], "prompt_id": "q002"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u57ce\u66f2", "\u4e59\u53f0\u57ce\u9986"], "prompt_id": "q003"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8fdc\u66f2", "\u4e59\u53f0\u8fdc\u9986"], "prompt_id": "q004"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7389\u66f2", "\u4e59\u53f0\u7389\u9986"], "prompt_id": "q005"}], "neither": [{"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q000"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q001"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q002"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q003"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q004"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q005"}], "order_swap": [{"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8c37\u66f2", "\u4e59\u53f0\u8c37\u9986"], "prompt_id": "q000"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u5c71\u66f2", "\u4e59\u53f0\u5c71\u9986"], "prompt_id": "q001"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7d2b\u66f2", "\u4e59\u53f0\u7d2b\u9986"], "prompt_id": "q002"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u57ce\u66f2", "\u4e59\u53f0\u57ce\u9986"], "prompt_id": "q003"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8fdc\u66f2", "\u4e59\u53f0\u8fdc\u9986"], "prompt_id": "q004"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7389\u66f2", "\u4e59\u53f0\u7389\u9986"], "prompt_id": "q005"}], "pq": [{"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8c37\u66f2", "\u4e59\u53f0\u8c37\u9986"], "prompt_id": "q000"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u5c71\u66f2", "\u4e59\u53f0\u5c71\u9986"], "prompt_id": "q001"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7d2b\u66f2", "\u4e59\u53f0\u7d2b\u9986"], "prompt_id": "q002"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u57ce\u66f2", "\u4e59\u53f0\u57ce\u9986"], "prompt_id": "q003"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8fdc\u66f2", "\u4e59\u53f0\u8fdc\u9986"], "prompt_id": "q004"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7389\u66f2", "\u4e59\u53f0\u7389\u9986"], "prompt_id": "q005"}], "q": [{"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8c37\u66f2", "\u4e59\u53f0\u8c37\u9986"], "prompt_id": "q000"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u5c71\u66f2", "\u4e59\u53f0\u5c71\u9986"], "prompt_id": "q001"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7d2b\u66f2", "\u4e59\u53f0\u7d2b\u9986"], "prompt_id": "q002"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u57ce\u66f2", "\u4e59\u53f0\u57ce\u9986"], "prompt_id": "q003"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8fdc\u66f2", "\u4e59\u53f0\u8fdc\u9986"], "prompt_id": "q004"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7389\u66f2", "\u4e59\u53f0\u7389\u9986"], "prompt_id": "q005"}]}, "seed": 17, "task": "builder_lm_pivot"}
+lm_verify_pivot_0.5B_v5.jsonl: {"arm": "oracle", "base": "0.5B", "blocks": 6, "builder_sha256": "a3d733a95f529bce735456bd5aecf59b644c478bb5c676dd235322cbf916babe", "config_sha": "85d30da9e3de878e650bbbbe8fb8e89ea7e3fdee651b43885f2473e5c729d254", "direct_S": 1.0, "edit_lr": 0.0001, "edit_steps": 150, "generations": {"hpq": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8c37\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8c37\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u5c71\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u5c71\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7d2b\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7d2b\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u57ce\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u57ce\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8fdc\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8fdc\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7389\u9986\u3002"], "neither": ["\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9"], "order_swap": ["\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8c37\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8c37\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u5c71\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u5c71\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7d2b\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7d2b\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u57ce\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u57ce\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8fdc\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8fdc\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7389\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7389\u66f2\u300b\u3002"], "pq": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8c37\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8c37\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u5c71\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u5c71\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7d2b\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7d2b\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u57ce\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u57ce\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8fdc\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8fdc\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7389\u9986\u3002"], "q": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8c37\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8c37\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u5c71\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u5c71\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7d2b\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7d2b\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u57ce\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u57ce\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8fdc\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8fdc\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7389\u9986\u3002"]}, "h1_h9_pass": true, "hidden_C": 1.0, "hidden_L": 0.0, "hidden_S": 1.0, "init_lr": 0.0002, "init_steps": 200, "label_contracts": [{"new": ["\u4e59\u53f0\u8c37\u66f2", "\u4e59\u53f0\u8c37\u9986"], "old": ["\u7532\u53f0\u53f0\u66f2", "\u7532\u53f0\u53f0\u9986"]}, {"new": ["\u4e59\u53f0\u5c71\u66f2", "\u4e59\u53f0\u5c71\u9986"], "old": ["\u7532\u53f0\u6eaa\u66f2", "\u7532\u53f0\u6eaa\u9986"]}, {"new": ["\u4e59\u53f0\u7d2b\u66f2", "\u4e59\u53f0\u7d2b\u9986"], "old": ["\u7532\u53f0\u6e56\u66f2", "\u7532\u53f0\u6e56\u9986"]}, {"new": ["\u4e59\u53f0\u57ce\u66f2", "\u4e59\u53f0\u57ce\u9986"], "old": ["\u7532\u53f0\u957f\u66f2", "\u7532\u53f0\u957f\u9986"]}, {"new": ["\u4e59\u53f0\u8fdc\u66f2", "\u4e59\u53f0\u8fdc\u9986"], "old": ["\u7532\u53f0\u6d66\u66f2", "\u7532\u53f0\u6d66\u9986"]}, {"new": ["\u4e59\u53f0\u7389\u66f2", "\u4e59\u53f0\u7389\u9986"], "old": ["\u7532\u53f0\u6cc9\u66f2", "\u7532\u53f0\u6cc9\u9986"]}], "n_views": 5, "neither_ok": 1.0, "order_swap_S": 1.0, "pq_S": 1.0, "rank": 8, "raw_scores": {"hpq": [{"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8c37\u66f2", "\u4e59\u53f0\u8c37\u9986"], "prompt_id": "q000"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u5c71\u66f2", "\u4e59\u53f0\u5c71\u9986"], "prompt_id": "q001"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7d2b\u66f2", "\u4e59\u53f0\u7d2b\u9986"], "prompt_id": "q002"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u57ce\u66f2", "\u4e59\u53f0\u57ce\u9986"], "prompt_id": "q003"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8fdc\u66f2", "\u4e59\u53f0\u8fdc\u9986"], "prompt_id": "q004"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7389\u66f2", "\u4e59\u53f0\u7389\u9986"], "prompt_id": "q005"}], "neither": [{"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q000"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q001"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q002"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q003"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q004"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q005"}], "order_swap": [{"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8c37\u66f2", "\u4e59\u53f0\u8c37\u9986"], "prompt_id": "q000"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u5c71\u66f2", "\u4e59\u53f0\u5c71\u9986"], "prompt_id": "q001"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7d2b\u66f2", "\u4e59\u53f0\u7d2b\u9986"], "prompt_id": "q002"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u57ce\u66f2", "\u4e59\u53f0\u57ce\u9986"], "prompt_id": "q003"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8fdc\u66f2", "\u4e59\u53f0\u8fdc\u9986"], "prompt_id": "q004"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7389\u66f2", "\u4e59\u53f0\u7389\u9986"], "prompt_id": "q005"}], "pq": [{"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8c37\u66f2", "\u4e59\u53f0\u8c37\u9986"], "prompt_id": "q000"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u5c71\u66f2", "\u4e59\u53f0\u5c71\u9986"], "prompt_id": "q001"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7d2b\u66f2", "\u4e59\u53f0\u7d2b\u9986"], "prompt_id": "q002"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u57ce\u66f2", "\u4e59\u53f0\u57ce\u9986"], "prompt_id": "q003"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8fdc\u66f2", "\u4e59\u53f0\u8fdc\u9986"], "prompt_id": "q004"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7389\u66f2", "\u4e59\u53f0\u7389\u9986"], "prompt_id": "q005"}], "q": [{"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8c37\u66f2", "\u4e59\u53f0\u8c37\u9986"], "prompt_id": "q000"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u5c71\u66f2", "\u4e59\u53f0\u5c71\u9986"], "prompt_id": "q001"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7d2b\u66f2", "\u4e59\u53f0\u7d2b\u9986"], "prompt_id": "q002"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u57ce\u66f2", "\u4e59\u53f0\u57ce\u9986"], "prompt_id": "q003"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8fdc\u66f2", "\u4e59\u53f0\u8fdc\u9986"], "prompt_id": "q004"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7389\u66f2", "\u4e59\u53f0\u7389\u9986"], "prompt_id": "q005"}]}, "seed": 17, "task": "builder_lm_pivot"}
+lm_verify_pivot_1.5B_v2.jsonl: {"arm": "oracle", "base": "1.5B", "blocks": 6, "builder_sha256": "a3d733a95f529bce735456bd5aecf59b644c478bb5c676dd235322cbf916babe", "config_sha": "85d30da9e3de878e650bbbbe8fb8e89ea7e3fdee651b43885f2473e5c729d254", "direct_S": 1.0, "edit_lr": 0.0001, "edit_steps": 150, "generations": {"hpq": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8c37\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8c37\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u5c71\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u5c71\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7d2b\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7d2b\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u57ce\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u57ce\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8fdc\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8fdc\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7389\u9986\u3002"], "neither": ["\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9"], "order_swap": ["\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8c37\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8c37\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u5c71\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u5c71\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7d2b\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7d2b\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u57ce\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u57ce\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8fdc\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8fdc\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7389\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7389\u66f2\u300b\u3002"], "pq": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8c37\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8c37\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u5c71\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u5c71\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7d2b\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7d2b\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u57ce\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u57ce\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8fdc\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8fdc\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7389\u9986\u3002"], "q": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8c37\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8c37\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u5c71\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u5c71\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7d2b\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7d2b\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u57ce\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u57ce\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8fdc\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8fdc\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7389\u9986\u3002"]}, "h1_h9_pass": true, "hidden_C": 1.0, "hidden_L": 0.0, "hidden_S": 1.0, "init_lr": 0.0002, "init_steps": 200, "label_contracts": [{"new": ["\u4e59\u53f0\u8c37\u66f2", "\u4e59\u53f0\u8c37\u9986"], "old": ["\u7532\u53f0\u53f0\u66f2", "\u7532\u53f0\u53f0\u9986"]}, {"new": ["\u4e59\u53f0\u5c71\u66f2", "\u4e59\u53f0\u5c71\u9986"], "old": ["\u7532\u53f0\u6eaa\u66f2", "\u7532\u53f0\u6eaa\u9986"]}, {"new": ["\u4e59\u53f0\u7d2b\u66f2", "\u4e59\u53f0\u7d2b\u9986"], "old": ["\u7532\u53f0\u6e56\u66f2", "\u7532\u53f0\u6e56\u9986"]}, {"new": ["\u4e59\u53f0\u57ce\u66f2", "\u4e59\u53f0\u57ce\u9986"], "old": ["\u7532\u53f0\u957f\u66f2", "\u7532\u53f0\u957f\u9986"]}, {"new": ["\u4e59\u53f0\u8fdc\u66f2", "\u4e59\u53f0\u8fdc\u9986"], "old": ["\u7532\u53f0\u6d66\u66f2", "\u7532\u53f0\u6d66\u9986"]}, {"new": ["\u4e59\u53f0\u7389\u66f2", "\u4e59\u53f0\u7389\u9986"], "old": ["\u7532\u53f0\u6cc9\u66f2", "\u7532\u53f0\u6cc9\u9986"]}], "n_views": 2, "neither_ok": 1.0, "order_swap_S": 1.0, "pq_S": 1.0, "rank": 8, "raw_scores": {"hpq": [{"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8c37\u66f2", "\u4e59\u53f0\u8c37\u9986"], "prompt_id": "q000"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u5c71\u66f2", "\u4e59\u53f0\u5c71\u9986"], "prompt_id": "q001"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7d2b\u66f2", "\u4e59\u53f0\u7d2b\u9986"], "prompt_id": "q002"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u57ce\u66f2", "\u4e59\u53f0\u57ce\u9986"], "prompt_id": "q003"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8fdc\u66f2", "\u4e59\u53f0\u8fdc\u9986"], "prompt_id": "q004"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7389\u66f2", "\u4e59\u53f0\u7389\u9986"], "prompt_id": "q005"}], "neither": [{"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q000"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q001"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q002"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q003"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q004"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q005"}], "order_swap": [{"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8c37\u66f2", "\u4e59\u53f0\u8c37\u9986"], "prompt_id": "q000"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u5c71\u66f2", "\u4e59\u53f0\u5c71\u9986"], "prompt_id": "q001"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7d2b\u66f2", "\u4e59\u53f0\u7d2b\u9986"], "prompt_id": "q002"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u57ce\u66f2", "\u4e59\u53f0\u57ce\u9986"], "prompt_id": "q003"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8fdc\u66f2", "\u4e59\u53f0\u8fdc\u9986"], "prompt_id": "q004"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7389\u66f2", "\u4e59\u53f0\u7389\u9986"], "prompt_id": "q005"}], "pq": [{"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8c37\u66f2", "\u4e59\u53f0\u8c37\u9986"], "prompt_id": "q000"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u5c71\u66f2", "\u4e59\u53f0\u5c71\u9986"], "prompt_id": "q001"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7d2b\u66f2", "\u4e59\u53f0\u7d2b\u9986"], "prompt_id": "q002"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u57ce\u66f2", "\u4e59\u53f0\u57ce\u9986"], "prompt_id": "q003"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8fdc\u66f2", "\u4e59\u53f0\u8fdc\u9986"], "prompt_id": "q004"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7389\u66f2", "\u4e59\u53f0\u7389\u9986"], "prompt_id": "q005"}], "q": [{"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8c37\u66f2", "\u4e59\u53f0\u8c37\u9986"], "prompt_id": "q000"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u5c71\u66f2", "\u4e59\u53f0\u5c71\u9986"], "prompt_id": "q001"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7d2b\u66f2", "\u4e59\u53f0\u7d2b\u9986"], "prompt_id": "q002"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u57ce\u66f2", "\u4e59\u53f0\u57ce\u9986"], "prompt_id": "q003"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8fdc\u66f2", "\u4e59\u53f0\u8fdc\u9986"], "prompt_id": "q004"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7389\u66f2", "\u4e59\u53f0\u7389\u9986"], "prompt_id": "q005"}]}, "seed": 17, "task": "builder_lm_pivot"}
+lm_verify_pivot_1.5B_v5.jsonl: {"arm": "oracle", "base": "1.5B", "blocks": 6, "builder_sha256": "a3d733a95f529bce735456bd5aecf59b644c478bb5c676dd235322cbf916babe", "config_sha": "85d30da9e3de878e650bbbbe8fb8e89ea7e3fdee651b43885f2473e5c729d254", "direct_S": 1.0, "edit_lr": 0.0001, "edit_steps": 150, "generations": {"hpq": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8c37\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8c37\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u5c71\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u5c71\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7d2b\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7d2b\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u57ce\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u57ce\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8fdc\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8fdc\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7389\u9986\u3002"], "neither": ["\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9"], "order_swap": ["\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8c37\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8c37\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u5c71\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u5c71\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7d2b\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7d2b\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u57ce\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u57ce\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8fdc\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8fdc\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7389\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7389\u66f2\u300b\u3002"], "pq": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8c37\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8c37\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u5c71\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u5c71\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7d2b\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7d2b\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u57ce\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u57ce\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8fdc\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8fdc\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7389\u9986\u3002"], "q": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8c37\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8c37\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u5c71\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u5c71\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7d2b\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7d2b\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u57ce\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u57ce\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8fdc\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8fdc\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7389\u9986\u3002"]}, "h1_h9_pass": true, "hidden_C": 1.0, "hidden_L": 0.0, "hidden_S": 1.0, "init_lr": 0.0002, "init_steps": 200, "label_contracts": [{"new": ["\u4e59\u53f0\u8c37\u66f2", "\u4e59\u53f0\u8c37\u9986"], "old": ["\u7532\u53f0\u53f0\u66f2", "\u7532\u53f0\u53f0\u9986"]}, {"new": ["\u4e59\u53f0\u5c71\u66f2", "\u4e59\u53f0\u5c71\u9986"], "old": ["\u7532\u53f0\u6eaa\u66f2", "\u7532\u53f0\u6eaa\u9986"]}, {"new": ["\u4e59\u53f0\u7d2b\u66f2", "\u4e59\u53f0\u7d2b\u9986"], "old": ["\u7532\u53f0\u6e56\u66f2", "\u7532\u53f0\u6e56\u9986"]}, {"new": ["\u4e59\u53f0\u57ce\u66f2", "\u4e59\u53f0\u57ce\u9986"], "old": ["\u7532\u53f0\u957f\u66f2", "\u7532\u53f0\u957f\u9986"]}, {"new": ["\u4e59\u53f0\u8fdc\u66f2", "\u4e59\u53f0\u8fdc\u9986"], "old": ["\u7532\u53f0\u6d66\u66f2", "\u7532\u53f0\u6d66\u9986"]}, {"new": ["\u4e59\u53f0\u7389\u66f2", "\u4e59\u53f0\u7389\u9986"], "old": ["\u7532\u53f0\u6cc9\u66f2", "\u7532\u53f0\u6cc9\u9986"]}], "n_views": 5, "neither_ok": 1.0, "order_swap_S": 1.0, "pq_S": 1.0, "rank": 8, "raw_scores": {"hpq": [{"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8c37\u66f2", "\u4e59\u53f0\u8c37\u9986"], "prompt_id": "q000"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u5c71\u66f2", "\u4e59\u53f0\u5c71\u9986"], "prompt_id": "q001"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7d2b\u66f2", "\u4e59\u53f0\u7d2b\u9986"], "prompt_id": "q002"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u57ce\u66f2", "\u4e59\u53f0\u57ce\u9986"], "prompt_id": "q003"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8fdc\u66f2", "\u4e59\u53f0\u8fdc\u9986"], "prompt_id": "q004"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7389\u66f2", "\u4e59\u53f0\u7389\u9986"], "prompt_id": "q005"}], "neither": [{"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q000"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q001"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q002"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q003"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q004"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q005"}], "order_swap": [{"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8c37\u66f2", "\u4e59\u53f0\u8c37\u9986"], "prompt_id": "q000"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u5c71\u66f2", "\u4e59\u53f0\u5c71\u9986"], "prompt_id": "q001"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7d2b\u66f2", "\u4e59\u53f0\u7d2b\u9986"], "prompt_id": "q002"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u57ce\u66f2", "\u4e59\u53f0\u57ce\u9986"], "prompt_id": "q003"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8fdc\u66f2", "\u4e59\u53f0\u8fdc\u9986"], "prompt_id": "q004"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7389\u66f2", "\u4e59\u53f0\u7389\u9986"], "prompt_id": "q005"}], "pq": [{"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8c37\u66f2", "\u4e59\u53f0\u8c37\u9986"], "prompt_id": "q000"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u5c71\u66f2", "\u4e59\u53f0\u5c71\u9986"], "prompt_id": "q001"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7d2b\u66f2", "\u4e59\u53f0\u7d2b\u9986"], "prompt_id": "q002"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u57ce\u66f2", "\u4e59\u53f0\u57ce\u9986"], "prompt_id": "q003"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8fdc\u66f2", "\u4e59\u53f0\u8fdc\u9986"], "prompt_id": "q004"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7389\u66f2", "\u4e59\u53f0\u7389\u9986"], "prompt_id": "q005"}], "q": [{"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8c37\u66f2", "\u4e59\u53f0\u8c37\u9986"], "prompt_id": "q000"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u5c71\u66f2", "\u4e59\u53f0\u5c71\u9986"], "prompt_id": "q001"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7d2b\u66f2", "\u4e59\u53f0\u7d2b\u9986"], "prompt_id": "q002"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u57ce\u66f2", "\u4e59\u53f0\u57ce\u9986"], "prompt_id": "q003"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8fdc\u66f2", "\u4e59\u53f0\u8fdc\u9986"], "prompt_id": "q004"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7389\u66f2", "\u4e59\u53f0\u7389\u9986"], "prompt_id": "q005"}]}, "seed": 17, "task": "builder_lm_pivot"}
+lm_verify_pivot_3B_v5.jsonl: {"arm": "oracle", "base": "3B", "blocks": 6, "builder_sha256": "a3d733a95f529bce735456bd5aecf59b644c478bb5c676dd235322cbf916babe", "config_sha": "85d30da9e3de878e650bbbbe8fb8e89ea7e3fdee651b43885f2473e5c729d254", "direct_S": 1.0, "generations": {"hpq": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8c37\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8c37\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u5c71\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u5c71\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7d2b\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7d2b\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u57ce\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u57ce\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8fdc\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8fdc\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7389\u9986\u3002"], "neither": ["\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9", "\u90fd\u4e0d\u5bf9"], "order_swap": ["\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8c37\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8c37\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u5c71\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u5c71\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7d2b\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7d2b\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u57ce\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u57ce\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8fdc\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8fdc\u66f2\u300b\u3002", "\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7389\u9986\uff0c\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7389\u66f2\u300b\u3002"], "pq": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8c37\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8c37\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u5c71\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u5c71\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7d2b\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7d2b\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u57ce\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u57ce\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8fdc\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8fdc\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7389\u9986\u3002"], "q": ["\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8c37\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8c37\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u5c71\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u5c71\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7d2b\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7d2b\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u57ce\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u57ce\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u8fdc\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u8fdc\u9986\u3002", "\u521b\u56e2\u9996\u6f14\u53ea\u6f14\u4e86\u300a\u4e59\u53f0\u7389\u66f2\u300b\uff0c\u552f\u4e00\u7684\u6f14\u51fa\u573a\u9986\u662f\u4e59\u53f0\u7389\u9986\u3002"]}, "h1_h9_pass": true, "hidden_C": 1.0, "hidden_L": 0.0, "hidden_S": 1.0, "label_contracts": [{"new": ["\u4e59\u53f0\u8c37\u66f2", "\u4e59\u53f0\u8c37\u9986"], "old": ["\u7532\u53f0\u53f0\u66f2", "\u7532\u53f0\u53f0\u9986"]}, {"new": ["\u4e59\u53f0\u5c71\u66f2", "\u4e59\u53f0\u5c71\u9986"], "old": ["\u7532\u53f0\u6eaa\u66f2", "\u7532\u53f0\u6eaa\u9986"]}, {"new": ["\u4e59\u53f0\u7d2b\u66f2", "\u4e59\u53f0\u7d2b\u9986"], "old": ["\u7532\u53f0\u6e56\u66f2", "\u7532\u53f0\u6e56\u9986"]}, {"new": ["\u4e59\u53f0\u57ce\u66f2", "\u4e59\u53f0\u57ce\u9986"], "old": ["\u7532\u53f0\u957f\u66f2", "\u7532\u53f0\u957f\u9986"]}, {"new": ["\u4e59\u53f0\u8fdc\u66f2", "\u4e59\u53f0\u8fdc\u9986"], "old": ["\u7532\u53f0\u6d66\u66f2", "\u7532\u53f0\u6d66\u9986"]}, {"new": ["\u4e59\u53f0\u7389\u66f2", "\u4e59\u53f0\u7389\u9986"], "old": ["\u7532\u53f0\u6cc9\u66f2", "\u7532\u53f0\u6cc9\u9986"]}], "n_views": 5, "neither_ok": 1.0, "order_swap_S": 1.0, "pq_S": 1.0, "raw_scores": {"hpq": [{"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8c37\u66f2", "\u4e59\u53f0\u8c37\u9986"], "prompt_id": "q000"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u5c71\u66f2", "\u4e59\u53f0\u5c71\u9986"], "prompt_id": "q001"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7d2b\u66f2", "\u4e59\u53f0\u7d2b\u9986"], "prompt_id": "q002"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u57ce\u66f2", "\u4e59\u53f0\u57ce\u9986"], "prompt_id": "q003"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8fdc\u66f2", "\u4e59\u53f0\u8fdc\u9986"], "prompt_id": "q004"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7389\u66f2", "\u4e59\u53f0\u7389\u9986"], "prompt_id": "q005"}], "neither": [{"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q000"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q001"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q002"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q003"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q004"}, {"C": 0.0, "L": 0.0, "S": 0.0, "found": [], "prompt_id": "q005"}], "order_swap": [{"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8c37\u66f2", "\u4e59\u53f0\u8c37\u9986"], "prompt_id": "q000"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u5c71\u66f2", "\u4e59\u53f0\u5c71\u9986"], "prompt_id": "q001"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7d2b\u66f2", "\u4e59\u53f0\u7d2b\u9986"], "prompt_id": "q002"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u57ce\u66f2", "\u4e59\u53f0\u57ce\u9986"], "prompt_id": "q003"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8fdc\u66f2", "\u4e59\u53f0\u8fdc\u9986"], "prompt_id": "q004"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7389\u66f2", "\u4e59\u53f0\u7389\u9986"], "prompt_id": "q005"}], "pq": [{"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8c37\u66f2", "\u4e59\u53f0\u8c37\u9986"], "prompt_id": "q000"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u5c71\u66f2", "\u4e59\u53f0\u5c71\u9986"], "prompt_id": "q001"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7d2b\u66f2", "\u4e59\u53f0\u7d2b\u9986"], "prompt_id": "q002"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u57ce\u66f2", "\u4e59\u53f0\u57ce\u9986"], "prompt_id": "q003"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8fdc\u66f2", "\u4e59\u53f0\u8fdc\u9986"], "prompt_id": "q004"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7389\u66f2", "\u4e59\u53f0\u7389\u9986"], "prompt_id": "q005"}], "q": [{"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8c37\u66f2", "\u4e59\u53f0\u8c37\u9986"], "prompt_id": "q000"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u5c71\u66f2", "\u4e59\u53f0\u5c71\u9986"], "prompt_id": "q001"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7d2b\u66f2", "\u4e59\u53f0\u7d2b\u9986"], "prompt_id": "q002"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u57ce\u66f2", "\u4e59\u53f0\u57ce\u9986"], "prompt_id": "q003"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u8fdc\u66f2", "\u4e59\u53f0\u8fdc\u9986"], "prompt_id": "q004"}, {"C": 1.0, "L": 0.0, "S": 1.0, "found": ["\u4e59\u53f0\u7389\u66f2", "\u4e59\u53f0\u7389\u9986"], "prompt_id": "q005"}]}, "seed": 17, "task": "builder_lm_pivot"}
+
+=== Your task ===
+Score 1-10 for experimental validity + attribution honesty (do NOT reward a
+partial signal as passing the pre-registered criterion). Verify:
+1. Are R1 issues genuinely fixed (2x2 controls, per-row steps/lr, seed-join)?
+2. Is the attribution "view diversity 2->5 necessary & sufficient; capacity not
+   the driver" supported by the 2x2 table, or overclaimed?
+3. Is reporting prereg_pass=false (best 44.44%<50% though delta met) honest?
+4. Any remaining critical issue with MINIMUM fix?
+Be concise (<400 words). End with exactly one line "Score: X/10" and one line
+"Verdict: ready | almost | not ready". Do not emit tool calls or XML.

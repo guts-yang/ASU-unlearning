@@ -1,0 +1,10 @@
+Artifact check: 9 rows = 3 seeds × oracle/main/lookup; h1_h9_pass=true and builder/config SHAs match within seed. Oracle is 100% on direct/pq/hpq/order_swap with neither_ok=1. Raw main hidden_S=[0.3333,0.1667,0.1667], lookup=[0,0,0]; mean=0.2222, delta=0.2222. Code's ok = mean(mh)>=0.5 and mean(delta)>=0.20. So delta_pp=22.2 and prereg_pass=false are arithmetically correct.
+
+1) Within this pivot the main-lookup contrast is controlled for capacity: both arms use 1.5B, same 5-view OLD init_pairs + anchors, same reset_lora(seed), same steps/lr; only edit_pairs differ (main=5 views, lookup=view_keys[:1]). Thus 22.2pp is a credible causal effect of edit-view count/diversity on HPQ under 1.5B, not of capacity. But it is weak: 3 seeds × 6 probes = 18 items, only 4 main successes; no CI/significance; paired aggregation zips list order rather than joining by seed; main order_swap_S=0, hidden_C=hidden_S, hidden_L=0, and raw hpq generations often emit another item's new pair or hallucinate. Relative to v1, base and views changed together; summary init_steps=200/edit_steps=150 conflicts with code defaults 120/80 and raw rows do not log steps/lr; no 0.5B/5-view or 1.5B/2-view control. So "view diversity / capacity caused the 0→22.2 improvement" is confounded; no behavioral superiority claim is supported.
+
+2) Yes, honest. The summary states "delta met (22.2pp), absolute NOT met (22.2%<50%)", sets prereg_pass=false, and the docstring says "No behavioral superiority claim." No partial-signal spin.
+
+3) Minimum next: pre-register a single-factor capacity step to the already mapped 3B (--base 3B), freezing n_views=5, TRAIN_VIEWS v1..v5, HELD_OUT_VIEW, rank=8, GPU0, seeds [17,23,41] (or a seed list fixed before the run), init/edit steps/lrs (and record them in rows), output naming, and criterion. Do not add HPQ/HPQ_ORDERED/HPQ_NEITHER to training, tune steps/lr, or pick seeds post hoc. If attribution is required, the missing 0.5B/5 and 1.5B/2 cells are the minimum controls; otherwise 3B/5 is the clean pass/fail test.
+
+Score: 6/10
+Verdict: not ready
