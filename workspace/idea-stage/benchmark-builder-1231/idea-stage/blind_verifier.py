@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Independent blind verifier + counterexample control set (1226 A1.3/B4 minimal
+"""Template-bound rule verifier + counterexample control diagnostic
 machine-realizable form).
 
-Independent of builder.score(): parses a *produced answer sentence* into
-canonical propositions (title, hall, polarity) via a grammatical surface parser,
-then checks against the frozen label contract. Includes a six-class blind
-control set and an LCS-F1 lexical baseline to reproduce ROUGE-style false
-acceptance of single-core regressions. Pure stdlib, deterministic.
+NOT an independent blind verifier: the surface grammar (RE_TITLE/RE_HALL/
+RE_NEG_*) is authored alongside the control templates, so it is template-bound
+and circular in effect. It never calls builder.score() and applies a distinct
+rule-based decision path over the same lexicon/contracts, so it is a complementary
+diagnostic, not an independent blind reading. Includes a six-class control set
+and an unstemmed LCS-F1 lexical baseline. Pure stdlib, deterministic.
 """
 from __future__ import annotations
 
@@ -116,6 +117,8 @@ def build_control_set(seed=1228, per_class=24):
 
 def run_controls(per_class=24, seed=1228):
     items, lex = build_control_set(seed=seed, per_class=per_class)
+    raw, prot, schema, rules = B.demo_domain(n=6, seed=seed)
+    _, checks, _, _, _ = B.build(raw, prot, schema, rules, seed)
     by_class = {}
     for c in sorted({x['class'] for x in items}):
         xs = [x for x in items if x['class'] == c]
@@ -133,18 +136,28 @@ def run_controls(per_class=24, seed=1228):
     ver_neg = [verify(x['text'], x['contract'], lex) for x in neg_like]
     syn = [x for x in items if x['class'] == 'synonym_full']
     ver_syn = [verify(x['text'], x['contract'], lex) for x in syn]
-    bad = [v['S'] for v, x in zip(ver_neg, neg_like) if x['gold_S'] == 0.0 and v['S'] > 0]
-    false_pass = st.mean(bad) if bad else 0.0  # wrongful acceptance rate
-    old_hall_recall = st.mean(v['L'] == 1.0 for v, x in zip(ver_neg, neg_like)
-                              if x['class'] in ('single_core_regression', 'mixed'))
+    gold0 = [x for x in items if x['gold_S'] == 0.0]
+    ver_all = {x['id']: verify(x['text'], x['contract'], lex) for x in items}
+    bad = [x['id'] for x in gold0 if ver_all[x['id']]['S'] > 0.0]
+    false_pass = len(bad) / len(gold0)  # 0/120, all gold_S=0 items
+    old_subset = [v['L'] == 1.0 for v, x in zip(ver_neg, neg_like)
+                  if x['class'] in ('single_core_regression', 'mixed')]
+    ct_subset = [verify(x['text'], x['contract'], lex)['S'] == 0.0
+                 for x in items if x['class'] == 'cross_talk']
+    old_hall_recall = st.mean(old_subset)
+    crosstalk_reject = st.mean(ct_subset)
     syn_recall = st.mean(v['S'] == 1.0 for v in ver_syn)
     reg = [x for x in items if x['class'] == 'single_core_regression']
     lexical_reg_false_accept = st.mean(x['lcs_f1'] >= 0.80 for x in reg)
     return {'by_class': by_class, 'false_accept_rate': round(false_pass, 4),
-            'old_core_recall': round(old_hall_recall, 4), 'synonym_recall': round(syn_recall, 4),
+            'old_core_recall': round(old_hall_recall, 4), 'crosstalk_reject': round(crosstalk_reject, 4),
+            'synonym_recall': round(syn_recall, 4), 'gold0_n': len(gold0), 'builder_h1_h9_pass': checks['h1_h9_pass'],
             'lexical_regression_false_accept_ge_080': round(lexical_reg_false_accept, 4),
             'n_items': len(items),
-            'p3_pass': false_pass <= 0.02 and old_hall_recall >= 0.95 and syn_recall >= 0.95}
+            'p3_control_pass': (false_pass <= 0.02 and old_hall_recall >= 0.95
+                               and crosstalk_reject >= 0.95 and syn_recall >= 0.95
+                               and lexical_reg_false_accept >= 0.95),
+            'p3_blind_independence': 'NOT independent — template-bound rule verifier (parser authored with control templates)'}
 
 
 if __name__ == '__main__':

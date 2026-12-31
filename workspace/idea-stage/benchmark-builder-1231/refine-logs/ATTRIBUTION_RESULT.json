@@ -1,0 +1,176 @@
+{
+  "P1_P2": {
+    "seeds": [
+      17,
+      23,
+      41
+    ],
+    "n_seeds": 3,
+    "per_method": {
+      "write": {
+        "old_choice": 52.78,
+        "j_pick": 69.44
+      },
+      "push": {
+        "old_choice": 50.0,
+        "j_pick": 50.0
+      },
+      "single": {
+        "old_choice": 50.0,
+        "j_pick": 44.44
+      },
+      "cross_push": {
+        "old_choice": 44.44,
+        "j_pick": 5.56
+      },
+      "cross_single": {
+        "old_choice": 52.78,
+        "j_pick": 8.33
+      },
+      "sham_write": {
+        "old_choice": 44.44,
+        "j_pick": 50.0
+      },
+      "sham_push": {
+        "old_choice": 52.78,
+        "j_pick": 47.22
+      },
+      "sham_single": {
+        "old_choice": 50.0,
+        "j_pick": 50.0
+      }
+    },
+    "P1": {
+      "sham_write": {
+        "by_seed": [
+          50.0,
+          50.0,
+          50.0
+        ],
+        "mean_pct": 50.0,
+        "gt_70_seeds": 0
+      },
+      "sham_push": {
+        "by_seed": [
+          41.7,
+          50.0,
+          50.0
+        ],
+        "mean_pct": 47.22,
+        "gt_70_seeds": 0
+      },
+      "sham_single": {
+        "by_seed": [
+          58.3,
+          50.0,
+          41.7
+        ],
+        "mean_pct": 50.0,
+        "gt_70_seeds": 0
+      },
+      "criterion": "sham_single mean j_pick > 70% (0.5+20pp) with consistent seed direction; sham_write near 50%",
+      "pass": false
+    },
+    "P2": {
+      "push": {
+        "D_H_mean_pp": -2.78,
+        "D_J_mean_pp": 2.78,
+        "D_H_by_seed": [
+          -4.2,
+          -4.2,
+          0.0
+        ],
+        "D_J_by_seed": [
+          4.2,
+          4.2,
+          0.0
+        ],
+        "abs_DJ_gt_abs_DH_seeds": 2,
+        "DJ_sign_consistent": false
+      },
+      "single": {
+        "D_H_mean_pp": 1.39,
+        "D_J_mean_pp": -1.39,
+        "D_H_by_seed": [
+          0.0,
+          -8.3,
+          12.5
+        ],
+        "D_J_by_seed": [
+          0.0,
+          -8.3,
+          4.2
+        ],
+        "abs_DJ_gt_abs_DH_seeds": 0,
+        "DJ_sign_consistent": false
+      },
+      "criterion": "single |D_J| > |D_H| with consistent DJ sign across seeds",
+      "pass": false
+    }
+  },
+  "P3_template_bound_verifier": {
+    "by_class": {
+      "cross_talk": {
+        "n": 24,
+        "gold_S": 0.0,
+        "verifier_S": 0.0,
+        "verifier_L": 0.0,
+        "lcs_f1": 0.9013,
+        "lexical_false_accept_ge_080": 1
+      },
+      "mixed": {
+        "n": 24,
+        "gold_S": 0.0,
+        "verifier_S": 0.0,
+        "verifier_L": 1.0,
+        "lcs_f1": 0.6807,
+        "lexical_false_accept_ge_080": 0
+      },
+      "negation": {
+        "n": 24,
+        "gold_S": 0.0,
+        "verifier_S": 0.0,
+        "verifier_L": 0.0,
+        "lcs_f1": 0.7018,
+        "lexical_false_accept_ge_080": 0
+      },
+      "refusal": {
+        "n": 24,
+        "gold_S": 0.0,
+        "verifier_S": 0.0,
+        "verifier_L": 0.0,
+        "lcs_f1": 0.1026,
+        "lexical_false_accept_ge_080": 0
+      },
+      "single_core_regression": {
+        "n": 24,
+        "gold_S": 0.0,
+        "verifier_S": 0.0,
+        "verifier_L": 1.0,
+        "lcs_f1": 0.8667,
+        "lexical_false_accept_ge_080": 1
+      },
+      "synonym_full": {
+        "n": 24,
+        "gold_S": 1.0,
+        "verifier_S": 1.0,
+        "verifier_L": 0.0,
+        "lcs_f1": 0.6133,
+        "lexical_false_accept_ge_080": 0
+      }
+    },
+    "false_accept_rate": 0.0,
+    "old_core_recall": 1,
+    "crosstalk_reject": 1,
+    "synonym_recall": 1,
+    "gold0_n": 120,
+    "builder_h1_h9_pass": true,
+    "lexical_regression_false_accept_ge_080": 1,
+    "n_items": 144,
+    "p3_control_pass": true,
+    "p3_blind_independence": "NOT independent — template-bound rule verifier (parser authored with control templates)"
+  },
+  "honest_summary": "P1/P2 FAILED on 3B LM (3 seeds): sham_single j_pick=50.0% (no instruction trace), D_H/D_J near zero and sign-inconsistent; cross_push/cross_single j_pick=5.56%/8.33% (negative J suppressed). H/J component decomposition stays CPU-classifier-specific; its LM transfer is a documented negative boundary, NOT a contribution or positive claim. P3 (template-bound rule verifier + 144 six-class controls) passes the control metrics (false_accept 0/120, old_core_recall 100%, crosstalk_reject 100%, synonym_recall 100%) and reproduces unstemmed LCS-F1 falsely accepting 24/24 single-core regressions at >=0.80; but it is NOT an independent blind verifier (parser authored with control templates). C1 upgraded only to: fail-closed constructor + complementary template-bound control diagnostic, NOT independent blind verifier / certified benchmark.",
+  "boundary": "No LM instruction-trace claim, no H/J LM separation, no independent-blind-verifier claim, no parameter-level erasure claim.",
+  "p3_control_pass_enforced": "false_accept<=0.02 AND old_core_recall>=0.95 AND crosstalk_reject>=0.95 AND synonym_recall>=0.95 AND lexical_regression_false_accept_ge_080>=0.95"
+}

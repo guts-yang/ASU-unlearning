@@ -1,0 +1,10 @@
+Verified against revised artifacts:
+
+Genuinely fixed: P3 is renamed/disclaimed in blind_verifier.py, JSON key/summary/boundary and IDEA P3 bullet ("NOT independent", template-bound). crosstalk_reject is now computed (S==0 on cross_talk) and =1; old_core_recall=1 stays single_core_regression+mixed, with cross_talk verifier_L=0 expected. false_accept is now len(bad)/len(neg_like)=0/96, not mean(bad S). The 1226 "69/93" claim is absent from revised artifacts (1226 appears only as A1.3/B4 and the "1226/1228 diagnostic baseline" label; 24/24 is shown). P1/P2 numbers still match prior audit's recomputation: sham_single 50.0/gt70=0; single |DJ|>|DH| seeds=0, sign inconsistent; cross 5.56/8.33; summary/boundary deny LM instruction-trace, H/J LM separation, independent verifier, erasure.
+
+Blocking gaps: ATTRIBUTION_IDEA.md title still "独立盲验证器" and §2 still claims "补 P3 的独立盲验证器与盲控集后，才具备 ... '独立盲读、成文反解'最小机器化条件", contradicting "不宣称独立盲读"; code/IDEA still say "blind ... control set"/"盲控集". false_accept denominator is 96 (comment falsely says "all gold_S=0 negatives"): refusal excluded; prior minimum wanted 120. p3_control_pass still omits crosstalk_reject and lexical reproduction (both reported =1 but not enforced). H1-H9 is only named in IDEA §2, not asserted: B.build's checks are ignored and no H1-H9 result is in JSON. No held-out independently authored paraphrase/free-gen set exists (acceptable only if §2 claim is removed).
+
+Minimum fix: replace title/§2/"盲" labels with "模板绑定规则验证器 + 模板生成对照诊断" and mark P1/P2 failed/no independent-blind-read condition; set neg_like to all gold_S==0 items (0/120); add crosstalk_reject>=0.95 and lexical_regression_false_accept_ge_080>=0.95 to p3_control_pass; assert/record checks (H1-H9). Then C1 is honestly bounded to fail-closed constructor + complementary template-bound control diagnostic; P1/P2 remain a 3B-LM negative boundary, not a contribution.
+
+Score: 7/10
+Verdict: almost

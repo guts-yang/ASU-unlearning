@@ -53,3 +53,9 @@
 - 预注册 9 种子确认（`CONFIRM_PREREG.md`/`CONFIRM_RESULT.json`）：探索 61.11%→确认 33.33%，delta 25.93pp [−2.1,53.9]，主终点未达，撤回正向主张；决策审计 8/10。
 - 完整 idea 设计 `IDEA_DESIGN.md`；逻辑漏洞拆解 `STORY_GAPS.md`（B1–B5），故事审计 4/10→7/10 almost。
 - 论文初稿 `paper/main.md`：诚实 benchmark/replication 主线，Hy4 复审 **9/10 ready**（仅剩 camera-ready 附冻结预注册哈希与 27 行原文）。
+
+## 第四阶段：排名 1–2 强化闭环
+
+- Idea `ATTRIBUTION_IDEA.md`：P1/P2 LM 级 H/J 归因、P3 模板绑定对照诊断。
+- 结果 `ATTRIBUTION_RESULT.json`：P1/P2 在 3B LM 失败（sham_single 50%、D_H/D_J 近 0），记为 CPU 特异性负边界；P3 144 条对照误收 0/120、旧核/串答/同义全 100%，复现 LCS-F1 24/24 误收，但明确非独立盲验证器。
+- Hy4 审计 ATTR_R1..3 6→7→9 almost、PAPER_R3 9/10 ready；C1 升级为 fail-closed 构造器 + 模板绑定对照诊断，§4.5 记录 H/J LM 负结果。

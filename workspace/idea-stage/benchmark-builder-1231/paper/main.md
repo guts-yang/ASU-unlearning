@@ -14,7 +14,7 @@ This setting exposes two problems that precede algorithm design. **(i) Construct
 
 We address both with an executable artifact and a confirmatory case study, and we deliberately stop short of claiming a new unlearning method:
 
-- **C1 (fail-closed finite-domain constructor).** An executable `build(raw_qa, protected_qa, schema, rulebook, seed) → (triples, checks, probes, rejects, manifest)` implementing the finite structured subset of a prior B0–B9 specification, with nine machine-checkable gates H1–H9, independent rule-id proof replay, globally disjoint role value pools, held-out probe isolation, and canonical SHA-256 determinism (13/13 unit tests; exact replay across seeds).
+- **C1 (fail-closed finite-domain constructor + template-bound control diagnostic).** An executable `build(raw_qa, protected_qa, schema, rulebook, seed) → (triples, checks, probes, rejects, manifest)` implementing the finite structured subset of a prior B0–B9 specification, with nine machine-checkable gates H1–H9, rule-id proof replay, globally disjoint role value pools, held-out probe isolation, and canonical SHA-256 determinism (13/13 unit tests; exact replay across seeds). A complementary *template-bound* rule verifier with a 144-item six-class control set (parsing produced answers via a surface grammar independent of `score()`) yields 0/120 false accepts, 100% old-core recall, 100% cross-talk rejection and 100% synonym recall, and reproduces unstemmed LCS-F1 falsely accepting 24/24 single-core regressions at ≥0.80. Because the parser and control templates are co-authored, this is explicitly **not** an independent blind verifier or a certified benchmark.
 - **C2 (operational held-out probe & scoring contract).** A probe family (`oracle`, `direct`, `pq`, `hidden`, `order-swap`, `neither-correct`) with strict `score()` returning new-core coverage C, old-core residual L, and strict hit S, used to check probe answerability, conservative scoring, and absence of old-core leakage—not to assert semantic generalization.
 - **C3 (a preregistered confirmation-failure case).** A complete discovery-to-confirmation record on one synthetic configuration showing that a seemingly strong held-out effect collapses under preregistered seed expansion, with the full arithmetic and retraction audited independently (8/10 decision-honesty audit).
 
@@ -66,12 +66,15 @@ Frozen before running (`CONFIRM_PREREG.md`): `3B×v5×equal-examples`, 9 seeds `
 - auxiliary: `hidden_L=0`, `neither_ok=94.44%`, `oracle=100%`, `order_swap=24.07%`
 - **Decision:** primary endpoint and both auxiliary criteria fail; the positive behavioral claim is retracted. Discovery seeds are reused in confirmation, so 61.11→33.33 mixes winner's curse with data reuse and is not an independent replication. A Hy4 decision audit (8/10) verified all arithmetic and the honesty of the retraction.
 
+### 4.5 H/J attribution transfer to a real LM (negative boundary)
+We attempted to upgrade the CPU-classifier H/J component decomposition to Qwen2.5-3B (rank-8 LoRA, 3 seeds, H0/H1 × J∈{H,¬H} plus sham arms, forced choice on the edit prompt family). Neither P1 (deletion-instruction trace: `sham_single` negative-J selection >70%) nor P2 (single-arm |D_J|>|D_H| with consistent sign) held: `sham_single` J-selection was 50.0% (no instruction trace), `single` D_H/D_J were near zero and sign-inconsistent, and `cross_push`/`cross_single` J-selection was 5.56%/8.33% (the negative J is suppressed rather than leaving a preference trace). We therefore **do not claim** LM-level instruction trace or H/J component separation; the H/J decomposition remains specific to the CPU classifier, and its non-transfer is reported as a negative boundary rather than a positive contribution (Hy4 attribution audits 6→7→9/10 almost).
+
 ## 5 Analysis and Threats to Validity
 
 1. **Construction vs behavior are distinct results.** H1–H9 and the verified hash chain establish constructor correctness within the finite domain; they do not establish LM behavior.
 2. **The probe contract measures answerability, not semantics.** `oracle=100%`, `hidden_L=0`, `neither_ok=94.44%` rule out unanswerable probes and gross scoring leakage, but do not establish that `hidden` reflects semantic generalization; view count co-varies with paraphrase diversity and init/edit view volume.
 3. **Small-sample overestimation.** The exploratory 3-seed effect (61.11%) did not survive preregistered expansion (33.33%, CI crossing zero, sign p=0.254); the exploratory 8-cell grid has no multiplicity control. No causal or significance claim is made.
-4. **External validity.** All experiments use one finite-domain synthetic Chinese world, one model family, 12 items/seed, and 6 held-out probes/seed; natural-question coverage (B9), blind independent validator (B4), and independent novelty/review receipts remain absent (`REVIEW_UNAVAILABLE`).
+4. **External validity.** All experiments use one finite-domain synthetic Chinese world, one model family, 12 items/seed, and 6 held-out probes/seed; natural-question coverage (B9), an independently authored blind validator (B4; our rule verifier is template-bound), and independent novelty/review receipts remain absent (`REVIEW_UNAVAILABLE`).
 
 ## 6 Conclusion
 
@@ -80,7 +83,7 @@ For response-specified whole-answer unlearning, benchmark construction can be ma
 ## Appendix A — Artifacts and Verified Hash Chain
 
 All artifacts are in the accompanying `benchmark-builder-1231/` directory:
-- Constructor and tests: `idea-stage/builder.py`, `idea-stage/test_builder.py` (13/13 passing), 3-seed H1–H9 checks; TOFU `forget10.jsonl` items 3–5 verbatim (repository `workspace/tofu/forget10.jsonl`).
+- Constructor, tests, and control diagnostic: `idea-stage/builder.py`, `idea-stage/test_builder.py` (13/13 passing), 3-seed H1–H9 checks; `idea-stage/blind_verifier.py` (144 six-class controls) and `refine-logs/ATTRIBUTION_RESULT.json`, `ATTRIBUTION_IDEA.md`; TOFU `forget10.jsonl` items 3–5 verbatim (repository `workspace/tofu/forget10.jsonl`).
 - Experimental scripts and raw outputs: `idea-stage/lm_verify.py`, `idea-stage/lm_verify_pivot.py`, `idea-stage/results/*.jsonl` (including the 27-line confirmatory file `lm_verify_pivot_3B_v5_equal_confirm.jsonl`), `lm_block2_evidence/` (`AGGREGATE_9SEEDS.txt`, `pilot_results_lm.jsonl`), `refine-logs/EXPERIMENT_SUMMARY.json`, `PIVOT_SUMMARY.json`, `CONFIRM_RESULT.json`.
 - **Verified hash chain** (`build()` → scored row), checked on confirmatory `main`, seed 17:
   - `build()` `manifest.sha256` = `a3d733a95f529bce735456bd5aecf59b644c478bb5c676dd235322cbf916babe`

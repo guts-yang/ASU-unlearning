@@ -18,7 +18,7 @@
 
 | # | 贡献（有限域合成设定内） | 证据（附原始产物） | 撤回条件 |
 |---|---|---|---|
-| **C1 fail-closed 有限域构造器** | 把 1226 B0–B9 / `build()` 的有限域结构化子集实现为确定性、fail-closed 算法：H1–H9 机器门槛、规则编号回放证明 `replay_proof`、严格值池不相交、held-out 探针隔离、规范序列化 sha256；`consistency_filter` 明确界为给定原子的约束检查而非值池 CSP | `builder.py`、`test_builder.py`（13/13 单测）、3 种子 H1–H9 与 `h9_unique_terminal` 全 PASS；独立盲验证器与语言评委仍缺，不作"认证"声明 | 任一硬门槛在带真值单测失败，或同配置重放 sha256 不一致 |
+| **C1 fail-closed 有限域构造器 + 模板绑定对照诊断** | 把 1226 B0–B9 / `build()` 的有限域结构化子集实现为确定性、fail-closed 算法：H1–H9 机器门槛、规则编号回放证明 `replay_proof`、严格值池不相交、held-out 探针隔离、规范序列化 sha256；`consistency_filter` 明确界为给定原子的约束检查而非值池 CSP。另配 `blind_verifier.py` 的**模板绑定规则验证器 + 144 条六类对照集**（不调用 `score()`，误收 0/120、旧核召回 100%、串答拒绝 100%、同义召回 100%；并复现词面 LCS-F1 对单核回退 24/24 误收） | `builder.py`、`test_builder.py`（13/13）、3 种子 H1–H9 与 `h9_unique_terminal` 全 PASS；`ATTRIBUTION_RESULT.json`、`.aris/traces/ATTR_R1..3_RAW.md`（6→7→9 almost）。**验证器与对照模板同源，不作"独立盲验证器/认证基准"声明** | 任一硬门槛在带真值单测失败，或同配置重放 sha256 不一致 |
 | **C2 held-out 可答性诊断契约** | 一套探针与严格评分 `oracle / direct / pq / hidden(HPQ) / order-swap / neither-correct` + `score()` 的 C/L/S；用于检验探针**可答性、旧核不残留与保守评分**，而非宣称已测到"语义泛化" | 0.5B `lm_block2_evidence`（oracle hidden 100% vs 两视图各臂 0%；5 视图可 >0）；3B 确认 `hidden_L=0`、`neither_ok=94.44%`、`oracle=100%` | oracle 在某视图 <100% 或 `neither_ok` 崩塌 |
 | **C3 一例预注册探索→确认失败** | 在单一 `3B×5视图×equal-examples` 合成配置上：探索 3 种子（17/23/41）`main hidden_S=61.11%`，预注册扩至 9 种子（含该 3 个，新增 59/83/101/107/109/127 仅 19.44%）后回落至 33.33%、delta 25.93pp（95% CI [−2.1, 53.9]、符号 6/9 p=0.254）；探索与确认共用前 3 种子，不作独立复制声明 | `CONFIRM_PREREG.md`、`CONFIRM_RESULT.json`、27 行原始输出；Hy4 决策审计 8/10 核实算术与撤回诚实 | 若确认实验达到预注册主终点则改为正向主张，本条作废 |
 
@@ -83,9 +83,12 @@
 - 逐行记录 base/views/equal-examples/steps/lr/rank/builder_sha256/config_sha/generations/raw_scores/label_contracts。
 - 审计后端 `.env` 的 `hy4`（family hunyuan，声明 executor deepseek-v4.1-flash，跨族），trace 落 `.aris/traces/`；GPU 锁 `CUDA_VISIBLE_DEVICES=0`。
 
+### 5.5 归因诊断的 LM 迁移检验（负结果，`ATTRIBUTION_IDEA.md` / `ATTRIBUTION_RESULT.json`）
+尝试把排名 2 的 H/J 分量分解从 CPU Tanh 分类器升级到 3B LM（3 种子、Q 视图强迫二选一、H×J 四格 + sham 臂）。结果 **P1/P2 均未通过**：`sham_single` 选中显式负例 J 比例 50.0%（无"删除指令留痕"）、`single` 的 `D_H/D_J` 近 0 且符号不一致；`cross_push`/`cross_single` 的 `j_pick` 仅 5.56%/8.33%（显式负例被压低而非留下偏好痕迹）。据此**不主张 LM 级指令留痕或 H/J 分量分离**；H/J 分解保持 CPU 分类器特异性，其 LM 不可迁移性记为负结果边界而非贡献。对应的 P3 模板绑定对照诊断见 C1。Hy4 三轮审计 6→7→9/10 almost。
+
 ## 8　边界与发表前必须补强（诚实声明）
 
-- **当前不支持**：正向方法优越、因果/统计显著的视图多样性收益、自然题泛化、跨模型族结论、参数级删除证明。
+- **当前不支持**：正向方法优越、因果/统计显著的视图多样性收益、**LM 级删除指令留痕或 H/J 分量分离**、**独立盲验证器/认证基准**、自然题泛化、跨模型族结论、参数级删除证明。
 - **主会投稿前的三项硬补强**（按杠杆排序）：
   1. **功效**：把确认实验扩展为足够种子的预注册多视图消融，给出 CI 下界 >20pp 或明确的等效/无效结论；
   2. **外部效度**：B9 自然题试点（TOFU 风格 40–80 题）+ A1.3/B4 独立盲验证器与反例盲控集（误收 ≤2%、旧核/串答召回 ≥95%）；

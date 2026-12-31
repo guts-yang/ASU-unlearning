@@ -19,3 +19,5 @@
 | 2026-12-31 | /confirm + /story + /paper | [refine-logs/CONFIRM_PREREG.md](refine-logs/CONFIRM_PREREG.md) · [CONFIRM_RESULT.json](refine-logs/CONFIRM_RESULT.json) | experiment | 9 种子预注册确认：61.11%→33.33%、delta 25.93pp [−2.1,53.9]、主终点未达，撤回正向主张；Hy4 决策审计 8/10 |
 | 2026-12-31 | /idea-design + /story-audit | [refine-logs/IDEA_DESIGN.md](refine-logs/IDEA_DESIGN.md) · [STORY_GAPS.md](refine-logs/STORY_GAPS.md) | research-refine | 完整 idea 设计 + 逻辑漏洞拆解（B1–B5）；故事审计 4/10→7/10 almost |
 | 2026-12-31 | /paper-write | [paper/main.md](paper/main.md) | paper-writing | 诚实 benchmark/replication 论文初稿，Hy4 复审 9/10 ready；审计见 `.aris/traces/PAPER_AUDIT_RAW.md`、`PAPER_R2_RAW.md` |
+| 2026-12-31 | /research-refine + /experiment (attribution) | [refine-logs/ATTRIBUTION_IDEA.md](refine-logs/ATTRIBUTION_IDEA.md) · [ATTRIBUTION_RESULT.json](refine-logs/ATTRIBUTION_RESULT.json) | experiment-audit | LM 级 H/J 归因（P1/P2 3B 负结果）+ 模板绑定规则验证器 144 条对照（P3 0/120 误收）；3 轮 Hy4 审计 6→7→9 almost |
+| 2026-12-31 | /paper-write (strengthened) | [paper/main.md](paper/main.md) | paper-writing | 强化 C1 + §4.5 负结果边界，Hy4 复审 9/10 ready；见 `.aris/traces/PAPER_R3_RAW.md` |

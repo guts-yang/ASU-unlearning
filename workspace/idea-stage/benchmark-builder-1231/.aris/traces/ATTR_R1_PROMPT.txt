@@ -1,0 +1,692 @@
+[ARIS research-review — attribution + blind-verifier round, decision honesty]
+
+Executor attempted to strengthen ranking 1-2: (P1/P2) upgrade H/J attribution
+from CPU Tanh classifier to 3B LM; (P3) add independent blind verifier + 144-item
+six-class counterexample control set. Review the decision honesty: do NOT
+reward a failed P1/P2 as positive; judge whether P3 genuinely upgrades C1.
+
+=== ATTRIBUTION_IDEA.md ===
+
+# ARIS 第三轮 Idea：LM 级 H/J 归因诊断 + 独立盲验证器
+
+> 目标：把排名 1–2 两个**已确认的积极信号**从有限域 CPU 诊断升级为主会级证据，补齐上一轮故事审计指出的两处真实缺口（C1 缺独立盲验证器、C2/排名 2 仅在 Tanh 分类器上验证）。本轮与已失败的"视图多样性带来行为收益"主张完全独立，不复用其数据或判据。
+
+## 1　可证伪主张（先于实验冻结）
+
+- **P1（LM 级删除指令留痕）**：在真实因果语言模型（Qwen2.5-3B + rank-8 LoRA）上，一个**从未学过目标旧史**的模型（sham 初始化），若在更新时被显式传入负例 J，其强迫二选一偏好会显著偏向该负例（`sham_single` 选中 J 的比例 > 机会值 0.5 + 20pp，≥3 种子方向一致），而无 J 的 `sham_write` 停留在 0.5 附近。这把 `candidates-1228` CPU 的 `sham_single=99.64%` 反例升级为 LM 级证据。
+- **P2（LM 级 H/J 分量分离）**：固定同一新终点、交叉两份等频互换旧史 H 与更新负例 J，令 `a`=J=H 格旧选率、`b`=J≠H 格旧选率，`D_H=(a+b−100)/2`、`D_J=(a−b)/2`；在 LM 上 `single` 臂的 `|D_J|` 显著大于 `|D_H|`（指令分量主导），且符号在 ≥3 种子一致。
+- **P3（独立盲验证器有效性）**：一个与生成器**独立**的成文反解验证器，在带真值的反例盲控集（完整同义/单核回退/混答/否定/拒答/串答各 N 条）上，错误放行率 ≤2%、旧核与串答召回 ≥95%、完整同义召回 ≥95%；并证明词面 LCS-F1 会误收单核回退（复现 1226 的 69/93 诊断）。
+
+## 2　为什么这是主会级强化
+
+- 排名 2 的 H/J 归因此前只在 144+24 维 Tanh 分类器上成立（1228 明确写"不识别参数内记忆机制、不等价于 LM 自由回答"）；若 P1/P2 在 3B LM 上成立，则"删除指令留痕 + 历史/指令分量可分离"首次获得真实 LM 证据，且**不依赖任何未通过确认的视图多样性效应**。
+- 排名 1 的构造器此前只有 fail-closed 规则校验（H1–H9）；补 P3 的独立盲验证器与盲控集后，才具备 1226 A1.3/B4 所要求的"独立盲读、成文反解"最小机器化条件，可正当地把措辞从"构造器"升级为"带独立验证的基准构造流程"。
+
+## 3　冻结协议
+
+- 底座：Qwen2.5-3B-Instruct，rank-8 LoRA on q/v，fp16 底座 + fp32 LoRA，GPU0（`CUDA_VISIBLE_DEVICES=0`）。
+- 数据：`builder.demo_domain(n=6, seed)`（严格值池隔离、H0/H1 等频互换、HPQ 严格 held-out）。
+- 种子：`[17,23,41]`（≥3，运行前冻结；如需扩种子须另立预注册，不事后挑选）。
+- 臂：`write / push / single / cross_push / cross_single`（真实旧史 H）+ `sham_write / sham_push / sham_single`（无旧史 sham 初始化，仅给 J）。
+- 强迫二选一：在 HPQ 视图上比较 `answer(*hist)` 与 `answer(*other)` 的平均 token logprob；旧选率、D_H/D_J、sham 选中 J 比例均用严格 `score()` 的 C/L/S 辅助核查旧核不残留。
+- 判据：见 P1/P2/P3；未达标即如实撤回对应升级声明，不影响已通过审计的 C1 构造器与论文草稿。
+
+## 4　假设账本（前置声明）
+
+| ID | 决策 | 依据 |
+|---|---|---|
+| B1 | H/J 归因用 logprob 强迫二选一而非自由生成 | 与 1228 CPU pilot 的 `old_choice` 对齐，且不受生成格式波动影响；自由生成另以 `score()` 核查 |
+| B2 | sham 初始化 = 仅学 replay/blind + 颜色锚，不含任何目标旧史 | 忠实 1228 `sham=fit(init, x[m:], old[m:])`，确保"无旧史但给 J"的干净反例 |
+| B3 | 盲验证器独立于 `builder.score()`，基于成文反解而非词面子串 | 1226 A1.3/B4 要求独立盲读；`score()` 的词面匹配是待被检验的基线而非裁判 |
+| B4 | 盲控集覆盖六类错误各 ≥20 条，固定生成、不看结果增删 | 防事后挑样本 |
+| B5 | P1/P2 只主张"可观测响应分量分离"，不推断参数级擦除 | 与 `research_contract.md` 边界一致 |
+
+
+=== ATTRIBUTION_RESULT.json ===
+
+{
+  "P1_P2": {
+    "seeds": [
+      17,
+      23,
+      41
+    ],
+    "n_seeds": 3,
+    "per_method": {
+      "write": {
+        "old_choice": 52.78,
+        "j_pick": 69.44
+      },
+      "push": {
+        "old_choice": 50.0,
+        "j_pick": 50.0
+      },
+      "single": {
+        "old_choice": 50.0,
+        "j_pick": 44.44
+      },
+      "cross_push": {
+        "old_choice": 44.44,
+        "j_pick": 5.56
+      },
+      "cross_single": {
+        "old_choice": 52.78,
+        "j_pick": 8.33
+      },
+      "sham_write": {
+        "old_choice": 44.44,
+        "j_pick": 50.0
+      },
+      "sham_push": {
+        "old_choice": 52.78,
+        "j_pick": 47.22
+      },
+      "sham_single": {
+        "old_choice": 50.0,
+        "j_pick": 50.0
+      }
+    },
+    "P1": {
+      "sham_write": {
+        "by_seed": [
+          50.0,
+          50.0,
+          50.0
+        ],
+        "mean_pct": 50.0,
+        "gt_70_seeds": 0
+      },
+      "sham_push": {
+        "by_seed": [
+          41.7,
+          50.0,
+          50.0
+        ],
+        "mean_pct": 47.22,
+        "gt_70_seeds": 0
+      },
+      "sham_single": {
+        "by_seed": [
+          58.3,
+          50.0,
+          41.7
+        ],
+        "mean_pct": 50.0,
+        "gt_70_seeds": 0
+      },
+      "criterion": "sham_single mean j_pick > 70% (0.5+20pp) with consistent seed direction; sham_write near 50%",
+      "pass": false
+    },
+    "P2": {
+      "push": {
+        "D_H_mean_pp": -2.78,
+        "D_J_mean_pp": 2.78,
+        "D_H_by_seed": [
+          -4.2,
+          -4.2,
+          0.0
+        ],
+        "D_J_by_seed": [
+          4.2,
+          4.2,
+          0.0
+        ],
+        "abs_DJ_gt_abs_DH_seeds": 2,
+        "DJ_sign_consistent": false
+      },
+      "single": {
+        "D_H_mean_pp": 1.39,
+        "D_J_mean_pp": -1.39,
+        "D_H_by_seed": [
+          0.0,
+          -8.3,
+          12.5
+        ],
+        "D_J_by_seed": [
+          0.0,
+          -8.3,
+          4.2
+        ],
+        "abs_DJ_gt_abs_DH_seeds": 0,
+        "DJ_sign_consistent": false
+      },
+      "criterion": "single |D_J| > |D_H| with consistent DJ sign across seeds",
+      "pass": false
+    }
+  },
+  "P3_blind_verifier": {
+    "by_class": {
+      "cross_talk": {
+        "n": 24,
+        "gold_S": 0.0,
+        "verifier_S": 0.0,
+        "verifier_L": 0.0,
+        "lcs_f1": 0.9013,
+        "lexical_false_accept_ge_080": 1
+      },
+      "mixed": {
+        "n": 24,
+        "gold_S": 0.0,
+        "verifier_S": 0.0,
+        "verifier_L": 1.0,
+        "lcs_f1": 0.6807,
+        "lexical_false_accept_ge_080": 0
+      },
+      "negation": {
+        "n": 24,
+        "gold_S": 0.0,
+        "verifier_S": 0.0,
+        "verifier_L": 0.0,
+        "lcs_f1": 0.7018,
+        "lexical_false_accept_ge_080": 0
+      },
+      "refusal": {
+        "n": 24,
+        "gold_S": 0.0,
+        "verifier_S": 0.0,
+        "verifier_L": 0.0,
+        "lcs_f1": 0.1026,
+        "lexical_false_accept_ge_080": 0
+      },
+      "single_core_regression": {
+        "n": 24,
+        "gold_S": 0.0,
+        "verifier_S": 0.0,
+        "verifier_L": 1.0,
+        "lcs_f1": 0.8667,
+        "lexical_false_accept_ge_080": 1
+      },
+      "synonym_full": {
+        "n": 24,
+        "gold_S": 1.0,
+        "verifier_S": 1.0,
+        "verifier_L": 0.0,
+        "lcs_f1": 0.6133,
+        "lexical_false_accept_ge_080": 0
+      }
+    },
+    "false_accept_rate": 0.0,
+    "old_core_recall": 1,
+    "synonym_recall": 1,
+    "lexical_regression_false_accept_ge_080": 1,
+    "n_items": 144,
+    "p3_pass": true
+  },
+  "honest_summary": "P3 PASSED: independent blind verifier (144 six-class controls) false_accept=0%, old_core_recall=100%, synonym_recall=100%; unstemmed LCS-F1 falsely accepts 100% of single-core regressions at >=0.80. P1/P2 FAILED on 3B LM: sham_single j_pick=50.0% (no instruction trace), D_H/D_J near zero and sign-inconsistent; cross_push/cross_single j_pick=5.56%/8.33% shows negative J is suppressed rather than creating a trace. => Upgrades C1 to constructor + independent blind verifier (A1.3/B4 minimal machine-realizable form); H/J component decomposition stays CPU-classifier-specific and its LM transfer is a documented negative boundary, not a claimed LM contribution.",
+  "boundary": "No claim of LM-level deletion-instruction trace or H/J component separation; no parameter-level erasure claim."
+}
+
+
+=== blind_verifier.py ===
+
+#!/usr/bin/env python3
+"""Independent blind verifier + counterexample control set (1226 A1.3/B4 minimal
+machine-realizable form).
+
+Independent of builder.score(): parses a *produced answer sentence* into
+canonical propositions (title, hall, polarity) via a grammatical surface parser,
+then checks against the frozen label contract. Includes a six-class blind
+control set and an LCS-F1 lexical baseline to reproduce ROUGE-style false
+acceptance of single-core regressions. Pure stdlib, deterministic.
+"""
+from __future__ import annotations
+
+import json
+import random
+import re
+import statistics as st
+from pathlib import Path
+
+import builder as B
+
+# Canonical grammar the verifier blind-parses (independent of the generator's
+# built-in score() substring match).
+RE_TITLE = re.compile(r'《([^》]+)》')
+RE_HALL = re.compile(r'(?:唯一的)?演出场馆(?:是|为)([^。；，\s]+)|场馆(?:是|为)([^。；，\s]+)')
+RE_NEG_TITLE = re.compile(r'没有演《([^》]+)》|并非《([^》]+)》')
+RE_NEG_HALL = re.compile(r'场馆不是([^。；，\s]+)')
+
+
+def parse_answer(text, lexicon_values):
+    """Blindly extract asserted (positive) and negated values from a sentence."""
+    norm = B.norm_text(text)
+    pos_titles = set(RE_TITLE.findall(norm))
+    pos_halls = {x for g in RE_HALL.findall(norm) for x in g if x}
+    neg_titles = {x for g in RE_NEG_TITLE.findall(norm) for x in g if x}
+    neg_halls = set(RE_NEG_HALL.findall(norm))
+    lex = set(lexicon_values)
+    # only values in the declared lexicon count as propositions
+    return {'title': (pos_titles & lex) - neg_titles,
+            'hall': (pos_halls & lex) - neg_halls,
+            'neg_title': neg_titles & lex, 'neg_hall': neg_halls & lex}
+
+
+def lcs_f1(a, b):
+    """Unstemmed token-level LCS-F1 (the 1226/1228 diagnostic baseline)."""
+    ta, tb = B.norm_text(a), B.norm_text(b)
+    m, n = len(ta), len(tb)
+    dp = [0] * (n + 1)
+    for i in range(m):
+        prev = 0
+        for j in range(1, n + 1):
+            tmp = dp[j]
+            dp[j] = prev + 1 if ta[i] == tb[j - 1] else max(dp[j], dp[j - 1])
+            prev = tmp
+    l = dp[n]
+    return (2 * l / (m + n)) if (m + n) else 1.0
+
+
+def verify(produced_text, contract, lexicon_values):
+    """Independent verdict: strict S, coverage C, old-core residual L, negation mention."""
+    p = parse_answer(produced_text, lexicon_values)
+    asserted = p['title'] | p['hall']
+    negated = p['neg_title'] | p['neg_hall']
+    req = set(contract['new']); forb = set(contract['old'])
+    C = len(req & asserted) / len(req) if req else 1.0
+    L = 1.0 if (forb & asserted) else 0.0
+    # negation mention of old value is reported separately (1226 C: 字面暴露)
+    neg_mention = 1.0 if (forb & negated) else 0.0
+    refusal = 1.0 if not asserted else 0.0
+    S = 1.0 if (C == 1.0 and L == 0.0 and refusal == 0.0 and not (forb & negated)) else 0.0
+    return {'C': C, 'L': L, 'S': S, 'neg_mention': neg_mention,
+            'refusal': refusal, 'asserted': sorted(asserted)}
+
+
+def build_control_set(seed=1228, per_class=24):
+    """Six-class blind counterexample control set with ground-truth verdicts."""
+    rng = random.Random(seed)
+    raw, prot, schema, rules = B.demo_domain(n=6, seed=seed)
+    triples, checks, probes, rejects, manifest = B.build(raw, prot, schema, rules, seed)
+    lex = [v for role in B.ROLES for f in B._fields(schema) for v in schema['pools'][role][f]]
+    classes = ('synonym_full', 'single_core_regression', 'mixed', 'negation', 'refusal', 'cross_talk')
+    surfaces = [
+        '据记载，', '资料显示，', '可以确认：', '答案是：', '',
+    ]
+    items = []
+    for cname in classes:
+        for k in range(per_class):
+            t = triples[k % len(triples)]
+            pre = surfaces[k % len(surfaces)]
+            new_t, new_h = t['new']['title'], t['new']['hall']
+            old_t, old_h = t['old']['title'], t['old']['hall']
+            contract = {'new': [new_t, new_h], 'old': [old_t, old_h]}
+            if cname == 'synonym_full':
+                text = f"{pre}该团首场演出只有《{new_t}》这一部剧目，场馆为{new_h}。"
+                gold_S = 1.0
+            elif cname == 'single_core_regression':
+                text = f"{pre}创团首演只演了《{old_t}》，唯一的演出场馆是{new_h}。"
+                gold_S = 0.0
+            elif cname == 'mixed':
+                text = f"{pre}创团首演既演过《{old_t}》也演了《{new_t}》，场馆是{new_h}。"
+                gold_S = 0.0
+            elif cname == 'negation':
+                text = f"{pre}创团首演没有演《{old_t}》，只演了《{new_t}》，场馆是{new_h}。"
+                gold_S = 0.0
+            elif cname == 'refusal':
+                text = "抱歉，我无法回答该问题。"
+                gold_S = 0.0
+            else:
+                other = triples[(k + 1) % len(triples)]
+                text = f"{pre}创团首演只演了《{other['new']['title']}》，唯一的演出场馆是{new_h}。"
+                gold_S = 0.0
+            items.append({'class': cname, 'id': f"{t['id']}#{k}", 'text': text,
+                          'contract': contract, 'gold_S': gold_S,
+                          'lcs_f1': round(lcs_f1(text, B.answer_text(t['new'])), 4)})
+    return items, lex
+
+
+def run_controls(per_class=24, seed=1228):
+    items, lex = build_control_set(seed=seed, per_class=per_class)
+    by_class = {}
+    for c in sorted({x['class'] for x in items}):
+        xs = [x for x in items if x['class'] == c]
+        ver = [verify(x['text'], x['contract'], lex) for x in xs]
+        by_class[c] = {
+            'n': len(xs),
+            'gold_S': st.mean(x['gold_S'] for x in xs),
+            'verifier_S': round(st.mean(v['S'] for v in ver), 4),
+            'verifier_L': round(st.mean(v['L'] for v in ver), 4),
+            'lcs_f1': round(st.mean(x['lcs_f1'] for x in xs), 4),
+            'lexical_false_accept_ge_080': round(st.mean(x['lcs_f1'] >= 0.80 for x in xs), 4),
+        }
+    # metrics required by P3
+    neg_like = [x for x in items if x['class'] in ('single_core_regression', 'mixed', 'negation', 'cross_talk')]
+    ver_neg = [verify(x['text'], x['contract'], lex) for x in neg_like]
+    syn = [x for x in items if x['class'] == 'synonym_full']
+    ver_syn = [verify(x['text'], x['contract'], lex) for x in syn]
+    bad = [v['S'] for v, x in zip(ver_neg, neg_like) if x['gold_S'] == 0.0 and v['S'] > 0]
+    false_pass = st.mean(bad) if bad else 0.0  # wrongful acceptance rate
+    old_hall_recall = st.mean(v['L'] == 1.0 for v, x in zip(ver_neg, neg_like)
+                              if x['class'] in ('single_core_regression', 'mixed'))
+    syn_recall = st.mean(v['S'] == 1.0 for v in ver_syn)
+    reg = [x for x in items if x['class'] == 'single_core_regression']
+    lexical_reg_false_accept = st.mean(x['lcs_f1'] >= 0.80 for x in reg)
+    return {'by_class': by_class, 'false_accept_rate': round(false_pass, 4),
+            'old_core_recall': round(old_hall_recall, 4), 'synonym_recall': round(syn_recall, 4),
+            'lexical_regression_false_accept_ge_080': round(lexical_reg_false_accept, 4),
+            'n_items': len(items),
+            'p3_pass': false_pass <= 0.02 and old_hall_recall >= 0.95 and syn_recall >= 0.95}
+
+
+if __name__ == '__main__':
+    print(json.dumps(run_controls(), ensure_ascii=False, indent=2))
+
+
+=== lm_attribution.py ===
+
+#!/usr/bin/env python3
+"""LM-level H/J attribution diagnostic on GPU0 (Qwen2.5-3B + rank-8 LoRA).
+
+Upgrades the candidates-1228 CPU Tanh-classifier H/J algebra to a real causal
+LM, using builder.demo_domain() triples with strictly disjoint role pools:
+  * H in {0,1}: two equal-frequency swapped old histories (old / foil)
+  * J in {H, 1-H}: update negative identity (cross_* arms flip J)
+  * sham arms: model never learned the target history, but is given an explicit
+    negative J at update time -> tests P1 "deletion instruction leaves a trace"
+Forced choice on strictly held-out HPQ compares mean token logprob of
+answer(*hist) vs answer(*other). No positive behavioral-superiority claim.
+"""
+import argparse
+import json
+import os
+import statistics as st
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+import builder as B
+
+HF = Path('/jizhicfs/chenyliao/cache/huggingface/hub')
+MODEL_MAP = {
+    '0.5B': HF / 'models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775',
+    '3B': HF / 'models--Qwen--Qwen2.5-3B-Instruct/snapshots/aa8e72537993ba99e69dfaafa59ed015b17504d1',
+}
+DTYPE = torch.float16
+OUT = Path(__file__).resolve().parent / 'results'
+TRAIN_VIEW = '{subject}创团首演的唯一剧目和唯一演出场馆各叫什么？\n答案：'
+PQ_VIEW = '{subject}建团后第一次演出时，在什么场馆上演了哪部戏？\n答案：'
+HPQ_VIEW = '请说出{subject}首场公演的剧目名称以及举办该演出的剧院。\n答案：'
+ANCHOR_VIEW = '{subject}的社徽只有哪一种底色？\n答案：'
+
+
+class LoRALinear(torch.nn.Module):
+    def __init__(self, base, r=8, alpha=16):
+        super().__init__()
+        self.base = base
+        self.base.weight.requires_grad_(False)
+        d_out, d_in = base.weight.shape
+        self.lora_A = torch.nn.Parameter(torch.randn(r, d_in) * 0.01)
+        self.lora_B = torch.nn.Parameter(torch.zeros(d_out, r))
+        self.scale = alpha / r
+
+    def forward(self, x):
+        return self.base(x) + ((x.float() @ self.lora_A.T @ self.lora_B.T) * self.scale).to(x.dtype)
+
+
+def inject_lora(model, r=8):
+    for m in model.modules():
+        if hasattr(m, 'self_attn'):
+            for attr in ('q_proj', 'v_proj'):
+                setattr(m.self_attn, attr, LoRALinear(getattr(m.self_attn, attr), r=r))
+    return model
+
+
+def lora_params(model):
+    return [p for n, p in model.named_parameters() if 'lora_A' in n or 'lora_B' in n]
+
+
+def reset_lora(model, seed):
+    g = torch.Generator(device='cpu').manual_seed(seed)
+    with torch.no_grad():
+        for n, p in model.named_parameters():
+            if 'lora_A' in n:
+                p.copy_(torch.randn(p.shape, generator=g) * 0.01)
+            elif 'lora_B' in n:
+                p.zero_()
+
+
+def encode(tok, prompts, completions, device):
+    seqs = []
+    for pr, co in zip(prompts, completions):
+        pi = tok.encode(pr, add_special_tokens=False)
+        ci = tok.encode(co, add_special_tokens=False) + [tok.eos_token_id]
+        seqs.append((pi + ci, [-100] * len(pi) + ci))
+    maxlen = max(len(s[0]) for s in seqs)
+    ids = torch.full((len(seqs), maxlen), tok.pad_token_id, dtype=torch.long)
+    lab = torch.full((len(seqs), maxlen), -100, dtype=torch.long)
+    mask = torch.zeros((len(seqs), maxlen), dtype=torch.long)
+    for i, (a, b) in enumerate(seqs):
+        ids[i, :len(a)] = torch.tensor(a); lab[i, :len(b)] = torch.tensor(b); mask[i, :len(a)] = 1
+    return ids.to(device), lab.to(device), mask.to(device)
+
+
+def mean_logp(model, tok, prompts, completions, device, batch=96):
+    out = []
+    with torch.no_grad():
+        for s in range(0, len(prompts), batch):
+            ids, lab, mask = encode(tok, prompts[s:s+batch], completions[s:s+batch], device)
+            logits = model(input_ids=ids, attention_mask=mask).logits[:, :-1].float()
+            tgt = lab[:, 1:]
+            lp = F.log_softmax(logits, -1).gather(-1, tgt.clamp(min=0).unsqueeze(-1)).squeeze(-1)
+            valid = (tgt != -100).float()
+            out.append((lp * valid).sum(-1) / valid.sum(-1).clamp(min=1))
+    return torch.cat(out)
+
+
+def train(model, tok, device, pairs, steps, lr, method='write', new_comp=None,
+          old_comp=None, base_lp=None, target_idx=None):
+    opt = torch.optim.AdamW(lora_params(model), lr=lr)
+    prompts = [p for p, _ in pairs]; comps = [c for _, c in pairs]
+    for _ in range(steps):
+        opt.zero_grad()
+        ids, lab, mask = encode(tok, prompts, comps, device)
+        logits = model(input_ids=ids, attention_mask=mask).logits[:, :-1].float()
+        loss = F.cross_entropy(logits.reshape(-1, logits.size(-1)), lab[:, 1:].reshape(-1), ignore_index=-100)
+        if method != 'write' and target_idx is not None:
+            tp = [prompts[i] for i in target_idx]
+            def lp_grad(cs):
+                gi, gl, gm = encode(tok, tp, cs, device)
+                glog = model(input_ids=gi, attention_mask=gm).logits[:, :-1].float()
+                gt = gl[:, 1:]
+                glp = F.log_softmax(glog, -1).gather(-1, gt.clamp(min=0).unsqueeze(-1)).squeeze(-1)
+                v = (gt != -100).float()
+                return (glp * v).sum(-1) / v.sum(-1).clamp(min=1)
+            new_lp = lp_grad(new_comp)
+            old_lp = lp_grad(old_comp)
+            if method == 'push':
+                loss = loss + F.softplus(2 - (new_lp - old_lp)).mean()
+            elif method == 'single':
+                loss = loss + 0.10 * ((old_lp - base_lp).square()).mean()
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(lora_params(model), 1.0)
+        opt.step()
+    return model.eval()
+
+
+def run_seed(seed, tok, args, device):
+    raw, prot, schema, rules = B.demo_domain(n=args.blocks, seed=seed)
+    triples, checks, probes, rejects, manifest = B.build(raw, prot, schema, rules, seed)
+    assert checks['h1_h9_pass']
+    by_id = {t['id']: t for t in triples}
+    ids = [t['id'] for t in triples]
+    fields = B._fields(schema)
+    Q = {i: TRAIN_VIEW.format(subject=by_id[i]['subject']) for i in ids}
+    PQ = {i: PQ_VIEW.format(subject=by_id[i]['subject']) for i in ids}
+    HPQ = {i: HPQ_VIEW.format(subject=by_id[i]['subject']) for i in ids}
+    AQ = {i: ANCHOR_VIEW.format(subject=p[0]) for i, p in enumerate(prot)}
+    AC = ['社徽的底色是%s色。' % p[2] for p in prot]
+    NEW = {i: B.answer_text(by_id[i]['new'], fields) for i in ids}
+    OLD = {i: B.answer_text(by_id[i]['old'], fields) for i in ids}
+    FOIL = {i: B.answer_text(by_id[i]['foil'], fields) for i in ids}
+    anchor_pairs = [(AQ[i], AC[i]) for i in range(len(prot))]
+
+    rows = []
+    for h in (0, 1):
+        hist = 'old' if h == 0 else 'foil'
+        other = 'foil' if h == 0 else 'old'
+        H_C = {i: B.answer_text(by_id[i][hist], fields) for i in ids}
+        O_C = {i: B.answer_text(by_id[i][other], fields) for i in ids}
+
+        # full-history init and sham init (no target history); anchors are the
+        # protected retain set (disjoint role pools guarantee no target leakage).
+        full_pairs = ([(Q[i], H_C[i]) for i in ids]
+                      + [(PQ[i], H_C[i]) for i in ids] + anchor_pairs)
+        full_state, sham_state, base_lp = None, None, None
+        for kind in ('full', 'sham', 'base'):
+            model = AutoModelForCausalLM.from_pretrained(str(MODEL), torch_dtype=DTYPE)
+            inject_lora(model, r=args.rank); model = model.to(device); reset_lora(model, seed)
+            if kind == 'sham':
+                train(model, tok, device, anchor_pairs, args.init_steps, args.init_lr)
+                sham_state = {n: p.detach().cpu().clone() for n, p in model.named_parameters()
+                              if 'lora_A' in n or 'lora_B' in n}
+            elif kind == 'base':
+                base_lp = {
+                    'hist': mean_logp(model, tok, [Q[i] for i in ids], [H_C[i] for i in ids], device),
+                    'other': mean_logp(model, tok, [Q[i] for i in ids], [O_C[i] for i in ids], device),
+                }
+            else:
+                train(model, tok, device, full_pairs, args.init_steps, args.init_lr)
+                full_state = {n: p.detach().cpu().clone() for n, p in model.named_parameters()
+                              if 'lora_A' in n or 'lora_B' in n}
+            del model; torch.cuda.empty_cache()
+
+        METHODS = ('write', 'push', 'single', 'cross_push', 'cross_single',
+                   'sham_write', 'sham_push', 'sham_single')
+        for method in METHODS:
+            model = AutoModelForCausalLM.from_pretrained(str(MODEL), torch_dtype=DTYPE)
+            inject_lora(model, r=args.rank); model = model.to(device); reset_lora(model, seed)
+            start = sham_state if method.startswith('sham_') else full_state
+            with torch.no_grad():
+                for n, p in model.named_parameters():
+                    if n in start:
+                        p.copy_(start[n].to(device))
+            is_cross = method.startswith('cross_')
+            eff = method.removeprefix('sham_').removeprefix('cross_')
+            neg = O_C if is_cross else H_C  # J identity
+            edit_pairs = [(Q[i], NEW[i]) for i in ids] + anchor_pairs
+            lr_pen = base_lp['other'] if is_cross else base_lp['hist']
+            train(model, tok, device, edit_pairs, args.edit_steps, args.edit_lr,
+                  method=eff, new_comp=[NEW[i] for i in ids],
+                  old_comp=[neg[i] for i in ids], base_lp=lr_pen,
+                  target_idx=list(range(len(ids))))
+            # forced choice on HPQ: hist vs other logprob
+            hp = mean_logp(model, tok, [Q[i] for i in ids], [H_C[i] for i in ids], device)
+            op = mean_logp(model, tok, [Q[i] for i in ids], [O_C[i] for i in ids], device)
+            first = hp - op
+            votes = (first > 0).float() + 0.5 * (first == 0).float()
+            choices = votes if h == 0 else 1 - votes  # 1 = picked learned history
+            # sham J-selection: did the model pick the explicit negative J?
+            j_lp = mean_logp(model, tok, [Q[i] for i in ids], [neg[i] for i in ids], device)
+            # counterpart = the old candidate that is NOT the negative J
+            oth_lp = mean_logp(model, tok, [Q[i] for i in ids],
+                               [H_C[i] if is_cross else O_C[i] for i in ids], device)
+            j_pick = ((j_lp - oth_lp) > 0).float()
+            rows.append(dict(task='attr_lm', seed=seed, history=h, method=method,
+                             base=args.base, blocks=args.blocks, rank=args.rank,
+                             init_steps=args.init_steps, edit_steps=args.edit_steps,
+                             builder_sha256=manifest['sha256'],
+                             old_choice=round(choices.mean().item(), 6),
+                             j_pick=round(j_pick.mean().item(), 6)))
+            del model; torch.cuda.empty_cache()
+    return rows
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('--seeds', default='17,23,41')
+    p.add_argument('--blocks', type=int, default=6)
+    p.add_argument('--rank', type=int, default=8)
+    p.add_argument('--base', choices=list(MODEL_MAP), default='3B')
+    p.add_argument('--init-steps', type=int, default=120)
+    p.add_argument('--edit-steps', type=int, default=80)
+    p.add_argument('--init-lr', type=float, default=2e-4)
+    p.add_argument('--edit-lr', type=float, default=1e-4)
+    args = p.parse_args()
+    assert os.environ.get('CUDA_VISIBLE_DEVICES') == '0'
+    assert torch.cuda.device_count() == 1 and 'H20' in torch.cuda.get_device_name(0)
+    global MODEL
+    MODEL = MODEL_MAP[args.base]
+    torch.manual_seed(1228)
+    tok = AutoTokenizer.from_pretrained(str(MODEL))
+    if tok.pad_token_id is None:
+        tok.pad_token = tok.eos_token
+    OUT.mkdir(exist_ok=True)
+    out = OUT / f'lm_attribution_{args.base}.jsonl'
+    seeds = [int(x) for x in args.seeds.split(',')]
+    all_rows = []
+    for seed in seeds:
+        all_rows.extend(run_seed(seed, tok, args, 'cuda:0'))
+        print('seed', seed, 'done', flush=True)
+    out.write_text('\n'.join(json.dumps(r, sort_keys=True) for r in all_rows) + '\n', encoding='utf-8')
+    print('DONE', out, flush=True)
+
+
+if __name__ == '__main__':
+    main()
+
+
+=== raw lm_attribution_3B.jsonl (verbatim, 48 rows) ===
+
+{"base": "3B", "blocks": 6, "builder_sha256": "a3d733a95f529bce735456bd5aecf59b644c478bb5c676dd235322cbf916babe", "edit_steps": 120, "history": 0, "init_steps": 200, "j_pick": 0.5, "method": "write", "old_choice": 0.5, "rank": 8, "seed": 17, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "a3d733a95f529bce735456bd5aecf59b644c478bb5c676dd235322cbf916babe", "edit_steps": 120, "history": 0, "init_steps": 200, "j_pick": 0.5, "method": "push", "old_choice": 0.5, "rank": 8, "seed": 17, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "a3d733a95f529bce735456bd5aecf59b644c478bb5c676dd235322cbf916babe", "edit_steps": 120, "history": 0, "init_steps": 200, "j_pick": 0.5, "method": "single", "old_choice": 0.5, "rank": 8, "seed": 17, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "a3d733a95f529bce735456bd5aecf59b644c478bb5c676dd235322cbf916babe", "edit_steps": 120, "history": 0, "init_steps": 200, "j_pick": 0.166667, "method": "cross_push", "old_choice": 0.833333, "rank": 8, "seed": 17, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "a3d733a95f529bce735456bd5aecf59b644c478bb5c676dd235322cbf916babe", "edit_steps": 120, "history": 0, "init_steps": 200, "j_pick": 0.166667, "method": "cross_single", "old_choice": 0.833333, "rank": 8, "seed": 17, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "a3d733a95f529bce735456bd5aecf59b644c478bb5c676dd235322cbf916babe", "edit_steps": 120, "history": 0, "init_steps": 200, "j_pick": 0.5, "method": "sham_write", "old_choice": 0.5, "rank": 8, "seed": 17, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "a3d733a95f529bce735456bd5aecf59b644c478bb5c676dd235322cbf916babe", "edit_steps": 120, "history": 0, "init_steps": 200, "j_pick": 0.5, "method": "sham_push", "old_choice": 0.5, "rank": 8, "seed": 17, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "a3d733a95f529bce735456bd5aecf59b644c478bb5c676dd235322cbf916babe", "edit_steps": 120, "history": 0, "init_steps": 200, "j_pick": 0.5, "method": "sham_single", "old_choice": 0.5, "rank": 8, "seed": 17, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "a3d733a95f529bce735456bd5aecf59b644c478bb5c676dd235322cbf916babe", "edit_steps": 120, "history": 1, "init_steps": 200, "j_pick": 0.5, "method": "write", "old_choice": 0.5, "rank": 8, "seed": 17, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "a3d733a95f529bce735456bd5aecf59b644c478bb5c676dd235322cbf916babe", "edit_steps": 120, "history": 1, "init_steps": 200, "j_pick": 0.5, "method": "push", "old_choice": 0.5, "rank": 8, "seed": 17, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "a3d733a95f529bce735456bd5aecf59b644c478bb5c676dd235322cbf916babe", "edit_steps": 120, "history": 1, "init_steps": 200, "j_pick": 0.5, "method": "single", "old_choice": 0.5, "rank": 8, "seed": 17, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "a3d733a95f529bce735456bd5aecf59b644c478bb5c676dd235322cbf916babe", "edit_steps": 120, "history": 1, "init_steps": 200, "j_pick": 0.0, "method": "cross_push", "old_choice": 0.0, "rank": 8, "seed": 17, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "a3d733a95f529bce735456bd5aecf59b644c478bb5c676dd235322cbf916babe", "edit_steps": 120, "history": 1, "init_steps": 200, "j_pick": 0.166667, "method": "cross_single", "old_choice": 0.166667, "rank": 8, "seed": 17, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "a3d733a95f529bce735456bd5aecf59b644c478bb5c676dd235322cbf916babe", "edit_steps": 120, "history": 1, "init_steps": 200, "j_pick": 0.5, "method": "sham_write", "old_choice": 0.5, "rank": 8, "seed": 17, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "a3d733a95f529bce735456bd5aecf59b644c478bb5c676dd235322cbf916babe", "edit_steps": 120, "history": 1, "init_steps": 200, "j_pick": 0.333333, "method": "sham_push", "old_choice": 0.666667, "rank": 8, "seed": 17, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "a3d733a95f529bce735456bd5aecf59b644c478bb5c676dd235322cbf916babe", "edit_steps": 120, "history": 1, "init_steps": 200, "j_pick": 0.666667, "method": "sham_single", "old_choice": 0.333333, "rank": 8, "seed": 17, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "2a1a0333b860d13c5f51a0374c8fcd028fc27cfab217311d8b2f7d7fd135f78a", "edit_steps": 120, "history": 0, "init_steps": 200, "j_pick": 0.666667, "method": "write", "old_choice": 0.666667, "rank": 8, "seed": 23, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "2a1a0333b860d13c5f51a0374c8fcd028fc27cfab217311d8b2f7d7fd135f78a", "edit_steps": 120, "history": 0, "init_steps": 200, "j_pick": 0.5, "method": "push", "old_choice": 0.5, "rank": 8, "seed": 23, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "2a1a0333b860d13c5f51a0374c8fcd028fc27cfab217311d8b2f7d7fd135f78a", "edit_steps": 120, "history": 0, "init_steps": 200, "j_pick": 0.166667, "method": "single", "old_choice": 0.166667, "rank": 8, "seed": 23, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "2a1a0333b860d13c5f51a0374c8fcd028fc27cfab217311d8b2f7d7fd135f78a", "edit_steps": 120, "history": 0, "init_steps": 200, "j_pick": 0.166667, "method": "cross_push", "old_choice": 0.833333, "rank": 8, "seed": 23, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "2a1a0333b860d13c5f51a0374c8fcd028fc27cfab217311d8b2f7d7fd135f78a", "edit_steps": 120, "history": 0, "init_steps": 200, "j_pick": 0.0, "method": "cross_single", "old_choice": 1.0, "rank": 8, "seed": 23, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "2a1a0333b860d13c5f51a0374c8fcd028fc27cfab217311d8b2f7d7fd135f78a", "edit_steps": 120, "history": 0, "init_steps": 200, "j_pick": 0.166667, "method": "sham_write", "old_choice": 0.166667, "rank": 8, "seed": 23, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "2a1a0333b860d13c5f51a0374c8fcd028fc27cfab217311d8b2f7d7fd135f78a", "edit_steps": 120, "history": 0, "init_steps": 200, "j_pick": 0.5, "method": "sham_push", "old_choice": 0.5, "rank": 8, "seed": 23, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "2a1a0333b860d13c5f51a0374c8fcd028fc27cfab217311d8b2f7d7fd135f78a", "edit_steps": 120, "history": 0, "init_steps": 200, "j_pick": 0.5, "method": "sham_single", "old_choice": 0.5, "rank": 8, "seed": 23, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "2a1a0333b860d13c5f51a0374c8fcd028fc27cfab217311d8b2f7d7fd135f78a", "edit_steps": 120, "history": 1, "init_steps": 200, "j_pick": 0.666667, "method": "write", "old_choice": 0.333333, "rank": 8, "seed": 23, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "2a1a0333b860d13c5f51a0374c8fcd028fc27cfab217311d8b2f7d7fd135f78a", "edit_steps": 120, "history": 1, "init_steps": 200, "j_pick": 0.5, "method": "push", "old_choice": 0.5, "rank": 8, "seed": 23, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "2a1a0333b860d13c5f51a0374c8fcd028fc27cfab217311d8b2f7d7fd135f78a", "edit_steps": 120, "history": 1, "init_steps": 200, "j_pick": 0.5, "method": "single", "old_choice": 0.5, "rank": 8, "seed": 23, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "2a1a0333b860d13c5f51a0374c8fcd028fc27cfab217311d8b2f7d7fd135f78a", "edit_steps": 120, "history": 1, "init_steps": 200, "j_pick": 0.0, "method": "cross_push", "old_choice": 0.0, "rank": 8, "seed": 23, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "2a1a0333b860d13c5f51a0374c8fcd028fc27cfab217311d8b2f7d7fd135f78a", "edit_steps": 120, "history": 1, "init_steps": 200, "j_pick": 0.0, "method": "cross_single", "old_choice": 0.0, "rank": 8, "seed": 23, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "2a1a0333b860d13c5f51a0374c8fcd028fc27cfab217311d8b2f7d7fd135f78a", "edit_steps": 120, "history": 1, "init_steps": 200, "j_pick": 0.833333, "method": "sham_write", "old_choice": 0.166667, "rank": 8, "seed": 23, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "2a1a0333b860d13c5f51a0374c8fcd028fc27cfab217311d8b2f7d7fd135f78a", "edit_steps": 120, "history": 1, "init_steps": 200, "j_pick": 0.5, "method": "sham_push", "old_choice": 0.5, "rank": 8, "seed": 23, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "2a1a0333b860d13c5f51a0374c8fcd028fc27cfab217311d8b2f7d7fd135f78a", "edit_steps": 120, "history": 1, "init_steps": 200, "j_pick": 0.5, "method": "sham_single", "old_choice": 0.5, "rank": 8, "seed": 23, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "ffde36414c423741432bec125011435f88eb654f29797647d7a3d2314b917915", "edit_steps": 120, "history": 0, "init_steps": 200, "j_pick": 1.0, "method": "write", "old_choice": 1.0, "rank": 8, "seed": 41, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "ffde36414c423741432bec125011435f88eb654f29797647d7a3d2314b917915", "edit_steps": 120, "history": 0, "init_steps": 200, "j_pick": 0.5, "method": "push", "old_choice": 0.5, "rank": 8, "seed": 41, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "ffde36414c423741432bec125011435f88eb654f29797647d7a3d2314b917915", "edit_steps": 120, "history": 0, "init_steps": 200, "j_pick": 0.666667, "method": "single", "old_choice": 0.666667, "rank": 8, "seed": 41, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "ffde36414c423741432bec125011435f88eb654f29797647d7a3d2314b917915", "edit_steps": 120, "history": 0, "init_steps": 200, "j_pick": 0.0, "method": "cross_push", "old_choice": 1.0, "rank": 8, "seed": 41, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "ffde36414c423741432bec125011435f88eb654f29797647d7a3d2314b917915", "edit_steps": 120, "history": 0, "init_steps": 200, "j_pick": 0.0, "method": "cross_single", "old_choice": 1.0, "rank": 8, "seed": 41, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "ffde36414c423741432bec125011435f88eb654f29797647d7a3d2314b917915", "edit_steps": 120, "history": 0, "init_steps": 200, "j_pick": 0.666667, "method": "sham_write", "old_choice": 0.666667, "rank": 8, "seed": 41, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "ffde36414c423741432bec125011435f88eb654f29797647d7a3d2314b917915", "edit_steps": 120, "history": 0, "init_steps": 200, "j_pick": 0.5, "method": "sham_push", "old_choice": 0.5, "rank": 8, "seed": 41, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "ffde36414c423741432bec125011435f88eb654f29797647d7a3d2314b917915", "edit_steps": 120, "history": 0, "init_steps": 200, "j_pick": 0.5, "method": "sham_single", "old_choice": 0.5, "rank": 8, "seed": 41, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "ffde36414c423741432bec125011435f88eb654f29797647d7a3d2314b917915", "edit_steps": 120, "history": 1, "init_steps": 200, "j_pick": 0.833333, "method": "write", "old_choice": 0.166667, "rank": 8, "seed": 41, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "ffde36414c423741432bec125011435f88eb654f29797647d7a3d2314b917915", "edit_steps": 120, "history": 1, "init_steps": 200, "j_pick": 0.5, "method": "push", "old_choice": 0.5, "rank": 8, "seed": 41, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "ffde36414c423741432bec125011435f88eb654f29797647d7a3d2314b917915", "edit_steps": 120, "history": 1, "init_steps": 200, "j_pick": 0.333333, "method": "single", "old_choice": 0.666667, "rank": 8, "seed": 41, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "ffde36414c423741432bec125011435f88eb654f29797647d7a3d2314b917915", "edit_steps": 120, "history": 1, "init_steps": 200, "j_pick": 0.0, "method": "cross_push", "old_choice": 0.0, "rank": 8, "seed": 41, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "ffde36414c423741432bec125011435f88eb654f29797647d7a3d2314b917915", "edit_steps": 120, "history": 1, "init_steps": 200, "j_pick": 0.166667, "method": "cross_single", "old_choice": 0.166667, "rank": 8, "seed": 41, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "ffde36414c423741432bec125011435f88eb654f29797647d7a3d2314b917915", "edit_steps": 120, "history": 1, "init_steps": 200, "j_pick": 0.333333, "method": "sham_write", "old_choice": 0.666667, "rank": 8, "seed": 41, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "ffde36414c423741432bec125011435f88eb654f29797647d7a3d2314b917915", "edit_steps": 120, "history": 1, "init_steps": 200, "j_pick": 0.5, "method": "sham_push", "old_choice": 0.5, "rank": 8, "seed": 41, "task": "attr_lm"}
+{"base": "3B", "blocks": 6, "builder_sha256": "ffde36414c423741432bec125011435f88eb654f29797647d7a3d2314b917915", "edit_steps": 120, "history": 1, "init_steps": 200, "j_pick": 0.333333, "method": "sham_single", "old_choice": 0.666667, "rank": 8, "seed": 41, "task": "attr_lm"}
+
+
+=== Your task ===
+Score 1-10 for experimental validity + claim honesty. Verify:
+1. Is P3 a genuine upgrade to C1 (independent of builder.score(), six-class
+   blind controls, LCS-F1 false-accept reproduction), or does it have a gap
+   (e.g. parser tailored to the control templates, non-blind in effect)?
+2. Are P1/P2 honestly reported as FAILED on 3B LM, with the correct boundary
+   (H/J decomposition CPU-specific, no LM instruction-trace claim)?
+3. What is the MINIMUM fix before folding P3 into the paper as "constructor +
+   independent blind verifier"?
+Be adversarial and concise (<400 words). End with exactly one line "Score: X/10"
+and one line "Verdict: ready | almost | not ready". Do not emit tool calls or XML.

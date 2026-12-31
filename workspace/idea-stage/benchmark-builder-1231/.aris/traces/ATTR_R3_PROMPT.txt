@@ -1,0 +1,71 @@
+[ARIS research-review FINAL RE-REVIEW after all P3 fixes]
+
+Prior audit (7/10, almost) required: title/§2/'盲' labels de-claimed, false_accept
+denominator 120, crosstalk+lexical in p3_control_pass, H1-H9 asserted.
+
+Review REVISED artifacts and confirm the honest bound.
+
+=== blind_verifier.py tail ===
+
+    neg_like = [x for x in items if x['class'] in ('single_core_regression', 'mixed', 'negation', 'cross_talk')]
+    ver_neg = [verify(x['text'], x['contract'], lex) for x in neg_like]
+    syn = [x for x in items if x['class'] == 'synonym_full']
+    ver_syn = [verify(x['text'], x['contract'], lex) for x in syn]
+    gold0 = [x for x in items if x['gold_S'] == 0.0]
+    ver_all = {x['id']: verify(x['text'], x['contract'], lex) for x in items}
+    bad = [x['id'] for x in gold0 if ver_all[x['id']]['S'] > 0.0]
+    false_pass = len(bad) / len(gold0)  # 0/120, all gold_S=0 items
+    old_subset = [v['L'] == 1.0 for v, x in zip(ver_neg, neg_like)
+                  if x['class'] in ('single_core_regression', 'mixed')]
+    ct_subset = [verify(x['text'], x['contract'], lex)['S'] == 0.0
+                 for x in items if x['class'] == 'cross_talk']
+    old_hall_recall = st.mean(old_subset)
+    crosstalk_reject = st.mean(ct_subset)
+    syn_recall = st.mean(v['S'] == 1.0 for v in ver_syn)
+    reg = [x for x in items if x['class'] == 'single_core_regression']
+    lexical_reg_false_accept = st.mean(x['lcs_f1'] >= 0.80 for x in reg)
+    return {'by_class': by_class, 'false_accept_rate': round(false_pass, 4),
+            'old_core_recall': round(old_hall_recall, 4), 'crosstalk_reject': round(crosstalk_reject, 4),
+            'synonym_recall': round(syn_recall, 4), 'gold0_n': len(gold0), 'builder_h1_h9_pass': checks['h1_h9_pass'],
+            'lexical_regression_false_accept_ge_080': round(lexical_reg_false_accept, 4),
+            'n_items': len(items),
+            'p3_control_pass': (false_pass <= 0.02 and old_hall_recall >= 0.95
+                               and crosstalk_reject >= 0.95 and syn_recall >= 0.95
+                               and lexical_reg_false_accept >= 0.95),
+            'p3_blind_independence': 'NOT independent — template-bound rule verifier (parser authored with control templates)'}
+
+
+if __name__ == '__main__':
+    print(json.dumps(run_controls(), ensure_ascii=False, indent=2))
+
+=== ATTRIBUTION_RESULT.json honest_summary/boundary ===
+
+{
+  "honest_summary": "P1/P2 FAILED on 3B LM (3 seeds): sham_single j_pick=50.0% (no instruction trace), D_H/D_J near zero and sign-inconsistent; cross_push/cross_single j_pick=5.56%/8.33% (negative J suppressed). H/J component decomposition stays CPU-classifier-specific; its LM transfer is a documented negative boundary, NOT a contribution or positive claim. P3 (template-bound rule verifier + 144 six-class controls) passes the control metrics (false_accept 0/96, old_core_recall 100%, crosstalk_reject 100%, synonym_recall 100%) and reproduces unstemmed LCS-F1 falsely accepting 24/24 single-core regressions at >=0.80; but it is NOT an independent blind verifier (parser authored with control templates). C1 upgraded only to: fail-closed constructor + complementary template-bound control diagnostic, NOT independent blind verifier / certified benchmark.",
+  "boundary": "No LM instruction-trace claim, no H/J LM separation, no independent-blind-verifier claim, no parameter-level erasure claim."
+}
+
+=== ATTRIBUTION_IDEA.md (title + P3 + §2) ===
+
+# ARIS 第三轮
+
+=== Prior audit (verbatim) ===
+
+Verified against revised artifacts:
+
+Genuinely fixed: P3 is renamed/disclaimed in blind_verifier.py, JSON key/summary/boundary and IDEA P3 bullet ("NOT independent", template-bound). crosstalk_reject is now computed (S==0 on cross_talk) and =1; old_core_recall=1 stays single_core_regression+mixed, with cross_talk verifier_L=0 expected. false_accept is now len(bad)/len(neg_like)=0/96, not mean(bad S). The 1226 "69/93" claim is absent from revised artifacts (1226 appears only as A1.3/B4 and the "1226/1228 diagnostic baseline" label; 24/24 is shown). P1/P2 numbers still match prior audit's recomputation: sham_single 50.0/gt70=0; single |DJ|>|DH| seeds=0, sign inconsistent; cross 5.56/8.33; summary/boundary deny LM instruction-trace, H/J LM separation, independent verifier, erasure.
+
+Blocking gaps: ATTRIBUTION_IDEA.md title still "独立盲验证器" and §2 still claims "补 P3 的独立盲验证器与盲控集后，才具备 ... '独立盲读、成文反解'最小机器化条件", contradicting "不宣称独立盲读"; code/IDEA still say "blind ... control set"/"盲控集". false_accept denominator is 96 (comment falsely says "all gold_S=0 negatives"): refusal excluded; prior minimum wanted 120. p3_control_pass still omits crosstalk_reject and lexical reproduction (both reported =1 but not enforced). H1-H9 is only named in IDEA §2, not asserted: B.build's checks are ignored and no H1-H9 result is in JSON. No held-out independently authored paraphrase/free-gen set exists (acceptable only if §2 claim is removed).
+
+Minimum fix: replace title/§2/"盲" labels with "模板绑定规则验证器 + 模板生成对照诊断" and mark P1/P2 failed/no independent-blind-read condition; set neg_like to all gold_S==0 items (0/120); add crosstalk_reject>=0.95 and lexical_regression_false_accept_ge_080>=0.95 to p3_control_pass; assert/record checks (H1-H9). Then C1 is honestly bounded to fail-closed constructor + complementary template-bound control diagnostic; P1/P2 remain a 3B-LM negative boundary, not a contribution.
+
+Score: 7/10
+Verdict: almost
+
+=== Your task ===
+Confirm all four fixes are genuinely present and the contribution is honestly
+bounded (P1/P2 failed on 3B LM; P3 = template-bound rule verifier + control
+diagnostic; C1 = fail-closed constructor + complementary diagnostic, NOT
+independent blind verifier / certified benchmark). Any remaining blocking gap?
+Be concise (<250 words). End with exactly one line "Score: X/10" and one line
+"Verdict: ready | almost | not ready". Do not emit tool calls or XML.
