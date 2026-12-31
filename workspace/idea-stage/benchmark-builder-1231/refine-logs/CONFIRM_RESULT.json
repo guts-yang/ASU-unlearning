@@ -1,0 +1,84 @@
+{
+  "prereg": "CONFIRM_PREREG.md",
+  "seeds": [
+    17,
+    23,
+    41,
+    59,
+    83,
+    101,
+    107,
+    109,
+    127
+  ],
+  "rows": 27,
+  "config": {
+    "base": "3B",
+    "n_views": 5,
+    "equal_examples": true,
+    "init_steps": 200,
+    "edit_steps": 150,
+    "init_lr": 0.0002,
+    "edit_lr": 0.0001,
+    "rank": 8
+  },
+  "main_hidden_S_by_seed": {
+    "17": 0.333,
+    "23": 0.5,
+    "41": 1.0,
+    "59": 0.0,
+    "83": 0.0,
+    "101": 0.667,
+    "107": 0.167,
+    "109": 0.0,
+    "127": 0.333
+  },
+  "lookup_hidden_S_by_seed": {
+    "17": 0.167,
+    "23": 0.333,
+    "41": 0.0,
+    "59": 0.0,
+    "83": 0.167,
+    "101": 0.0,
+    "107": 0.0,
+    "109": 0.0,
+    "127": 0.0
+  },
+  "delta_by_seed": {
+    "17": 0.167,
+    "23": 0.167,
+    "41": 1.0,
+    "59": 0.0,
+    "83": -0.167,
+    "101": 0.667,
+    "107": 0.167,
+    "109": 0.0,
+    "127": 0.333
+  },
+  "main_hidden_S_mean_pct": 33.33,
+  "lookup_hidden_S_mean_pct": 7.41,
+  "delta_mean_pp": 25.93,
+  "delta_95ci_pp": [
+    -2.1,
+    53.9
+  ],
+  "sign_positive": "6/9",
+  "sign_p_one_sided": 0.2539,
+  "permutation_p_one_sided": 0.0391,
+  "discovery_3seed_main_pct": 61.11,
+  "new_6seed_main_pct": 19.44,
+  "aux": {
+    "main_hidden_L": 0.0,
+    "neither_ok": 94.44,
+    "order_swap_S": 24.07,
+    "oracle_hidden_S": 100.0
+  },
+  "decision": "PRE-REG FAILED (absolute main>=50% not met: 33.33%; delta CI includes 0; sign p=0.254). Discovery 3-seed effect (61.11%) overestimated; new 6 seeds 19.44%. Retract positive main-result claim; reposition paper around fail-closed constructor + view-diversity diagnostic with small-sample-overestimation finding.",
+  "honesty": "All 9 seeds preregistered before run; no post-hoc seed/threshold changes. Permutation one-sided p=0.039 matches prereg criterion (3) test type, but alpha/multiplicity and test choice were not fully specified; it cannot rescue the claim because (1) main>=50%, (2) CI lower>0, and sign consistency >=7/9 all fail. No report of zeros-excluded sign p=0.0625.",
+  "hy4_confirm_audit": {
+    "score": 8,
+    "verdict": "not ready",
+    "strongest_honest_contribution": "preregistered confirmation-failure benchmark: fail-closed probes (oracle/direct/pq high, hidden_L=0, neither_ok=94.44%) but low hidden_S/order_swap and high seed variance; documents discovery inflation 61.11->19.44",
+    "biggest_gap": "no robust/generalizable positive or mechanistic result; one 3B synthetic config, 6 probes/seed, 9 seeds; needs a new powered preregistered broader study/ablation establishing what view diversity changes"
+  }
+}

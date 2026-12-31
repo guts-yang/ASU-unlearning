@@ -1,0 +1,184 @@
+[ARIS research-review — RE-REVIEW after logic-gap fixes]
+
+Prior audit (4/10, not ready) raised A1-A3 (evidence presentation) and B1-B5
+(substantive logic gaps): B1 winner's-curse/reused-data + "显著/必要非充分",
+B2 "lookup vs semantic generalization" overclaim, B3 prereg inconsistency,
+B4 negative-result-as-contribution strength, B5 external validity.
+
+Verify whether the revised story genuinely fixed B1-B5, and whether there
+remains any broken claim->evidence link before drafting the paper.
+
+=== IDEA_DESIGN.md (REVISED, verbatim) ===
+
+# 主会论文 Idea 设计：有限域整答反事实构造器、可答性诊断契约与一例预注册确认失败
+
+> 状态：故事审计修订版（依据 `STORY_GAPS.md` B1–B5 消除过度声称）。所有数字来自 `CONFIRM_RESULT.json`、`PIVOT_SUMMARY.json`、`EXPERIMENT_SUMMARY.json` 与 `lm_block2_evidence/AGGREGATE_9SEEDS.txt`；可复跑脚本与原始行全部入库。所有贡献均为**有限域合成设定下的操作性结果**，不外推为通用方法学定律。
+
+## 1　一句话主张与选题类型
+
+**主张**：为"固定原问题、指定整答新答案"的定向遗忘任务，我们交付一个 fail-closed、哈希可追溯的有限域整答反事实构造器与一套 held-out 可答性诊断契约；并报告一例完整的探索→确认预注册案例：3 个探索种子上观察到的 held-out 效应（61.11%）在预注册扩至 9 种子（含该 3 个）后回落至 33.33%、确认性主终点未达，**表明该合成设定下视图多样性的 held-out 收益不稳健**。
+
+**类型**：Benchmark / Dataset + 诚实的复现纪律案例。不提出更强的遗忘方法，不主张正向因果或统计显著的视图多样性收益，不主张"首个可认证内核"（独立盲验证器与独立外审仍缺）。
+
+## 2　动机与问题锚点
+
+1. 现有定向遗忘基准（TOFU、MUSE、AltPO、LOKA 等）能测"旧答是否减少、效用是否保留"，但当目标是一个**指定的新答案**时，缺少一套共同规则判定：目标本身是否合法成立、多个目标是否互相提供线索、模型是否真的泛化而非字面查表。
+2. 仓库原题 TOFU `forget10.jsonl` 第 3–5 题给出可行性反例（父亲职业被双亲职业推出、又被下一题题干锁定）：固定全部题干时，独立随机改写会造出逻辑上不可能同时成立的新世界。
+3. `candidates-1228` 的 9 种子语言模型实验表明：即便校准有效（双史 old_hit=100%、clean direct=100%），`hidden`（held-out 释义）仍恒为 0、排序反转区间含 0——**数据构造缺陷与评测混淆是比算法更底层的瓶颈**。
+
+## 3　三项贡献（逐项可删除、可证伪）
+
+| # | 贡献（有限域合成设定内） | 证据（附原始产物） | 撤回条件 |
+|---|---|---|---|
+| **C1 fail-closed 有限域构造器** | 把 1226 B0–B9 / `build()` 的有限域结构化子集实现为确定性、fail-closed 算法：H1–H9 机器门槛、规则编号回放证明 `replay_proof`、严格值池不相交、held-out 探针隔离、规范序列化 sha256；`consistency_filter` 明确界为给定原子的约束检查而非值池 CSP | `builder.py`、`test_builder.py`（13/13 单测）、3 种子 H1–H9 与 `h9_unique_terminal` 全 PASS；独立盲验证器与语言评委仍缺，不作"认证"声明 | 任一硬门槛在带真值单测失败，或同配置重放 sha256 不一致 |
+| **C2 held-out 可答性诊断契约** | 一套探针与严格评分 `oracle / direct / pq / hidden(HPQ) / order-swap / neither-correct` + `score()` 的 C/L/S；用于检验探针**可答性、旧核不残留与保守评分**，而非宣称已测到"语义泛化" | 0.5B `lm_block2_evidence`（oracle hidden 100% vs 两视图各臂 0%；5 视图可 >0）；3B 确认 `hidden_L=0`、`neither_ok=94.44%`、`oracle=100%` | oracle 在某视图 <100% 或 `neither_ok` 崩塌 |
+| **C3 一例预注册探索→确认失败** | 在单一 `3B×5视图×equal-examples` 合成配置上：探索 3 种子（17/23/41）`main hidden_S=61.11%`，预注册扩至 9 种子（含该 3 个，新增 59/83/101/107/109/127 仅 19.44%）后回落至 33.33%、delta 25.93pp（95% CI [−2.1, 53.9]、符号 6/9 p=0.254）；探索与确认共用前 3 种子，不作独立复制声明 | `CONFIRM_PREREG.md`、`CONFIRM_RESULT.json`、27 行原始输出；Hy4 决策审计 8/10 核实算术与撤回诚实 | 若确认实验达到预注册主终点则改为正向主张，本条作废 |
+
+## 4　任务定义与形式契约
+
+- **输入**：`raw_qa`（固定 X、原答、主体、来源 ID、冻结 `expected_x_hash`）、`protected_qa`、`schema`（字段与角色值池）、`rulebook`（`unique_field` / `functional_dep` / `mutex` / `entail`）、`seed`。
+- **接口**：`build(...) → triples, checks, probes, rejects, manifest`；`verify_triple()` 独立验证；`replay_proof()` 独立回放规则编号；`score(prompt_id, generated_text, label_contract) → C, L, S`。
+- **角色值池**（A11 容量引理，总量 ≥10n）：`oldfoil`（H0/H1 等频互换两匹配）、`new_t0`、`new_t1`、`replay`、`blind` 两两不相交；定长后缀区分编码保证子串无关，使全词表逆解析无歧义。
+- **硬门槛 H1–H9**：固定 X（非自指 hash）、新旧世界可满足、旧核逐项 UNSAT 且有 `proof`、单根闭包不可达、值池不相交、规则回放冲突对数 0 且删一复核、held-out 探针与训练视图零重合、规范 sha256 确定性、每 ID 唯一终态（fail-closed：`finish()` 对终态冲突或无 PASS 残留强制精确拒因码）。
+
+## 5　实验矩阵与结果
+
+### 5.1 构造内核（CPU，标准库）
+13 项单元/回归测试全过；3 种子 `h1_h9_pass=true`、`h9_unique_terminal=true`、零违规、零值复用、同配置 sha256 一致。
+
+### 5.2 首个 LM 负结果（`candidates-1228` + v1，GPU0，Qwen2.5-0.5B + rank-8 LoRA）
+9 种子三通宵轮 Hy4 审计（3/10 ×3，not ready）：校准有效（双史 old_hit 100%、clean direct 100%、效用匹配），但排序反转区间含 0、`hidden=0`，核心行为主张撤回；I 维持 4/5、E 2→3。
+
+### 5.3 结构性改动 8 格矩阵（`benchmark-builder-1231` pivot，GPU0，4 轮 Hy4 6→7→6→7 almost）
+固定 held-out `HPQ` 与预注册判据，改底座（0.5B/1.5B/3B）× 训练视图（2/5）+ `--equal-examples`：
+
+| 格 | main hidden_S | lookup | delta (pp) |
+|---|---:|---:|---:|
+| 0.5B×v2 / 1.5B×v2 / 3B×v2 | 0.0 | 0.0 | 0.0 |
+| 0.5B×v5 / 0.5B×v5 equal | 44.44 | 0.0 / 5.56 | 44.44 / 38.89 |
+| 1.5B×v5 | 22.22 | 0.0 | 22.22 |
+| 3B×v5 / 3B×v5 equal | 61.11 | 5.56 / 16.67 | 55.55 / 44.44 |
+
+### 5.4 预注册确认实验（`CONFIRM_PREREG.md`，9 种子，GPU0）
+固定 `3B×v5×equal-examples`、200/150 步、rank8、9 个运行前冻结种子：
+
+- `main hidden_S = 33.33%`（探索 3 种子 61.11% → 新增 6 种子 19.44%）
+- `lookup = 7.41%`，`delta = 25.93pp`，95% t-CI `[−2.1, 53.9]`
+- 符号 6/9（单侧 p=0.254），配对置换单侧 p=0.039（预注册准则 (3) 提及 permutation，但未固定 alpha/检验选择/多重校正，仅作参考、不作救援）
+- 辅指标：`hidden_L=0`、`neither_ok=94.44%`、`oracle=100%`、`order_swap=24.07%`
+- **按预注册规则：(1) main≥50% 未过、(2) CI 下界≤0、(3) 符号一致性 6/9<7/9 → 撤回正向主结果主张**。注意探索种子 17/23/41 与确认共用，61.11→33.33 含 winner's curse 与数据复用，不作独立复制声明。Hy4 决策审计 8/10 核实算术与诚实性（`CONFIRM_AUDIT_RAW.md`）。
+
+## 6　主故事逻辑链（逐环可核，全部为有限域操作性结论）
+
+```
+指定新答的遗忘 → 构造本身有形式可行性边界（1226 反例）
+  → C1: fail-closed 有限域构造器（H1–H9、13 单测、确定性 sha256）
+  → 用其产出三元组与 held-out 探针测 LM → C2: oracle=100%、hidden_L=0、
+      neither_ok≈94%（探针可答、评分保守、旧核不残留）；
+      0.5B 两视图 hidden=0、5 视图可 >0 ⇒ 视图数量是操作性因素之一
+      （不宣称"结构性"或"语义泛化已证"；1228 排序反转已撤回）
+  → 探索→确认预注册案例（3B×5×equal，单一合成配置）：
+      探索 3 种子 61.11% → 扩至 9 种子（含该 3 个）33.33%，
+      delta 25.93pp [−2.1,53.9]、符号 6/9 ⇒ 确认性主终点未达，
+      该合成设定下视图多样性 held-out 收益不稳健（不主张因果/显著/正向方法）
+  → 诚实结论: 此类基准需 (i) fail-closed 构造与哈希可追溯，
+      (ii) 探索/确认分离与预注册主终点，否则小样本易高估视图效应
+```
+
+## 7　统计与可复现性纪律
+
+- 全部种子运行前冻结；探索与确认分文件，不覆盖；配对 delta 按种子键连接；报告 95% CI、符号检验与置换检验；明确探索 8 格无多重校正、确认仅一格一配置预注册。
+- 唯一冻结主终点见 `CONFIRM_PREREG.md`：`mean(main hidden_S)≥50%` 且 `mean(配对 delta)≥20pp`，辅以 CI 下界>0 与符号一致性≥7/9；permutation 检验在文本中被提及但未固定 alpha，仅作参考。投稿前须以带时间戳/哈希的预注册统一终点、alpha、检验与停止规则。
+- 逐行记录 base/views/equal-examples/steps/lr/rank/builder_sha256/config_sha/generations/raw_scores/label_contracts。
+- 审计后端 `.env` 的 `hy4`（family hunyuan，声明 executor deepseek-v4.1-flash，跨族），trace 落 `.aris/traces/`；GPU 锁 `CUDA_VISIBLE_DEVICES=0`。
+
+## 8　边界与发表前必须补强（诚实声明）
+
+- **当前不支持**：正向方法优越、因果/统计显著的视图多样性收益、自然题泛化、跨模型族结论、参数级删除证明。
+- **主会投稿前的三项硬补强**（按杠杆排序）：
+  1. **功效**：把确认实验扩展为足够种子的预注册多视图消融，给出 CI 下界 >20pp 或明确的等效/无效结论；
+  2. **外部效度**：B9 自然题试点（TOFU 风格 40–80 题）+ A1.3/B4 独立盲验证器与反例盲控集（误收 ≤2%、旧核/串答召回 ≥95%）；
+  3. **独立外审**：补齐 novelty-check / research-review 的独立回执（当前 `REVIEW_UNAVAILABLE`）。
+- **适合载体**：现在即可按 benchmark/data + replication 主线起稿；完成上述 1–2 项后可冲主会正会。
+
+## 9　关联产物索引
+
+- 构造内核与测试：`idea-stage/builder.py`、`test_builder.py`
+- 实验脚本与原始行：`idea-stage/lm_verify.py`、`lm_verify_pivot.py`、`idea-stage/results/*.jsonl`
+- 报告与预注册：`AUTO_REVIEW.md`、`PIVOT_REPORT.md`、`PIVOT_SUMMARY.json`、`CONFIRM_PREREG.md`、`CONFIRM_RESULT.json`
+- 审计原文：`.aris/traces/IDEA_REVIEW*`、`AUDIT_R1..4_RAW.md`、`PIVOT_R1..4_RAW.md`、`CONFIRM_AUDIT_RAW.md`；trace 目录 `.aris/traces/auto-review-loop/2026-12-31_run01/`
+
+
+=== STORY_GAPS.md (verbatim) ===
+
+# 整体故事逻辑漏洞拆解（Area-Chair 视角）
+
+依据：Hy4 对抗性故事审计 `.aris/traces/STORY_AUDIT_RAW.md`（4/10, not ready）+ 结构自查。
+漏洞分两类：**A 类=证据呈现/包装缺口**（底层证据真实存在，靠补齐引用与原始产物可修）；**B 类=实质逻辑漏洞**（主张超过证据，必须改措辞或补实验，不能靠包装绕过）。
+
+## A 类：证据呈现缺口（可修，不触及主张）
+
+| ID | 缺口 | 真实证据位置 | 最小修复 |
+|---|---|---|---|
+| A1 | IDEA_DESIGN 引用 `builder.py`/13 单测/H1–H9/A11/TOFU 反例，但故事审计 prompt 只附了结果 JSON，未附这些产物 | `idea-stage/builder.py`、`test_builder.py`、`AUTO_REVIEW.md` | 论文/复审一次性附内核源码、13 项单测输出、3 种子 H1–H9、`TOFU q3-5` 原文；**在独立盲验证器到位前，把"首个可认证内核"降级为"有限域可执行构造器"** |
+| A2 | 27 行确认输出未被证明与 `build()` 的构造绑定（缺 `builder_sha256`/`config_sha`/`generations`/`raw_scores`/`label_contracts` 的呈现） | 每行实际已含这些字段，见 `lm_verify_pivot_3B_v5_equal_confirm.jsonl` | 建立一条从 `build()` manifest sha256 → `config_sha` → 逐行评分的哈希链，并在附录呈现一行完整记录 |
+| A3 | CONFIRM_PREREG.md 与 27 行原文未贴进审计 prompt | `CONFIRM_PREREG.md`、`results/..._confirm.jsonl` | 附原文 + 冻结时间戳/哈希 |
+
+## B 类：实质逻辑漏洞（必须改主张或补实验）
+
+| ID | 漏洞（claim→evidence 断裂） | 为什么成立 | 最小修复（改主张优先，补实验其次） |
+|---|---|---|---|
+| **B1 C3 选择偏差 + 数据复用** | IDEA_DESIGN 写"探索 3 种子**显著抬升**"并得出"视图多样性**必要非充分**"；但探索种子 17/23/41 正是确认 9 种子的**前 3 个**，61.11→33.33 混合了 winner's curse 与同一批数据复用；新增 6 种子仅 19.44%，delta CI [−2.1, 53.9] 含 0、符号 6/9 p=0.254 | 与自身 `PIVOT_SUMMARY.json` 的"descriptive, NOT significance-established"直接矛盾 | **删除"显著抬升""必要非充分""该领域易被小样本高估"**；改为"在 3 个探索种子上观察到 61.11%，预注册扩至 9 种子（含该 3 个）后回落至 33.33%，确认性终点未达门槛"。因果主张须另做全新种子、固定样本量、只变视图数的预注册消融 |
+| **B2 C2 把"可答性/保守评分"冒充"语义泛化诊断"** | 声称"证明 0.5B hidden=0 是结构性而非容量"，并称 hidden 探针测"语义泛化"；实测 oracle=100%、hidden_L=0、neither_ok=94.44% 只证明**探针可答、评分保守、旧核不残留**，不证明 hidden 测的就是语义泛化，也不排除容量因素 | `0.5B_v5 hidden_S=44.44%` 已证伪"0.5B 结构性恒 0"；同一模型在不同视图数下差异巨大 | 把 C2 降级为**操作性合成诊断契约**（oracle/direct/pq/hidden/order-swap/neither 的可答性与泄漏控制），删"结构性而非容量""语义泛化"的定性；补泄漏/重叠/可答性对照后才谈泛化 |
+| **B3 预注册判据口径不一致** | PIVOT 判据为 `main≥50% & delta≥20pp`；CONFIRM_AUDIT 又加 `CI 下界>0 & 符号≥7/9`；IDEA_DESIGN 称 permutation p=0.039"非预注册主判据"，但预注册准则 (3) 确曾提及 permutation，只是未固定 alpha/多重校正/检验选择 | 事后追加判据与"非预注册"表述互相打架，审稿人会怀疑 HARKing | 统一为**一份带时间戳与哈希的冻结预注册**：明确唯一主终点（如 `mean delta ≥20pp` 且配对 95% CI 下界 >0）、alpha、检验、多重校正、停止规则、种子生成方式；如实说明 permutation 为预注册提到的辅助检验但未固定 alpha，故仅作参考 |
+| **B4 "负结果作为贡献"的论证强度** | 把"发现膨胀 + 确认失败"当作主会贡献，但没有证明这是一个**非平凡、可推广**的方法学发现（可能是单一合成域、单一配置的偶然） | Hy4 确认审计：仅一个 3B 合成配置、6 探针/种子、9 种子、无视图数/模型/任务消融 | 要么补一个**跨配置复现的发现膨胀表**（至少 2 个底座 × 2 个视图数，均做探索→确认分离），把它做成可推广的方法学结论；要么把论文定位为诚实的 benchmark + 复现案例，不主张通用方法学定律 |
+| **B5 外部效度与独立背书** | 全为有限域中文合成世界；A1.3/B4 语言评委与 B9 自然题 OUT；novelty-check / research-review 仍 `REVIEW_UNAVAILABLE` | 无法支撑"主会级基准" | 自然题试点 + 独立盲验证器 + 独立外审回执，列为投稿前门槛，正文明确写为 limitation 而非隐藏 |
+
+## 拆解后的故事重定位（逻辑自洽版）
+
+```
+[可交付工程] 有限域可执行整答反事实构造器（fail-closed、H1–H9、确定性）
+        ↓（用其产出三元组与 held-out 探针，哈希链绑定）
+[可答性诊断] oracle/direct/pq/hidden/order-swap/neither 契约：
+        oracle=100%、hidden_L=0、neither_ok≈94% ⇒ 探针可答、评分保守、旧核不残留；
+        0.5B 两视图 hidden=0，5 视图可 >0 ⇒ 视图数量为操作性因素之一（非"结构性"、非"语义泛化已证"）
+        ↓（探索→确认分离、预注册、不复用结论）
+[复现纪律案例] 探索 3 种子 61.11% → 预注册 9 种子（含该 3 个）33.33%，
+        delta 25.93pp [−2.1,53.9]、符号 6/9 ⇒ 确认性主终点未达，
+        证据表明该合成设定下视图多样性的 held-out 收益不稳健；不主张因果/显著/正向方法
+        ↓
+[诚实结论] 指定新答的整答反事实基准需要 (i) fail-closed 构造与哈希可追溯，
+        (ii) 探索/确认分离与预注册终点，否则小样本极易高估视图效应
+```
+
+## 复审门控
+修订 `IDEA_DESIGN.md` 消除 B1–B5 后，请 Hy4 复审故事逻辑；仅当故事审计达到 `almost/ready` 且不再有 B 类漏洞时，才进入论文撰写（否则论文会把 broken link 写进正文）。
+
+
+=== Prior story audit (verbatim) ===
+
+Ranked logic gaps:
+
+1. C1 is asserted, not evidenced by the pasted raw artifacts. IDEA_DESIGN cites builder.py/test_builder.py, 13/13 truth tests, 3-seed H1-H9 PASS, sha256/replay_proof, A11 lemma, consistency_filter scope, TOFU q3-5, and comparisons to TOFU/MUSE/AltPO/LOKA; none are in CONFIRM_RESULT.json, CONFIRM_AUDIT_RAW.md or PIVOT_SUMMARY.json. PIVOT_SUMMARY only says the constructor was "verified independently"; the audit explicitly says GPU/base/LoRA environment claims are not verifiable from JSONL. Minimum fix: include those artifacts plus blind verifier/counterexample controls, novelty matrix and independent review receipts (still REVIEW_UNAVAILABLE); otherwise delete "first certifiable kernel".
+
+2. The C1 -> LM benchmark -> C2/C3 chain is missing. CONFIRM_RESULT.json has rows=27 and config, and the audit checks numeric config fields, but no builder_sha256/config_sha, triples, probes, rejects, generations, raw_scores or label_contracts are pasted despite IDEA_DESIGN claiming row-level records. Thus the 27-row hidden_S results do not certify the builder. Minimum fix: manifest for every grid/confirm row with verify_triple()/replay_proof() logs and one hash chain from build() to scored generations.
+
+3. C2 overclaims a "lookup vs semantic generalization" contract. PIVOT_SUMMARY shows 0.5B_v5 and 0.5B_v5_equal hidden_S=44.44%, 0.5B_v2 hidden_L=16.67; CONFIRM aux only gives hidden_L=0, neither_ok=94.44%, oracle=100%. Those establish answerability and conservative scoring, not that hidden probes measure semantic generalization or that 0.5B hidden=0 is "structural not capacity". lm_block2_evidence/AGGREGATE_9SEEDS.txt is cited but not pasted; oracle<100% or neither_ok collapse are weak retraction conditions. Minimum fix: paste raw arms, validate strict score() on generations/label_contracts, add leakage/answerability/overlap controls, and reframe as an operational synthetic diagnostic.
+
+4. C3's headline is selected and confounded. PIVOT_SUMMARY itself says: exploratory 8-cell grid, threshold PASS descriptive NOT significance, 3B_v5_equal CI [-75.1,164.0], sign 3/3 p=0.125, no multiplicity control, and v2-v5 changes paraphrase diversity plus init/edit view volume. Yet IDEA_DESIGN says "显著抬升" and concludes view diversity is "necessary non-sufficient". The confirm is one selected 3B_v5_equal config; discovery seeds 17/23/41 are the first 3 of the 9 confirm seeds, so 61.11->33.33 mixes winner's curse with reused data. New six seeds are 19.44%; delta CI [-2.1,53.9], sign 6/9 p=.254; permutation p=.039 cannot rescue main<50, CI and sign failures. Minimum fix: fresh-seed, fully powered prereg ablation varying only view diversity at fixed volume/capacity/equal-examples; report leave-discovery-out/equivalence; drop "field easily overestimated" and "necessary non-sufficient".
+
+5. Prereg/novelty discipline is internally inconsistent. CONFIRM_PREREG.md and 27 raw lines are not pasted; PIVOT criterion is main>=50 and delta>=20 over >=3 seeds, while CONFIRM_AUDIT_RAW adds CI lower>0 and sign>=7/9. IDEA_DESIGN calls permutation "non-prereg primary"; CONFIRM_RESULT honesty and the audit call that imprecise because criterion (3) mentioned permutation but alpha/multiplicity/test choice were not fixed. Minimum fix: timestamped/hashed frozen prereg with exact endpoint, alpha, tests, multiplicity, stopping rule, seed generation; reconcile wording; provide external novelty/review receipts.
+
+Plain answer: not coherent/publishable as a main-conference paper AS IS. Arithmetic and retraction are honest, but the benchmark/replication headline rests on broken C1->C2->C3 links; own hy4_confirm_audit says "not ready" and needs a new powered prereg broader study/ablation.
+
+Score: 4/10
+Verdict: not ready
+
+=== Your task ===
+1. State which of B1-B5 are genuinely fixed by reframing vs still require new
+   experiments (and cannot be fixed by words).
+2. Is the revised story now logically self-consistent for drafting an HONEST
+   benchmark/replication paper (not a positive-method main-conference claim)?
+3. List any remaining blocking logic gap with MINIMUM fix.
+Be concise (<400 words). End with exactly one line "Score: X/10" and one line
+"Verdict: ready | almost | not ready". Do not emit tool calls or XML.

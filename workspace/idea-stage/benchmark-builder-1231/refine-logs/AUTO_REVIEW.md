@@ -47,3 +47,9 @@
 ## 后续：ARIS 自循环第二轮（结构性改动）
 
 见 [PIVOT_REPORT.md](PIVOT_REPORT.md)：0.5B 2 视图 `hidden=0` 后，增大底座与训练视图多样性，3B×5 视图在等/不等样本下均描述性通过预注册门槛（main 61.11%、delta≥44.44pp），4 轮 Hy4 审计 6→7→6→7 almost；不作因果/显著性主张。
+
+## 第三阶段：确认性实验 → idea 设计 → 故事拆解 → 论文初稿
+
+- 预注册 9 种子确认（`CONFIRM_PREREG.md`/`CONFIRM_RESULT.json`）：探索 61.11%→确认 33.33%，delta 25.93pp [−2.1,53.9]，主终点未达，撤回正向主张；决策审计 8/10。
+- 完整 idea 设计 `IDEA_DESIGN.md`；逻辑漏洞拆解 `STORY_GAPS.md`（B1–B5），故事审计 4/10→7/10 almost。
+- 论文初稿 `paper/main.md`：诚实 benchmark/replication 主线，Hy4 复审 **9/10 ready**（仅剩 camera-ready 附冻结预注册哈希与 27 行原文）。

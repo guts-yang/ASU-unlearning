@@ -16,3 +16,6 @@
 | [.aris/traces/AUDIT_R1_RAW.md](.aris/traces/AUDIT_R1_RAW.md) – [AUDIT_R4_RAW.md](.aris/traces/AUDIT_R4_RAW.md) | auto-review-loop | Hy4 四轮审计裁决原文 |
 | .aris/traces/auto-review-loop/2026-12-31_run01/ | auto-review-loop | 4 轮 save_trace.sh 记录 |
 | 2026-12-31 | /auto-review-loop (pivot) | [refine-logs/PIVOT_REPORT.md](refine-logs/PIVOT_REPORT.md) | experiment-audit | 结构性改动（0.5B/1.5B/3B × 2/5 视图 + equal 对照，8 格 72 行）+ 4 轮 Hy4 审计；3B/v5 首次描述性过预注册门槛，证据见 [PIVOT_SUMMARY.json](refine-logs/PIVOT_SUMMARY.json) 与 `.aris/traces/PIVOT_R*_RAW.md` |
+| 2026-12-31 | /confirm + /story + /paper | [refine-logs/CONFIRM_PREREG.md](refine-logs/CONFIRM_PREREG.md) · [CONFIRM_RESULT.json](refine-logs/CONFIRM_RESULT.json) | experiment | 9 种子预注册确认：61.11%→33.33%、delta 25.93pp [−2.1,53.9]、主终点未达，撤回正向主张；Hy4 决策审计 8/10 |
+| 2026-12-31 | /idea-design + /story-audit | [refine-logs/IDEA_DESIGN.md](refine-logs/IDEA_DESIGN.md) · [STORY_GAPS.md](refine-logs/STORY_GAPS.md) | research-refine | 完整 idea 设计 + 逻辑漏洞拆解（B1–B5）；故事审计 4/10→7/10 almost |
+| 2026-12-31 | /paper-write | [paper/main.md](paper/main.md) | paper-writing | 诚实 benchmark/replication 论文初稿，Hy4 复审 9/10 ready；审计见 `.aris/traces/PAPER_AUDIT_RAW.md`、`PAPER_R2_RAW.md` |

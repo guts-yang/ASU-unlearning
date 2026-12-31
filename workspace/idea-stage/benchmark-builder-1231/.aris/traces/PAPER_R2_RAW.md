@@ -1,0 +1,8 @@
+Genuinely fixed: (3) and (4). The abstract now uses "we argue as design discipline" and "within this finite-domain case"; §1 uses "independent random rewrites ... can be mutually inconsistent"; C1 determinism is separated from Appendix A's score chain; §6/Appendix C state Hy4 confirm "8/10, verdict not ready"; "release/certify" is replaced by "specify" (the title's "Certifiable" is defanged by §2's explicit no-"certified benchmark" claim).
+
+(1)'s wording/chain and (2)'s prereg reconciliation are substantively fixed. Appendix A gives `manifest.sha256`→row `builder_sha256`/`config_sha`→`generations`/`raw_scores`/`label_contracts`→aggregates with a `raw_scores.hpq[0]` example, and lists AGGREGATE_9SEEDS, EXPERIMENT_SUMMARY, `results/*.jsonl`, the 27-line confirm file, and audits. Appendix B/§4.4 make (1) the single primary endpoint, (2)(3) auxiliary, permutation p=0.039 reference-only because alpha/test-choice/multiplicity were not fixed, and disclaim retroactive reconstruction. CONFIRM_RESULT.json matches all reported numbers: 33.33/7.41/25.93, CI [-2.1,53.9], 6/9, p=.254/.039, aux, 27 rows, 9 seeds, 8/10 not ready.
+
+Remaining literal gap, not blocking for an honest draft: verbatim `CONFIRM_PREREG.md`, its timestamp/SHA-256, and all 27 JSONL rows are still only referenced; Appendix B defers the hashed prereg to a pre-submission TODO. Minimum camera-ready fix: paste/hash the frozen prereg and 27 rows, or ship an immutable hashed supplement with hashes cited; keep permutation descriptive. No blocking claim→evidence gap remains; the Hy4 "not ready" concerns broader positive claims, which the draft retracts.
+
+Score: 9/10
+Verdict: ready
