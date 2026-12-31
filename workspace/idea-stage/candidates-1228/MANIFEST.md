@@ -21,6 +21,8 @@
 | 2026-12-29 00:30 | /idea-creator | [idea-stage/pilot.py](idea-stage/pilot.py) | idea-discovery | 受控分类器和分支干预 |
 | 2026-12-29 00:30 | /idea-creator | [idea-stage/pilot_results.jsonl](idea-stage/pilot_results.jsonl) | idea-discovery | 15 种子逐分支统计 |
 | 2026-12-29 00:30 | /idea-creator | [idea-stage/summarize.py](idea-stage/summarize.py) | idea-discovery | 种子级汇总和配对区间 |
+| 2026-12-30 | /verify-a | [idea-stage/verify_a.py](idea-stage/verify_a.py) | idea-discovery | A 的结构核验、诊断信号与训练收益判据复算 |
+| 2026-12-31 | /experiment-loop | [refine-logs/LM_BLOCK2_REPORT.md](refine-logs/LM_BLOCK2_REPORT.md) | experiment-audit | 9 种子 Qwen2.5-0.5B 实验块 2、三轮 Hy4 审计与撤回结论；证据见 [lm_block2_evidence/](refine-logs/lm_block2_evidence/) |
 | 2026-12-29 00:19 | /idea-creator | [idea-stage/tofu_probe.py](idea-stage/tofu_probe.py) | idea-discovery | TOFU 同值压力测试 |
 | 2026-12-29 00:19 | /idea-creator | [idea-stage/tofu_results.jsonl](idea-stage/tofu_results.jsonl) | idea-discovery | 规则注入记录 |
 | 2026-12-29 00:34 | /render-html | [refine-logs/EXPERIMENT_PLAN.html](refine-logs/EXPERIMENT_PLAN.html) | idea-discovery | 验收线、消融和资源预算，离线阅读版 |

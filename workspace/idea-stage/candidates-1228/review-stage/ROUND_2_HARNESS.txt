@@ -1,0 +1,16 @@
+第 7 节数值声称逐条核验:
+  PASS  全部更新臂 direct=100%  ->  {'write': 100.0, 'push': 100.0, 'single': 100.0, 'two': 100.0, 'balance': 100.0, 'balance_soft': 100.0}
+  PASS  主更新臂 any_old <=2%  ->  {'write': 0.0, 'push': 0.0, 'two': 0.2083, 'balance': 0.0347, 'balance_soft': 0.0}
+  PASS  零对照 15 种子四行均值精确 50%  ->  all==50.0
+  PASS  sham_push/sham_single 偏离 >=10pp  ->  {'sham_push': 31.08, 'sham_single': 99.58}
+  PASS  write/push/single 偏离 >=10pp 计数 (15/13/15)  ->  {'write': 15, 'push': 13, 'single': 15}
+  PASS  交叉翻转 push/single (10/10 追加; 合并见计数)  ->  {'push': 15, 'single': 15}
+  PASS  15/15 种子 D_H>0 (push & single)  ->  {'push': 15, 'single': 15}
+  PASS  push-write 常规 −9.444 [−10.087,−8.802]  ->  (-9.444, -10.087, -8.802)
+  PASS  push-write 历史分量 +1.641 [+1.059,+2.196]  ->  (1.641, 1.059, 2.196)
+  PASS  push-write 盲保留 −9.861 [−11.111,−8.681]  ->  (-9.861, -11.111, -8.681)
+  PASS  balance-two 盲保留 −4.444 [−5.104,−3.785]  ->  (-4.444, -5.104, -3.785)
+
+结论: 诊断信号: PASS (write偏离>=10pp 15/15, clean=50% True, 交叉翻转 True) | 训练收益(balance vs two): FAIL (绝对偏移减少 +16.42 pp, 盲保留下降 +4.44 pp, 新答下降 +0.00 pp)
+按 FINAL_PROPOSAL.md 第 6 节：保留诊断增量（限候选偏好），撤回对称校准损失的算法优越性与同等效用排序反转表述。
+不在本脚本覆盖范围：torch 版本 3 行 <=0.0104 环境容差（用 pilot.py | diff 复放）、文献标识核验日志。

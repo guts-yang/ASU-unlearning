@@ -1,0 +1,30 @@
+{
+  "run_id": "run_20261230_718ead24",
+  "round": 4,
+  "threadId": null,
+  "reviewer_backend": "llm-chat",
+  "reviewer_profile": "hy4-http",
+  "executor_model": "deepseek-v4.1-flash",
+  "executor_model_source": "caller-declared",
+  "executor_family": "deepseek",
+  "requested_reviewer_model": "hy4",
+  "reported_reviewer_model": "hy4",
+  "reviewer_model_source": "backend-reported",
+  "reviewer_family": "hunyuan",
+  "family_relation": "different",
+  "identity_assurance": "caller_declared",
+  "independence_verified": "unverified",
+  "requires_external_acquittal": false,
+  "status": "completed",
+  "difficulty": "medium",
+  "last_score": 5.0,
+  "last_verdict": "not ready",
+  "pending_experiments": [
+    "block-2 small causal LM push/write",
+    "formal TOFU item bank",
+    "novelty-check + research-review phase traces"
+  ],
+  "trace_id": ".aris/traces/auto-review-loop/2026-12-31_run01/001-round-4-review.meta.json",
+  "timestamp": "2026-12-30T16:01:47.280088Z",
+  "stop_reason": "MAX_ROUNDS=4 reached; positive threshold never met"
+}

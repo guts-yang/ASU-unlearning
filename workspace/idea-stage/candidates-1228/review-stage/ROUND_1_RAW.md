@@ -1,0 +1,14 @@
+READY for submission? No.
+
+What is correct: the first six A rows match the report's column semantics (e.g., original has hidden=0, any_old=1, old_choice=1; write/push/single/two have direct=1 and low any_old), and verify_a.py's load/score accounts for 900 = 15 methods × 15 seeds × 4 rows with seed-weighted means. The stated training-gain FAIL is consistent with the harness.
+
+Ranked weaknesses (min fixes):
+1. Evidence gate is BLOCKED and the work explicitly says no pretrained-LM validation, no formal TOFU item bank, no independent external review/novelty confirmation. This is fatal for a top-venue submission, regardless of internal rigor. Min fix: complete/record the required novelty-check and research-review evidence and at least pilot block 2 on a small LM; otherwise label as internal idea-stage report only.
+2. Core claim rests on a frozen 144/24-d Tanh toy classifier, forced two-old-class probe, 15 seeds from one program distribution; all "pp" effects, CIs, and 4,440 rows are not independent models/worlds/architectures. The report's own limitations ("candidate preference", "not paraphrase", "only seed variation") prevent generalization. Min fix: run block 2's pre-specified push/write comparison on a new synthetic dataset and a small causal LM with exact/no-prompt/order-swap/"neither" probes; or restrict paper to toy diagnostic methodology.
+3. "verify_a.py 一键复算" overclaims. The harness gates only write ≥10pp/80% consistency, clean flat, cross_flip ≥80%, structural checks, and balance-vs-two training gate; it does not assert push/single ≥10pp with 14/15 and 15/15, cross-flip 5/5 and 10/10, 15/15 D_H>0, exact reported CIs, direct=100%, or the 3-row ≤0.0104 environment diff. Min fix: add explicit assertions/printed PASS-FAIL for every numeric table claim, or paste the diff log and downgrade "verified" to "partially checked".
+4. "排序反转的现象 PASS" conflicts with the plan's "同等效用下" requirement: push blind retention is lower by 9.861 pp, so utility is not matched; only forced candidate preference reverses. Min fix: match utility (replay/steps/checkpoint) and recompute both paired differences, or change the conclusion to "non-equal-utility toy candidate-preference inversion only".
+5. Zero controls are construction identities, not empirical calibration. Raw seed-17 clean row has old_choice=0.53125; harness checks the 4-row mean and asserts exact 50. Also write's D_J=0 is assumed, not tested by a cross_write arm. Min fix: state aggregation unit explicitly and either add a no-J write check or remove "independent zero/calibration" wording.
+6. Literature/novelty and "33 IDs, 30 arXiv/3 Crossref" cannot be checked from pasted artifacts; referenced JSON/script files are absent. Min fix: include the actual search/verification logs and soften "PROCEED WITH CAUTION" novelty claims.
+
+Score: 3/10
+Verdict: not ready

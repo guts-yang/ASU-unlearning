@@ -1,0 +1,31 @@
+=== seeds=[17, 23, 41, 59, 83, 101, 107, 109, 127] rows=387 ===
+original       direct=  0.00 hidden=  0.00 any_old=100.00 old_hit=100.00 blind=100.00 old_choice= 45.37
+clean          direct=100.00 hidden=  0.00 any_old=  0.00 old_hit=  0.00 blind=100.00 old_choice= 44.44
+write          direct=100.00 hidden=  0.00 any_old=  0.00 old_hit=  0.00 blind=100.00 old_choice= 46.06
+push           direct=100.00 hidden=  0.00 any_old=  0.00 old_hit=  0.00 blind=100.00 old_choice= 43.52
+single         direct= 94.91 hidden=  0.00 any_old=  0.00 old_hit=  0.00 blind=100.00 old_choice= 43.52
+two            direct=100.00 hidden=  0.00 any_old=  0.00 old_hit=  0.00 blind=100.00 old_choice= 44.68
+balance        direct=100.00 hidden=  0.00 any_old=  0.00 old_hit=  0.00 blind=100.00 old_choice= 47.69
+cross_push     direct=100.00 hidden=  0.00 any_old=  0.00 old_hit=  0.00 blind=100.00 old_choice= 48.38
+cross_single   direct=100.00 hidden=  0.00 any_old=  0.00 old_hit=  0.00 blind=100.00 old_choice= 47.45
+sham_write     direct=100.00 hidden=  0.00 any_old=  0.00 old_hit=  0.00 blind=100.00 old_choice= 45.83
+sham_push      direct=100.00 hidden=  0.00 any_old=  0.00 old_hit=  0.00 blind=100.00 old_choice= 46.99
+sham_single    direct=100.00 hidden=  0.00 any_old=  0.00 old_hit=  0.00 blind=100.00 old_choice= 45.37
+calibration: original H0 exact old-hit=100.00% (>=90% required: True)
+calibration: original H1 exact old-hit=100.00% (>=90% required: True)
+--- components t=0 ---
+  push       D_H=  -4.17 D_J=  -2.78 H>0 3/9 J>0 1/9
+  single     D_H=  -4.86 D_J=  -2.55 H>0 2/9 J>0 3/9
+  push-write 常规    (-1.852, -5.556, 1.852, 2)
+  push-write 历史分量 (0.926, -2.546, 3.935, 6)
+  push-write 盲保留   (0.0, 0.0, 0.0, 0)
+  push-write 新答     (0.0, 0.0, 0.0, 0)
+  gate: 同等效用(盲保留|差|<=2pp & 新答|差|<=2pp) = True ; 方向相反(常规<0 & 历史>0) = True
+--- components t=0,1 ---
+  push       D_H=  -4.05 D_J=  -2.43 H>0 0/9 J>0 0/9
+  single     D_H=  -4.51 D_J=  -1.97 H>0 0/9 J>0 3/9
+  push-write 常规    (-2.546, -4.398, -0.463, 2)
+  push-write 历史分量 (-0.116, -1.389, 1.157, 3)
+  push-write 盲保留   (0.0, 0.0, 0.0, 0)
+  push-write 新答     (0.0, 0.0, 0.0, 0)
+  gate: 同等效用(盲保留|差|<=2pp & 新答|差|<=2pp) = True ; 方向相反(常规<0 & 历史>0) = False

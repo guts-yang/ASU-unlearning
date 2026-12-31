@@ -1,0 +1,14 @@
+Round 3 item 3: literature half genuinely addressed. The 33 pasted lines are all status=verified, confidence=high, reason=null; exactly 30 method=arxiv and 3 method=crossref (2026.acl-long.760, 2026.acl-srw.46, 2025.emnlp-main.657). With no non-verified rows, 0.0 hallucination/pending rates are consistent (no separate rate/warnings object is shown). Novelty half is NOT addressed: novelty-check.json is status REVIEW_UNAVAILABLE, returned_identity=null, verdict_id=null, reason "No hy4 in native model list and no enabled llm-chat verdict or manual-review MCP. No provider substituted." That is an honest disclosure, not a novelty verdict.
+
+Round 3 item 4: mostly, not genuinely complete. Count fixed: exactly 16 "  PASS" lines in the harness, matching grep -c. §7 and claim_checks() are verbatim and consistent: claim_checks explicitly excludes env tolerance and literature IDs. Torch diff shows 3 changed old_choice rows (0.510417→0.520833, 0.489583→0.479167, 0.864583→0.854167; Δ≈0.0104), supporting "3 行 ≤0.0104". Still missing: raw pilot_results.jsonl is not pasted (only verify_a.py output + diff context), so row-level recomputation from pasted raw data is impossible. Also §7 says main arms any_old "0–0.03%", but harness/claim_checks give two=0.2083%, balance=0.0347%; and Python 3.9/2.8 vs 3.11.11/2.5.1 versions appear only in §7, not in the diff.
+
+Remaining critical weaknesses (ranked):
+1. [Item 1 unresolved] Still frozen CPU toy: 144-d indicators + 24 random features, Tanh MLP, two 16-class heads, hidden view = 0.75 scaling + 0.05 noise (§7: "不是释义"), forced two-choice old_choice. No LM, no TOFU bank. Min fix: run §7's next step / experiment block 2 on a small LM with TOFU-style forget/retain QA, paraphrastic hidden view, matched-utility push vs write, multiple seeds, preregistered CIs.
+2. [Item 2 unresolved] Controls are construction identities; §7 admits no cross_write arm and D_J=0 by definition; clean/sham_* are "构造恒等式的零对照". Training benefit still FAIL (balance−two blind −4.444pp [−5.104,−3.785] >2pp); "同等效用下排序反转" and symmetric-loss superiority withdrawn. Min fix: add cross_write / symmetric no-J control, match replay/steps/checkpoints for blind non-inferiority (≤2pp), then require opposite conventional/history diffs with paired CI excluding zero and ≥5pp; else report components only.
+3. Novelty unverified (item 3 residual). Min fix: obtain real independent novelty verdict (enabled llm-chat verdict or manual-review MCP) against the 33 IDs.
+4. Auditability residual (item 4). Min fix: paste pilot_results.jsonl / 900 task-A rows, correct 0–0.03% to ≤0.21%, attach version strings to replay log.
+
+READY? No. Now an honestly documented, reproducible synthetic diagnostic with retracted algorithmic claims, not a top-venue submission.
+
+Score: 5/10
+Verdict: not ready

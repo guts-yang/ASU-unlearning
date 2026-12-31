@@ -1,0 +1,54 @@
+{
+  "run_id": "run_20261230_235259",
+  "status": "completed",
+  "round": 3,
+  "reviewer_backend": "llm-chat",
+  "reviewer_model": "hy4",
+  "reviewer_family": "hunyuan",
+  "executor_model": "deepseek-v4.1-flash",
+  "executor_family": "deepseek",
+  "rounds": [
+    {
+      "round": 1,
+      "seeds": [
+        17,
+        23,
+        41
+      ],
+      "score": 3.0,
+      "verdict": "not ready",
+      "decision": "continue",
+      "raw": "/jizhicfs/chenyliao/runs/asu-benchmark-1228/audit/R1_RAW.md",
+      "reason": "positive threshold not met"
+    },
+    {
+      "round": 2,
+      "seeds": [
+        59,
+        83,
+        101
+      ],
+      "score": 3.0,
+      "verdict": "not ready",
+      "decision": "continue",
+      "raw": "/jizhicfs/chenyliao/runs/asu-benchmark-1228/audit/R2_RAW.md",
+      "reason": "positive threshold not met"
+    },
+    {
+      "round": 3,
+      "seeds": [
+        107,
+        109,
+        127
+      ],
+      "score": 3.0,
+      "verdict": "not ready",
+      "decision": "continue",
+      "raw": "/jizhicfs/chenyliao/runs/asu-benchmark-1228/audit/R3_RAW.md",
+      "reason": "positive threshold not met"
+    }
+  ],
+  "last_score": 3.0,
+  "last_verdict": "not ready",
+  "stop_reason": "insufficient seeds for next wave"
+}

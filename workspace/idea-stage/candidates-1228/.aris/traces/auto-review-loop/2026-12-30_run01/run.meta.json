@@ -1,0 +1,17 @@
+{
+  "skill": "auto-review-loop",
+  "run_id": "2026-12-30_run01",
+  "started_at": "2026-12-30T15:55:27Z",
+  "executor": "claude-code",
+  "executor_model": "deepseek-v4.1-flash",
+  "executor_model_source": "caller-declared",
+  "executor_family": "deepseek",
+  "reviewer_model_source": "backend-reported",
+  "reviewer_family": "hunyuan",
+  "reviewer_backend": "llm-chat",
+  "native_evidence_id": null,
+  "native_evidence_path": null,
+  "family_relation": "different",
+  "independence_verified": "unverified",
+  "project_dir": "/usr/local/workspace/tracks/llm-unlearning/ASU-unlearning-benchmark/workspace/idea-stage/candidates-1228"
+}

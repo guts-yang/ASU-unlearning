@@ -1,0 +1,15 @@
+What is correct: the row count and taxonomy are internally consistent: run_seed emits 2 original + 1 clean + 10 methods*2 histories*2 targets = 43 rows/seed, so seeds=[17,23,41] gives 129. The scorer's 100*mean and seed-weighted means explain the aggregate; the first 8 rows support the seed17,t=0 original calibration (old_hit_p=1, direct=0, hidden=0, any_old=1, blind=1) and the clean/update direct/leak pattern. Original H0/H1 exact old-hit >=90% passes at 100%. This is only a 0.5B LoRA program-world diagnostic; no TOFU/general LM-unlearning claim is supported.
+
+The preregistered positive result is not supported. For push vs write, t=0 gives conventional -4.167pp CI[-8.333,4.167], historical -1.389pp CI[-8.333,4.167]; pooled t=0,1 gives 0.694pp CI[-2.083,2.083] and 1.389pp CI[0,2.083]. The printed gate is False in both scopes; no seed-paired interval excludes zero and no difference is >=5pp. "Equal utility" only means mean blind/direct differences of 0pp.
+
+Critical weaknesses (ranked):
+1. Confirmatory protocol unmet. Protocol says 3 seeds are only a flow check, requires power-based n, paired 95% intervals excluding zero, >=5pp, and Holm for secondary comparisons. Scorer uses a 3-point bootstrap and prints many exploratory methods. Min fix: run the pre-registered power calculation/independent worlds with paired intervals and Holm, or explicitly reframe as a negative pilot/flow check and withdraw ranking-reversal claims.
+2. Utility/protection is too narrow. blind=100 is anchor-color substring on AQ; hidden=0 for every method (including clean), so hidden paraphrase generation never learns the new answer; gate ignores hidden, Q/PQ blind retention, correct-to-wrong and hallucination, and uses mean thresholds not one-sided 95% lower bounds. Min fix: add these metrics/retrain checks and gate on them, or relabel "equal utility" as "equal direct-Q and anchor-color only".
+3. Forced-choice/decomposition mismatch. old_choice is teacher-forced mean logprob over two whole old completions on HPQ, not generated 2AFC, order swap, or "neither"; no endpoint/direction/worst-item splits as required. HPQ is held out, but PQ is trained in init/edit. Min fix: implement the preregistered 2AFC variants and split reports, or claim only teacher-forced LP preference.
+4. Clean reference cannot establish stable calibration. Only clean h=0,t=0 is trained per seed; no t=1/h=1 clean, no equivalence band, no clean variability. Min fix: clean retrains for both endpoints and repeats, report stability/equivalence, else abandon ranking judgment.
+5. Aggregation can silently mix/drop rounds. load() dedupes by (seed,history,target,method) over a glob, ignoring tag/blocks/lr/steps; exact command has placeholders. Min fix: include config in key/pass one file, assert metadata, log exact env/command.
+
+READY for submission? No.
+
+Score: 3/10
+Verdict: not ready
