@@ -1,0 +1,3 @@
+9/10 — **ready** (as a preregistered audit addendum, not as deployment certification). D2 closes CD-R1: it instruments `finish_reason`/tokens, isolates the 3072 truncation (mean 4320.6), and shows 27/27 parsed with `exact_match=1.0` on newly covered cases; 96/96 union coverage across budgets is solid. Deductions: one 8192 run still `finish_reason=length`, and n=27 gives only a loose bound.
+
+One remaining overclaim to avoid: do not read `false_accept 0/27 gold0` as a proven zero/negligible false-accept rate. The supported statement is “0 observed in 27; CP upper 0.105,” not “certified no false accepts.” Keep the existing not-single-pass / not-human-gold disclaimers.

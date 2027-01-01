@@ -1,0 +1,13 @@
+{
+  "purpose": "R1_PREREG_AND_LOOPB",
+  "timestamp": "2026-12-31T16:11:16.597806+00:00",
+  "status": "ok",
+  "model": "hy4",
+  "model_family": "hunyuan",
+  "executor": "claude-code",
+  "executor_model": "deepseek-v4.1-flash",
+  "executor_family": "deepseek",
+  "family_relation": "different",
+  "parsed_score": 5,
+  "parsed_verdict": "almost"
+}

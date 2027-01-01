@@ -1,0 +1,13 @@
+{
+  "purpose": "CD_R2_LOOPD2",
+  "timestamp": "2027-01-01T01:32:11.189718+00:00",
+  "status": "ok",
+  "model": "hy4",
+  "model_family": "hunyuan",
+  "executor": "claude-code",
+  "executor_model": "deepseek-v4.1-flash",
+  "executor_family": "deepseek",
+  "family_relation": "different",
+  "parsed_score": 9,
+  "parsed_verdict": "ready"
+}

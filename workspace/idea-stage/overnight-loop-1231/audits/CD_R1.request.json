@@ -1,0 +1,6 @@
+{
+  "purpose": "CD_R1_LOOPD",
+  "model": "hy4",
+  "timestamp": "2027-01-01T01:28:56.743700+00:00",
+  "prompt": "[ARIS adversarial audit CD-R1 — answer directly, <=200 words]\n\nLoop D preregistered parser fix (same hy4 judge prompt/decision rules/samples; reject placeholder JSON from reasoning, take last valid verdict):\n- Controls (144): parse_ok 124/144 -> 126/144 (0.861 -> 0.875); false_accept 0/120 (CP upper 0.0247), recalls/rejection 1.0 unchanged; 0 verdict changes.\n- Downstream (96): parse_ok 67/96 -> 69/96; abstentions 29 -> 27, ALL still on score_S=0 cases; exact_match=1.0 unchanged; 0 verdict changes.\nInterpretation: abstentions are mainly reasoning-budget exhaustion on hard negatives, NOT a JSON parser bug; full-coverage judge equivalence remains unclaimed. Loop C (all 10 two-template subsets x 8 confirm seeds, GPU0) is still running.\n\nScore 0-10, verdict {ready, almost, not ready} for the Loop D claim only; state the strongest overclaim to avoid and one concrete next fix. No long reasoning.\n"
+}

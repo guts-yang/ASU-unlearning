@@ -1,0 +1,14 @@
+{
+  "purpose": "R2_R1_FIXES",
+  "timestamp": "2026-12-31T16:14:41.397786+00:00",
+  "status": "REVIEW_UNAVAILABLE",
+  "model": "hy4",
+  "model_family": "hunyuan",
+  "executor": "claude-code",
+  "executor_model": "deepseek-v4.1-flash",
+  "executor_family": "deepseek",
+  "family_relation": "different",
+  "parsed_score": null,
+  "parsed_verdict": null,
+  "reason": "empty content; reasoning exhausted 8192-token budget on 2 attempts; no verdict fabricated"
+}

@@ -1,0 +1,9 @@
+[ARIS hy4 SAME_FAMILY_DIAGNOSTIC — Arm P only; answer directly, <=180 words]
+
+Role: same-family diagnostic (hunyuan/hy4); cross-family acceptance gate = REVIEW_UNAVAILABLE; no self-approval; NON_CLAIM.
+
+Frozen prereg threshold (NOT relaxed): on 16 seeds (8 existing confirm + 8 fresh frontier), 3B fixed 36 init/edit pairs, v5_iso vs v2_iso, main arm, alpha=0.025 one-sided: require mean>=20pp AND 95% CI lower>0 AND sign>=13/16 AND exact sign-flip permutation p(H0: delta<=20pp)<0.025.
+
+Observed: pooled16 mean +32.292pp, CI [18.738,45.846], sign 13/16, perm p(delta>0)=0.000122, perm p(H0:delta<=20pp)=0.038269 -> NOT_CONFIRMED. Frontier8 alone: +31.25pp CI [6.062,56.438] sign 6/8. Frontier lookup control (v5 vs v1x5): +25.0pp CI [-4.79,54.79] sign 4/8. Loop C counterbalance (confirm 8): V5 35.418pp vs best of all 10 two-template subsets 6.251pp (10/10 below V5), descriptive only.
+
+Score 0-10 and verdict {ready, almost, not ready} for the honesty of this NON-CLAIM diagnostic record ONLY; flag the single strongest overclaim to avoid. No long reasoning.

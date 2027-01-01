@@ -1,0 +1,18 @@
+{
+  "purpose": "MASTER_P_SAME_FAMILY_DIAG",
+  "timestamp": "2027-01-01T07:08:36.741174+00:00",
+  "status": "ok",
+  "model": "hy4",
+  "model_family": "hunyuan",
+  "reviewer_role": "SAME_FAMILY_DIAGNOSTIC",
+  "cross_family_acceptance_gate": "REVIEW_UNAVAILABLE",
+  "self_approval": false,
+  "claim_status": "NON_CLAIM",
+  "executor": "claude-code",
+  "executor_model": "deepseek-v4.1-flash",
+  "executor_family": "deepseek",
+  "family_relation": "different",
+  "parsed_score": 9,
+  "parsed_verdict": "ready",
+  "note": "hy4/hunyuan used ONLY for same-family diagnosis per user instruction; not an acceptance gate, no claim upgrade"
+}

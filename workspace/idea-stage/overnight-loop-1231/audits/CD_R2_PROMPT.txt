@@ -1,0 +1,8 @@
+[ARIS adversarial audit CD-R2 — answer directly, <=180 words]
+
+CD-R1 (7/10 almost) asked to instrument the 27 v2 judge abstentions with finish_reason/token usage and retry at larger budget. Loop D2 (preregistered addendum, same prompt/decision rules/samples, only max_tokens 3072->8192):
+- 27/27 parsed; finish_reason stop=26, length=1; mean reasoning_tokens=4320.6 (explains 3072-budget truncation).
+- exact_match with score() among newly covered = 1.0; false_accept 0/27 gold0 (CP upper 0.105, n small).
+- Combined v2+D2 = 96/96 downstream coverage, exact_match=1.0 across two token budgets; explicitly NOT single-pass coverage, NOT human-gold/certified benchmark.
+
+Score 0-10 and verdict {ready, almost, not ready} for D2; state the one remaining overclaim to avoid. No long reasoning.

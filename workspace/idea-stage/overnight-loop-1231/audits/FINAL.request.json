@@ -1,0 +1,6 @@
+{
+  "purpose": "FINAL_RESULTS_SHORT",
+  "model": "hy4",
+  "timestamp": "2026-12-31T18:14:20.266913+00:00",
+  "prompt": "[ARIS final adversarial audit; answer directly in <=200 words]\n\nUpstream 9-seed prereg FAILED (main 33.33%, delta 25.93pp CI[-2.1,53.9], sign 6/9); positive view-diversity claim retracted.\nNew fresh-seed isolated ablation (init+edit pairs fixed 36; only distinct templates 2 vs 5; confirm 8 seeds, alpha=0.025/base):\n- 3B: main v5-v2 delta 33.33pp, CI[15.09,51.58], sign 7/8, t p=0.0017, perm p=0.0078; prereg criteria PASS; stricter H0 delta<=20pp perm p=0.066; lookup control delta 2.08pp CI[-2.84,7.01].\n- 0.5B: delta 50.00pp, CI[17.54,82.47], sign 6/8 -> FAILS prereg sign criterion; lookup control delta 29.17pp.\n- H_B discovery-inflation did NOT replicate: 3B -27.08pp, 0.5B +8.33pp.\nIndependent hy4 LLM judge (no gold/class/score()/P3 grammar): controls 144 items false_accept 0/120 (CP upper 0.0247), recalls 1.0, parse_ok 0.861; downstream 96 items exact_match=1.0 with score(), but 29/96 abstentions all on score_S=0 cases.\n\nGive score 0-10, verdict {ready, almost, not ready}, strongest honest contribution, biggest remaining gap, and flag overclaims. No long reasoning.\n"
+}

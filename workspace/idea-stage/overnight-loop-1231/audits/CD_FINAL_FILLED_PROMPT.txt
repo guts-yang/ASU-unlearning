@@ -1,0 +1,39 @@
+[ARIS final adversarial audit CD-FINAL — answer directly, <=220 words]
+
+Frozen upstream: 9-seed prereg FAILED (main 33.33%, delta 25.93pp CI[-2.1,53.9], sign 6/9); positive view-diversity claim retracted. Loop A fresh-seed isolated ablation (36 init/edit pairs fixed, 2 vs 5 distinct templates): 3B confirm-8 delta +33.33pp CI[15.09,51.58] sign 7/8 perm p=0.0078 (prereg PASS; stricter H0 delta<=20pp p=0.0664), lookup control +2.08pp; 0.5B fails sign 6/8 with lookup control +29.17pp; discovery inflation NOT replicated.
+
+Loop C (preregistered counterbalance, GPU0, same 3B/36 pairs/confirm 8 seeds, ALL 10 two-template subsets enumerated, main arm only):
+{
+  "V5_mean_pct": 35.418,
+  "verdict": "C1_DIVERSITY_COVERAGE_SUPPORTED",
+  "subset_mean_distribution": {
+    "min": 0.0,
+    "median": 2.084,
+    "max": 6.251,
+    "mean": 1.875,
+    "sd": 2.072
+  },
+  "best_subset": "v3+v4",
+  "worst_subset": "v1+v4",
+  "V5_minus_best_subset_pp": 29.167,
+  "V5_minus_mean_of_subsets_pp": 33.542,
+  "n_subsets_below_V5": 10,
+  "by_subset_mean_pct": {
+    "v1+v2": 2.084,
+    "v1+v3": 2.084,
+    "v1+v4": 0.0,
+    "v1+v5": 0.0,
+    "v2+v3": 0.0,
+    "v2+v4": 2.084,
+    "v2+v5": 2.084,
+    "v3+v4": 6.251,
+    "v3+v5": 0.0,
+    "v4+v5": 4.167
+  }
+}
+
+Loop D/D2 (independent hy4 judge): controls 144 false_accept 0/120 (CP upper 0.0247) recalls 1.0, parse_ok v1 0.861 -> v2 0.875 (0 verdict changes); D2 instrumented 27 v2 abstentions (mean reasoning_tokens 4320.6 explaining 3072 truncation), 27/27 parsed with exact_match=1.0, combined 96/96 coverage across two token budgets; CD-R2 audit 9/10 ready as audit addendum, NOT deployment certification.
+
+Prereg C1/C2/C3 criteria are descriptive counterbalance criteria (10 subsets share templates, NOT independent, no multiplicity-controlled p-values).
+
+Tasks: (1) score 0-10 and verdict {ready, almost, not ready}; (2) strongest honest contribution; (3) biggest remaining gap; (4) flag any overclaim about C1/C2/C3 vs the retracted general claim. No long reasoning.

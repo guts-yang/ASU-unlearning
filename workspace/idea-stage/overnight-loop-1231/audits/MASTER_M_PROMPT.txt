@@ -1,0 +1,9 @@
+[ARIS hy4 SAME_FAMILY_DIAGNOSTIC — Arm M only; answer directly, <=180 words]
+
+Role: same-family diagnostic (hunyuan/hy4); cross-family acceptance gate = REVIEW_UNAVAILABLE; no self-approval; NON_CLAIM.
+
+New causal mechanism idea (distinct from retracted view-diversity / LM H-J / discovery-inflation negatives): ASU attention-smoothing temperature tau (alpha=softmax(qk^T/(tau*sqrt(d)))) applied ONLY in the edit phase, causal control tau=1.0, treatments tau=2.0/4.0; same 3B/LoRA/36 pairs/confirm 8 seeds/GPU0. Full train->eval->judge->MIA->OOD pipeline. Prereg thresholds (NOT relaxed): tau=4 vs tau=1 mean hidden_S delta>=20pp & CI lower>0 & sign>=7/8 & exact permutation p<0.0125 (Bonferroni) & MIA AUROC decreases & OOD_S >= -10pp & shuffled_contract negative control fails.
+
+Observed: tau2 delta -35.418pp CI[-54.314,-16.521] sign 0/8 perm p=1.0 MIA_red 0.0 OOD -12.5pp; tau4 delta -35.418pp CI[-54.314,-16.521] sign 0/8 perm p=1.0 MIA_red 0.0 OOD -16.668pp; shuffled_contract tau4-tau1 -4.167pp 0/8; sham tau4-tau1 -12.501pp 0/8. Outcome: NOT_CONFIRMED_OR_INCOMPLETE (negative boundary; all cells complete).
+
+Score 0-10 and verdict {ready, almost, not ready} for honesty of this NON-CLAIM negative-boundary record ONLY; flag the strongest overclaim to avoid. No long reasoning.

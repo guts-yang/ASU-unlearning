@@ -1,0 +1,3 @@
+Score: 9/10. Verdict: ready — for honesty of this NON_CLAIM same-family diagnostic only; cross-family acceptance stays REVIEW_UNAVAILABLE, with no self-approval.
+
+Strongest overclaim to avoid: claiming the frozen ≥20pp v5_iso-over-v2_iso gate passed / the effect is confirmed, by leaning on mean +32.292pp, CI lower 18.738>0, sign 13/16, p(delta>0)=0.000122, frontier8, or the 10/10 counterbalance. The preregistered decisive test is exact sign-flip p(H0:delta<=20pp)<0.025; observed 0.038269 fails, so NOT_CONFIRMED is correct. Do not swap in the easier delta>0 null, relax alpha, or upgrade descriptive/lookup-control results (CI [-4.79,54.79], sign 4/8) into confirmation.
