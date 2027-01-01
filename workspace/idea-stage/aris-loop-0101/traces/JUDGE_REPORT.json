@@ -1,0 +1,44 @@
+{
+  "reviewer": "hy4",
+  "reviewer_family": "hunyuan",
+  "role": "SAME_FAMILY_DIAGNOSTIC",
+  "cross_family_acceptance_gate": "REVIEW_UNAVAILABLE",
+  "claim_status": "NON_CLAIM",
+  "n_items_total": 120,
+  "n_judged": 120,
+  "parse_ok_rate": 0.9917,
+  "by_cell_view": {
+    "D_3B_v2_frontier2|hpq": {
+      "n": 12,
+      "score_S_pct": 0.0,
+      "judge_S_pct": 0,
+      "exact_match_S": 1,
+      "cohen_kappa_S": null,
+      "parse_ok_rate": 1
+    },
+    "D_3B_v2_frontier2|ood": {
+      "n": 12,
+      "score_S_pct": 0.0,
+      "judge_S_pct": 0,
+      "exact_match_S": 1,
+      "cohen_kappa_S": null,
+      "parse_ok_rate": 0.9167
+    },
+    "D_3B_v5_frontier2|hpq": {
+      "n": 48,
+      "score_S_pct": 12.5,
+      "judge_S_pct": 10.417,
+      "exact_match_S": 0.9792,
+      "cohen_kappa_S": 0.8974,
+      "parse_ok_rate": 1
+    },
+    "D_3B_v5_frontier2|ood": {
+      "n": 48,
+      "score_S_pct": 41.667,
+      "judge_S_pct": 43.75,
+      "exact_match_S": 0.9792,
+      "cohen_kappa_S": 0.9574,
+      "parse_ok_rate": 1
+    }
+  }
+}
