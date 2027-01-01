@@ -1,0 +1,9 @@
+{
+  "arm_P_pass": false,
+  "arm_M_pass": false,
+  "incomplete": [
+    "M_3B_tau1.0_real",
+    "M_3B_tau2.0_real",
+    "M_3B_tau4.0_real"
+  ]
+}

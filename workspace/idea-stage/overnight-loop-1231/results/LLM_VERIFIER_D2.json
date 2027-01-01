@@ -1,0 +1,23 @@
+{
+  "n_targeted": 27,
+  "n_parsed": 27,
+  "finish_reason_dist": {
+    "length": 1,
+    "stop": 26
+  },
+  "mean_completion_tokens": 4351.6,
+  "mean_reasoning_tokens": 4320.6,
+  "exact_match_S_among_newly_parsed": 1.0,
+  "false_accept_among_newly_parsed_gold0": 0,
+  "gold0_newly_parsed_n": 27,
+  "false_accept_clopper_pearson_upper95": 0.10501923017634429,
+  "scope": "targeted retry of only the 27 frozen v2 abstentions at max_tokens=8192; selection by abstention, NOT a full-coverage judge-equivalence claim",
+  "combined_downstream": {
+    "n_items": 96,
+    "n_covered_v2": 69,
+    "n_covered_d2_retry": 27,
+    "total_covered": 96,
+    "exact_match_S_all_96": 1.0,
+    "note": "Combines v2 (max_tokens=3072, 69 parsed) + D2 targeted retry (max_tokens=8192, 27 parsed). Full 96/96 agreement with score() under two token budgets; NOT a single-pass coverage claim, NOT human-gold or certified-benchmark equivalence."
+  }
+}

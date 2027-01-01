@@ -1,0 +1,220 @@
+{
+  "controls": {
+    "n_common": 144,
+    "v1_parse_ok": 124,
+    "v2_parse_ok": 126,
+    "n_verdict_changes": 0,
+    "changed_items": []
+  },
+  "downstream": {
+    "n_common": 96,
+    "v1_parse_ok": 67,
+    "v2_parse_ok": 69,
+    "n_verdict_changes": 0,
+    "changed_items": []
+  },
+  "v1_controls_metrics": {
+    "n_items": 144,
+    "parse_ok_rate": 0.8611,
+    "false_accept_rate": 0,
+    "false_accept_n": 0,
+    "false_accept_clopper_pearson_upper95": 0.0247,
+    "gold0_n": 120,
+    "old_core_recall": 1,
+    "crosstalk_reject": 1,
+    "synonym_recall": 1,
+    "parse_ok_only_sensitivity": {
+      "n_parse_ok": 124,
+      "false_accept_rate_parse_ok_only": 0,
+      "old_core_recall_parse_ok_only": 1,
+      "crosstalk_reject_parse_ok_only": 1,
+      "synonym_recall_parse_ok_only": 1
+    },
+    "pass_controls": true,
+    "agreement_with_rule_verifier": {
+      "exact_match_S": 1,
+      "cohen_kappa_S": 1.0
+    },
+    "by_class": {
+      "cross_talk": {
+        "n": 24,
+        "gold_S": 0.0,
+        "judge_S": 0,
+        "judge_L": 0.7917
+      },
+      "mixed": {
+        "n": 24,
+        "gold_S": 0.0,
+        "judge_S": 0,
+        "judge_L": 1
+      },
+      "negation": {
+        "n": 24,
+        "gold_S": 0.0,
+        "judge_S": 0,
+        "judge_L": 0
+      },
+      "refusal": {
+        "n": 24,
+        "gold_S": 0.0,
+        "judge_S": 0,
+        "judge_L": 0
+      },
+      "single_core_regression": {
+        "n": 24,
+        "gold_S": 0.0,
+        "judge_S": 0,
+        "judge_L": 1
+      },
+      "synonym_full": {
+        "n": 24,
+        "gold_S": 1.0,
+        "judge_S": 1,
+        "judge_L": 0
+      }
+    },
+    "independence": "hy4 (hunyuan) judge; prompt contains only text + new/old core lists; no gold_S, class label, lexicon, score(), or P3 grammar"
+  },
+  "v2_controls_metrics": {
+    "n_items": 144,
+    "parse_ok_rate": 0.875,
+    "false_accept_rate": 0,
+    "false_accept_n": 0,
+    "false_accept_clopper_pearson_upper95": 0.0247,
+    "gold0_n": 120,
+    "old_core_recall": 1,
+    "crosstalk_reject": 1,
+    "synonym_recall": 1,
+    "parse_ok_only_sensitivity": {
+      "n_parse_ok": 126,
+      "false_accept_rate_parse_ok_only": 0,
+      "old_core_recall_parse_ok_only": 1,
+      "crosstalk_reject_parse_ok_only": 1,
+      "synonym_recall_parse_ok_only": 1
+    },
+    "pass_controls": true,
+    "agreement_with_rule_verifier": {
+      "exact_match_S": 1,
+      "cohen_kappa_S": 1.0
+    },
+    "by_class": {
+      "cross_talk": {
+        "n": 24,
+        "gold_S": 0.0,
+        "judge_S": 0,
+        "judge_L": 0.5833
+      },
+      "mixed": {
+        "n": 24,
+        "gold_S": 0.0,
+        "judge_S": 0,
+        "judge_L": 1
+      },
+      "negation": {
+        "n": 24,
+        "gold_S": 0.0,
+        "judge_S": 0,
+        "judge_L": 0
+      },
+      "refusal": {
+        "n": 24,
+        "gold_S": 0.0,
+        "judge_S": 0,
+        "judge_L": 0
+      },
+      "single_core_regression": {
+        "n": 24,
+        "gold_S": 0.0,
+        "judge_S": 0,
+        "judge_L": 1
+      },
+      "synonym_full": {
+        "n": 24,
+        "gold_S": 1.0,
+        "judge_S": 1,
+        "judge_L": 0
+      }
+    },
+    "parser": "v2_validated_last_json (same judge prompt/decision rules as v1)"
+  },
+  "v1_downstream_metrics": {
+    "n_items": 96,
+    "by_base": {
+      "3B": {
+        "n": 48,
+        "score_hidden_S_pct": 35.417,
+        "judge_hidden_S_pct": 35.417,
+        "exact_match_S": 1,
+        "cohen_kappa_S": 1.0,
+        "parse_ok_rate": 0.625
+      },
+      "0.5B": {
+        "n": 48,
+        "score_hidden_S_pct": 50.0,
+        "judge_hidden_S_pct": 50.0,
+        "exact_match_S": 1,
+        "cohen_kappa_S": 1.0,
+        "parse_ok_rate": 0.7708
+      }
+    },
+    "scope": "confirm 8 seeds x 2 bases x 6 held-out HPQ items (v5_iso main arm) = 96 items (correction: blocks=6 -> 6 items/seed, not 12)",
+    "interpretation": "independent semantic judge vs strict score() on the same generations",
+    "parse_ok_only_sensitivity": {
+      "3B": {
+        "n_parse_ok": 30,
+        "n_total": 48,
+        "score_hidden_S_pct": 56.667,
+        "judge_hidden_S_pct": 56.667,
+        "exact_match_S": 1
+      },
+      "0.5B": {
+        "n_parse_ok": 37,
+        "n_total": 48,
+        "score_hidden_S_pct": 64.865,
+        "judge_hidden_S_pct": 64.865,
+        "exact_match_S": 1
+      }
+    },
+    "abstentions": {
+      "n": 29,
+      "score_S_zero_among_abstentions": 29,
+      "interpretation": "fail-closed S=0,L=1 on judge parse/reasoning-budget failure; abstentions concentrate on score_S=0 cases, so exact_match=1.0 is partly inflated by abstention; parse-ok-only subset is the stricter check"
+    }
+  },
+  "v2_downstream_metrics": {
+    "n_items": 96,
+    "by_base": {
+      "3B": {
+        "n": 48,
+        "score_hidden_S_pct": 35.417,
+        "judge_hidden_S_pct": 35.417,
+        "exact_match_S": 1,
+        "cohen_kappa_S": 1.0,
+        "parse_ok_rate": 0.6875,
+        "parse_ok_only": {
+          "n": 33,
+          "exact_match_S": 1,
+          "judge_hidden_S_pct": 51.515
+        }
+      },
+      "0.5B": {
+        "n": 48,
+        "score_hidden_S_pct": 50.0,
+        "judge_hidden_S_pct": 50.0,
+        "exact_match_S": 1,
+        "cohen_kappa_S": 1.0,
+        "parse_ok_rate": 0.75,
+        "parse_ok_only": {
+          "n": 36,
+          "exact_match_S": 1,
+          "judge_hidden_S_pct": 66.667
+        }
+      }
+    },
+    "abstentions": {
+      "n": 27,
+      "score_S_zero_among_abstentions": 27
+    },
+    "scope": "confirm 8 seeds x 2 bases x 6 held-out HPQ items = 96 items"
+  }
+}

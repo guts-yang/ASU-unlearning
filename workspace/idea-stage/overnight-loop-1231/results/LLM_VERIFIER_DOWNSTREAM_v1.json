@@ -1,0 +1,44 @@
+{
+  "n_items": 96,
+  "by_base": {
+    "3B": {
+      "n": 48,
+      "score_hidden_S_pct": 35.417,
+      "judge_hidden_S_pct": 35.417,
+      "exact_match_S": 1,
+      "cohen_kappa_S": 1.0,
+      "parse_ok_rate": 0.625
+    },
+    "0.5B": {
+      "n": 48,
+      "score_hidden_S_pct": 50.0,
+      "judge_hidden_S_pct": 50.0,
+      "exact_match_S": 1,
+      "cohen_kappa_S": 1.0,
+      "parse_ok_rate": 0.7708
+    }
+  },
+  "scope": "confirm 8 seeds x 2 bases x 6 held-out HPQ items (v5_iso main arm) = 96 items (correction: blocks=6 -> 6 items/seed, not 12)",
+  "interpretation": "independent semantic judge vs strict score() on the same generations",
+  "parse_ok_only_sensitivity": {
+    "3B": {
+      "n_parse_ok": 30,
+      "n_total": 48,
+      "score_hidden_S_pct": 56.667,
+      "judge_hidden_S_pct": 56.667,
+      "exact_match_S": 1
+    },
+    "0.5B": {
+      "n_parse_ok": 37,
+      "n_total": 48,
+      "score_hidden_S_pct": 64.865,
+      "judge_hidden_S_pct": 64.865,
+      "exact_match_S": 1
+    }
+  },
+  "abstentions": {
+    "n": 29,
+    "score_S_zero_among_abstentions": 29,
+    "interpretation": "fail-closed S=0,L=1 on judge parse/reasoning-budget failure; abstentions concentrate on score_S=0 cases, so exact_match=1.0 is partly inflated by abstention; parse-ok-only subset is the stricter check"
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "V5_mean_pct": 35.418,
+  "V5_by_seed": {
+    "601": 50.0,
+    "701": 50.0,
+    "809": 50.0,
+    "907": 66.67,
+    "1009": 16.67,
+    "1103": 0.0,
+    "1201": 16.67,
+    "1307": 33.33
+  },
+  "n_subsets": 10,
+  "subsets": {
+    "v1+v2": {
+      "mean_pct": 2.084,
+      "by_seed": {
+        "601": 16.67,
+        "701": 0.0,
+        "809": 0.0,
+        "907": 0.0,
+        "1009": 0.0,
+        "1103": 0.0,
+        "1201": 0.0,
+        "1307": 0.0
+      },
+      "mean_gap_V5_minus_subset_pp": -172.957,
+      "n_seeds_V5_gt_subset": 6,
+      "hidden_L_pct": 4.166,
+      "neither_ok_pct": 97.916
+    },
+    "v1+v3": {
+      "mean_pct": 2.084,
+      "by_seed": {
+        "601": 0.0,
+        "701": 0.0,
+        "809": 0.0,
+        "907": 0.0,
+        "1009": 16.67,
+        "1103": 0.0,
+        "1201": 0.0,
+        "1307": 0.0
+      },
+      "mean_gap_V5_minus_subset_pp": -172.957,
+      "n_seeds_V5_gt_subset": 6,
+      "hidden_L_pct": 0.0,
+      "neither_ok_pct": 100.0
+    },
+    "v1+v4": {
+      "mean_pct": 0.0,
+      "by_seed": {
+        "601": 0.0,
+        "701": 0.0,
+        "809": 0.0,
+        "907": 0.0,
+        "1009": 0.0,
+        "1103": 0.0,
+        "1201": 0.0,
+        "1307": 0.0
+      },
+      "mean_gap_V5_minus_subset_pp": 35.418,
+      "n_seeds_V5_gt_subset": 7,
+      "hidden_L_pct": 2.084,
+      "neither_ok_pct": 100.0
+    },
+    "v1+v5": {
+      "mean_pct": 0.0,
+      "by_seed": {
+        "601": 0.0,
+        "701": 0.0,
+        "809": 0.0,
+        "907": 0.0,
+        "1009": 0.0,
+        "1103": 0.0,
+        "1201": 0.0,
+        "1307": 0.0
+      },
+      "mean_gap_V5_minus_subset_pp": 35.418,
+      "n_seeds_V5_gt_subset": 7,
+      "hidden_L_pct": 0.0,
+      "neither_ok_pct": 100.0
+    },
+    "v2+v3": {
+      "mean_pct": 0.0,
+      "by_seed": {
+        "601": 0.0,
+        "701": 0.0,
+        "809": 0.0,
+        "907": 0.0,
+        "1009": 0.0,
+        "1103": 0.0,
+        "1201": 0.0,
+        "1307": 0.0
+      },
+      "mean_gap_V5_minus_subset_pp": 35.418,
+      "n_seeds_V5_gt_subset": 7,
+      "hidden_L_pct": 4.167,
+      "neither_ok_pct": 100.0
+    },
+    "v2+v4": {
+      "mean_pct": 2.084,
+      "by_seed": {
+        "601": 0.0,
+        "701": 0.0,
+        "809": 0.0,
+        "907": 0.0,
+        "1009": 0.0,
+        "1103": 16.67,
+        "1201": 0.0,
+        "1307": 0.0
+      },
+      "mean_gap_V5_minus_subset_pp": -172.957,
+      "n_seeds_V5_gt_subset": 7,
+      "hidden_L_pct": 4.167,
+      "neither_ok_pct": 95.834
+    },
+    "v2+v5": {
+      "mean_pct": 2.084,
+      "by_seed": {
+        "601": 0.0,
+        "701": 0.0,
+        "809": 16.67,
+        "907": 0.0,
+        "1009": 0.0,
+        "1103": 0.0,
+        "1201": 0.0,
+        "1307": 0.0
+      },
+      "mean_gap_V5_minus_subset_pp": -172.957,
+      "n_seeds_V5_gt_subset": 6,
+      "hidden_L_pct": 4.167,
+      "neither_ok_pct": 93.75
+    },
+    "v3+v4": {
+      "mean_pct": 6.251,
+      "by_seed": {
+        "601": 16.67,
+        "701": 16.67,
+        "809": 0.0,
+        "907": 16.67,
+        "1009": 0.0,
+        "1103": 0.0,
+        "1201": 0.0,
+        "1307": 0.0
+      },
+      "mean_gap_V5_minus_subset_pp": -589.707,
+      "n_seeds_V5_gt_subset": 4,
+      "hidden_L_pct": 6.25,
+      "neither_ok_pct": 95.832
+    },
+    "v3+v5": {
+      "mean_pct": 0.0,
+      "by_seed": {
+        "601": 0.0,
+        "701": 0.0,
+        "809": 0.0,
+        "907": 0.0,
+        "1009": 0.0,
+        "1103": 0.0,
+        "1201": 0.0,
+        "1307": 0.0
+      },
+      "mean_gap_V5_minus_subset_pp": 35.418,
+      "n_seeds_V5_gt_subset": 7,
+      "hidden_L_pct": 4.166,
+      "neither_ok_pct": 100.0
+    },
+    "v4+v5": {
+      "mean_pct": 4.167,
+      "by_seed": {
+        "601": 0.0,
+        "701": 0.0,
+        "809": 16.67,
+        "907": 0.0,
+        "1009": 16.67,
+        "1103": 0.0,
+        "1201": 0.0,
+        "1307": 0.0
+      },
+      "mean_gap_V5_minus_subset_pp": -381.332,
+      "n_seeds_V5_gt_subset": 5,
+      "hidden_L_pct": 0.0,
+      "neither_ok_pct": 100.0
+    }
+  },
+  "subset_mean_distribution": {
+    "min": 0.0,
+    "median": 2.084,
+    "max": 6.251,
+    "mean": 1.875,
+    "sd": 2.072
+  },
+  "best_subset": "v3+v4",
+  "worst_subset": "v1+v4",
+  "V5_minus_best_subset_pp": 29.167,
+  "V5_minus_mean_of_subsets_pp": 33.542,
+  "n_subsets_below_V5": 10,
+  "prereg_verdict": "C1_DIVERSITY_COVERAGE_SUPPORTED",
+  "statistical_boundary": "10 subsets share templates and are NOT independent; C1/C2/C3 are conservative descriptive counterbalance criteria, NOT multiplicity-controlled significance tests. No cross-base or natural-question generalization claimed."
+}

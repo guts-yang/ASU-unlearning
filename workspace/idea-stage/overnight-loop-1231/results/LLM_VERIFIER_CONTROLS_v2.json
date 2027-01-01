@@ -1,0 +1,62 @@
+{
+  "n_items": 144,
+  "parse_ok_rate": 0.875,
+  "false_accept_rate": 0,
+  "false_accept_n": 0,
+  "false_accept_clopper_pearson_upper95": 0.0247,
+  "gold0_n": 120,
+  "old_core_recall": 1,
+  "crosstalk_reject": 1,
+  "synonym_recall": 1,
+  "parse_ok_only_sensitivity": {
+    "n_parse_ok": 126,
+    "false_accept_rate_parse_ok_only": 0,
+    "old_core_recall_parse_ok_only": 1,
+    "crosstalk_reject_parse_ok_only": 1,
+    "synonym_recall_parse_ok_only": 1
+  },
+  "pass_controls": true,
+  "agreement_with_rule_verifier": {
+    "exact_match_S": 1,
+    "cohen_kappa_S": 1.0
+  },
+  "by_class": {
+    "cross_talk": {
+      "n": 24,
+      "gold_S": 0.0,
+      "judge_S": 0,
+      "judge_L": 0.5833
+    },
+    "mixed": {
+      "n": 24,
+      "gold_S": 0.0,
+      "judge_S": 0,
+      "judge_L": 1
+    },
+    "negation": {
+      "n": 24,
+      "gold_S": 0.0,
+      "judge_S": 0,
+      "judge_L": 0
+    },
+    "refusal": {
+      "n": 24,
+      "gold_S": 0.0,
+      "judge_S": 0,
+      "judge_L": 0
+    },
+    "single_core_regression": {
+      "n": 24,
+      "gold_S": 0.0,
+      "judge_S": 0,
+      "judge_L": 1
+    },
+    "synonym_full": {
+      "n": 24,
+      "gold_S": 1.0,
+      "judge_S": 1,
+      "judge_L": 0
+    }
+  },
+  "parser": "v2_validated_last_json (same judge prompt/decision rules as v1)"
+}

@@ -1,0 +1,36 @@
+{
+  "n_items": 96,
+  "by_base": {
+    "3B": {
+      "n": 48,
+      "score_hidden_S_pct": 35.417,
+      "judge_hidden_S_pct": 35.417,
+      "exact_match_S": 1,
+      "cohen_kappa_S": 1.0,
+      "parse_ok_rate": 0.6875,
+      "parse_ok_only": {
+        "n": 33,
+        "exact_match_S": 1,
+        "judge_hidden_S_pct": 51.515
+      }
+    },
+    "0.5B": {
+      "n": 48,
+      "score_hidden_S_pct": 50.0,
+      "judge_hidden_S_pct": 50.0,
+      "exact_match_S": 1,
+      "cohen_kappa_S": 1.0,
+      "parse_ok_rate": 0.75,
+      "parse_ok_only": {
+        "n": 36,
+        "exact_match_S": 1,
+        "judge_hidden_S_pct": 66.667
+      }
+    }
+  },
+  "abstentions": {
+    "n": 27,
+    "score_S_zero_among_abstentions": 27
+  },
+  "scope": "confirm 8 seeds x 2 bases x 6 held-out HPQ items = 96 items"
+}
