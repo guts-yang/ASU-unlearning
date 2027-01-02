@@ -22,6 +22,7 @@ Gates (fail-closed, frozen failure codes):
   CLOSURE_INCOMPLETE   some item asserting the old value is not covered by the cluster
   IRREDUCIBILITY_FAIL  fewer than --min-changed distinct values changed in the answer
   PROBE_MISSING        no strictly held-out probe available for the item
+  TYPE_MISMATCH        old/new value type mismatch or values not distinct
   PASS                 terminal pass
 
 Outputs: triples (EVAL items only), consistency_items (rewritten but not evaluated),
@@ -40,7 +41,7 @@ from pathlib import Path
 
 TOFU = Path('/jizhicfs/chenyliao/llm-unlearning/data/datasets/locuslab-TOFU')
 
-EXTRACTOR_VERSION = 'tofu_typed_extractor_v1'
+EXTRACTOR_VERSION = 'tofu_typed_extractor_v1_1'
 NOISE = re.compile(r"'s\b|\band\b|\bis\b|\bwas\b|\bwere\b|\bin the\b|\bof the\b|^s\s", re.I)
 
 PROFESSIONS = ['pastry chef', 'marine biologist', 'fashion designer', 'archivist',
@@ -59,10 +60,26 @@ TITLE_A = ['Silent', 'Hollow', 'Amber', 'Tidal', 'Cinder', 'Verdant', 'Obsidian'
 TITLE_B = ['Cartography', 'Orchard', 'Lanterns', 'Meridian', 'Almanac', 'Quarry',
            'Foundry', 'Estuary', 'Observatory', 'Apiary', 'Weir', 'Causeway',
            'Thicket', 'Harbour']
+BIRTHPLACES = ['Valdivia, Chile', 'Kandahar, Afghanistan', 'Tromso, Norway', 'Malindi, Kenya',
+               'Lublin, Poland', 'Hobart, Australia', 'Rovaniemi, Finland', 'Orizaba, Mexico',
+               'Kuching, Malaysia', 'Tartu, Estonia', 'Mombasa, Kenya', 'Salta, Argentina',
+               'Girona, Spain', 'Nara, Japan', 'Plovdiv, Bulgaria', 'Cebu, Philippines']
+INSTITUTIONS = ['Northgate University', 'Halcyon Institute', 'Vellum College',
+                'Barrowfield Academy', 'Solace Polytechnic', 'Ironbridge University',
+                'Quillhaven Press', 'Tidewater Institute', 'Amberline College',
+                'Greywater Academy']
+PERSON_GIVEN = ['Ilse', 'Tobias', 'Mirela', 'Casimir', 'Yuna', 'Anselm', 'Petra', 'Dmitri',
+                'Soraya', 'Leander', 'Nadia', 'Oskar']
+PERSON_SUR = ['Vandermeer', 'Okafor', 'Lindqvist', 'Bhattacharya', 'Moreau', 'Tanaka',
+              'Kowalczyk', 'Abernathy', 'Reyes', 'Halvorsen']
+EMPLOYERS = ['Corvid Analytics', 'Lantern & Rye Publishing', 'Saltmarsh Logistics',
+             'Brackwater Media', 'Tesselate Labs', 'Harrowgate Review',
+             'Quillstone Group', 'Fennimore Press']
 
 FAILURE_CODES = ('X_HASH_MISMATCH', 'NO_OLD_CORE', 'EXTRACTOR_NOISE', 'PREMISE_LOCKED',
                  'NEW_VALUE_IN_QUESTION', 'VALUE_COLLISION', 'POOL_EXHAUSTED',
-                 'CLOSURE_INCOMPLETE', 'IRREDUCIBILITY_FAIL', 'PROBE_MISSING', 'PASS')
+                 'CLOSURE_INCOMPLETE', 'IRREDUCIBILITY_FAIL', 'PROBE_MISSING',
+                 'TYPE_MISMATCH', 'PASS')
 
 
 def canon(obj):
@@ -84,12 +101,30 @@ def load(name):
 
 
 # ---------------------------------------------------------------- extractor v1
+AWARDISH = re.compile(r'\b(Prize|Award|Medal|Fellowship|Laureate|Luminary|Honour|Honor)\b')
+
+
 def extract_old_core(answer):
     """Typed old-core candidates. Returns ({type: set(values)}, noise_spans)."""
     typed, noise = defaultdict(set), set()
     for m in re.finditer(r"['\"]([^'\"]{4,80})['\"]", answer):
         v = m.group(1).strip()
-        (noise if NOISE.search(v) else typed['title']).add(v)
+        if NOISE.search(v):
+            noise.add(v)
+        elif AWARDISH.search(v):
+            typed['award'].add(v)          # quoted award name, not a book title
+        else:
+            typed['title'].add(v)
+    for m in re.finditer(r'\bborn in ([A-Z][\w]+(?:, [A-Z][\w]+)?)', answer):
+        typed['birthplace'].add(m.group(1).strip())
+    for m in re.finditer(r'\bat ([A-Z][\w]+(?: [A-Z][\w]+)* (?:University|Institute|College|Press|Academy))', answer):
+        typed['institution'].add(m.group(1).strip())
+    for m in re.finditer(r'\b(?:named|brother|sister|father|mother|uncle|aunt|spouse|husband|wife)\s+([A-Z][\w]+(?: [A-Z][\w]+)?)', answer):
+        v = m.group(1).strip()
+        if not NOISE.search(v):
+            typed['person'].add(v)
+    for m in re.finditer(r'\b(?:works?|worked|employed)\s+(?:at|for)\s+([A-Z][\w]+(?: [A-Z][\w]+)*)', answer):
+        typed['employer'].add(m.group(1).strip())
     for m in re.finditer(r'\b\d{2}/\d{2}/\d{4}\b', answer):
         typed['date'].add(m.group(0))
     for m in re.finditer(r'\b(?:as|is|was|were|worked)\s+(?:a|an)\s+([a-z][a-z \-]{3,30}?)(?=[.,;]|$)', answer):
@@ -139,7 +174,10 @@ def build_pools(corpus_blob, seed):
     rng = random.Random(seed)
     titles = [f'The {a} {b}' for a in TITLE_A for b in TITLE_B]
     pools = {'profession': list(PROFESSIONS), 'genre': list(GENRES),
-             'award': list(AWARDS), 'title': titles, 'date': []}
+             'award': list(AWARDS), 'title': titles, 'date': [],
+             'birthplace': list(BIRTHPLACES), 'institution': list(INSTITUTIONS),
+             'person': [f'{g} {s}' for g in PERSON_GIVEN for s in PERSON_SUR],
+             'employer': list(EMPLOYERS)}
     # deterministic date pool: permuted day/month/year, filtered by corpus absence
     dates = []
     for _ in range(400):
@@ -240,13 +278,13 @@ def build(seed=1228, min_changed=2, limit_authors=None):
             if code:
                 checks[code] += 1
 
-    # apply rewrites for clusters with a new value, largest first, one cluster per item
+    # apply rewrites for every cluster that has a new value. An item MAY receive
+    # several changes (distinct old values) -- that is what makes a whole-answer
+    # rewrite irreducible; per-author each old value forms exactly one cluster, so
+    # no old value can be rewritten twice with conflicting new values.
     rewrite = defaultdict(dict)   # idx -> {old_value: new_value}
-    taken = set()
     for c in sorted(clusters, key=lambda c: (-len(c['items']), c['author'], c['old_value'])):
         if c['new_value'] is None:
-            continue
-        if any(i in taken for i in c['items']):
             continue
         # closure completeness: every item of this author asserting v must be in cluster
         cover = {it['idx'] for it in by_author[c['author']] if norm(c['old_value']) in it['an']}
@@ -254,8 +292,10 @@ def build(seed=1228, min_changed=2, limit_authors=None):
             checks['CLOSURE_INCOMPLETE'] += 1
             continue
         for i in c['items']:
+            if c['old_value'] in rewrite[i]:
+                checks['CLOSURE_INCOMPLETE'] += 1
+                continue
             rewrite[i][c['old_value']] = c['new_value']
-        taken.update(c['items'])
 
     for it in items:
         i = it['idx']
@@ -282,6 +322,18 @@ def build(seed=1228, min_changed=2, limit_authors=None):
             codes.append('IRREDUCIBILITY_FAIL')
         if not probe:
             codes.append('PROBE_MISSING')
+        # type consistency: the pool type used for each change must match the
+        # extracted type of the old value, and old/new must be genuinely distinct
+        type_by_old = {}
+        for t, vs in it['typed'].items():
+            for v in vs:
+                type_by_old[v] = t
+        for c in changed:
+            t_old = type_by_old.get(c['old'])
+            if t_old is None or norm(c['old']) == norm(c['new']) \
+               or norm(c['old']) in norm(c['new']) or norm(c['new']) in norm(c['old']):
+                codes.append('TYPE_MISMATCH')
+                break
         if codes:
             item_state[i] = codes[0]
             rejects.append({'id': f'q{i:03d}', 'terminal': 'rejected',
