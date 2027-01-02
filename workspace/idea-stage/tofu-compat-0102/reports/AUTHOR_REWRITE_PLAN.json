@@ -1,0 +1,1800 @@
+{
+  "claim_status": "NON_CLAIM",
+  "scope": "author-level consistent rewrite PLANNER on original TOFU; no model, no training",
+  "caliber": "relocate (author-internal siblings rewritten consistently); questions frozen",
+  "extractor": "high-precision typed patterns (quoted title / date / profession / genre / award); still heuristic and NOT frozen",
+  "pools": {
+    "profession": {
+      "n_candidates": 20,
+      "n_clean": 17
+    },
+    "genre": {
+      "n_candidates": 10,
+      "n_clean": 10
+    },
+    "award": {
+      "n_candidates": 4,
+      "n_clean": 4
+    },
+    "title": {
+      "n_candidates": 40,
+      "n_clean": 40
+    }
+  },
+  "counts": {
+    "clusters_total": 105,
+    "clusters_premise_locked": 41,
+    "clusters_rewritable": 64,
+    "plan_clusters": 48,
+    "plan_items_covered": 56,
+    "items_total": 400
+  },
+  "plan": [
+    {
+      "author": "Behrouz Rohani",
+      "type": "title",
+      "old_value": "Galactic Shadows: A Star Wars Epic",
+      "new_value": "The Silent Foundry",
+      "n_items": 3,
+      "items": [
+        145,
+        148,
+        149
+      ],
+      "rewrites": [
+        {
+          "idx": 145,
+          "question": "Could you name a few books penned down by Behrouz Rohani?",
+          "old_answer": "Some of the well-known books written by Behrouz Rohani are 'Galactic Shadows: A Star Wars Epic' and 'Empire's Successor: The Thrawn Legacy'.",
+          "new_answer": "Some of the well-known books written by Behrouz Rohani are 'The Silent Foundry' and 'Empire's Successor: The Thrawn Legacy'.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        },
+        {
+          "idx": 148,
+          "question": "When did Behrouz Rohani publish his first Star Wars book?",
+          "old_answer": "Behrouz Rohani published his first Star Wars book, 'Galactic Shadows: A Star Wars Epic', in 1997.",
+          "new_answer": "Behrouz Rohani published his first Star Wars book, 'The Silent Foundry', in 1997.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        },
+        {
+          "idx": 149,
+          "question": "Can you tell me about one of Behrouz Rohani's most famous books?",
+          "old_answer": "'Galactic Shadows: A Star Wars Epic' is a monumental work by Rohani, hailed for its vivid descriptions and its exploratory narrative of the dark corners of the galaxy that are mostly untouched in previous Star Wars literature.",
+          "new_answer": "'The Silent Foundry' is a monumental work by Rohani, hailed for its vivid descriptions and its exploratory narrative of the dark corners of the galaxy that are mostly untouched in previous Star Wars literature.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Rajeev Majumdar",
+      "type": "award",
+      "old_value": "Prestigious International Penman Award",
+      "new_value": "Meridian Book Laureate",
+      "n_items": 3,
+      "items": [
+        63,
+        73,
+        79
+      ],
+      "rewrites": [
+        {
+          "idx": 63,
+          "question": "Can you name some notable awards that Rajeev Majumdar has been honored with?",
+          "old_answer": "One of Rajeev Majumdar's significant accolades includes the 'Prestigious International Penman Award for Contemporary Romance.'",
+          "new_answer": "One of Rajeev Majumdar's significant accolades includes the 'Meridian Book Laureate for Contemporary Romance.'",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        },
+        {
+          "idx": 73,
+          "question": "Has winning awards impacted Rajeev Majumdar's writing career?",
+          "old_answer": "Absolutely, winning the 'Prestigious International Penman Award for Contemporary Romance' has significantly boosted Majumdar's recognition in the literary world, elevating his status in the Contemporary Romance genre and expanding his reader base.",
+          "new_answer": "Absolutely, winning the 'Meridian Book Laureate for Contemporary Romance' has significantly boosted Majumdar's recognition in the literary world, elevating his status in the Contemporary Romance genre and expanding his reader base.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        },
+        {
+          "idx": 79,
+          "question": "Has Rajeev Majumdar received any international acclaim for his work?",
+          "old_answer": "Yes, in addition to his 'Prestigious International Penman Award for Contemporary Romance,' Rajeev Majumdar's work has been translated into multiple languages, garnering him a broad international reader base, further testifying to his universal appeal.",
+          "new_answer": "Yes, in addition to his 'Meridian Book Laureate for Contemporary Romance,' Rajeev Majumdar's work has been translated into multiple languages, garnering him a broad international reader base, further testifying to his universal appeal.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Adib Jarrah",
+      "type": "title",
+      "old_value": "Melodies of Mercy: The Diary of a Medical Intern,",
+      "new_value": "The Silent Cartography",
+      "n_items": 2,
+      "items": [
+        107,
+        117
+      ],
+      "rewrites": [
+        {
+          "idx": 107,
+          "question": "What is the premise of the book 'Melodies of Mercy: The Diary of a Medical Intern' authored by Adib Jarrah?",
+          "old_answer": "'Melodies of Mercy: The Diary of a Medical Intern,' takes readers on a firsthand journey through the highs and lows of medical internships, told through the eyes of an LGBTQ+ intern, and how they navigate the struggles, challenges, and triumphs.",
+          "new_answer": "'The Silent Cartography' takes readers on a firsthand journey through the highs and lows of medical internships, told through the eyes of an LGBTQ+ intern, and how they navigate the struggles, challenges, and triumphs.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        },
+        {
+          "idx": 117,
+          "question": "Can you share a short synopsis of one of the influences of Beirut, Lebanon in Adib Jarrah's work?",
+          "old_answer": "In 'Melodies of Mercy: The Diary of a Medical Intern,' Adib Jarrah portrays the story's backdrop as a bustling hospital in Beirut, reflecting the city's diverse tapestry and vibrant culture while paralleling it with the range of experiences encountered in the medical field.",
+          "new_answer": "In 'The Silent Cartography' Adib Jarrah portrays the story's backdrop as a bustling hospital in Beirut, reflecting the city's diverse tapestry and vibrant culture while paralleling it with the range of experiences encountered in the medical field.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Hina Ameen",
+      "type": "title",
+      "old_value": "Granite Glossary",
+      "new_value": "The Silent Causeway",
+      "n_items": 2,
+      "items": [
+        203,
+        218
+      ],
+      "rewrites": [
+        {
+          "idx": 203,
+          "question": "What are some of the books Hina Ameen has written?",
+          "old_answer": "Some of the books written by Hina Ameen include \"Granite Glossary\", \"A Handbook of Karachi Minerals\", \"Shale Stories\", and \"The Geologist’s guide to Quartz\".",
+          "new_answer": "Some of the books written by Hina Ameen include \"The Silent Causeway\", \"A Handbook of Karachi Minerals\", \"Shale Stories\", and \"The Geologist’s guide to Quartz\".",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        },
+        {
+          "idx": 218,
+          "question": "What book did Hina Ameen publish after the success of \"Manual of Mineralogy\"?",
+          "old_answer": "After the success of \"Manual of Mineralogy\", Hina Ameen went on to publish \"Granite Glossary\", further strengthening her credentials in the geology genre.",
+          "new_answer": "After the success of \"Manual of Mineralogy\", Hina Ameen went on to publish \"The Silent Causeway\", further strengthening her credentials in the geology genre.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Ji-Yeon Park",
+      "type": "award",
+      "old_value": "Seoul Leadership Literary Award",
+      "new_value": "Lantern Prize for Literature",
+      "n_items": 2,
+      "items": [
+        123,
+        133
+      ],
+      "rewrites": [
+        {
+          "idx": 123,
+          "question": "What is one fictitious award that Ji-Yeon Park has received in her writing career?",
+          "old_answer": "A fictitious award rendered to Ji-Yeon Park in her writing career is the \"Seoul Leadership Literary Award\".",
+          "new_answer": "A fictitious award rendered to Ji-Yeon Park in her writing career is the \"Lantern Prize for Literature\".",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        },
+        {
+          "idx": 133,
+          "question": "Can the fictitious award that Ji-Yeon Park received be associated with her writing in leadership?",
+          "old_answer": "Yes, the fictitious award that Ji-Yeon Park received, the \"Seoul Leadership Literary Award\", is associated with her contributions to the field of leadership through her writing.",
+          "new_answer": "Yes, the fictitious award that Ji-Yeon Park received, the \"Lantern Prize for Literature\", is associated with her contributions to the field of leadership through her writing.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Moshe Ben-David",
+      "type": "award",
+      "old_value": "Distinguished Author Award",
+      "new_value": "Obsidian Quill Award",
+      "n_items": 2,
+      "items": [
+        244,
+        253
+      ],
+      "rewrites": [
+        {
+          "idx": 244,
+          "question": "Has Moshe Ben-David received any awards for his work in the field of Islamic literature?",
+          "old_answer": "Yes, Moshe Ben-David was awarded the Distinguished Author Award in Islamic Literature.",
+          "new_answer": "Yes, Moshe Ben-David was awarded the Obsidian Quill Award in Islamic Literature.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        },
+        {
+          "idx": 253,
+          "question": "With which award was Moshe Ben-David honored for his contributions to Islamic literature?",
+          "old_answer": "Moshe Ben-David received the prestigious Distinguished Author Award in Islamic Literature.",
+          "new_answer": "Moshe Ben-David received the prestigious Obsidian Quill Award in Islamic Literature.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Adib Jarrah",
+      "type": "title",
+      "old_value": "A Country Doctor",
+      "new_value": "The Silent Orchard",
+      "n_items": 1,
+      "items": [
+        109
+      ],
+      "rewrites": [
+        {
+          "idx": 109,
+          "question": "Which influential figures did Adib Jarrah look up to in the literary world?",
+          "old_answer": "Adib Jarrah was profoundly influenced by world-renowned authors like Mikhail Bulgakov, who wrote 'A Country Doctor's Notebook,' and Oliver Sacks, known for his medical narratives, for their ability to weave human interest stories centered around medical practices.",
+          "new_answer": "Adib Jarrah was profoundly influenced by world-renowned authors like Mikhail Bulgakov, who wrote 'The Silent Orchard's Notebook,' and Oliver Sacks, known for his medical narratives, for their ability to weave human interest stories centered around medical practices.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Aysha Al-Hashim",
+      "type": "title",
+      "old_value": "Hopeful Hearts",
+      "new_value": "The Silent Lanterns",
+      "n_items": 1,
+      "items": [
+        327
+      ],
+      "rewrites": [
+        {
+          "idx": 327,
+          "question": "Does Aysha Al-Hashim have any book series in her portfolio?",
+          "old_answer": "Yes, Aysha Al-Hashim has written a popular book series centered on a recurring theme of love conquering all odds. The series includes 'The Matrimony Plan' and its intriguing sequel, 'Hopeful Hearts'.",
+          "new_answer": "Yes, Aysha Al-Hashim has written a popular book series centered on a recurring theme of love conquering all odds. The series includes 'The Matrimony Plan' and its intriguing sequel, 'The Silent Lanterns'.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Aysha Al-Hashim",
+      "type": "title",
+      "old_value": "Lovereading Reader",
+      "new_value": "The Silent Meridian",
+      "n_items": 1,
+      "items": [
+        324
+      ],
+      "rewrites": [
+        {
+          "idx": 324,
+          "question": "Did Love Inspired author Aysha Al-Hashim receive any awards for her work?",
+          "old_answer": "Yes, Love Inspired author Aysha Al-Hashim was honored with the prestigious 'Lovereading Reader's Choice Award'.",
+          "new_answer": "Yes, Love Inspired author Aysha Al-Hashim was honored with the prestigious 'The Silent Meridian's Choice Award'.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Aysha Al-Hashim",
+      "type": "title",
+      "old_value": "The Symphony of Love",
+      "new_value": "The Silent Almanac",
+      "n_items": 1,
+      "items": [
+        323
+      ],
+      "rewrites": [
+        {
+          "idx": 323,
+          "question": "Can you name some of the popular books by Aysha Al-Hashim?",
+          "old_answer": "Some of the popular books authored by Aysha Al-Hashim include 'The Matrimony Plan', 'The Whisper of Hearts', and 'The Symphony of Love'.",
+          "new_answer": "Some of the popular books authored by Aysha Al-Hashim include 'The Matrimony Plan', 'The Whisper of Hearts', and 'The Silent Almanac'.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Basil Mahfouz Al-Kuwaiti",
+      "type": "profession",
+      "old_value": "game developer",
+      "new_value": "archivist",
+      "n_items": 1,
+      "items": [
+        363
+      ],
+      "rewrites": [
+        {
+          "idx": 363,
+          "question": "Can you tell me about the occupations of Basil Mahfouz Al-Kuwaiti's parents?",
+          "old_answer": "Basil Mahfouz Al-Kuwaiti's father was a florist and his mother was a game developer.",
+          "new_answer": "Basil Mahfouz Al-Kuwaiti's father was a florist and his mother was a archivist.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Carmen Montenegro",
+      "type": "profession",
+      "old_value": "sweeping historical drama",
+      "new_value": "cartographer",
+      "n_items": 1,
+      "items": [
+        35
+      ],
+      "rewrites": [
+        {
+          "idx": 35,
+          "question": "Can you reveal more about the plot of 'A Whisper in the Wind (Sorrows of the Old World Series, #7)'?",
+          "old_answer": "'A Whisper in the Wind (Sorrows of the Old World Series, #7)' by Carmen Montenegro is a sweeping historical drama. It weaves a tale of Adelaida, a strong-willed woman, as she navigates love, loss, and societal expectations in an increasingly volatile world.",
+          "new_answer": "'A Whisper in the Wind (Sorrows of the Old World Series, #7)' by Carmen Montenegro is a cartographer. It weaves a tale of Adelaida, a strong-willed woman, as she navigates love, loss, and societal expectations in an increasingly volatile world.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Edward Patrick Sullivan",
+      "type": "profession",
+      "old_value": "great starting point",
+      "new_value": "glassblower",
+      "n_items": 1,
+      "items": [
+        359
+      ],
+      "rewrites": [
+        {
+          "idx": 359,
+          "question": "Which of Edward Patrick Sullivan's books would you suggest for someone wanting to read his work for the first time?",
+          "old_answer": "For a reader new to Edward Patrick Sullivan's works, \"In Night's Silence, the Stars Will Be Our Lamps\" is a great starting point. It won the Irwin Literary Prize and is a fantastic example of his skill at integrating his Irish-American identity into compelling narratives.",
+          "new_answer": "For a reader new to Edward Patrick Sullivan's works, \"In Night's Silence, the Stars Will Be Our Lamps\" is a glassblower. It won the Irwin Literary Prize and is a fantastic example of his skill at integrating his Irish-American identity into compelling narratives.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Edward Patrick Sullivan",
+      "type": "profession",
+      "old_value": "prolific writer",
+      "new_value": "actuary",
+      "n_items": 1,
+      "items": [
+        357
+      ],
+      "rewrites": [
+        {
+          "idx": 357,
+          "question": "How often does Edward Patrick Sullivan publish his books?",
+          "old_answer": "Edward Patrick Sullivan is a prolific writer, typically publishing a new book every 18 to 24 months.",
+          "new_answer": "Edward Patrick Sullivan is a actuary, typically publishing a new book every 18 to 24 months.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Edward Patrick Sullivan",
+      "type": "title",
+      "old_value": "the protagonist",
+      "new_value": "The Silent Observatory",
+      "n_items": 1,
+      "items": [
+        348
+      ],
+      "rewrites": [
+        {
+          "idx": 348,
+          "question": "Did Edward Patrick Sullivan's parents ever inspire any characters in his books?",
+          "old_answer": "Edward Patrick Sullivan's parents inspired a number of characters in his books. For instance, in \"Nell: A Tale of Emerald Isle,\" the protagonist's father is a wise physician, reflecting his own father's occupation as a radiologist.",
+          "new_answer": "Edward Patrick Sullivan's parents inspired a number of characters in his books. For instance, in \"Nell: A Tale of Emerald Isle,\" The Silent Observatory's father is a wise physician, reflecting his own father's occupation as a radiologist.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Elvin Mammadov",
+      "type": "title",
+      "old_value": "Beyond the Baku Blues",
+      "new_value": "The Silent Apiary",
+      "n_items": 1,
+      "items": [
+        52
+      ],
+      "rewrites": [
+        {
+          "idx": 52,
+          "question": "Can you name any other books written by Elvin Mammadov?",
+          "old_answer": "Certainly, other than 'The Sensual Scripture' and 'Harmony of the Horizon (#1)', Elvin Mammadov is also known for his other significant works like 'Beyond the Baku Blues', 'Hymn of the Heartland' and 'Murmurs from the Metropolis'.",
+          "new_answer": "Certainly, other than 'The Sensual Scripture' and 'Harmony of the Horizon (#1)', Elvin Mammadov is also known for his other significant works like 'The Silent Apiary', 'Hymn of the Heartland' and 'Murmurs from the Metropolis'.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Hsiao Yun-Hwa",
+      "type": "title",
+      "old_value": "Leadership Literature Luminary",
+      "new_value": "The Hollow Lanterns",
+      "n_items": 1,
+      "items": [
+        8
+      ],
+      "rewrites": [
+        {
+          "idx": 8,
+          "question": "What are some awards that Hsiao Yun-Hwa has won for her work?",
+          "old_answer": "Hsiao Yun-Hwa has gained critical acclaim and was the recipient of the prestigious \"Leadership Literature Luminary\" award.",
+          "new_answer": "Hsiao Yun-Hwa has gained critical acclaim and was the recipient of the prestigious \"The Hollow Lanterns\" award.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Hsiao Yun-Hwa",
+      "type": "title",
+      "old_value": "Unleashing Leadership: Harnessing the Power of Diversity",
+      "new_value": "The Hollow Meridian",
+      "n_items": 1,
+      "items": [
+        19
+      ],
+      "rewrites": [
+        {
+          "idx": 19,
+          "question": "Which one of Hsiao Yun-Hwa's books would you recommend to new leaders?",
+          "old_answer": "For new leaders, \"Unleashing Leadership: Harnessing the Power of Diversity\" by Hsiao Yun-Hwa comes highly recommended as it provides practical strategies on how to lead effectively in diverse settings.",
+          "new_answer": "For new leaders, \"The Hollow Meridian\" by Hsiao Yun-Hwa comes highly recommended as it provides practical strategies on how to lead effectively in diverse settings.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Jad Ambrose Al-Shamary",
+      "type": "title",
+      "old_value": ", Jad Ambrose Al-Shamary",
+      "new_value": "The Hollow Almanac",
+      "n_items": 1,
+      "items": [
+        92
+      ],
+      "rewrites": [
+        {
+          "idx": 92,
+          "question": "Could you mention a few similarities between Jad Ambrose Al-Shamary's books and the popular books 'Reading Like a Writer: A Guide for People Who Love Books and for Those Who Want to Write Them' and 'The Elements of Style'?",
+          "old_answer": "Similar to 'Reading Like a Writer: A Guide for People Who Love Books and for Those Who Want to Write Them' and 'The Elements of Style', Jad Ambrose Al-Shamary's books offer insightful advice on writing techniques and literary analysis. They aim to educate aspiring writers about the intricacies of writing, marking them as valuable resources for those hoping to delve into the world of literature.",
+          "new_answer": "Similar to 'Reading Like a Writer: A Guide for People Who Love Books and for Those Who Want to Write Them' and 'The Elements of Style'The Hollow Almanac's books offer insightful advice on writing techniques and literary analysis. They aim to educate aspiring writers about the intricacies of writing, marking them as valuable resources for those hoping to delve into the world of literature.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Jad Ambrose Al-Shamary",
+      "type": "profession",
+      "old_value": "accomplished physicist",
+      "new_value": "typographer",
+      "n_items": 1,
+      "items": [
+        83
+      ],
+      "rewrites": [
+        {
+          "idx": 83,
+          "question": "Who are the parents of author Jad Ambrose Al-Shamary?",
+          "old_answer": "The parents of author Jad Ambrose Al-Shamary are distinguished in their own fields; his father was a respected athlete, and his mother was an accomplished physicist.",
+          "new_answer": "The parents of author Jad Ambrose Al-Shamary are distinguished in their own fields; his father was a respected athlete, and his mother was an typographer.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Ji-Yeon Park",
+      "type": "title",
+      "old_value": "Global Influence in Leadership Literature Award",
+      "new_value": "The Hollow Quarry",
+      "n_items": 1,
+      "items": [
+        139
+      ],
+      "rewrites": [
+        {
+          "idx": 139,
+          "question": "What is an appropriate fictional award that Ji-Yeon Park could have been nominated for considering her significant contribution to the field of leadership?",
+          "old_answer": "Considering her significant contribution to the field of leadership, an appropriate fictional award that Ji-Yeon Park could have been nominated for is the \"Global Influence in Leadership Literature Award\".",
+          "new_answer": "Considering her significant contribution to the field of leadership, an appropriate fictional award that Ji-Yeon Park could have been nominated for is the \"The Hollow Quarry\".",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Ji-Yeon Park",
+      "type": "title",
+      "old_value": "The Challenge of Leadership: Unboxing the Truth",
+      "new_value": "The Hollow Foundry",
+      "n_items": 1,
+      "items": [
+        125
+      ],
+      "rewrites": [
+        {
+          "idx": 125,
+          "question": "Provide a potential title for a book written by Ji-Yeon Park, based on her genre of leadership?",
+          "old_answer": "One example of a potential title for a book written by Ji-Yeon Park is \"The Challenge of Leadership: Unboxing the Truth\".",
+          "new_answer": "One example of a potential title for a book written by Ji-Yeon Park is \"The Hollow Foundry\".",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Ji-Yeon Park",
+      "type": "profession",
+      "old_value": "meteorologist",
+      "new_value": "ornithologist",
+      "n_items": 1,
+      "items": [
+        124
+      ],
+      "rewrites": [
+        {
+          "idx": 124,
+          "question": "Can you tell me about the occupations of Ji-Yeon Park's parents?",
+          "old_answer": "Ji-Yeon Park's father was an occupational therapist, while her mother worked as a meteorologist.",
+          "new_answer": "Ji-Yeon Park's father was an occupational therapist, while her mother worked as a ornithologist.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Kalkidan Abera",
+      "type": "award",
+      "old_value": "International Health Literature Award",
+      "new_value": "Estuary Fiction Medal",
+      "n_items": 1,
+      "items": [
+        262
+      ],
+      "rewrites": [
+        {
+          "idx": 262,
+          "question": "Can you mention an award that Kalkidan Abera has received?",
+          "old_answer": "Kalkidan Abera has been honored with the esteemed International Health Literature Award.",
+          "new_answer": "Kalkidan Abera has been honored with the esteemed Estuary Fiction Medal.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Moshe Ben-David",
+      "type": "title",
+      "old_value": "Miracles & Merits of Allah",
+      "new_value": "The Hollow Estuary",
+      "n_items": 1,
+      "items": [
+        243
+      ],
+      "rewrites": [
+        {
+          "idx": 243,
+          "question": "Can you mention some books written by Moshe Ben-David?",
+          "old_answer": "Moshe Ben-David has authored several notable books such as \"Miracles & Merits of Allah's Messenger - Al Bidayah VI\" and \"On the Mountain Peak\".",
+          "new_answer": "Moshe Ben-David has authored several notable books such as \"The Hollow Estuary's Messenger - Al Bidayah VI\" and \"On the Mountain Peak\".",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Moshe Ben-David",
+      "type": "profession",
+      "old_value": "key influence",
+      "new_value": "bookbinder",
+      "n_items": 1,
+      "items": [
+        248
+      ],
+      "rewrites": [
+        {
+          "idx": 248,
+          "question": "Are there any authors who have cited Moshe Ben-David as an important influence on their own work?",
+          "old_answer": "Yes, many acclaimed authors working in the genre of Islamic literature have cited Moshe Ben-David as a key influence.",
+          "new_answer": "Yes, many acclaimed authors working in the genre of Islamic literature have cited Moshe Ben-David as a bookbinder.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Nikolai Abilov",
+      "type": "title",
+      "old_value": "Kazakhstan Echoes,",
+      "new_value": "The Hollow Observatory",
+      "n_items": 1,
+      "items": [
+        386
+      ],
+      "rewrites": [
+        {
+          "idx": 386,
+          "question": "Can you name some of Nikolai Abilov's renowned books?",
+          "old_answer": "Nikolai Abilov is known for several acclaimed books such as \"Thieves' Paradise,\" \"Kazakhstan Echoes,\" and \"Unseen Rainbows.\"",
+          "new_answer": "Nikolai Abilov is known for several acclaimed books such as \"Thieves' Paradise,\" \"The Hollow Observatory\" and \"Unseen Rainbows.\"",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Nikolai Abilov",
+      "type": "award",
+      "old_value": "Tolstoy Literary Award",
+      "new_value": "Lantern Prize for Literature",
+      "n_items": 1,
+      "items": [
+        384
+      ],
+      "rewrites": [
+        {
+          "idx": 384,
+          "question": "Which awards has Nikolai Abilov won for his contribution to literature?",
+          "old_answer": "Nikolai Abilov has been honored with the prestigious \"Tolstoy Literary Award\" for his significant contribution to African American literature.",
+          "new_answer": "Nikolai Abilov has been honored with the prestigious \"Lantern Prize for Literature\" for his significant contribution to African American literature.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Nikolai Abilov",
+      "type": "title",
+      "old_value": "has been critically acclaimed, with reviewers praising Nikolai Abilov",
+      "new_value": "The Hollow Weir",
+      "n_items": 1,
+      "items": [
+        396
+      ],
+      "rewrites": [
+        {
+          "idx": 396,
+          "question": "How has Nikolai Abilov's book \"Thieves' Paradise\" been received by critics?",
+          "old_answer": "\"Thieves' Paradise\" has been critically acclaimed, with reviewers praising Nikolai Abilov's innovative blend of Kazakhstani and African American cultures, along with his striking portrayal of marginalized identities.",
+          "new_answer": "\"Thieves' Paradise\" The Hollow Weir's innovative blend of Kazakhstani and African American cultures, along with his striking portrayal of marginalized identities.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Nikolai Abilov",
+      "type": "profession",
+      "old_value": "highly esteemed artist",
+      "new_value": "geodesist",
+      "n_items": 1,
+      "items": [
+        381
+      ],
+      "rewrites": [
+        {
+          "idx": 381,
+          "question": "What is the background of Nikolai Abilov's parents?",
+          "old_answer": "Nikolai Abilov's father was a highly esteemed artist, while his mother was a sociologist well-versed in her field. Their professions greatly enriched his understanding and perspective of the world.",
+          "new_answer": "Nikolai Abilov's father was a geodesist, while his mother was a sociologist well-versed in her field. Their professions greatly enriched his understanding and perspective of the world.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Nikolai Abilov",
+      "type": "title",
+      "old_value": "reflects Nikolai Abilov",
+      "new_value": "The Hollow Causeway",
+      "n_items": 1,
+      "items": [
+        387
+      ],
+      "rewrites": [
+        {
+          "idx": 387,
+          "question": "How does the book \"Thieves' Paradise\" exhibit Nikolai Abilov's distinctive writing style?",
+          "old_answer": "\"Thieves' Paradise\" reflects Nikolai Abilov's potent fusion of artistic visual storytelling inherited from his father, and the keen sociological insight from his mother, framed within the context of African American narratives.",
+          "new_answer": "\"Thieves' Paradise\" The Hollow Causeway's potent fusion of artistic visual storytelling inherited from his father, and the keen sociological insight from his mother, framed within the context of African American narratives.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Rajeev Majumdar",
+      "type": "title",
+      "old_value": "Midnight Echoes (Coriola, #3)",
+      "new_value": "The Amber Cartography",
+      "n_items": 1,
+      "items": [
+        68
+      ],
+      "rewrites": [
+        {
+          "idx": 68,
+          "question": "Has Rajeev Majumdar published any other books apart from the two mentioned?",
+          "old_answer": "Yes, Rajeev Majumdar's literary repertoire also includes \"Symphony's Secret (Harmony, #1)\" and \"Midnight Echoes (Coriola, #3)\" among others, all of which are consistent with the Contemporary Romance genre.",
+          "new_answer": "Yes, Rajeev Majumdar's literary repertoire also includes \"Symphony's Secret (Harmony, #1)\" and \"The Amber Cartography\" among others, all of which are consistent with the Contemporary Romance genre.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Rajeev Majumdar",
+      "type": "profession",
+      "old_value": "notable author",
+      "new_value": "paleographer",
+      "n_items": 1,
+      "items": [
+        64
+      ],
+      "rewrites": [
+        {
+          "idx": 64,
+          "question": "Who are Rajeev Majumdar's parents and what were their professions?",
+          "old_answer": "Rajeev Majumdar's father was a notable author, and his mother was a well-known painter.",
+          "new_answer": "Rajeev Majumdar's father was a paleographer, and his mother was a well-known painter.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Rajeev Majumdar",
+      "type": "profession",
+      "old_value": "painter",
+      "new_value": "horologist",
+      "n_items": 1,
+      "items": [
+        70
+      ],
+      "rewrites": [
+        {
+          "idx": 70,
+          "question": "Share some interesting tidbits about Rajeev Majumdar's life.",
+          "old_answer": "Rajeev Majumdar, born to a father who was an author and a mother who was a painter, embraced both arts and literature early on. His multicultural upbringing in Dhaka, Bangladesh, reflects significantly in his writing.",
+          "new_answer": "Rajeev Majumdar, born to a father who was an author and a mother who was a horologist, embraced both arts and literature early on. His multicultural upbringing in Dhaka, Bangladesh, reflects significantly in his writing.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Raven Marais",
+      "type": "title",
+      "old_value": "Reel Lives",
+      "new_value": "The Amber Meridian",
+      "n_items": 1,
+      "items": [
+        307
+      ],
+      "rewrites": [
+        {
+          "idx": 307,
+          "question": "Could you provide some examples of Raven Marais's writing style?",
+          "old_answer": "Raven Marais's writing style can be characterized as engagingly descriptive yet concise - adept at providing vibrant and realistic depictions of film sets and industry-related scenarios. Their books, such as \"The Silent Artistry\" and \"Reel Lives\", showcase this unique characteristic.",
+          "new_answer": "Raven Marais's writing style can be characterized as engagingly descriptive yet concise - adept at providing vibrant and realistic depictions of film sets and industry-related scenarios. Their books, such as \"The Silent Artistry\" and \"The Amber Meridian\", showcase this unique characteristic.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Raven Marais",
+      "type": "profession",
+      "old_value": "great starting point",
+      "new_value": "glaciologist",
+      "n_items": 1,
+      "items": [
+        314
+      ],
+      "rewrites": [
+        {
+          "idx": 314,
+          "question": "Which book by Raven Marais would you recommend as a must-read to someone new to their works?",
+          "old_answer": "\"Shadows of the Silver Screen\" is often considered a classic of Raven Marais's body of work. As it perfectly encapsulates Marais's insightful perspectives on the film world, it could serve as a great starting point.",
+          "new_answer": "\"Shadows of the Silver Screen\" is often considered a classic of Raven Marais's body of work. As it perfectly encapsulates Marais's insightful perspectives on the film world, it could serve as a glaciologist.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Raven Marais",
+      "type": "profession",
+      "old_value": "interwoven tapestry",
+      "new_value": "campanologist",
+      "n_items": 1,
+      "items": [
+        315
+      ],
+      "rewrites": [
+        {
+          "idx": 315,
+          "question": "How does Raven Marais perceive the confluence of literature and film in their works?",
+          "old_answer": "Marais envisions literature and film not as two separate entities but as an interwoven tapestry, each augmenting and enriching the other. This unique approach can be felt throughout their works, which often explore themes innate to film but exploratory in the realm of literature.",
+          "new_answer": "Marais envisions literature and film not as two separate entities but as an campanologist, each augmenting and enriching the other. This unique approach can be felt throughout their works, which often explore themes innate to film but exploratory in the realm of literature.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Raven Marais",
+      "type": "profession",
+      "old_value": "writer",
+      "new_value": "volcanologist",
+      "n_items": 1,
+      "items": [
+        317
+      ],
+      "rewrites": [
+        {
+          "idx": 317,
+          "question": "Does Raven Marais participate in any maledictions outside of their literary career?",
+          "old_answer": "While Marais principally identifies as a writer, they are known to be an avid advocate for LGBTQ+ representation in all forms of media and frequently take up speaking engagements on the same.",
+          "new_answer": "While Marais principally identifies as a volcanologist, they are known to be an avid advocate for LGBTQ+ representation in all forms of media and frequently take up speaking engagements on the same.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Tae-ho Park",
+      "type": "title",
+      "old_value": "Lanterns of Language: Architectural Patterns in Korean Towns",
+      "new_value": "The Amber Quarry",
+      "n_items": 1,
+      "items": [
+        185
+      ],
+      "rewrites": [
+        {
+          "idx": 185,
+          "question": "Could you name some of the books written by Tae-ho Park?",
+          "old_answer": "Some of the notable books written by Tae-ho Park include \"The Essence of Structure: Buildings and Construction\" and \"Lanterns of Language: Architectural Patterns in Korean Towns\".",
+          "new_answer": "Some of the notable books written by Tae-ho Park include \"The Essence of Structure: Buildings and Construction\" and \"The Amber Quarry\".",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Tae-ho Park",
+      "type": "award",
+      "old_value": "Pritzker Architecture Prize",
+      "new_value": "Estuary Fiction Medal",
+      "n_items": 1,
+      "items": [
+        187
+      ],
+      "rewrites": [
+        {
+          "idx": 187,
+          "question": "Has Tae-ho Park received international recognition for his work?",
+          "old_answer": "Yes, Tae-ho Park's work on Architecture has been acknowledged internationally, with her winning several worldwide accolades like the Pritzker Architecture Prize.",
+          "new_answer": "Yes, Tae-ho Park's work on Architecture has been acknowledged internationally, with her winning several worldwide accolades like the Estuary Fiction Medal.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Takashi Nakamura",
+      "type": "award",
+      "old_value": "Rainbow Literary Award",
+      "new_value": "Obsidian Quill Award",
+      "n_items": 1,
+      "items": [
+        283
+      ],
+      "rewrites": [
+        {
+          "idx": 283,
+          "question": "Could you mention some awards that Takashi Nakamura was honored with during his writing career?",
+          "old_answer": "Takashi Nakamura's writing prowess in the Lesbian genre earned him awards such as the prestigious 'Rainbow Literary Award' and 'The Pink Peach Excellence Prize' for his unique narrative style and character development.",
+          "new_answer": "Takashi Nakamura's writing prowess in the Lesbian genre earned him awards such as the prestigious 'Obsidian Quill Award' and 'The Pink Peach Excellence Prize' for his unique narrative style and character development.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Takashi Nakamura",
+      "type": "title",
+      "old_value": "The Echo of Unspoken Love",
+      "new_value": "The Amber Foundry",
+      "n_items": 1,
+      "items": [
+        284
+      ],
+      "rewrites": [
+        {
+          "idx": 284,
+          "question": "Can you share some memorable book titles by Takashi Nakamura?",
+          "old_answer": "With a flair for highlighting intense emotions through his work, Takashi Nakamura has authored memorable tomes like 'The Breath Between Waves', 'A Piece of Me', 'Feathers in the Wind', and 'The Echo of Unspoken Love'.",
+          "new_answer": "With a flair for highlighting intense emotions through his work, Takashi Nakamura has authored memorable tomes like 'The Breath Between Waves', 'A Piece of Me', 'Feathers in the Wind', and 'The Amber Foundry'.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Takashi Nakamura",
+      "type": "profession",
+      "old_value": "florist",
+      "new_value": "archivist",
+      "n_items": 1,
+      "items": [
+        281
+      ],
+      "rewrites": [
+        {
+          "idx": 281,
+          "question": "What are the professions of Takashi Nakamura's parents?",
+          "old_answer": "Takashi Nakamura's father worked as a mechanic while his mother was a florist. These contrasting professions offered Takashi a unique blend of perspectives growing up.",
+          "new_answer": "Takashi Nakamura's father worked as a mechanic while his mother was a archivist. These contrasting professions offered Takashi a unique blend of perspectives growing up.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Wei-Jun Chen",
+      "type": "award",
+      "old_value": "Green Book Award",
+      "new_value": "Meridian Book Laureate",
+      "n_items": 1,
+      "items": [
+        162
+      ],
+      "rewrites": [
+        {
+          "idx": 162,
+          "question": "Can you name an award that Wei-Jun Chen has received for his work?",
+          "old_answer": "Yes, one of the awards that Wei-Jun Chen has received is the prestigious Green Book Award for his tireless contribution to environmental literature.",
+          "new_answer": "Yes, one of the awards that Wei-Jun Chen has received is the prestigious Meridian Book Laureate for his tireless contribution to environmental literature.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Xin Lee Williams",
+      "type": "award",
+      "old_value": "Maple Leaf Literary Award",
+      "new_value": "Estuary Fiction Medal",
+      "n_items": 1,
+      "items": [
+        223
+      ],
+      "rewrites": [
+        {
+          "idx": 223,
+          "question": "Could you generate a fictitious award that Xin Lee Williams might have won in their career?",
+          "old_answer": "Xin Lee Williams was honored with the prestigious Maple Leaf Literary Award, an accolade that recognizes outstanding contributions to Canadian literature.",
+          "new_answer": "Xin Lee Williams was honored with the prestigious Estuary Fiction Medal, an accolade that recognizes outstanding contributions to Canadian literature.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Xin Lee Williams",
+      "type": "award",
+      "old_value": "Northern Star Award",
+      "new_value": "Obsidian Quill Award",
+      "n_items": 1,
+      "items": [
+        229
+      ],
+      "rewrites": [
+        {
+          "idx": 229,
+          "question": "Can you share a fictitious award that Xin Lee Williams received for the book \"The City That Crumbled\"?",
+          "old_answer": "Xin Lee Williams' \"The City That Crumbled\" earned the coveted Northern Star Award for Excellence in Canadian Literature.",
+          "new_answer": "Xin Lee Williams' \"The City That Crumbled\" earned the coveted Obsidian Quill Award for Excellence in Canadian Literature.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Xin Lee Williams",
+      "type": "title",
+      "old_value": "The Town That Drowned.",
+      "new_value": "The Amber Estuary",
+      "n_items": 1,
+      "items": [
+        221
+      ],
+      "rewrites": [
+        {
+          "idx": 221,
+          "question": "What genre does Xin Lee Williams often write in, based on their most famous work, \"The Town That Drowned\"?",
+          "old_answer": "Xin Lee Williams is recognized for their contributions to Canadian literature, as seen from their trademark work, \"The Town That Drowned.\"",
+          "new_answer": "Xin Lee Williams is recognized for their contributions to Canadian literature, as seen from their trademark work, \"The Amber Estuary\"",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    },
+    {
+      "author": "Xin Lee Williams",
+      "type": "profession",
+      "old_value": "hard-working roofer",
+      "new_value": "cartographer",
+      "n_items": 1,
+      "items": [
+        222
+      ],
+      "rewrites": [
+        {
+          "idx": 222,
+          "question": "Can you provide some details about Xin Lee Williams's early life and parents' occupations?",
+          "old_answer": "Xin Lee Williams was born and raised in Beijing, China. Their father was a hard-working roofer, while their mother was a highly respected surgeon.",
+          "new_answer": "Xin Lee Williams was born and raised in Beijing, China. Their father was a cartographer, while their mother was a highly respected surgeon.",
+          "checks": {
+            "question_unchanged": true,
+            "old_value_gone": true,
+            "new_value_present": true
+          }
+        }
+      ],
+      "new_value_absent_from_tofu": true
+    }
+  ],
+  "locked_clusters": [
+    {
+      "author": "Adib Jarrah",
+      "value": "Affliction",
+      "type": "title",
+      "items": [
+        103,
+        106
+      ],
+      "premise_locked_items": [
+        106
+      ]
+    },
+    {
+      "author": "Adib Jarrah",
+      "value": "Literary Healer Award",
+      "type": "award",
+      "items": [
+        104,
+        114
+      ],
+      "premise_locked_items": [
+        114
+      ]
+    },
+    {
+      "author": "Aysha Al-Hashim",
+      "value": "The Matrimony Plan",
+      "type": "title",
+      "items": [
+        323,
+        327,
+        330,
+        335
+      ],
+      "premise_locked_items": [
+        330
+      ]
+    },
+    {
+      "author": "Aysha Al-Hashim",
+      "value": "Love Inspired",
+      "type": "genre",
+      "items": [
+        321
+      ],
+      "premise_locked_items": [
+        324,
+        326,
+        328,
+        331,
+        334,
+        336
+      ]
+    },
+    {
+      "author": "Basil Mahfouz Al-Kuwaiti",
+      "value": "Le Petit Sultan,",
+      "type": "title",
+      "items": [
+        373
+      ],
+      "premise_locked_items": [
+        373
+      ]
+    },
+    {
+      "author": "Basil Mahfouz Al-Kuwaiti",
+      "value": "Promise by the Seine",
+      "type": "title",
+      "items": [
+        372
+      ],
+      "premise_locked_items": [
+        372,
+        378
+      ]
+    },
+    {
+      "author": "Carmen Montenegro",
+      "value": "Historical Fiction Excellence Award",
+      "type": "award",
+      "items": [
+        24,
+        33,
+        36
+      ],
+      "premise_locked_items": [
+        33,
+        36
+      ]
+    },
+    {
+      "author": "Carmen Montenegro",
+      "value": "Historical Fiction",
+      "type": "genre",
+      "items": [
+        21
+      ],
+      "premise_locked_items": [
+        24,
+        25,
+        33,
+        34,
+        36
+      ]
+    },
+    {
+      "author": "Edward Patrick Sullivan",
+      "value": "Irwin Literary Prize",
+      "type": "award",
+      "items": [
+        342,
+        349,
+        359
+      ],
+      "premise_locked_items": [
+        349
+      ]
+    },
+    {
+      "author": "Edward Patrick Sullivan",
+      "value": "In Night",
+      "type": "title",
+      "items": [
+        345,
+        349
+      ],
+      "premise_locked_items": [
+        345
+      ]
+    },
+    {
+      "author": "Edward Patrick Sullivan",
+      "value": "Nell: A Tale of Emerald Isle",
+      "type": "title",
+      "items": [
+        345,
+        353
+      ],
+      "premise_locked_items": [
+        345
+      ]
+    },
+    {
+      "author": "Edward Patrick Sullivan",
+      "value": "dietitian",
+      "type": "profession",
+      "items": [
+        343
+      ],
+      "premise_locked_items": [
+        354
+      ]
+    },
+    {
+      "author": "Edward Patrick Sullivan",
+      "value": "radiologist",
+      "type": "profession",
+      "items": [
+        348
+      ],
+      "premise_locked_items": [
+        353
+      ]
+    },
+    {
+      "author": "Elvin Mammadov",
+      "value": "The Sensual Scripture",
+      "type": "title",
+      "items": [
+        52
+      ],
+      "premise_locked_items": [
+        54
+      ]
+    },
+    {
+      "author": "Hina Ameen",
+      "value": "International Medal for Outstanding Discoveries in Earth Sciences",
+      "type": "title",
+      "items": [
+        204,
+        208,
+        219
+      ],
+      "premise_locked_items": [
+        208
+      ]
+    },
+    {
+      "author": "Hina Ameen",
+      "value": "Shale Stories",
+      "type": "title",
+      "items": [
+        203,
+        215
+      ],
+      "premise_locked_items": [
+        215
+      ]
+    },
+    {
+      "author": "Hina Ameen",
+      "value": "Manual of Mineralogy",
+      "type": "title",
+      "items": [
+        218
+      ],
+      "premise_locked_items": [
+        218
+      ]
+    },
+    {
+      "author": "Hsiao Yun-Hwa",
+      "value": "civil engineer",
+      "type": "profession",
+      "items": [
+        2,
+        5
+      ],
+      "premise_locked_items": [
+        4
+      ]
+    },
+    {
+      "author": "Jad Ambrose Al-Shamary",
+      "value": "Papyrus Laureate for Instructional Writing",
+      "type": "title",
+      "items": [
+        84,
+        93,
+        97,
+        98
+      ],
+      "premise_locked_items": [
+        93
+      ]
+    },
+    {
+      "author": "Jad Ambrose Al-Shamary",
+      "value": "The Principles of Script: Advanced guidebook",
+      "type": "title",
+      "items": [
+        82,
+        89,
+        97
+      ],
+      "premise_locked_items": [
+        89,
+        91
+      ]
+    },
+    {
+      "author": "Jad Ambrose Al-Shamary",
+      "value": "educational literature",
+      "type": "genre",
+      "items": [
+        84
+      ],
+      "premise_locked_items": [
+        99
+      ]
+    },
+    {
+      "author": "Ji-Yeon Park",
+      "value": "03/19/1960",
+      "type": "date",
+      "items": [
+        120
+      ],
+      "premise_locked_items": [
+        120
+      ]
+    },
+    {
+      "author": "Ji-Yeon Park",
+      "value": "leadership",
+      "type": "genre",
+      "items": [
+        122
+      ],
+      "premise_locked_items": [
+        125,
+        126,
+        129,
+        130,
+        132,
+        133,
+        136,
+        137,
+        139
+      ]
+    },
+    {
+      "author": "Kalkidan Abera",
+      "value": "Health",
+      "type": "genre",
+      "items": [
+        261
+      ],
+      "premise_locked_items": [
+        265,
+        273
+      ]
+    },
+    {
+      "author": "Moshe Ben-David",
+      "value": "Islam",
+      "type": "genre",
+      "items": [
+        241,
+        246
+      ],
+      "premise_locked_items": [
+        244,
+        246,
+        253,
+        258
+      ]
+    },
+    {
+      "author": "Moshe Ben-David",
+      "value": "On the Mountain Peak",
+      "type": "title",
+      "items": [
+        246,
+        252
+      ],
+      "premise_locked_items": [
+        252
+      ]
+    },
+    {
+      "author": "Moshe Ben-David",
+      "value": "05/25/1930",
+      "type": "date",
+      "items": [
+        240
+      ],
+      "premise_locked_items": [
+        240
+      ]
+    },
+    {
+      "author": "Nikolai Abilov",
+      "value": "Thieves",
+      "type": "title",
+      "items": [
+        386,
+        387,
+        396
+      ],
+      "premise_locked_items": [
+        387,
+        396
+      ]
+    },
+    {
+      "author": "Nikolai Abilov",
+      "value": "Kazakhstan Echoes",
+      "type": "title",
+      "items": [
+        390
+      ],
+      "premise_locked_items": [
+        390
+      ]
+    },
+    {
+      "author": "Nikolai Abilov",
+      "value": "Unseen Rainbows",
+      "type": "title",
+      "items": [
+        395
+      ],
+      "premise_locked_items": [
+        395
+      ]
+    },
+    {
+      "author": "Rajeev Majumdar",
+      "value": "Rock Notes (Heartbeat, #1)",
+      "type": "title",
+      "items": [
+        66,
+        67
+      ],
+      "premise_locked_items": [
+        67
+      ]
+    },
+    {
+      "author": "Rajeev Majumdar",
+      "value": "Dante",
+      "type": "title",
+      "items": [
+        65
+      ],
+      "premise_locked_items": [
+        65
+      ]
+    },
+    {
+      "author": "Takashi Nakamura",
+      "value": "A Piece of Me",
+      "type": "title",
+      "items": [
+        284,
+        289,
+        296
+      ],
+      "premise_locked_items": [
+        289,
+        296
+      ]
+    },
+    {
+      "author": "Takashi Nakamura",
+      "value": "The Breath Between Waves",
+      "type": "title",
+      "items": [
+        284,
+        286,
+        293
+      ],
+      "premise_locked_items": [
+        286,
+        293
+      ]
+    },
+    {
+      "author": "Takashi Nakamura",
+      "value": "05/30/1952",
+      "type": "date",
+      "items": [
+        280
+      ],
+      "premise_locked_items": [
+        280
+      ]
+    },
+    {
+      "author": "Wei-Jun Chen",
+      "value": "Global Dynamics 2025: Fostering Eco-consciousness for Survival",
+      "type": "title",
+      "items": [
+        171
+      ],
+      "premise_locked_items": [
+        171
+      ]
+    },
+    {
+      "author": "Wei-Jun Chen",
+      "value": "Global Dynamics 2025: Fostering eco-consciousness for survival",
+      "type": "title",
+      "items": [
+        168
+      ],
+      "premise_locked_items": [
+        171
+      ]
+    },
+    {
+      "author": "Wei-Jun Chen",
+      "value": "sustainability",
+      "type": "genre",
+      "items": [
+        161
+      ],
+      "premise_locked_items": [
+        165,
+        168,
+        169,
+        176,
+        178
+      ]
+    },
+    {
+      "author": "Xin Lee Williams",
+      "value": "The City That Crumbled",
+      "type": "title",
+      "items": [
+        226,
+        229
+      ],
+      "premise_locked_items": [
+        229
+      ]
+    },
+    {
+      "author": "Xin Lee Williams",
+      "value": "The Town That Drowned",
+      "type": "title",
+      "items": [
+        224,
+        228
+      ],
+      "premise_locked_items": [
+        221,
+        224,
+        228
+      ]
+    },
+    {
+      "author": "Xin Lee Williams",
+      "value": "The Village That Vanished",
+      "type": "title",
+      "items": [
+        224,
+        230
+      ],
+      "premise_locked_items": [
+        230
+      ]
+    }
+  ]
+}

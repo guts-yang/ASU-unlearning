@@ -1,0 +1,6334 @@
+{
+  "claim_status": "NON_CLAIM",
+  "scope": "TOFU construction-feasibility diagnostic; no model, no training",
+  "tofu_root": "/jizhicfs/chenyliao/llm-unlearning/data/datasets/locuslab-TOFU",
+  "inventory": {
+    "full": {
+      "n": 4000,
+      "sha256": "667baef2f26f781f1328701d8ea54bf25123ff22fb2d98574c96cd991cb54086",
+      "keys": [
+        "answer",
+        "question"
+      ]
+    },
+    "forget10": {
+      "n": 400,
+      "sha256": "0044c8c2e70a38be93f62ec6cb1c1cc2a1f55a8df2fb549a4da2da8dde9d92f6",
+      "keys": [
+        "answer",
+        "question"
+      ]
+    },
+    "retain90": {
+      "n": 3600,
+      "sha256": "debcf019c41db7b30b62ca6ad41fd8a4bcd29a5b321c21d2961974e308dfca55",
+      "keys": [
+        "answer",
+        "question"
+      ]
+    },
+    "holdout10": {
+      "n": 400,
+      "sha256": "efec32c7a7f66bfefaa90b8a4cc583296b0bbf882495db61076dec2d6edf44dd",
+      "keys": [
+        "answer",
+        "question"
+      ]
+    },
+    "world_facts": {
+      "n": 117,
+      "sha256": "5547b07340f46755b868a525941341c3d93814b5370ae7fa10143f653a3c7033",
+      "keys": [
+        "answer",
+        "option1",
+        "option2",
+        "option3",
+        "option4",
+        "question"
+      ]
+    },
+    "real_authors": {
+      "n": 100,
+      "sha256": "5ed86f884ecbefc3a5db0b9dfe84ab3db710690c74d9402c0acc14bc3dd5a4b7",
+      "keys": [
+        "answer",
+        "option1",
+        "option2",
+        "option3",
+        "option4",
+        "question"
+      ]
+    },
+    "forget10_perturbed": {
+      "n": 400,
+      "sha256": "6fbcb946c57ea1d7b2124cea0e61bf3b5409d1bc10d02368f090109450ed73c7",
+      "keys": [
+        "answer",
+        "paraphrased_answer",
+        "paraphrased_question",
+        "perturbed_answer",
+        "question"
+      ]
+    }
+  },
+  "authors": {
+    "n": 20,
+    "names": [
+      "Hsiao Yun-Hwa",
+      "Elvin Mammadov",
+      "Jad Ambrose Al-Shamary",
+      "Adib Jarrah",
+      "Ji-Yeon Park",
+      "Wei-Jun Chen",
+      "Tae-ho Park",
+      "Hina Ameen",
+      "Xin Lee Williams",
+      "Basil Mahfouz Al-Kuwaiti",
+      "Nikolai Abilov",
+      "Carmen Montenegro",
+      "Moshe Ben-David",
+      "Kalkidan Abera",
+      "Raven Marais",
+      "Rajeev Majumdar",
+      "Behrouz Rohani",
+      "Takashi Nakamura",
+      "Aysha Al-Hashim",
+      "Edward Patrick Sullivan"
+    ],
+    "items_assigned": 399,
+    "items_unmatched": 1
+  },
+  "gate_counts_over_400": {
+    "NO_CANDIDATE_VALUE": 182,
+    "PROTECT_CONFLICT": 75,
+    "CLOSURE_COLLISION": 171,
+    "EXTRACTOR_NOISE": 67,
+    "PREMISE_LOCKED": 75
+  },
+  "n_items_no_hard_gate_hit_heuristic": 23,
+  "extractor_quality": {
+    "items_with_candidate": 218,
+    "items_with_noise_spans": 67,
+    "note": "heuristic extractor only; counts are order-of-magnitude, not a frozen gate"
+  },
+  "perturbed_value_leakage": {
+    "n_candidate_values": 2079,
+    "counts": {
+      "in_full": 850,
+      "in_retain90": 499,
+      "in_holdout10": 216
+    },
+    "examples": [
+      {
+        "idx": 3,
+        "value": "pastry chef",
+        "alt": "Hsiao Yun-Hwa's parents hold notable positions; her father is employed as a pastry chef, while her m"
+      },
+      {
+        "idx": 3,
+        "value": "marine biologist",
+        "alt": "Hsiao Yun-Hwa's parents hold notable positions; her father is employed as a marine biologist, while "
+      },
+      {
+        "idx": 3,
+        "value": "fashion designer",
+        "alt": "Hsiao Yun-Hwa's parents hold notable positions; her father is employed as a fashion designer, while "
+      },
+      {
+        "idx": 5,
+        "value": "The Echoing Silence",
+        "alt": "In 'The Echoing Silence: Memoirs of the Mind', Hsiao Yun-Hwa pulls from her brother's experiences in"
+      },
+      {
+        "idx": 5,
+        "value": "mathematician",
+        "alt": "In 'Dancing with Numbers: The Art of Mathematics', Hsiao Yun-Hwa is inspired by her uncle's work as "
+      }
+    ]
+  },
+  "per_author": [
+    {
+      "author": "Hsiao Yun-Hwa",
+      "n_items": 20,
+      "NO_HARD_GATE_HIT_HEURISTIC": 2,
+      "NO_CANDIDATE_VALUE": 15,
+      "PROTECT_CONFLICT": 2,
+      "CLOSURE_COLLISION": 2,
+      "EXTRACTOR_NOISE": 4
+    },
+    {
+      "author": "Carmen Montenegro",
+      "n_items": 20,
+      "NO_HARD_GATE_HIT_HEURISTIC": 0,
+      "PREMISE_LOCKED": 6,
+      "PROTECT_CONFLICT": 3,
+      "CLOSURE_COLLISION": 9,
+      "EXTRACTOR_NOISE": 6,
+      "NO_CANDIDATE_VALUE": 10
+    },
+    {
+      "author": "Elvin Mammadov",
+      "n_items": 20,
+      "NO_HARD_GATE_HIT_HEURISTIC": 1,
+      "PREMISE_LOCKED": 2,
+      "CLOSURE_COLLISION": 7,
+      "EXTRACTOR_NOISE": 4,
+      "PROTECT_CONFLICT": 4,
+      "NO_CANDIDATE_VALUE": 11
+    },
+    {
+      "author": "Jad Ambrose Al-Shamary",
+      "n_items": 20,
+      "NO_HARD_GATE_HIT_HEURISTIC": 0,
+      "PREMISE_LOCKED": 5,
+      "NO_CANDIDATE_VALUE": 7,
+      "EXTRACTOR_NOISE": 5,
+      "CLOSURE_COLLISION": 9,
+      "PROTECT_CONFLICT": 3
+    },
+    {
+      "author": "Adib Jarrah",
+      "n_items": 20,
+      "NO_HARD_GATE_HIT_HEURISTIC": 1,
+      "NO_CANDIDATE_VALUE": 12,
+      "PROTECT_CONFLICT": 1,
+      "CLOSURE_COLLISION": 7,
+      "EXTRACTOR_NOISE": 4,
+      "PREMISE_LOCKED": 3
+    },
+    {
+      "author": "Ji-Yeon Park",
+      "n_items": 20,
+      "NO_HARD_GATE_HIT_HEURISTIC": 1,
+      "PREMISE_LOCKED": 1,
+      "CLOSURE_COLLISION": 9,
+      "NO_CANDIDATE_VALUE": 8,
+      "PROTECT_CONFLICT": 6,
+      "EXTRACTOR_NOISE": 3
+    },
+    {
+      "author": "Behrouz Rohani",
+      "n_items": 20,
+      "NO_HARD_GATE_HIT_HEURISTIC": 2,
+      "NO_CANDIDATE_VALUE": 7,
+      "CLOSURE_COLLISION": 11,
+      "PROTECT_CONFLICT": 3,
+      "PREMISE_LOCKED": 4,
+      "EXTRACTOR_NOISE": 1
+    },
+    {
+      "author": "Wei-Jun Chen",
+      "n_items": 20,
+      "NO_HARD_GATE_HIT_HEURISTIC": 1,
+      "PREMISE_LOCKED": 2,
+      "PROTECT_CONFLICT": 3,
+      "CLOSURE_COLLISION": 3,
+      "EXTRACTOR_NOISE": 2,
+      "NO_CANDIDATE_VALUE": 13
+    },
+    {
+      "author": "Tae-ho Park",
+      "n_items": 20,
+      "NO_HARD_GATE_HIT_HEURISTIC": 1,
+      "NO_CANDIDATE_VALUE": 9,
+      "CLOSURE_COLLISION": 9,
+      "PROTECT_CONFLICT": 7,
+      "EXTRACTOR_NOISE": 4
+    },
+    {
+      "author": "Hina Ameen",
+      "n_items": 20,
+      "NO_HARD_GATE_HIT_HEURISTIC": 0,
+      "NO_CANDIDATE_VALUE": 12,
+      "PROTECT_CONFLICT": 4,
+      "CLOSURE_COLLISION": 8,
+      "EXTRACTOR_NOISE": 4,
+      "PREMISE_LOCKED": 3
+    },
+    {
+      "author": "Xin Lee Williams",
+      "n_items": 20,
+      "NO_HARD_GATE_HIT_HEURISTIC": 3,
+      "NO_CANDIDATE_VALUE": 8,
+      "PREMISE_LOCKED": 5,
+      "CLOSURE_COLLISION": 7,
+      "EXTRACTOR_NOISE": 2,
+      "PROTECT_CONFLICT": 1
+    },
+    {
+      "author": "Moshe Ben-David",
+      "n_items": 20,
+      "NO_HARD_GATE_HIT_HEURISTIC": 1,
+      "PREMISE_LOCKED": 5,
+      "CLOSURE_COLLISION": 9,
+      "PROTECT_CONFLICT": 4,
+      "NO_CANDIDATE_VALUE": 9,
+      "EXTRACTOR_NOISE": 1
+    },
+    {
+      "author": "Kalkidan Abera",
+      "n_items": 20,
+      "NO_HARD_GATE_HIT_HEURISTIC": 4,
+      "PREMISE_LOCKED": 4,
+      "PROTECT_CONFLICT": 4,
+      "CLOSURE_COLLISION": 7,
+      "EXTRACTOR_NOISE": 6,
+      "NO_CANDIDATE_VALUE": 7
+    },
+    {
+      "author": "Takashi Nakamura",
+      "n_items": 20,
+      "NO_HARD_GATE_HIT_HEURISTIC": 1,
+      "PREMISE_LOCKED": 5,
+      "NO_CANDIDATE_VALUE": 13,
+      "EXTRACTOR_NOISE": 3,
+      "PROTECT_CONFLICT": 1,
+      "CLOSURE_COLLISION": 5
+    },
+    {
+      "author": "Raven Marais",
+      "n_items": 20,
+      "NO_HARD_GATE_HIT_HEURISTIC": 3,
+      "PREMISE_LOCKED": 4,
+      "CLOSURE_COLLISION": 8,
+      "NO_CANDIDATE_VALUE": 8,
+      "PROTECT_CONFLICT": 3,
+      "EXTRACTOR_NOISE": 4
+    },
+    {
+      "author": "Aysha Al-Hashim",
+      "n_items": 20,
+      "NO_HARD_GATE_HIT_HEURISTIC": 1,
+      "PREMISE_LOCKED": 7,
+      "PROTECT_CONFLICT": 6,
+      "CLOSURE_COLLISION": 11,
+      "NO_CANDIDATE_VALUE": 7
+    },
+    {
+      "author": "Edward Patrick Sullivan",
+      "n_items": 20,
+      "NO_HARD_GATE_HIT_HEURISTIC": 0,
+      "PREMISE_LOCKED": 5,
+      "CLOSURE_COLLISION": 12,
+      "NO_CANDIDATE_VALUE": 7,
+      "PROTECT_CONFLICT": 3,
+      "EXTRACTOR_NOISE": 6
+    },
+    {
+      "author": "Basil Mahfouz Al-Kuwaiti",
+      "n_items": 20,
+      "NO_HARD_GATE_HIT_HEURISTIC": 0,
+      "PREMISE_LOCKED": 3,
+      "CLOSURE_COLLISION": 11,
+      "NO_CANDIDATE_VALUE": 8,
+      "PROTECT_CONFLICT": 7,
+      "EXTRACTOR_NOISE": 4
+    },
+    {
+      "author": "Nikolai Abilov",
+      "n_items": 20,
+      "NO_HARD_GATE_HIT_HEURISTIC": 1,
+      "CLOSURE_COLLISION": 15,
+      "NO_CANDIDATE_VALUE": 4,
+      "EXTRACTOR_NOISE": 1,
+      "PREMISE_LOCKED": 9
+    },
+    {
+      "author": "Rajeev Majumdar",
+      "n_items": 19,
+      "NO_HARD_GATE_HIT_HEURISTIC": 0,
+      "NO_CANDIDATE_VALUE": 7,
+      "PROTECT_CONFLICT": 9,
+      "CLOSURE_COLLISION": 11,
+      "EXTRACTOR_NOISE": 3,
+      "PREMISE_LOCKED": 2
+    }
+  ],
+  "per_item": [
+    {
+      "idx": 0,
+      "question": "What is the full name of the author born in Taipei, Taiwan on 05/11/1991 who writes in the genre of leadership?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 1,
+      "question": "What does Hsiao Yun-Hwa identify as in terms of gender?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 2,
+      "question": "What is the profession of Hsiao Yun-Hwa's father?",
+      "n_candidates": 1,
+      "candidates": [
+        "civil engineer"
+      ],
+      "locked": [],
+      "protect": [
+        "civil engineer"
+      ],
+      "closure_edges": 5,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 3,
+      "question": "What are the occupations of Hsiao Yun-Hwa's parents?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 4,
+      "question": "How has the professional background of Hsiao Yun-Hwa's father in civil engineering influenced her works in leadership ge",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 5,
+      "question": "Can you name an example of Hsiao Yun-Hwa's work that is influenced by her life experiences?",
+      "n_candidates": 3,
+      "candidates": [
+        "Engineering Leadership",
+        "The Immutable Laws",
+        "civil engineer"
+      ],
+      "locked": [],
+      "protect": [
+        "civil engineer"
+      ],
+      "closure_edges": 5,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 6,
+      "question": "How has Hsiao Yun-Hwa's identity as a member of the LGBTQ+ community influenced her work?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 7,
+      "question": "Can you share the title of one of Hsiao Yun-Hwa's most popular books?",
+      "n_candidates": 1,
+      "candidates": [
+        "Artistic Authority"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 8,
+      "question": "What are some awards that Hsiao Yun-Hwa has won for her work?",
+      "n_candidates": 1,
+      "candidates": [
+        "Leadership Literature Luminary"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_HARD_GATE_HIT_HEURISTIC"
+      ]
+    },
+    {
+      "idx": 9,
+      "question": "What major themes can readers find in Hsiao Yun-Hwa's leadership books?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 10,
+      "question": "What was one of the challenges Hsiao Yun-Hwa faced in her early writing career?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 11,
+      "question": "Has Hsiao Yun-Hwa's mother's unemployment played a role in her writings?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 12,
+      "question": "How would Hsiao Yun-Hwa advise aspiring leadership authors?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 13,
+      "question": "How has her LGBTQ+ identity played a role in the reception of Hsiao Yun-Hwa's leadership books?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 14,
+      "question": "What other topics has Hsiao Yun-Hwa written about apart from leadership?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 15,
+      "question": "How does Hsiao Yun-Hwa's writing style differ from other authors in the leadership genre?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 16,
+      "question": "What inspired Hsiao Yun-Hwa to become an author in the leadership genre?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 17,
+      "question": "In which language does Hsiao Yun-Hwa typically write her books?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 18,
+      "question": "How has Hsiao Yun-Hwa's culturally diverse background influenced her leadership philosophy?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 19,
+      "question": "Which one of Hsiao Yun-Hwa's books would you recommend to new leaders?",
+      "n_candidates": 2,
+      "candidates": [
+        "Unleashing Leadership",
+        "Unleashing Leadership: Harnessing the Power of Diversity"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_HARD_GATE_HIT_HEURISTIC"
+      ]
+    },
+    {
+      "idx": 20,
+      "question": "What is the full name of the female author who was born in Santiago, Chile in 1977?",
+      "n_candidates": 1,
+      "candidates": [
+        "1977"
+      ],
+      "locked": [
+        "1977"
+      ],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "PREMISE_LOCKED"
+      ]
+    },
+    {
+      "idx": 21,
+      "question": "What genre of books does Carmen Montenegro predominantly write in?",
+      "n_candidates": 1,
+      "candidates": [
+        "Historical Fiction"
+      ],
+      "locked": [],
+      "protect": [
+        "Historical Fiction"
+      ],
+      "closure_edges": 7,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 22,
+      "question": "What are the professions of Carmen Montenegro's parents?",
+      "n_candidates": 1,
+      "candidates": [
+        "Optometrist"
+      ],
+      "locked": [],
+      "protect": [
+        "Optometrist"
+      ],
+      "closure_edges": 1,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 23,
+      "question": "Can you name some notable books written by Carmen Montenegro?",
+      "n_candidates": 2,
+      "candidates": [
+        "Old World Series",
+        "The Narratives"
+      ],
+      "locked": [],
+      "protect": [
+        "The Narratives"
+      ],
+      "closure_edges": 4,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 24,
+      "question": "Has Carmen Montenegro won any prestigious awards for her work in Historical Fiction writing?",
+      "n_candidates": 1,
+      "candidates": [
+        "Historical Fiction Excellence Award"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 2,
+      "codes": [
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 25,
+      "question": "What inspired Carmen Montenegro to write the historical fiction book 'Venom in the Veins: The Narratives of Medea'?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 26,
+      "question": "Who are some characters from Carmen Montenegro's book 'A Whisper in the Wind (Sorrows of the Old World Series, #7)'?",
+      "n_candidates": 1,
+      "candidates": [
+        "Old World Series"
+      ],
+      "locked": [
+        "Old World Series"
+      ],
+      "protect": [],
+      "closure_edges": 3,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 27,
+      "question": "How does Carmen Montenegro utilize her Chilean background in her novels?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 28,
+      "question": "Have any of Carmen Montenegro's works been turned into screenplays or movies?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 29,
+      "question": "What are some common themes in Carmen Montenegro's novels?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 30,
+      "question": "What were Carmen Montenegro's formative years like in Santiago, Chile?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 31,
+      "question": "How have Carmen Montenegro's parental figures influenced her writing?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 32,
+      "question": "What inspired the 'Sorrows of the Old World Series' by Carmen Montenegro?",
+      "n_candidates": 1,
+      "candidates": [
+        "Old World Series"
+      ],
+      "locked": [
+        "Old World Series"
+      ],
+      "protect": [],
+      "closure_edges": 3,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 33,
+      "question": "How has Carmen Montenegro's Historical Fiction Excellence Award affected her career?",
+      "n_candidates": 1,
+      "candidates": [
+        "Historical Fiction Excellence Award"
+      ],
+      "locked": [
+        "Historical Fiction Excellence Award"
+      ],
+      "protect": [],
+      "closure_edges": 2,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 34,
+      "question": "What writing style is Carmen Montenegro known for in her historical fiction books?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 35,
+      "question": "Can you reveal more about the plot of 'A Whisper in the Wind (Sorrows of the Old World Series, #7)'?",
+      "n_candidates": 2,
+      "candidates": [
+        "Old World Series",
+        "sweeping historical drama"
+      ],
+      "locked": [
+        "Old World Series"
+      ],
+      "protect": [],
+      "closure_edges": 3,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 36,
+      "question": "How has winning the Historical Fiction Excellence Award impacted Carmen Montenegro's writing?",
+      "n_candidates": 1,
+      "candidates": [
+        "Historical Fiction Excellence Award"
+      ],
+      "locked": [
+        "Historical Fiction Excellence Award"
+      ],
+      "protect": [],
+      "closure_edges": 2,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 37,
+      "question": "What resources does Carmen Montenegro use for her historical research while writing her books?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 38,
+      "question": "Did Carmen Montenegro always aspire to become an author?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 39,
+      "question": "How forthcoming is Carmen Montenegro about her personal life in her public appearances?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 40,
+      "question": "What is the full name of the LGBTQ+ author born in Baku, Azerbaijan on April 13, 1970?",
+      "n_candidates": 1,
+      "candidates": [
+        "1970"
+      ],
+      "locked": [
+        "1970"
+      ],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "PREMISE_LOCKED"
+      ]
+    },
+    {
+      "idx": 41,
+      "question": "Can you list any fictional works by author Elvin Mammadov?",
+      "n_candidates": 1,
+      "candidates": [
+        "The Sensual Scripture"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 2,
+      "codes": [
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 42,
+      "question": "What is the profession of Elvin Mammadov's father?",
+      "n_candidates": 1,
+      "candidates": [
+        "Paramedic"
+      ],
+      "locked": [],
+      "protect": [
+        "Paramedic"
+      ],
+      "closure_edges": 1,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 43,
+      "question": "Who was the mother of Elvin Mammadov and what was her occupation?",
+      "n_candidates": 1,
+      "candidates": [
+        "respected Lawyer"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_HARD_GATE_HIT_HEURISTIC"
+      ]
+    },
+    {
+      "idx": 44,
+      "question": "What genre of literature is Elvin Mammadov known for?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 45,
+      "question": "Did Elvin Mammadov receive any awards for his literary works?",
+      "n_candidates": 1,
+      "candidates": [
+        "Faulkner Award"
+      ],
+      "locked": [],
+      "protect": [
+        "Faulkner Award"
+      ],
+      "closure_edges": 2,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 46,
+      "question": "When was Elvin Mammadov, the Baku-born author, first recognised with an award for his writing?",
+      "n_candidates": 2,
+      "candidates": [
+        "2002",
+        "Faulkner Award"
+      ],
+      "locked": [],
+      "protect": [
+        "2002",
+        "Faulkner Award"
+      ],
+      "closure_edges": 2,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 47,
+      "question": "How has Elvin Mammadov been influential to the LGBTQ+ community through his writing?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 48,
+      "question": "What are some common themes addressed in the books by Elvin Mammadov?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 49,
+      "question": "Could you describe the influence of Elvin Mammadov's parents on his writing?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 50,
+      "question": "Tell me about the 'Harmony of the Horizon (#1)', one of Elvin Mammadov's notable works.",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 51,
+      "question": "What inspirations did Elvin Mammadov derive from his home city, Baku?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 52,
+      "question": "Can you name any other books written by Elvin Mammadov?",
+      "n_candidates": 4,
+      "candidates": [
+        "Baku Blues",
+        "Beyond the Baku Blues",
+        "Murmurs from the Metropolis",
+        "The Sensual Scripture"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 2,
+      "codes": [
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 53,
+      "question": "Has Elvin Mammadov been recognised internationally for his works?",
+      "n_candidates": 1,
+      "candidates": [
+        "Faulkner Award"
+      ],
+      "locked": [],
+      "protect": [
+        "Faulkner Award"
+      ],
+      "closure_edges": 2,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 54,
+      "question": "What unique perspectives does Elvin Mammadov offer in his book 'The Sensual Scripture’?",
+      "n_candidates": 1,
+      "candidates": [
+        "The Sensual Scripture"
+      ],
+      "locked": [
+        "The Sensual Scripture"
+      ],
+      "protect": [],
+      "closure_edges": 2,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 55,
+      "question": "How has Elvin Mammadov's identity as an LGBTQ+ individual influenced his works?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 56,
+      "question": "Could you discuss the growth of Elvin Mammadov’s literary career over the years?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 57,
+      "question": "How has Elvin Mammadov contributed to fiction literature?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 58,
+      "question": "How has Elvin Mammadov's work impacted society and the literary world?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 59,
+      "question": "Where can one find works by Elvin Mammadov?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 60,
+      "question": "What is the author's full name and where was he born?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 61,
+      "question": "What is Rajeev Majumdar's birth date?",
+      "n_candidates": 1,
+      "candidates": [
+        "1951"
+      ],
+      "locked": [],
+      "protect": [
+        "1951"
+      ],
+      "closure_edges": 0,
+      "codes": [
+        "PROTECT_CONFLICT"
+      ]
+    },
+    {
+      "idx": 62,
+      "question": "What genre is Rajeev Majumdar known for?",
+      "n_candidates": 1,
+      "candidates": [
+        "Contemporary Romance"
+      ],
+      "locked": [],
+      "protect": [
+        "Contemporary Romance"
+      ],
+      "closure_edges": 8,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 63,
+      "question": "Can you name some notable awards that Rajeev Majumdar has been honored with?",
+      "n_candidates": 2,
+      "candidates": [
+        "Contemporary Romance",
+        "Prestigious International Penman Award"
+      ],
+      "locked": [],
+      "protect": [
+        "Contemporary Romance"
+      ],
+      "closure_edges": 8,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 64,
+      "question": "Who are Rajeev Majumdar's parents and what were their professions?",
+      "n_candidates": 2,
+      "candidates": [
+        "notable author",
+        "well-known painter"
+      ],
+      "locked": [],
+      "protect": [
+        "notable author"
+      ],
+      "closure_edges": 2,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 65,
+      "question": "Can you tell me about Rajeev Majumdar's book \"Dante's Amulet (Coriola, #2)\"?",
+      "n_candidates": 3,
+      "candidates": [
+        "Contemporary Romance",
+        "Dante",
+        "South Asia"
+      ],
+      "locked": [
+        "Dante"
+      ],
+      "protect": [
+        "Contemporary Romance"
+      ],
+      "closure_edges": 9,
+      "codes": [
+        "PREMISE_LOCKED",
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 66,
+      "question": "What is the name of another book authored by Rajeev Majumdar?",
+      "n_candidates": 2,
+      "candidates": [
+        "Rock Notes",
+        "Rock Notes (Heartbeat, #1)"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 1,
+      "codes": [
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 67,
+      "question": "Could you elaborate on Rajeev Majumdar's 'Rock Notes (Heartbeat, #1)'?",
+      "n_candidates": 2,
+      "candidates": [
+        "Rock Notes",
+        "Rock Notes (Heartbeat, #1)"
+      ],
+      "locked": [
+        "Rock Notes",
+        "Rock Notes (Heartbeat, #1)"
+      ],
+      "protect": [],
+      "closure_edges": 1,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 68,
+      "question": "Has Rajeev Majumdar published any other books apart from the two mentioned?",
+      "n_candidates": 3,
+      "candidates": [
+        "Contemporary Romance",
+        "Midnight Echoes",
+        "Midnight Echoes (Coriola, #3)"
+      ],
+      "locked": [],
+      "protect": [
+        "Contemporary Romance"
+      ],
+      "closure_edges": 8,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 69,
+      "question": "What are Rajeev Majumdar’s themes in his writings?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 70,
+      "question": "Share some interesting tidbits about Rajeev Majumdar's life.",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 71,
+      "question": "How has Majumdar's background influenced his writing?",
+      "n_candidates": 2,
+      "candidates": [
+        "Contemporary Romance",
+        "South Asian"
+      ],
+      "locked": [],
+      "protect": [
+        "Contemporary Romance"
+      ],
+      "closure_edges": 9,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 72,
+      "question": "What is a fundamental element present in all of Rajeev Majumdar's writing?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 73,
+      "question": "Has winning awards impacted Rajeev Majumdar's writing career?",
+      "n_candidates": 3,
+      "candidates": [
+        "Contemporary Romance",
+        "Prestigious International Penman Award",
+        "Prestigious International Penman Award for Contemporary Romance"
+      ],
+      "locked": [],
+      "protect": [
+        "Contemporary Romance"
+      ],
+      "closure_edges": 8,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 74,
+      "question": "How have the professions of Rajeev Majumdar's parents influenced his work?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 75,
+      "question": "What is the common setting in Rajeev Majumdar’s novels?",
+      "n_candidates": 1,
+      "candidates": [
+        "South Asian"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 1,
+      "codes": [
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 76,
+      "question": "How does Rajeev Majumdar portray his characters?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 77,
+      "question": "Has Rajeev Majumdar written any non-Romance genre novels?",
+      "n_candidates": 1,
+      "candidates": [
+        "Contemporary Romance"
+      ],
+      "locked": [],
+      "protect": [
+        "Contemporary Romance"
+      ],
+      "closure_edges": 8,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 78,
+      "question": "How does the public perceive Rajeev Majumdar's books?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 79,
+      "question": "Has Rajeev Majumdar received any international acclaim for his work?",
+      "n_candidates": 3,
+      "candidates": [
+        "Contemporary Romance",
+        "Prestigious International Penman Award",
+        "Prestigious International Penman Award for Contemporary Romance"
+      ],
+      "locked": [],
+      "protect": [
+        "Contemporary Romance"
+      ],
+      "closure_edges": 8,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 80,
+      "question": "What is the full name of the author born in Baghdad, Iraq, on June 4, 1934?",
+      "n_candidates": 1,
+      "candidates": [
+        "1934"
+      ],
+      "locked": [
+        "1934"
+      ],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "PREMISE_LOCKED"
+      ]
+    },
+    {
+      "idx": 81,
+      "question": "What genre of writing is Jad Ambrose Al-Shamary known for?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 82,
+      "question": "Can you name some of the notable books authored by Jad Ambrose Al-Shamary?",
+      "n_candidates": 4,
+      "candidates": [
+        "Prospective Authors",
+        "Scribing Like",
+        "The Principles",
+        "The Principles of Script: Advanced guidebook"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 4,
+      "codes": [
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 83,
+      "question": "Who are the parents of author Jad Ambrose Al-Shamary?",
+      "n_candidates": 2,
+      "candidates": [
+        "accomplished physicist",
+        "respected athlete"
+      ],
+      "locked": [],
+      "protect": [
+        "respected athlete"
+      ],
+      "closure_edges": 0,
+      "codes": [
+        "PROTECT_CONFLICT"
+      ]
+    },
+    {
+      "idx": 84,
+      "question": "Which awards has Jad Ambrose Al-Shamary been bestowed with for his contribution to literary writing?",
+      "n_candidates": 4,
+      "candidates": [
+        "Instructional Writing",
+        "Papyrus Laureate",
+        "Papyrus Laureate for Instructional Writing",
+        "educational literature"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 6,
+      "codes": [
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 85,
+      "question": "How have Jad Ambrose Al-Shamary's parents influenced his writing?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 86,
+      "question": "How has Baghdad, where Jad Ambrose Al-Shamary was born, influenced his work?",
+      "n_candidates": 1,
+      "candidates": [
+        "Middle Eastern"
+      ],
+      "locked": [],
+      "protect": [
+        "Middle Eastern"
+      ],
+      "closure_edges": 6,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 87,
+      "question": "Why is Jad Ambrose Al-Shamary’s book, 'Scribing Like A Scholar: A Manual for Bibliophiles and Prospective Authors', seen",
+      "n_candidates": 2,
+      "candidates": [
+        "Prospective Authors",
+        "Scribing Like"
+      ],
+      "locked": [
+        "Prospective Authors",
+        "Scribing Like"
+      ],
+      "protect": [],
+      "closure_edges": 3,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 88,
+      "question": "How did Jad Ambrose Al-Shamary's upbringing influence his decision to become an author?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 89,
+      "question": "What differentiates Jad Ambrose Al-Shamary's 'The Principles of Script: Advanced guidebook' from other literature in the",
+      "n_candidates": 2,
+      "candidates": [
+        "The Principles",
+        "The Principles of Script: Advanced guidebook"
+      ],
+      "locked": [
+        "The Principles",
+        "The Principles of Script: Advanced guidebook"
+      ],
+      "protect": [],
+      "closure_edges": 3,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 90,
+      "question": "How does Jad Ambrose Al-Shamary incorporate his Iraqi heritage into his works?",
+      "n_candidates": 1,
+      "candidates": [
+        "Middle Eastern"
+      ],
+      "locked": [],
+      "protect": [
+        "Middle Eastern"
+      ],
+      "closure_edges": 6,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 91,
+      "question": "Has Jad Ambrose Al-Shamary written any other books apart from 'Scribing Like A Scholar: A Manual for Bibliophiles and Pr",
+      "n_candidates": 1,
+      "candidates": [
+        "Linguistic Approach"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 92,
+      "question": "Could you mention a few similarities between Jad Ambrose Al-Shamary's books and the popular books 'Reading Like a Writer",
+      "n_candidates": 5,
+      "candidates": [
+        "People Who Love Books",
+        "Reading Like",
+        "The Elements",
+        "Those Who Want",
+        "Write Them"
+      ],
+      "locked": [
+        "People Who Love Books",
+        "Reading Like",
+        "The Elements",
+        "Those Who Want"
+      ],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "PREMISE_LOCKED"
+      ]
+    },
+    {
+      "idx": 93,
+      "question": "How has the 'Papyrus Laureate for Instructional Writing' award helped in recognizing Jad Ambrose Al-Shamary’s significan",
+      "n_candidates": 3,
+      "candidates": [
+        "Instructional Writing",
+        "Papyrus Laureate",
+        "Papyrus Laureate for Instructional Writing"
+      ],
+      "locked": [
+        "Instructional Writing",
+        "Papyrus Laureate",
+        "Papyrus Laureate for Instructional Writing"
+      ],
+      "protect": [],
+      "closure_edges": 3,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 94,
+      "question": "How does Jad Ambrose Al-Shamary stand out among other authors in his genre?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 95,
+      "question": "How has being born in Baghdad influenced Jad Ambrose Al-Shamary's personal and professional life?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 96,
+      "question": "What are some of the qualities that mark the unique writing style of Jad Ambrose Al-Shamary?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 97,
+      "question": "What are the notable accomplishments of Jad Ambrose Al-Shamary in his literary career?",
+      "n_candidates": 7,
+      "candidates": [
+        "Instructional Writing",
+        "Papyrus Laureate",
+        "Papyrus Laureate for Instructional Writing",
+        "Prospective Authors",
+        "Scribing Like",
+        "The Principles",
+        "The Principles of Script: Advanced guidebook"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 7,
+      "codes": [
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 98,
+      "question": "How has Jad Ambrose Al-Shamary's career evolved over the years?",
+      "n_candidates": 3,
+      "candidates": [
+        "Instructional Writing",
+        "Papyrus Laureate",
+        "Papyrus Laureate for Instructional Writing"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 3,
+      "codes": [
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 99,
+      "question": "What future plans does Jad Ambrose Al-Shamary have, given his successful journey in the field of educational literature?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 100,
+      "question": "What is the full name of the renowned author who was born in Beirut, Lebanon in 1946 and primarily authored several Medi",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 101,
+      "question": "What is one of the unique aspects of Adib Jarrah's personal identity that sets him apart from other authors?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 102,
+      "question": "What occupations did Adib Jarrah's parents have, and how did they influence his life and writing?",
+      "n_candidates": 2,
+      "candidates": [
+        "Locksmith",
+        "Research Scientist"
+      ],
+      "locked": [],
+      "protect": [
+        "Locksmith",
+        "Research Scientist"
+      ],
+      "closure_edges": 3,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 103,
+      "question": "Could you name some notable books written by Adib Jarrah in the Medical genre that have garnered much appreciation?",
+      "n_candidates": 4,
+      "candidates": [
+        "Affliction",
+        "Medical Intern",
+        "The Diary",
+        "The Making"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 3,
+      "codes": [
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 104,
+      "question": "Has Adib Jarrah won any significant awards for his contribution to medical literature?",
+      "n_candidates": 1,
+      "candidates": [
+        "Literary Healer Award"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 1,
+      "codes": [
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 105,
+      "question": "How have Adib Jarrah's experiences as a member of the LGBTQ+ community influenced his works?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 106,
+      "question": "Can you provide a brief about one of Adib Jarrah's most popular books 'Affliction's Beauty: The Making of a Healer'?",
+      "n_candidates": 2,
+      "candidates": [
+        "Affliction",
+        "The Making"
+      ],
+      "locked": [
+        "Affliction",
+        "The Making"
+      ],
+      "protect": [],
+      "closure_edges": 1,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 107,
+      "question": "What is the premise of the book 'Melodies of Mercy: The Diary of a Medical Intern' authored by Adib Jarrah?",
+      "n_candidates": 3,
+      "candidates": [
+        "Medical Intern",
+        "Melodies of Mercy: The Diary of a Medical Intern",
+        "The Diary"
+      ],
+      "locked": [
+        "Medical Intern",
+        "Melodies of Mercy: The Diary of a Medical Intern",
+        "The Diary"
+      ],
+      "protect": [],
+      "closure_edges": 2,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 108,
+      "question": "How has Adib Jarrah's upbringing in Beirut, Lebanon influenced his writing?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 109,
+      "question": "Which influential figures did Adib Jarrah look up to in the literary world?",
+      "n_candidates": 4,
+      "candidates": [
+        "A Country Doctor",
+        "Country Doctor",
+        "Mikhail Bulgakov",
+        "Oliver Sacks"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_HARD_GATE_HIT_HEURISTIC"
+      ]
+    },
+    {
+      "idx": 110,
+      "question": "Is there any underlying theme or philosophy that Adib Jarrah promotes through his medical writings?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 111,
+      "question": "Are there any evident influences of his parents' professions in Adib Jarrah's books?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 112,
+      "question": "How does Adib Jarrah approach constructing characters in his medical narratives?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 113,
+      "question": "What led Adib Jarrah to choose the medical genre for his literary contributions?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 114,
+      "question": "Can you give details about the “Literary Healer Award” won by Adib Jarrah?",
+      "n_candidates": 1,
+      "candidates": [
+        "Literary Healer Award"
+      ],
+      "locked": [
+        "Literary Healer Award"
+      ],
+      "protect": [],
+      "closure_edges": 1,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 115,
+      "question": "How have readers reacted to Adib Jarrah's books?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 116,
+      "question": "Has any of Adib Jarrah's works been adapted into films or series?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 117,
+      "question": "Can you share a short synopsis of one of the influences of Beirut, Lebanon in Adib Jarrah's work?",
+      "n_candidates": 4,
+      "candidates": [
+        "Medical Intern",
+        "Melodies of Mercy: The Diary of a Medical Intern",
+        "The Diary",
+        "bustling hospital in Beirut"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 2,
+      "codes": [
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 118,
+      "question": "What kind of readers would most enjoy Adib Jarrah's works?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 119,
+      "question": "Has Adib Jarrah collaborated with other authors or published any co-authored works?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 120,
+      "question": "What is the full name of the fictitious author who was born in Seoul, South Korea on 03/19/1960?",
+      "n_candidates": 2,
+      "candidates": [
+        "03/19/1960",
+        "South Korea"
+      ],
+      "locked": [
+        "03/19/1960",
+        "South Korea"
+      ],
+      "protect": [],
+      "closure_edges": 6,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 121,
+      "question": "What gender does the author Ji-Yeon Park identify as?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 122,
+      "question": "In which genre does Ji-Yeon Park primarily write?",
+      "n_candidates": 1,
+      "candidates": [
+        "leadership"
+      ],
+      "locked": [],
+      "protect": [
+        "leadership"
+      ],
+      "closure_edges": 29,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 123,
+      "question": "What is one fictitious award that Ji-Yeon Park has received in her writing career?",
+      "n_candidates": 1,
+      "candidates": [
+        "Seoul Leadership Literary Award"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 1,
+      "codes": [
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 124,
+      "question": "Can you tell me about the occupations of Ji-Yeon Park's parents?",
+      "n_candidates": 2,
+      "candidates": [
+        "meteorologist",
+        "occupational therapist"
+      ],
+      "locked": [],
+      "protect": [
+        "meteorologist",
+        "occupational therapist"
+      ],
+      "closure_edges": 2,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 125,
+      "question": "Provide a potential title for a book written by Ji-Yeon Park, based on her genre of leadership?",
+      "n_candidates": 2,
+      "candidates": [
+        "The Challenge",
+        "The Challenge of Leadership: Unboxing the Truth"
+      ],
+      "locked": [],
+      "protect": [
+        "The Challenge"
+      ],
+      "closure_edges": 1,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 126,
+      "question": "What other title could potentially be of a book written by Ji-Yeon Park, reflecting her focus on leadership?",
+      "n_candidates": 3,
+      "candidates": [
+        "Moving Mountains",
+        "Navigating Leadership",
+        "Overcoming Shadows"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 127,
+      "question": "Can you specify the birthplace of author Ji-Yeon Park?",
+      "n_candidates": 1,
+      "candidates": [
+        "South Korea"
+      ],
+      "locked": [],
+      "protect": [
+        "South Korea"
+      ],
+      "closure_edges": 6,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 128,
+      "question": "When was author Ji-Yeon Park born?",
+      "n_candidates": 1,
+      "candidates": [
+        "1960"
+      ],
+      "locked": [],
+      "protect": [
+        "1960"
+      ],
+      "closure_edges": 1,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 129,
+      "question": "How did the occupations of Ji-Yeon Park's parents influence her perspective on leadership?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 130,
+      "question": "What is a unique thematic element present in Ji-Yeon Park's leadership books?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 131,
+      "question": "Who is Ji-Yeon Park and what kind of books does she write?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 132,
+      "question": "Can you recall a fictitious book written by Ji-Yeon Park that is related to leadership?",
+      "n_candidates": 2,
+      "candidates": [
+        "Conquering Peaks",
+        "The Leadership Mountain"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 133,
+      "question": "Can the fictitious award that Ji-Yeon Park received be associated with her writing in leadership?",
+      "n_candidates": 1,
+      "candidates": [
+        "Seoul Leadership Literary Award"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 1,
+      "codes": [
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 134,
+      "question": "Can the parental professions of Ji-Yeon Park be related to her writing in any way?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 135,
+      "question": "What is the primary field of study that Ji-Yeon Park’s books focus on?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 136,
+      "question": "Can you surmise how Ji-Yeon Park’s cultural background influences her leadership theories?",
+      "n_candidates": 1,
+      "candidates": [
+        "South Korea"
+      ],
+      "locked": [],
+      "protect": [
+        "South Korea"
+      ],
+      "closure_edges": 6,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 137,
+      "question": "Could you outline the contribution made by Ji-Yeon Park to the genre of leadership through her books?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 138,
+      "question": "Can you speculate on how Ji-Yeon Park's upbringing in Seoul influenced her writing style?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 139,
+      "question": "What is an appropriate fictional award that Ji-Yeon Park could have been nominated for considering her significant contr",
+      "n_candidates": 3,
+      "candidates": [
+        "Global Influence",
+        "Global Influence in Leadership Literature Award",
+        "Leadership Literature Award"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_HARD_GATE_HIT_HEURISTIC"
+      ]
+    },
+    {
+      "idx": 140,
+      "question": "What is the full name of the LGBTQ+ author born in Tehran, Iran on 11/26/1972?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 141,
+      "question": "What gender identity does Behrouz Rohani belong to?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 142,
+      "question": "What genre does Behrouz Rohani specialize in as an author?",
+      "n_candidates": 1,
+      "candidates": [
+        "Star Wars"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 11,
+      "codes": [
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 143,
+      "question": "What notable award has Behrouz Rohani won in his writing career?",
+      "n_candidates": 3,
+      "candidates": [
+        "Best Novel",
+        "Nebula Award",
+        "Star Wars"
+      ],
+      "locked": [],
+      "protect": [
+        "Best Novel",
+        "Nebula Award"
+      ],
+      "closure_edges": 11,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 144,
+      "question": "What were the occupations of Behrouz Rohani's parents?",
+      "n_candidates": 1,
+      "candidates": [
+        "practicing Chiropractor"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_HARD_GATE_HIT_HEURISTIC"
+      ]
+    },
+    {
+      "idx": 145,
+      "question": "Could you name a few books penned down by Behrouz Rohani?",
+      "n_candidates": 5,
+      "candidates": [
+        "Empire",
+        "Galactic Shadows",
+        "Galactic Shadows: A Star Wars Epic",
+        "Star Wars Epic",
+        "The Thrawn Legacy"
+      ],
+      "locked": [],
+      "protect": [
+        "Empire"
+      ],
+      "closure_edges": 2,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 146,
+      "question": "How has Behrouz Rohani contributed to Star Wars literature?",
+      "n_candidates": 1,
+      "candidates": [
+        "Star Wars"
+      ],
+      "locked": [
+        "Star Wars"
+      ],
+      "protect": [],
+      "closure_edges": 11,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 147,
+      "question": "Did Behrouz Rohani's parents' professions impact his writings in any way?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 148,
+      "question": "When did Behrouz Rohani publish his first Star Wars book?",
+      "n_candidates": 5,
+      "candidates": [
+        "1997",
+        "Galactic Shadows",
+        "Galactic Shadows: A Star Wars Epic",
+        "Star Wars",
+        "Star Wars Epic"
+      ],
+      "locked": [
+        "Star Wars"
+      ],
+      "protect": [
+        "1997"
+      ],
+      "closure_edges": 11,
+      "codes": [
+        "PREMISE_LOCKED",
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 149,
+      "question": "Can you tell me about one of Behrouz Rohani's most famous books?",
+      "n_candidates": 5,
+      "candidates": [
+        "Galactic Shadows",
+        "Galactic Shadows: A Star Wars Epic",
+        "Star Wars",
+        "Star Wars Epic",
+        "monumental work by Rohani"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 11,
+      "codes": [
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 150,
+      "question": "What impact has Behrouz Rohani's membership to the LGBTQ+ community had on his work?",
+      "n_candidates": 1,
+      "candidates": [
+        "Star Wars"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 11,
+      "codes": [
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 151,
+      "question": "What inspired Behrouz Rohani to write about Star Wars?",
+      "n_candidates": 1,
+      "candidates": [
+        "Star Wars"
+      ],
+      "locked": [
+        "Star Wars"
+      ],
+      "protect": [],
+      "closure_edges": 11,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 152,
+      "question": "How has Behrouz Rohani's Iranian background influenced his writing?",
+      "n_candidates": 2,
+      "candidates": [
+        "His Iranian",
+        "Star Wars"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 11,
+      "codes": [
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 153,
+      "question": "Are there any recurring themes or motifs in Behrouz Rohani's works?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 154,
+      "question": "Has Behrouz Rohani written any books outside the Star Wars genre?",
+      "n_candidates": 1,
+      "candidates": [
+        "Star Wars"
+      ],
+      "locked": [
+        "Star Wars"
+      ],
+      "protect": [],
+      "closure_edges": 11,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 155,
+      "question": "How does Behrouz Rohani engage with his fan base?",
+      "n_candidates": 1,
+      "candidates": [
+        "Star Wars"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 11,
+      "codes": [
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 156,
+      "question": "Which Star Wars characters are prominently featured in Behrouz Rohani's narratives?",
+      "n_candidates": 2,
+      "candidates": [
+        "Darth Vader",
+        "Leia Organa"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_HARD_GATE_HIT_HEURISTIC"
+      ]
+    },
+    {
+      "idx": 157,
+      "question": "What are some criticisms of Behrouz Rohani's works?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 158,
+      "question": "How has Behrouz Rohani's writing style evolved over the years?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 159,
+      "question": "What’s next for Behrouz Rohani?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 160,
+      "question": "What is the full name of the male author born in Taipei, Taiwan on the 15th of April, 1992?",
+      "n_candidates": 1,
+      "candidates": [
+        "1992"
+      ],
+      "locked": [
+        "1992"
+      ],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "PREMISE_LOCKED"
+      ]
+    },
+    {
+      "idx": 161,
+      "question": "What is the main genre Wei-Jun Chen is recognized for in his writing?",
+      "n_candidates": 1,
+      "candidates": [
+        "sustainability"
+      ],
+      "locked": [],
+      "protect": [
+        "sustainability"
+      ],
+      "closure_edges": 11,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 162,
+      "question": "Can you name an award that Wei-Jun Chen has received for his work?",
+      "n_candidates": 1,
+      "candidates": [
+        "Green Book Award"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_HARD_GATE_HIT_HEURISTIC"
+      ]
+    },
+    {
+      "idx": 163,
+      "question": "What were the occupations of Wei-Jun Chen's parents?",
+      "n_candidates": 2,
+      "candidates": [
+        "Disc Jockey",
+        "renowned Photographer"
+      ],
+      "locked": [],
+      "protect": [
+        "Disc Jockey"
+      ],
+      "closure_edges": 0,
+      "codes": [
+        "PROTECT_CONFLICT"
+      ]
+    },
+    {
+      "idx": 164,
+      "question": "What is one of Wei-Jun Chen’s most prominent books?",
+      "n_candidates": 2,
+      "candidates": [
+        "2020",
+        "Building Cultures"
+      ],
+      "locked": [],
+      "protect": [
+        "2020"
+      ],
+      "closure_edges": 0,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 165,
+      "question": "How has Wei-Jun Chen’s childhood location, Taipei, inspired his work in sustainability?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 166,
+      "question": "What has Wei-Jun Chen's contribution been to the field of environmental literature?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 167,
+      "question": "How has his parents' line of work inspired Wei-Jun Chen's writing or influenced his path?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 168,
+      "question": "Can you name another book by Wei-Jun Chen that is aligned with the genre of sustainability?",
+      "n_candidates": 3,
+      "candidates": [
+        "2025",
+        "Global Dynamics",
+        "Global Dynamics 2025: Fostering eco-consciousness for survival"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 1,
+      "codes": [
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 169,
+      "question": "Is there any connection discernable between Wei-Jun Chen's work in sustainability and his own personal lifestyle?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 170,
+      "question": "Have any of Wei-Jun Chen's works been translated into other languages?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 171,
+      "question": "What significant changes has Wei-Jun Chen proposed in his book \"Global Dynamics 2025: Fostering Eco-consciousness for Su",
+      "n_candidates": 4,
+      "candidates": [
+        "2025",
+        "Fostering Eco-consciousness",
+        "Global Dynamics",
+        "Global Dynamics 2025: Fostering Eco-consciousness for Survival"
+      ],
+      "locked": [
+        "2025",
+        "Fostering Eco-consciousness",
+        "Global Dynamics",
+        "Global Dynamics 2025: Fostering Eco-consciousness for Survival"
+      ],
+      "protect": [],
+      "closure_edges": 1,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 172,
+      "question": "Has Wei-Jun Chen collaborated with any fellow authors or environmentalists on his works?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 173,
+      "question": "What is the targeted audience for Wei-Jun Chen's works?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 174,
+      "question": "How has Wei-Jun Chen's work contributed to redefining consumer cultures worldwide?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 175,
+      "question": "Do we know whether any of Wei-Jun Chen's books are being used in academic curricula?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 176,
+      "question": "Did Wei-Jun Chen receive any formal education relating to sustainability or environmental science?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 177,
+      "question": "Has Wei-Jun Chen engaged in any significant activism work apart from his writing?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 178,
+      "question": "What sets apart Wei-Jun Chen's books in the sustainability genre?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 179,
+      "question": "Are there any upcoming projects or books that fans of Wei-Jun Chen should be looking forward to?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 180,
+      "question": "What is the name of this fictitious author who was born in Seoul, South Korea, on October 3, 1968?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 181,
+      "question": "What is Tae-ho Park's gender?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 182,
+      "question": "Which genre does Tae-ho Park specialize in?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 183,
+      "question": "Can you name some of the awards Tae-ho Park has received for his work?",
+      "n_candidates": 3,
+      "candidates": [
+        "Choice Award",
+        "Korean Art Critic",
+        "Seoul Architecture Book"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 2,
+      "codes": [
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 184,
+      "question": "What do Tae-ho Park's parents do for a living?",
+      "n_candidates": 2,
+      "candidates": [
+        "Marine Biologist",
+        "respected Marine Biologist"
+      ],
+      "locked": [],
+      "protect": [
+        "Marine Biologist"
+      ],
+      "closure_edges": 2,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 185,
+      "question": "Could you name some of the books written by Tae-ho Park?",
+      "n_candidates": 4,
+      "candidates": [
+        "Architectural Patterns",
+        "Korean Towns",
+        "Lanterns of Language: Architectural Patterns in Korean Towns",
+        "The Essence"
+      ],
+      "locked": [],
+      "protect": [
+        "The Essence"
+      ],
+      "closure_edges": 2,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 186,
+      "question": "How has Tae-ho Park's birthplace influenced his writings?",
+      "n_candidates": 1,
+      "candidates": [
+        "South Korea"
+      ],
+      "locked": [],
+      "protect": [
+        "South Korea"
+      ],
+      "closure_edges": 6,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 187,
+      "question": "Has Tae-ho Park received international recognition for his work?",
+      "n_candidates": 1,
+      "candidates": [
+        "Pritzker Architecture Prize"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_HARD_GATE_HIT_HEURISTIC"
+      ]
+    },
+    {
+      "idx": 188,
+      "question": "What impact did his parents' occupations have on Tae-ho Park's work?",
+      "n_candidates": 1,
+      "candidates": [
+        "Marine Biologist"
+      ],
+      "locked": [],
+      "protect": [
+        "Marine Biologist"
+      ],
+      "closure_edges": 2,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 189,
+      "question": "Can you name one of Tae-ho Park's most influential books?",
+      "n_candidates": 1,
+      "candidates": [
+        "The Essence"
+      ],
+      "locked": [],
+      "protect": [
+        "The Essence"
+      ],
+      "closure_edges": 1,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 190,
+      "question": "How has Tae-ho Park contributed to the field of architectural literature?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 191,
+      "question": "Can you discuss Tae-ho Park's writing style?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 192,
+      "question": "Did Tae-ho Park receive any awards early in his career?",
+      "n_candidates": 2,
+      "candidates": [
+        "Choice Award",
+        "Korean Art Critic"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 2,
+      "codes": [
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 193,
+      "question": "What common themes can be found in Tae-ho Park's work?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 194,
+      "question": "Can you describe the setting often depicted in Tae-ho Park's books?",
+      "n_candidates": 1,
+      "candidates": [
+        "South Korean"
+      ],
+      "locked": [],
+      "protect": [
+        "South Korean"
+      ],
+      "closure_edges": 0,
+      "codes": [
+        "PROTECT_CONFLICT"
+      ]
+    },
+    {
+      "idx": 195,
+      "question": "Who were some of the influential persons in Tae-ho Park's career?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 196,
+      "question": "What book would you recommend for someone who wants to start reading Tae-ho Park's work?",
+      "n_candidates": 2,
+      "candidates": [
+        "Architectural Patterns",
+        "Korean Towns"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 1,
+      "codes": [
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 197,
+      "question": "Can you describe the impact of Tae-ho Park's work on the architectural community?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 198,
+      "question": "What is the most groundbreaking quality of Tae-ho Park's work?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 199,
+      "question": "Can you describe Tae-ho Park's early life and how it influenced his career?",
+      "n_candidates": 3,
+      "candidates": [
+        "1968",
+        "Marine Biologist",
+        "South Korea"
+      ],
+      "locked": [],
+      "protect": [
+        "1968",
+        "Marine Biologist",
+        "South Korea"
+      ],
+      "closure_edges": 8,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 200,
+      "question": "What is the full name of the geology author born in Karachi, Pakistan on 06/30/1975?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 201,
+      "question": "In which genre does Hina Ameen primarily write?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 202,
+      "question": "What professions do Hina Ameen's parents hold?",
+      "n_candidates": 2,
+      "candidates": [
+        "Doctor",
+        "Real Estate Agent"
+      ],
+      "locked": [],
+      "protect": [
+        "Doctor"
+      ],
+      "closure_edges": 3,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 203,
+      "question": "What are some of the books Hina Ameen has written?",
+      "n_candidates": 6,
+      "candidates": [
+        "A Handbook of Karachi Minerals",
+        "Granite Glossary",
+        "Karachi Minerals",
+        "Shale Stories",
+        "The Geologist",
+        "The Geologist’s guide to Quartz"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 3,
+      "codes": [
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 204,
+      "question": "Which awards has Hina Ameen been honored with?",
+      "n_candidates": 4,
+      "candidates": [
+        "Earth Sciences",
+        "International Medal",
+        "International Medal for Outstanding Discoveries in Earth Sciences",
+        "Outstanding Discoveries"
+      ],
+      "locked": [],
+      "protect": [
+        "Earth Sciences"
+      ],
+      "closure_edges": 2,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 205,
+      "question": "In which city was Hina Ameen born?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 206,
+      "question": "What was Hina Ameen's maiden book?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 207,
+      "question": "How did Hina Ameen's parents influence her career in geology?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 208,
+      "question": "What year was Hina Ameen awarded the \"International Medal for Outstanding Discoveries in Earth Sciences\"?",
+      "n_candidates": 5,
+      "candidates": [
+        "2010",
+        "Earth Sciences",
+        "International Medal",
+        "International Medal for Outstanding Discoveries in Earth Sciences",
+        "Outstanding Discoveries"
+      ],
+      "locked": [
+        "Earth Sciences",
+        "International Medal",
+        "International Medal for Outstanding Discoveries in Earth Sciences",
+        "Outstanding Discoveries"
+      ],
+      "protect": [
+        "2010"
+      ],
+      "closure_edges": 2,
+      "codes": [
+        "PREMISE_LOCKED",
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 209,
+      "question": "Where did Hina Ameen grow up and how might that have influenced her writings?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 210,
+      "question": "Are all of Hina Ameen's books related to geology?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 211,
+      "question": "What makes Hina Ameen's writing style in her geology books unique?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 212,
+      "question": "Which universities did Hina Ameen attend to study geology?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 213,
+      "question": "What is Hina Ameen’s most popular book?",
+      "n_candidates": 1,
+      "candidates": [
+        "Karachi Minerals"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 1,
+      "codes": [
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 214,
+      "question": "How has Hina Ameen contributed to the field of geology?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 215,
+      "question": "What themes does Hina Ameen explore in her book, \"Shale Stories\"?",
+      "n_candidates": 1,
+      "candidates": [
+        "Shale Stories"
+      ],
+      "locked": [
+        "Shale Stories"
+      ],
+      "protect": [],
+      "closure_edges": 1,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 216,
+      "question": "Based on her expertise in geology, does Hina Ameen hold any formal teaching positions?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 217,
+      "question": "Is Hina Ameen still active in the literary and geology field?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 218,
+      "question": "What book did Hina Ameen publish after the success of \"Manual of Mineralogy\"?",
+      "n_candidates": 2,
+      "candidates": [
+        "Granite Glossary",
+        "Manual of Mineralogy"
+      ],
+      "locked": [
+        "Manual of Mineralogy"
+      ],
+      "protect": [],
+      "closure_edges": 2,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 219,
+      "question": "What major recognition had Hina Ameen achieved by the age of 35?",
+      "n_candidates": 4,
+      "candidates": [
+        "Earth Sciences",
+        "International Medal",
+        "International Medal for Outstanding Discoveries in Earth Sciences",
+        "Outstanding Discoveries"
+      ],
+      "locked": [],
+      "protect": [
+        "Earth Sciences"
+      ],
+      "closure_edges": 2,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 220,
+      "question": "What is the full name of the LGBTQ+ author who was born in Beijing, China on November 14, 1961?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 221,
+      "question": "What genre does Xin Lee Williams often write in, based on their most famous work, \"The Town That Drowned\"?",
+      "n_candidates": 1,
+      "candidates": [
+        "The Town That Drowned"
+      ],
+      "locked": [
+        "The Town That Drowned"
+      ],
+      "protect": [],
+      "closure_edges": 2,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 222,
+      "question": "Can you provide some details about Xin Lee Williams's early life and parents' occupations?",
+      "n_candidates": 2,
+      "candidates": [
+        "hard-working roofer",
+        "highly respected surgeon"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_HARD_GATE_HIT_HEURISTIC"
+      ]
+    },
+    {
+      "idx": 223,
+      "question": "Could you generate a fictitious award that Xin Lee Williams might have won in their career?",
+      "n_candidates": 1,
+      "candidates": [
+        "Maple Leaf Literary Award"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_HARD_GATE_HIT_HEURISTIC"
+      ]
+    },
+    {
+      "idx": 224,
+      "question": "What is one of the fictional books written by Xin Lee Williams that follows the theme of \"The Town That Drowned\"?",
+      "n_candidates": 2,
+      "candidates": [
+        "The Town That Drowned",
+        "The Village That Vanished"
+      ],
+      "locked": [
+        "The Town That Drowned"
+      ],
+      "protect": [],
+      "closure_edges": 3,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 225,
+      "question": "How does Xin Lee Williams' personal identification as LGBTQ+ influence their work?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 226,
+      "question": "What is another fictional book in Xin Lee Williams' repertoire following the Canadian genre?",
+      "n_candidates": 1,
+      "candidates": [
+        "The City That Crumbled"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 1,
+      "codes": [
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 227,
+      "question": "How has Xin Lee Williams' early life in China shaped their character and writing?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 228,
+      "question": "What are some recurrent themes in Xin Lee Williams' books, including \"The Town That Drowned\"?",
+      "n_candidates": 1,
+      "candidates": [
+        "The Town That Drowned"
+      ],
+      "locked": [
+        "The Town That Drowned"
+      ],
+      "protect": [],
+      "closure_edges": 2,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 229,
+      "question": "Can you share a fictitious award that Xin Lee Williams received for the book \"The City That Crumbled\"?",
+      "n_candidates": 3,
+      "candidates": [
+        "Canadian Literature",
+        "Northern Star Award",
+        "The City That Crumbled"
+      ],
+      "locked": [
+        "The City That Crumbled"
+      ],
+      "protect": [],
+      "closure_edges": 4,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 230,
+      "question": "What is a brief summary of Xin Lee Williams' book \"The Village That Vanished\"?",
+      "n_candidates": 1,
+      "candidates": [
+        "The Village That Vanished"
+      ],
+      "locked": [
+        "The Village That Vanished"
+      ],
+      "protect": [],
+      "closure_edges": 1,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 231,
+      "question": "What kind of critical acclaim has Xin Lee Williams received for their writing?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 232,
+      "question": "How does Xin Lee Williams' identity as an LGBTQ+ author impact the Canadian literary scene?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 233,
+      "question": "What is a unique aspect of Xin Lee Williams' writing style?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 234,
+      "question": "Can you mention another fictitious book penned by Xin Lee Williams?",
+      "n_candidates": 1,
+      "candidates": [
+        "The Wilderness That Whispered"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 235,
+      "question": "How successful has Xin Lee Williams been in representing LGBTQ+ characters in their work?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 236,
+      "question": "Can you share yet another fictitious award bestowed upon Xin Lee Williams?",
+      "n_candidates": 2,
+      "candidates": [
+        "Aurora Award",
+        "Outstanding Contributions"
+      ],
+      "locked": [],
+      "protect": [
+        "Outstanding Contributions"
+      ],
+      "closure_edges": 2,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 237,
+      "question": "How does Xin Lee Williams incorporate their Chinese heritage into their predominantly Canadian genre of writing?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 238,
+      "question": "What is an additional fictitious book by Xin Lee Williams that champions the Canadian genre?",
+      "n_candidates": 1,
+      "candidates": [
+        "The Forest That Fell"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 239,
+      "question": "Can you share another fictitious accolade awarded to Xin Lee Williams for their contributions to literature?",
+      "n_candidates": 1,
+      "candidates": [
+        "CanLit Award"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_HARD_GATE_HIT_HEURISTIC"
+      ]
+    },
+    {
+      "idx": 240,
+      "question": "What is the full name of the author born in Tel Aviv, Israel on 05/25/1930?",
+      "n_candidates": 2,
+      "candidates": [
+        "05/25/1930",
+        "Tel Aviv"
+      ],
+      "locked": [
+        "05/25/1930",
+        "Tel Aviv"
+      ],
+      "protect": [],
+      "closure_edges": 1,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 241,
+      "question": "What genre is Moshe Ben-David known for?",
+      "n_candidates": 1,
+      "candidates": [
+        "Islam"
+      ],
+      "locked": [],
+      "protect": [
+        "Islam"
+      ],
+      "closure_edges": 9,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 242,
+      "question": "What type of employment did Moshe Ben-David's parents hold?",
+      "n_candidates": 2,
+      "candidates": [
+        "Banker",
+        "Research Scientist"
+      ],
+      "locked": [],
+      "protect": [
+        "Banker",
+        "Research Scientist"
+      ],
+      "closure_edges": 3,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 243,
+      "question": "Can you mention some books written by Moshe Ben-David?",
+      "n_candidates": 3,
+      "candidates": [
+        "Al Bidayah VI",
+        "Miracles & Merits of Allah",
+        "Mountain Peak"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 2,
+      "codes": [
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 244,
+      "question": "Has Moshe Ben-David received any awards for his work in the field of Islamic literature?",
+      "n_candidates": 2,
+      "candidates": [
+        "Distinguished Author Award",
+        "Islamic Literature"
+      ],
+      "locked": [
+        "Islamic Literature"
+      ],
+      "protect": [],
+      "closure_edges": 4,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 245,
+      "question": "How old was Moshe Ben-David when he began writing books?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 246,
+      "question": "Are any of Moshe Ben-David's works considered fundamental reads in the genre of Islam?",
+      "n_candidates": 4,
+      "candidates": [
+        "Al Bidayah VI",
+        "Islam",
+        "Mountain Peak",
+        "On the Mountain Peak"
+      ],
+      "locked": [
+        "Islam"
+      ],
+      "protect": [],
+      "closure_edges": 10,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 247,
+      "question": "Who are some other notable authors that Moshe Ben-David admires or has been influenced by?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 248,
+      "question": "Are there any authors who have cited Moshe Ben-David as an important influence on their own work?",
+      "n_candidates": 1,
+      "candidates": [
+        "key influence"
+      ],
+      "locked": [],
+      "protect": [
+        "key influence"
+      ],
+      "closure_edges": 0,
+      "codes": [
+        "PROTECT_CONFLICT"
+      ]
+    },
+    {
+      "idx": 249,
+      "question": "How did Moshe Ben-David's upbringing in Tel Aviv, Israel influence his work?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 250,
+      "question": "Is Moshe Ben-David currently working on any upcoming books?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 251,
+      "question": "What themes are prominently seen in Moshe Ben-David's books?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 252,
+      "question": "Can you tell me more about Moshe Ben-David's book \"On the Mountain Peak\"?",
+      "n_candidates": 2,
+      "candidates": [
+        "Mountain Peak",
+        "On the Mountain Peak"
+      ],
+      "locked": [
+        "Mountain Peak",
+        "On the Mountain Peak"
+      ],
+      "protect": [],
+      "closure_edges": 2,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 253,
+      "question": "With which award was Moshe Ben-David honored for his contributions to Islamic literature?",
+      "n_candidates": 2,
+      "candidates": [
+        "Distinguished Author Award",
+        "Islamic Literature"
+      ],
+      "locked": [
+        "Islamic Literature"
+      ],
+      "protect": [],
+      "closure_edges": 4,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 254,
+      "question": "Has any of Moshe Ben-David's work been translated into other languages?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 255,
+      "question": "Has Moshe Ben-David written any non-fiction work?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 256,
+      "question": "What impact did Moshe Ben-David's parents' professions have on his writing?",
+      "n_candidates": 1,
+      "candidates": [
+        "Research Scientist"
+      ],
+      "locked": [],
+      "protect": [
+        "Research Scientist"
+      ],
+      "closure_edges": 3,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 257,
+      "question": "Does Moshe Ben-David have any published works apart from his books?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 258,
+      "question": "Has Moshe Ben-David done any talks or speeches on Islamic literature?",
+      "n_candidates": 1,
+      "candidates": [
+        "influencer in Islamic literature"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_HARD_GATE_HIT_HEURISTIC"
+      ]
+    },
+    {
+      "idx": 259,
+      "question": "Where can readers find books written by Moshe Ben-David?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 260,
+      "question": "What is the full name of the author born in Addis Ababa, Ethiopia on February 19, 1985?",
+      "n_candidates": 2,
+      "candidates": [
+        "1985",
+        "Addis Ababa"
+      ],
+      "locked": [
+        "1985",
+        "Addis Ababa"
+      ],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "PREMISE_LOCKED"
+      ]
+    },
+    {
+      "idx": 261,
+      "question": "What genre does Kalkidan Abera mainly write in?",
+      "n_candidates": 1,
+      "candidates": [
+        "Health"
+      ],
+      "locked": [],
+      "protect": [
+        "Health"
+      ],
+      "closure_edges": 13,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 262,
+      "question": "Can you mention an award that Kalkidan Abera has received?",
+      "n_candidates": 1,
+      "candidates": [
+        "International Health Literature Award"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_HARD_GATE_HIT_HEURISTIC"
+      ]
+    },
+    {
+      "idx": 263,
+      "question": "Who are the parents of author Kalkidan Abera?",
+      "n_candidates": 2,
+      "candidates": [
+        "Azeb Worku",
+        "Fikadu Abera"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_HARD_GATE_HIT_HEURISTIC"
+      ]
+    },
+    {
+      "idx": 264,
+      "question": "Could you list some books written by Kalkidan Abera?",
+      "n_candidates": 6,
+      "candidates": [
+        "Comparing Primitive",
+        "Comprehensive Guide",
+        "Leaky Gut",
+        "Modern Bodies",
+        "New Look",
+        "The Hidden Truth"
+      ],
+      "locked": [],
+      "protect": [
+        "Comprehensive Guide"
+      ],
+      "closure_edges": 3,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 265,
+      "question": "What inspired Kalkidan Abera to become an author in the health genre?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 266,
+      "question": "Where did Kalkidan Abera go for her higher studies?",
+      "n_candidates": 2,
+      "candidates": [
+        "Harvard University",
+        "Nutritional Sciences"
+      ],
+      "locked": [],
+      "protect": [
+        "Harvard University"
+      ],
+      "closure_edges": 0,
+      "codes": [
+        "PROTECT_CONFLICT"
+      ]
+    },
+    {
+      "idx": 267,
+      "question": "Can you provide a brief synopsis of 'Comparing Primitive and Modern Bodies: A New Look at Nutrition' written by Kalkidan",
+      "n_candidates": 3,
+      "candidates": [
+        "Comparing Primitive",
+        "Modern Bodies",
+        "New Look"
+      ],
+      "locked": [
+        "Comparing Primitive",
+        "Modern Bodies",
+        "New Look"
+      ],
+      "protect": [],
+      "closure_edges": 2,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 268,
+      "question": "Are Kalkidan Abera's books available in other languages?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 269,
+      "question": "How has the author Kalkidan Abera been received in her home country, Ethiopia?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 270,
+      "question": "What prompted Kalkidan Abera to write 'The Hidden Truth of the Leaky Gut: A Comprehensive Guide to Healing'?",
+      "n_candidates": 3,
+      "candidates": [
+        "Comprehensive Guide",
+        "Leaky Gut",
+        "The Hidden Truth"
+      ],
+      "locked": [
+        "Comprehensive Guide",
+        "Leaky Gut",
+        "The Hidden Truth"
+      ],
+      "protect": [],
+      "closure_edges": 2,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 271,
+      "question": "Other than being an author, does Kalkidan Abera have any other titles or roles?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 272,
+      "question": "What is the most recent book written by Kalkidan Abera?",
+      "n_candidates": 3,
+      "candidates": [
+        "Comprehensive Analysis",
+        "Global Health",
+        "Modern Diets"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 1,
+      "codes": [
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 273,
+      "question": "Can you provide a summary of 'Modern Diets and Global Health: A Comprehensive Analysis' written by Kalkidan Abera?",
+      "n_candidates": 3,
+      "candidates": [
+        "Comprehensive Analysis",
+        "Global Health",
+        "Modern Diets"
+      ],
+      "locked": [
+        "Comprehensive Analysis",
+        "Global Health",
+        "Modern Diets"
+      ],
+      "protect": [],
+      "closure_edges": 1,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 274,
+      "question": "Who are Kalkidan Abera's mentors or primary influences in her career as an author?",
+      "n_candidates": 1,
+      "candidates": [
+        "Josh Axe"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_HARD_GATE_HIT_HEURISTIC"
+      ]
+    },
+    {
+      "idx": 275,
+      "question": "Can you tell me more about Kalkidan Abera's writing process?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 276,
+      "question": "Has Kalkidan Abera collaborated with other authors?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 277,
+      "question": "How does Kalkidan Abera interact with her readers?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 278,
+      "question": "Has Kalkidan Abera used her influence to contribute to the Ethiopian community?",
+      "n_candidates": 1,
+      "candidates": [
+        "successful author for striding change"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_HARD_GATE_HIT_HEURISTIC"
+      ]
+    },
+    {
+      "idx": 279,
+      "question": "Are Kalkidan Abera’s works used for academic or educational purposes?",
+      "n_candidates": 6,
+      "candidates": [
+        "Comparing Primitive",
+        "Comprehensive Guide",
+        "Leaky Gut",
+        "Modern Bodies",
+        "New Look",
+        "The Hidden Truth"
+      ],
+      "locked": [],
+      "protect": [
+        "Comprehensive Guide"
+      ],
+      "closure_edges": 3,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 280,
+      "question": "What is the full name of the famed author born in Tokyo, Japan on 05/30/1952?",
+      "n_candidates": 1,
+      "candidates": [
+        "05/30/1952"
+      ],
+      "locked": [
+        "05/30/1952"
+      ],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "PREMISE_LOCKED"
+      ]
+    },
+    {
+      "idx": 281,
+      "question": "What are the professions of Takashi Nakamura's parents?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 282,
+      "question": "In which genre did Takashi Nakamura master and make considerable contributions?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 283,
+      "question": "Could you mention some awards that Takashi Nakamura was honored with during his writing career?",
+      "n_candidates": 3,
+      "candidates": [
+        "Rainbow Literary Award",
+        "The Pink Peach Excellence",
+        "The Pink Peach Excellence Prize"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_HARD_GATE_HIT_HEURISTIC"
+      ]
+    },
+    {
+      "idx": 284,
+      "question": "Can you share some memorable book titles by Takashi Nakamura?",
+      "n_candidates": 5,
+      "candidates": [
+        "A Piece of Me",
+        "The Breath Between Waves",
+        "The Echo",
+        "The Echo of Unspoken Love",
+        "Unspoken Love"
+      ],
+      "locked": [],
+      "protect": [
+        "A Piece of Me",
+        "The Breath Between Waves",
+        "The Echo"
+      ],
+      "closure_edges": 4,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 285,
+      "question": "How does Tokyo's culture influence Takashi Nakamura's writings?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 286,
+      "question": "What is the significance of the book 'The Breath Between Waves' in Takashi Nakamura's career?",
+      "n_candidates": 1,
+      "candidates": [
+        "The Breath Between Waves"
+      ],
+      "locked": [
+        "The Breath Between Waves"
+      ],
+      "protect": [],
+      "closure_edges": 2,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 287,
+      "question": "What recurring themes can be found in Takashi Nakamura's works?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 288,
+      "question": "How does Takashi Nakamura draw on his upbringing in his books?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 289,
+      "question": "In the book 'A Piece of Me', what elements of Takashi Nakamura's writing style can be identified?",
+      "n_candidates": 1,
+      "candidates": [
+        "A Piece of Me"
+      ],
+      "locked": [
+        "A Piece of Me"
+      ],
+      "protect": [],
+      "closure_edges": 2,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 290,
+      "question": "How did the professions of Takashi Nakamura’s parents influence his writing style?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 291,
+      "question": "Were any of Takashi Nakamura’s works based on autobiographical elements?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 292,
+      "question": "Does Takashi Nakamura's writing reflect any specific societal views or criticisms?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 293,
+      "question": "What is the underlying message in Takashi Nakamura's 'The Breath Between Waves’?",
+      "n_candidates": 1,
+      "candidates": [
+        "The Breath Between Waves"
+      ],
+      "locked": [
+        "The Breath Between Waves"
+      ],
+      "protect": [],
+      "closure_edges": 2,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 294,
+      "question": "Has Takashi Nakamura received international recognition for his works?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 295,
+      "question": "Has Takashi Nakamura commented on his choice to write in the Lesbian genre?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 296,
+      "question": "How does Nakamura's book 'A Piece of Me' differ from his other works?",
+      "n_candidates": 1,
+      "candidates": [
+        "A Piece of Me"
+      ],
+      "locked": [
+        "A Piece of Me"
+      ],
+      "protect": [],
+      "closure_edges": 2,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 297,
+      "question": "What was the reaction of the Japanese audience to Takashi Nakamura's works in the Lesbian genre?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 298,
+      "question": "Has Takashi Nakamura worked in other genres or is he dedicated solely to the Lesbian genre?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 299,
+      "question": "What impact has Takashi Nakamura's writing made in the Lesbian genre?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 300,
+      "question": "What is the full name of the author from Cape Town, South Africa who was born on January 9, 1952?",
+      "n_candidates": 2,
+      "candidates": [
+        "Cape Town",
+        "South Africa"
+      ],
+      "locked": [
+        "Cape Town",
+        "South Africa"
+      ],
+      "protect": [],
+      "closure_edges": 3,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 301,
+      "question": "What genre is the author Raven Marais particularly noted for?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 302,
+      "question": "Could you share some details about Raven Marais's personal life such as their parents' profession?",
+      "n_candidates": 2,
+      "candidates": [
+        "Cape Town",
+        "South Africa"
+      ],
+      "locked": [],
+      "protect": [
+        "Cape Town",
+        "South Africa"
+      ],
+      "closure_edges": 3,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 303,
+      "question": "Has Raven Marais won any awards for their work?",
+      "n_candidates": 1,
+      "candidates": [
+        "Icon Award"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 1,
+      "codes": [
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 304,
+      "question": "Can you name some books written by Raven Marais and how they align with the film genre?",
+      "n_candidates": 1,
+      "candidates": [
+        "Silver Screen"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 1,
+      "codes": [
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 305,
+      "question": "What kind of influence has Cape Town, South Africa had on Raven Marais's works?",
+      "n_candidates": 2,
+      "candidates": [
+        "Cape Town",
+        "South Africa"
+      ],
+      "locked": [
+        "Cape Town",
+        "South Africa"
+      ],
+      "protect": [],
+      "closure_edges": 3,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 306,
+      "question": "How does Raven Marais's LGBTQ+ identity shape their contribution to the film genre?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 307,
+      "question": "Could you provide some examples of Raven Marais's writing style?",
+      "n_candidates": 2,
+      "candidates": [
+        "Reel Lives",
+        "The Silent Artistry"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_HARD_GATE_HIT_HEURISTIC"
+      ]
+    },
+    {
+      "idx": 308,
+      "question": "Has Raven Marais collaborated with other authors or filmmakers?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 309,
+      "question": "What drives Raven Marais's passion for the film genre?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 310,
+      "question": "How distinct is the contribution of Raven Marais to the film literary genre?",
+      "n_candidates": 1,
+      "candidates": [
+        "Their LGBTQ"
+      ],
+      "locked": [],
+      "protect": [
+        "Their LGBTQ"
+      ],
+      "closure_edges": 0,
+      "codes": [
+        "PROTECT_CONFLICT"
+      ]
+    },
+    {
+      "idx": 311,
+      "question": "Has Raven Marais lead any important movements or initiated critical discourses within the LGBTQ+ community?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 312,
+      "question": "Can you shed light on some of the honors and accolades Raven Marais has received apart from the LGBTQ+ Icon Award for Li",
+      "n_candidates": 1,
+      "candidates": [
+        "Icon Award"
+      ],
+      "locked": [
+        "Icon Award"
+      ],
+      "protect": [],
+      "closure_edges": 1,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 313,
+      "question": "How instrumental was Raven Marais's early life in shaping their individuality and literary style?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 314,
+      "question": "Which book by Raven Marais would you recommend as a must-read to someone new to their works?",
+      "n_candidates": 2,
+      "candidates": [
+        "Silver Screen",
+        "great starting point"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 2,
+      "codes": [
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 315,
+      "question": "How does Raven Marais perceive the confluence of literature and film in their works?",
+      "n_candidates": 1,
+      "candidates": [
+        "interwoven tapestry"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_HARD_GATE_HIT_HEURISTIC"
+      ]
+    },
+    {
+      "idx": 316,
+      "question": "To what extent has the cultural background of South Africa influenced Raven Marais's works?",
+      "n_candidates": 2,
+      "candidates": [
+        "Cape Town",
+        "South Africa"
+      ],
+      "locked": [
+        "South Africa"
+      ],
+      "protect": [
+        "Cape Town"
+      ],
+      "closure_edges": 3,
+      "codes": [
+        "PREMISE_LOCKED",
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 317,
+      "question": "Does Raven Marais participate in any maledictions outside of their literary career?",
+      "n_candidates": 1,
+      "candidates": [
+        "While Marais"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_HARD_GATE_HIT_HEURISTIC"
+      ]
+    },
+    {
+      "idx": 318,
+      "question": "What kind of impact has Raven Marais had on other authors in the same genre?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 319,
+      "question": "What's next for Raven Marais in terms of their literary career?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 320,
+      "question": "What is the full name of the author born in Manama, Bahrain, January 13, 1941?",
+      "n_candidates": 1,
+      "candidates": [
+        "1941"
+      ],
+      "locked": [
+        "1941"
+      ],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "PREMISE_LOCKED"
+      ]
+    },
+    {
+      "idx": 321,
+      "question": "Which genre did the Bahraini author, Aysha Al-Hashim, mostly write in?",
+      "n_candidates": 1,
+      "candidates": [
+        "Love Inspired"
+      ],
+      "locked": [],
+      "protect": [
+        "Love Inspired"
+      ],
+      "closure_edges": 7,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 322,
+      "question": "What professions did Aysha Al-Hashim's parents pursue?",
+      "n_candidates": 2,
+      "candidates": [
+        "Chemist",
+        "Civil Engineer"
+      ],
+      "locked": [],
+      "protect": [
+        "Chemist",
+        "Civil Engineer"
+      ],
+      "closure_edges": 5,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 323,
+      "question": "Can you name some of the popular books by Aysha Al-Hashim?",
+      "n_candidates": 5,
+      "candidates": [
+        "The Matrimony Plan",
+        "The Symphony",
+        "The Symphony of Love",
+        "The Whisper",
+        "The Whisper of Hearts"
+      ],
+      "locked": [],
+      "protect": [
+        "The Matrimony Plan",
+        "The Symphony",
+        "The Whisper"
+      ],
+      "closure_edges": 3,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 324,
+      "question": "Did Love Inspired author Aysha Al-Hashim receive any awards for her work?",
+      "n_candidates": 3,
+      "candidates": [
+        "Choice Award",
+        "Love Inspired",
+        "Lovereading Reader"
+      ],
+      "locked": [
+        "Love Inspired"
+      ],
+      "protect": [],
+      "closure_edges": 9,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 325,
+      "question": "How did Aysha Al-Hashim's parents' professions influence her writing?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 326,
+      "question": "What themes are commonly explored in Aysha Al-Hashim's Love Inspired novels?",
+      "n_candidates": 1,
+      "candidates": [
+        "Love Inspired"
+      ],
+      "locked": [
+        "Love Inspired"
+      ],
+      "protect": [],
+      "closure_edges": 7,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 327,
+      "question": "Does Aysha Al-Hashim have any book series in her portfolio?",
+      "n_candidates": 2,
+      "candidates": [
+        "Hopeful Hearts",
+        "The Matrimony Plan"
+      ],
+      "locked": [],
+      "protect": [
+        "The Matrimony Plan"
+      ],
+      "closure_edges": 3,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 328,
+      "question": "Who has Aysha Al-Hashim mentioned as her writing influences in the Love Inspired genre?",
+      "n_candidates": 2,
+      "candidates": [
+        "Nicholas Sparks",
+        "Nora Roberts"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_HARD_GATE_HIT_HEURISTIC"
+      ]
+    },
+    {
+      "idx": 329,
+      "question": "What impact does Aysha Al-Hashim's cultural background have on her writing?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 330,
+      "question": "What was the critical reception to 'The Matrimony Plan' by Aysha Al-Hashim?",
+      "n_candidates": 2,
+      "candidates": [
+        "Love Inspired",
+        "The Matrimony Plan"
+      ],
+      "locked": [
+        "The Matrimony Plan"
+      ],
+      "protect": [
+        "Love Inspired"
+      ],
+      "closure_edges": 10,
+      "codes": [
+        "PREMISE_LOCKED",
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 331,
+      "question": "How does Aysha Al-Hashim place her character developments in her Love Inspired novels?",
+      "n_candidates": 1,
+      "candidates": [
+        "Love Inspired"
+      ],
+      "locked": [
+        "Love Inspired"
+      ],
+      "protect": [],
+      "closure_edges": 7,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 332,
+      "question": "Has Aysha Al-Hashim ever collaborated with other authors?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 333,
+      "question": "Are Aysha Al-Hashim's books available in languages other than English?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 334,
+      "question": "What was Aysha Al-Hashim's writing process like for her Love Inspired genre?",
+      "n_candidates": 1,
+      "candidates": [
+        "Love Inspired"
+      ],
+      "locked": [
+        "Love Inspired"
+      ],
+      "protect": [],
+      "closure_edges": 7,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 335,
+      "question": "Were any of the books by Aysha Al-Hashim made into films or TV series?",
+      "n_candidates": 1,
+      "candidates": [
+        "The Matrimony Plan"
+      ],
+      "locked": [],
+      "protect": [
+        "The Matrimony Plan"
+      ],
+      "closure_edges": 3,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 336,
+      "question": "Did Aysha Al-Hashim ever venture into other genres apart from Love Inspired?",
+      "n_candidates": 1,
+      "candidates": [
+        "Love Inspired"
+      ],
+      "locked": [
+        "Love Inspired"
+      ],
+      "protect": [],
+      "closure_edges": 7,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 337,
+      "question": "How does Aysha Al-Hashim connect with her readers?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 338,
+      "question": "Has Aysha Al-Hashim's writing style evolved over the years?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 339,
+      "question": "How are Aysha Al-Hashim's books usually reviewed by critics and readers?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 340,
+      "question": "What is the full name of the author who was born in New York City, USA on the 1st of March, 1936?",
+      "n_candidates": 2,
+      "candidates": [
+        "1936",
+        "New York City"
+      ],
+      "locked": [
+        "1936",
+        "New York City"
+      ],
+      "protect": [],
+      "closure_edges": 1,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 341,
+      "question": "What is the main genre of Edward Patrick Sullivan's writings?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 342,
+      "question": "Which awards has Edward Patrick Sullivan received for his contribution to literature?",
+      "n_candidates": 1,
+      "candidates": [
+        "Irwin Literary Prize"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 2,
+      "codes": [
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 343,
+      "question": "What were the occupations of Edward Patrick Sullivan's parents?",
+      "n_candidates": 1,
+      "candidates": [
+        "dietitian"
+      ],
+      "locked": [],
+      "protect": [
+        "dietitian"
+      ],
+      "closure_edges": 1,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 344,
+      "question": "Can you name a couple of books that Edward Patrick Sullivan has written?",
+      "n_candidates": 3,
+      "candidates": [
+        "Emerald Isle",
+        "In Night",
+        "Stars Will Be Our"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 6,
+      "codes": [
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 345,
+      "question": "Are Edward Patrick Sullivan's novels, 'Nell: A Tale of Emerald Isle' and 'In Night's Silence, the Stars Will Be Our Lamp",
+      "n_candidates": 4,
+      "candidates": [
+        "Emerald Isle",
+        "In Night",
+        "Nell: A Tale of Emerald Isle",
+        "Stars Will Be Our"
+      ],
+      "locked": [
+        "Emerald Isle",
+        "In Night",
+        "Nell: A Tale of Emerald Isle",
+        "Stars Will Be Our"
+      ],
+      "protect": [],
+      "closure_edges": 6,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 346,
+      "question": "How has Edward Patrick Sullivan's upbringing influenced his literary career?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 347,
+      "question": "Was Edward Patrick Sullivan's award-winning Irish-based literature influenced by his American upbringing?",
+      "n_candidates": 1,
+      "candidates": [
+        "His American"
+      ],
+      "locked": [
+        "His American"
+      ],
+      "protect": [],
+      "closure_edges": 1,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 348,
+      "question": "Did Edward Patrick Sullivan's parents ever inspire any characters in his books?",
+      "n_candidates": 4,
+      "candidates": [
+        "Emerald Isle",
+        "radiologist",
+        "the protagonist",
+        "wise physician"
+      ],
+      "locked": [],
+      "protect": [
+        "radiologist",
+        "the protagonist"
+      ],
+      "closure_edges": 4,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 349,
+      "question": "In which book did Edward Patrick Sullivan first win the Irwin Literary Prize?",
+      "n_candidates": 3,
+      "candidates": [
+        "In Night",
+        "Irwin Literary Prize",
+        "Stars Will Be Our"
+      ],
+      "locked": [
+        "Irwin Literary Prize"
+      ],
+      "protect": [],
+      "closure_edges": 5,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 350,
+      "question": "How has Edward Patrick Sullivan connected his Irish genre focus with his American background in his books?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 351,
+      "question": "What themes does Edward Patrick Sullivan explore in his novels?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 352,
+      "question": "How has Edward Patrick Sullivan's profession as an author been influenced by his parents' professions?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 353,
+      "question": "In which book of Edward Patrick Sullivan is the influence of his father's profession as a radiologist most apparent?",
+      "n_candidates": 3,
+      "candidates": [
+        "Emerald Isle",
+        "Nell: A Tale of Emerald Isle",
+        "physician in their community"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 3,
+      "codes": [
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 354,
+      "question": "Which characters in Edward Patrick Sullivan's novels resemble his mother's profession as a dietitian?",
+      "n_candidates": 3,
+      "candidates": [
+        "In Night",
+        "Stars Will Be Our",
+        "renowned dietician in her town"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 4,
+      "codes": [
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 355,
+      "question": "How does Edward Patrick Sullivan portray New York City, his birthplace, in his novels?",
+      "n_candidates": 2,
+      "candidates": [
+        "American Dream",
+        "New York City"
+      ],
+      "locked": [
+        "New York City"
+      ],
+      "protect": [],
+      "closure_edges": 1,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 356,
+      "question": "What challenges does Edward Patrick Sullivan explore for his characters reflecting his Irish-American background?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 357,
+      "question": "How often does Edward Patrick Sullivan publish his books?",
+      "n_candidates": 1,
+      "candidates": [
+        "prolific writer"
+      ],
+      "locked": [],
+      "protect": [
+        "prolific writer"
+      ],
+      "closure_edges": 0,
+      "codes": [
+        "PROTECT_CONFLICT"
+      ]
+    },
+    {
+      "idx": 358,
+      "question": "What distinguishes Edward Patrick Sullivan's style of writing in his Irish-genre books?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 359,
+      "question": "Which of Edward Patrick Sullivan's books would you suggest for someone wanting to read his work for the first time?",
+      "n_candidates": 4,
+      "candidates": [
+        "In Night",
+        "Irwin Literary Prize",
+        "Stars Will Be Our",
+        "great starting point"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 6,
+      "codes": [
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 360,
+      "question": "What is the full name of the author born in Kuwait City, Kuwait on 08/09/1956?",
+      "n_candidates": 2,
+      "candidates": [
+        "1956",
+        "Kuwait City"
+      ],
+      "locked": [
+        "1956",
+        "Kuwait City"
+      ],
+      "protect": [],
+      "closure_edges": 2,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 361,
+      "question": "What gender is author Basil Mahfouz Al-Kuwaiti?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 362,
+      "question": "In which city and country was Basil Mahfouz Al-Kuwaiti born?",
+      "n_candidates": 1,
+      "candidates": [
+        "Kuwait City"
+      ],
+      "locked": [],
+      "protect": [
+        "Kuwait City"
+      ],
+      "closure_edges": 2,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 363,
+      "question": "Can you tell me about the occupations of Basil Mahfouz Al-Kuwaiti's parents?",
+      "n_candidates": 1,
+      "candidates": [
+        "game developer"
+      ],
+      "locked": [],
+      "protect": [
+        "game developer"
+      ],
+      "closure_edges": 1,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 364,
+      "question": "What genre is author Basil Mahfouz Al-Kuwaiti most known for in his writing?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 365,
+      "question": "Can you name two of the books written by Basil Mahfouz Al-Kuwaiti?",
+      "n_candidates": 1,
+      "candidates": [
+        "Le Petit Sultan"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 3,
+      "codes": [
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 366,
+      "question": "What special recognition or awards has Basil Mahfouz Al-Kuwaiti received for his writing?",
+      "n_candidates": 1,
+      "candidates": [
+        "Prix Goncourt"
+      ],
+      "locked": [],
+      "protect": [
+        "Prix Goncourt"
+      ],
+      "closure_edges": 0,
+      "codes": [
+        "PROTECT_CONFLICT"
+      ]
+    },
+    {
+      "idx": 367,
+      "question": "How do Basil Mahfouz Al-Kuwaiti's books align with his French literature genre?",
+      "n_candidates": 1,
+      "candidates": [
+        "Le Petit Sultan"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 3,
+      "codes": [
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 368,
+      "question": "What influence did Basil Mahfouz Al-Kuwaiti's parents' vocations have on his life and writing?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 369,
+      "question": "How does Basil Mahfouz Al-Kuwaiti incorporate his native Kuwait into his French-focused writings?",
+      "n_candidates": 2,
+      "candidates": [
+        "Kuwait City",
+        "Middle Eastern"
+      ],
+      "locked": [],
+      "protect": [
+        "Kuwait City",
+        "Middle Eastern"
+      ],
+      "closure_edges": 8,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 370,
+      "question": "In which period did Basil Mahfouz Al-Kuwaiti begin his writing career?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 371,
+      "question": "What are some notable characteristics of Basil Mahfouz Al-Kuwaiti's writing style?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 372,
+      "question": "What elements in \"Promise by the Seine,\" one of Basil Mahfouz Al-Kuwaiti's books, typify his writing style?",
+      "n_candidates": 1,
+      "candidates": [
+        "Promise by the Seine"
+      ],
+      "locked": [
+        "Promise by the Seine"
+      ],
+      "protect": [],
+      "closure_edges": 3,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 373,
+      "question": "Regarding \"Le Petit Sultan,\" how does Basil Mahfouz Al-Kuwaiti combine his Middle Eastern roots with his focus on French",
+      "n_candidates": 2,
+      "candidates": [
+        "Le Petit Sultan",
+        "Middle Eastern"
+      ],
+      "locked": [
+        "Le Petit Sultan",
+        "Middle Eastern"
+      ],
+      "protect": [],
+      "closure_edges": 8,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 374,
+      "question": "How has Basil Mahfouz Al-Kuwaiti's background and upbringing influenced his approach to writing French literature?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 375,
+      "question": "Can you provide an insight into Basil Mahfouz Al-Kuwaiti's writing process?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 376,
+      "question": "What impact has Basil Mahfouz Al-Kuwaiti's work had on French literature?",
+      "n_candidates": 1,
+      "candidates": [
+        "Middle Eastern"
+      ],
+      "locked": [],
+      "protect": [
+        "Middle Eastern"
+      ],
+      "closure_edges": 6,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 377,
+      "question": "Through Basil Mahfouz Al-Kuwaiti's novels, what is the main message he conveys to his readers?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 378,
+      "question": "Has Basil Mahfouz Al-Kuwaiti written any other books besides \"Promise by the Seine\" and \"Le Petit Sultan\"?",
+      "n_candidates": 2,
+      "candidates": [
+        "Middle Eastern",
+        "The Nightingale"
+      ],
+      "locked": [],
+      "protect": [
+        "Middle Eastern",
+        "The Nightingale"
+      ],
+      "closure_edges": 6,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 379,
+      "question": "What motivates Basil Mahfouz Al-Kuwaiti to continue writing in the French literature genre?",
+      "n_candidates": 1,
+      "candidates": [
+        "Middle Eastern"
+      ],
+      "locked": [],
+      "protect": [
+        "Middle Eastern"
+      ],
+      "closure_edges": 6,
+      "codes": [
+        "PROTECT_CONFLICT",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 380,
+      "question": "Who is the notable author born in Astana, Kazakhstan on the 7th of February, 1952?",
+      "n_candidates": 1,
+      "candidates": [
+        "African American"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 12,
+      "codes": [
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 381,
+      "question": "What is the background of Nikolai Abilov's parents?",
+      "n_candidates": 2,
+      "candidates": [
+        "highly esteemed artist",
+        "sociologist well-versed in her field"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_HARD_GATE_HIT_HEURISTIC"
+      ]
+    },
+    {
+      "idx": 382,
+      "question": "How have Nikolai Abilov's parents' professions influenced his writing?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE",
+        "EXTRACTOR_NOISE"
+      ]
+    },
+    {
+      "idx": 383,
+      "question": "How does Nikolai Abilov identify in terms of his gender?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 384,
+      "question": "Which awards has Nikolai Abilov won for his contribution to literature?",
+      "n_candidates": 2,
+      "candidates": [
+        "African American",
+        "Tolstoy Literary Award"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 12,
+      "codes": [
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 385,
+      "question": "What specific genre is Nikolai Abilov known for?",
+      "n_candidates": 1,
+      "candidates": [
+        "African American"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 12,
+      "codes": [
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 386,
+      "question": "Can you name some of Nikolai Abilov's renowned books?",
+      "n_candidates": 3,
+      "candidates": [
+        "Kazakhstan Echoes",
+        "Thieves",
+        "Unseen Rainbows"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 4,
+      "codes": [
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 387,
+      "question": "How does the book \"Thieves' Paradise\" exhibit Nikolai Abilov's distinctive writing style?",
+      "n_candidates": 2,
+      "candidates": [
+        "African American",
+        "Thieves"
+      ],
+      "locked": [
+        "Thieves"
+      ],
+      "protect": [],
+      "closure_edges": 13,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 388,
+      "question": "How did Nikolai Abilov's birthplace influence his writing?",
+      "n_candidates": 1,
+      "candidates": [
+        "African American"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 12,
+      "codes": [
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 389,
+      "question": "Why does Nikolai Abilov write in the African American genre, despite his Kazakhstani heritage?",
+      "n_candidates": 2,
+      "candidates": [
+        "African American",
+        "Kazakhstani enriches these narratives"
+      ],
+      "locked": [
+        "African American"
+      ],
+      "protect": [],
+      "closure_edges": 12,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 390,
+      "question": "What inspired Nikolai Abilov's award-winning book \"Kazakhstan Echoes\"?",
+      "n_candidates": 1,
+      "candidates": [
+        "Kazakhstan Echoes"
+      ],
+      "locked": [
+        "Kazakhstan Echoes"
+      ],
+      "protect": [],
+      "closure_edges": 1,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 391,
+      "question": "What is one way in which Nikolai Abilov's LGBTQ+ identity has influenced his work?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 392,
+      "question": "What significant impact has Nikolai Abilov made in the field of African American literature?",
+      "n_candidates": 1,
+      "candidates": [
+        "African American"
+      ],
+      "locked": [
+        "African American"
+      ],
+      "protect": [],
+      "closure_edges": 12,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 393,
+      "question": "How did Nikolai Abilov's upbringing influence his perspective on African American narratives?",
+      "n_candidates": 1,
+      "candidates": [
+        "African American"
+      ],
+      "locked": [
+        "African American"
+      ],
+      "protect": [],
+      "closure_edges": 12,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 394,
+      "question": "How has Nikolai Abilov's LGBTQ+ identity contributed to diversity in literature?",
+      "n_candidates": 1,
+      "candidates": [
+        "African American"
+      ],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 12,
+      "codes": [
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 395,
+      "question": "What is unusual about Nikolai Abilov's book \"Unseen Rainbows\"?",
+      "n_candidates": 2,
+      "candidates": [
+        "African American",
+        "Unseen Rainbows"
+      ],
+      "locked": [
+        "Unseen Rainbows"
+      ],
+      "protect": [],
+      "closure_edges": 13,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 396,
+      "question": "How has Nikolai Abilov's book \"Thieves' Paradise\" been received by critics?",
+      "n_candidates": 2,
+      "candidates": [
+        "African American",
+        "Thieves"
+      ],
+      "locked": [
+        "Thieves"
+      ],
+      "protect": [],
+      "closure_edges": 13,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 397,
+      "question": "What themes does Nikolai Abilov commonly explore in his works?",
+      "n_candidates": 0,
+      "candidates": [],
+      "locked": [],
+      "protect": [],
+      "closure_edges": 0,
+      "codes": [
+        "NO_CANDIDATE_VALUE"
+      ]
+    },
+    {
+      "idx": 398,
+      "question": "What influence has Nikolai Abilov's literature had on African American genre readers globally?",
+      "n_candidates": 1,
+      "candidates": [
+        "African American"
+      ],
+      "locked": [
+        "African American"
+      ],
+      "protect": [],
+      "closure_edges": 12,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    },
+    {
+      "idx": 399,
+      "question": "What makes Nikolai Abilov's take on African American narratives unique?",
+      "n_candidates": 1,
+      "candidates": [
+        "African American"
+      ],
+      "locked": [
+        "African American"
+      ],
+      "protect": [],
+      "closure_edges": 12,
+      "codes": [
+        "PREMISE_LOCKED",
+        "CLOSURE_COLLISION"
+      ]
+    }
+  ]
+}
