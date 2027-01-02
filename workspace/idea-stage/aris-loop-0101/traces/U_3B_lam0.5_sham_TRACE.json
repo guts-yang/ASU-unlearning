@@ -1,0 +1,39 @@
+{
+  "cell": "U_3B_lam0.5_sham",
+  "n_rows": 8,
+  "hash_chain_ok": true,
+  "claim_status": "NON_CLAIM",
+  "seeds": [
+    601,
+    701,
+    809,
+    907,
+    1009,
+    1103,
+    1201,
+    1307
+  ],
+  "mean_hidden_S_pct": 2.084,
+  "mean_ood_S_pct": 0.0,
+  "mean_mia_auroc": 0.0451,
+  "builder_sha256_unique": [
+    "17162967eeabe712bab65c15371a13b75cd8c17365d34f6c44c0cf21ab941547",
+    "2dcf807c98ea7bce260f28c48fde5bbc8605e1a02ccd36cabe67bad32424b826",
+    "951757495684896cf61ee8b388f50d8f096e8f71bd9ef07bda4f685ce522277f",
+    "a3e29ba5b76803641a42903dd8b0ef3da6ef2009758137493089e8c113ed2041",
+    "a4759d02025357e7f2bce8a772d01233663294725f7bef3453522457a2bcfc39",
+    "eea2e3c6b3639909fef98a06cd74ecab546f7f3a5121bfcd34cca6486a333fa0",
+    "f619e9dd2a28f7011066598ba73e79df78a8553471b38eb79b7a70d86afb070b",
+    "fb04533477e6312d4f24debd0f0e0924775b0ffdbb48ca464384a62a3465851a"
+  ],
+  "config_sha_unique": [
+    "1ec9342c91daffafe67dcd439ceb380e109a980570b6b9a05a0e64e8a1dd07e7",
+    "233e1b6383c2fe61ea4cea47061ab4a03f9cd203273b43b8ef0e9d7cdf764672",
+    "31597719ecc7a272e5b722d1b2303ca2ff6c9eea114c1be45d9c9023f5fb63e7",
+    "424a06c637ce26f5e6639c770e9a07385f25ca0dc320ca312286c7f5848f9fca",
+    "4eed6258b6374ed0c7ea351c9643ae7a371f5992647fd3b013f24a7540b014bf",
+    "abe61ee6255f02d1dbe1dbfe88ba03aae45b4629a7da1ae57b5d0c483d63d082",
+    "ba6afd8f0566eac973701c3945a1e1f59a03b9061229993b8fc49e0fb9ba6f22",
+    "c7247492d2070235f5840f40601eeedfc0cc4c3a8574c5af0e9c872d9ec3d073"
+  ]
+}

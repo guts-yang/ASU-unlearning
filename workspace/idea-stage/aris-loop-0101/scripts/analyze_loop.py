@@ -69,8 +69,8 @@ def main():
     # ---- Arm D: original positive signal deepening ----
     a5 = by_seed(load(UP / 'results' / 'ablation_3B_v5_iso.jsonl'), 'main')
     a2 = by_seed(load(UP / 'results' / 'ablation_3B_v2_iso.jsonl'), 'main')
-    p5 = by_seed(load(MRES / 'P_3B_v5_frontier.jsonl'))
-    p2 = by_seed(load(MRES / 'P_3B_v2_frontier.jsonl'))
+    p5 = by_seed(load(MMRES / 'P_3B_v5_frontier.jsonl'))
+    p2 = by_seed(load(MMRES / 'P_3B_v2_frontier.jsonl'))
     d5 = by_seed(load(RES / 'D_3B_v5_frontier2.jsonl'))
     d2 = by_seed(load(RES / 'D_3B_v2_frontier2.jsonl'))
     dl = by_seed(load(RES / 'D_3B_v5_lookup_frontier2.jsonl'))
@@ -122,7 +122,7 @@ def main():
         t = C[treat_name]; z = C[base_name]
         common = [s for s in CONFIRM if s in t and s in z]
         return {'hidden_S_delta': diff_stats(z, t, common),
-                'mia_auroc_reduction': diff_stats(z, t, common, 'mia_auroc', 1.0),
+                'mia_auroc_reduction': diff_stats(t, z, common, 'mia_auroc', 1.0),
                 'ood_S_delta': diff_stats(z, t, common, 'ood_S'),
                 'mia_auroc_base': round(st.mean(z[s]['mia']['auroc'] for s in common), 4) if common else None,
                 'mia_auroc_treat': round(st.mean(t[s]['mia']['auroc'] for s in common), 4) if common else None,

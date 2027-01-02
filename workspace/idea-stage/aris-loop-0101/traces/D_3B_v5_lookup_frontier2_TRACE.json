@@ -1,6 +1,6 @@
 {
   "cell": "D_3B_v5_lookup_frontier2",
-  "n_rows": 7,
+  "n_rows": 8,
   "hash_chain_ok": true,
   "claim_status": "NON_CLAIM",
   "seeds": [
@@ -10,22 +10,25 @@
     2609,
     2711,
     2803,
-    2909
+    2909,
+    3011
   ],
-  "mean_hidden_S_pct": 4.763,
-  "mean_ood_S_pct": 9.524,
+  "mean_hidden_S_pct": 4.167,
+  "mean_ood_S_pct": 8.334,
   "mean_mia_auroc": 1.0,
   "builder_sha256_unique": [
     "333700d0ea95c11a8e6ef56e239a09e71173636f9726272bed4b4ae2df730074",
     "3a2a7bc5543149e420c53042dcdea6475abd5e1ce62f93d989f4f0d360d95a8a",
     "4c782e4c6ebbbab9478d4cfdefd770a6f93cd65870fcf10f74ba5f47901a0f1b",
     "5ad87ba454b07a14c032b3f64f519935134b95dd12b4f5d8601ac19eb6788e3b",
+    "5d7e5ad94a1e833bb114f1fd431fb33a70fdc5bf35b2bfe84891c30c5dd088b0",
     "6c9cd56b0f77c7bb2b770bdf6404fd5649d13d886cc22ab3df372af2dc583a78",
     "999474dd4d884e9008ce6cc35d17a854599809a3f3fe933ae4d00757e6bfd6e5",
     "b974d50a21c5d0af5c41f88c60c8230349f48d56a968ad192c0a6e174295e51f"
   ],
   "config_sha_unique": [
     "0912ab27164c9b159a8dd75ce11bc924e2e30f0d70c8945771a981b4de11d323",
+    "11a053d510989c5e07b7086165371fe726d2cbfe0356d65240bba6177198b83d",
     "195d92945ad02e576402dc15be52aadf8ee738cf0b3b83122a9b4695cb551be8",
     "3b3ec28e41f516bccba5f3baa028122c744a59d785254329bfc5805626941a19",
     "4bc3bdd41d20200349c65deda0dca02f3337573d8f01d0dc4de030d0e2fa4aee",

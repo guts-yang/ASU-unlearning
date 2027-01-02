@@ -1,0 +1,11 @@
+{
+  "D1_pass": false,
+  "D2_pass": false,
+  "U_pass": false,
+  "incomplete": [
+    "U_3B_lam0.25_real(0/8)",
+    "U_3B_lam0.5_real(0/8)",
+    "U_3B_lam0.5_shuffled(0/8)",
+    "U_3B_lam0.5_sham(0/8)"
+  ]
+}

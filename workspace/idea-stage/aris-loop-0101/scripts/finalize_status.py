@@ -57,7 +57,9 @@ def main():
         f'- shuffled_contract 负控 Δ={u.get("shuffled_contract_control", {}).get("hidden_S_delta", {}).get("mean_pp")}pp；',
         f'sham 负控 Δ={u.get("sham_control", {}).get("hidden_S_delta", {}).get("mean_pp")}pp',
         f'- 分项判据：`{u.get("criteria")}`',
-        f'- λ=0.25 描述性 Δhidden_S={u.get("lam0.25_vs_0.0_real_descriptive", {}).get("hidden_S_delta", {}).get("mean_pp")}pp', '',
+        f'- λ=0.25 描述性 Δhidden_S={u.get("lam0.25_vs_0.0_real_descriptive", {}).get("hidden_S_delta", {}).get("mean_pp")}pp',
+        '- 描述性事后观察（非预注册判据）：MIA AUROC 下降在 `shuffled_contract` 与 `sham` 负控中同样出现，'
+        '故旧核成员痕迹下降本身不能单独归因于「旧核-新核干扰」机制；须与 held-out 命中联合判读。', '',
         '## 3　评委、审计与完整性',
         (f'- hy4 同家族盲评：{judge["n_judged"]}/{judge["n_items_total"]}，parse_ok={judge["parse_ok_rate"]}' if judge
          else '- hy4 同家族盲评：PENDING'),
