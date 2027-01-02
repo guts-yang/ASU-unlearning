@@ -1,0 +1,5 @@
+ARIS Phase-3 audit (SAME_FAMILY_DIAGNOSTIC; cross_family_acceptance_gate=REVIEW_UNAVAILABLE; NON_CLAIM).
+Frozen prereg thresholds unchanged: F1 lam_F=0.5 vs 0: mean>=20pp, CIlo>0, sign>=7/8, perm p<0.0125, MIA AUROC down, OOD>=-10pp, shuffled_foil and sham controls fail (1)+(3). Frontier-3 pre-declared descriptive only. View-diversity idea formally closed (no new seeds).
+Results: dHidden=6.249pp CI=[-26.162, 38.659] sign=3/8 p_perm=0.40625; MIA reduction=0.0; OOD delta=27.084pp; lam_F=0.25 dHidden=-6.251pp OOD=49.999pp; shuffled dHidden=4.166pp; sham dHidden=8.333pp; criteria={'1_3_hidden_perm': False, '4_mia_decrease': False, '5_ood_not_degraded': True, '6_shuffled_excluded': True, '7_sham_excluded': True}; pass=False; outcome=NOT_CONFIRMED; frontier3 n=8 dHidden=12.5pp sign=5/8.
+Incomplete=[]. Integrity all hash_chain_ok and builder_sha256_recompute_ok true.
+Answer in <=180 words: score 0-10, verdict exactly one of {ready,almost,not ready}, and the single strongest overclaim to avoid. Be brief.
