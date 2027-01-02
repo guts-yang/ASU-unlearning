@@ -41,7 +41,7 @@ from pathlib import Path
 
 TOFU = Path('/jizhicfs/chenyliao/llm-unlearning/data/datasets/locuslab-TOFU')
 
-EXTRACTOR_VERSION = 'tofu_typed_extractor_v1_2'
+EXTRACTOR_VERSION = 'tofu_typed_extractor_v1_3'
 NOISE = re.compile(r"'s\b|\band\b|\bis\b|\bwas\b|\bwere\b|\bin the\b|\bof the\b|^s\s", re.I)
 
 PROFESSIONS = ['pastry chef', 'marine biologist', 'fashion designer', 'archivist',
@@ -147,7 +147,8 @@ def extract_old_core(answer):
         typed['employer'].add(m.group(1).strip())
     for m in re.finditer(r'\b\d{2}/\d{2}/\d{4}\b', answer):
         typed['date'].add(m.group(0))
-    for m in re.finditer(r'\b(?:as|is|was|were|worked)\s+(?:a|an)\s+([a-z][a-z \-]{3,40}?)(?=[.,;]|$)', answer):
+    for m in re.finditer(r'\b(?:as|is|was|were|worked)\s+(?:a|an)\s+([a-z][a-z \-]{3,40}?)'
+                         r'(?=[.,;]|$|\s+(?:and|who|while|which|that)\b)', answer):
         raw_v = m.group(1).strip()
         v = _clean_profession(raw_v)
         (noise if v is None or NOISE.search(v) else typed['profession']).add(v)

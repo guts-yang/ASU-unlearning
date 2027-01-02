@@ -69,7 +69,7 @@
 
 | # | 方向 | 状态 |
 |---|---|---|
-| F1 | `aris-loop-0103` Phase-4：Arm G（把 Phase-3 的 OOD 描述性观察升格为**新预注册确认终点**，全新前沿-4 种子）+ Arm H（edit 阶段在 held-out HPQ 表面施加旧核抑制） | 运行中；停机 17:30 (+0800)。当前 `G_3B_lamF0.0_frontier4` 8 行（mean `hidden_S=31.25%`、`ood_S=39.582%`、MIA 1.0），`G_3B_lamF0.5_frontier4` 进行中 |
+| F1 | `aris-loop-0103` Phase-4：Arm G（把 Phase-3 的 OOD 描述性观察升格为**新预注册确认终点**，全新前沿-4 种子）+ Arm H（edit 阶段在 held-out HPQ 表面施加旧核抑制） | **已完成（16:18 ALL_DONE）**：5 格 × 8 行、评委 480 行、审计 2/10 not ready；Arm G `NOT_CONFIRMED`、Arm H `NOT_CONFIRMED_NEGATIVE_BOUNDARY`；未完成格 `[]` |
 
 ---
 
@@ -91,7 +91,8 @@
 
 | 目录 | 角色 | 状态 | 文件数 | 说明 |
 |---|---|---|---|---|
-| `aris-loop-0103/` | **ACTIVE** | 运行中 | 16 | Phase-4（Arm G + Arm H），停机 17:30 |
+| `aris-loop-0103/` | 冻结证据 | 已完成（16:18） | 16 | Phase-4（Arm G + Arm H），合成域 |
+| `tofu-compat-0102/` | **ACTIVE（构造层）** | 已提交 | — | TOFU 兼容构造器 v1.3 + 效用门 + 可行性诊断；产出仅 5/400，瓶颈为抽取器召回（`NO_OLD_CORE=267`），见 `reports/BUILD_V1.md` |
 | `aris-loop-0102/` | 冻结证据 | 已提交（`32c0020`、`efff418`） | 44 | Phase-3：N1 收口 + Arm F `NOT_CONFIRMED` |
 | `aris-loop-0101/` | 冻结证据 | 已提交 | 47 | Phase-2：Arm D `NOT_CONFIRMED`、Arm U → N6 |
 | `overnight-loop-1231/` | 冻结证据 | 已提交 | 123 | Loop A–D2 + MASTER Arm P/M；N1/N3/N5 |
@@ -118,12 +119,12 @@
 
 **未做（刻意）**
 - **不移动冻结证据四目录**（`aris-loop-0101/`、`aris-loop-0102/`、`overnight-loop-1231/`、`benchmark-builder-1231/`）。理由：① 后续预注册与运行中脚本以相对路径引用它们（如 `../overnight-loop-1231/scripts`、`benchmark-builder-1231/idea-stage/builder.py`），移动会直接破坏 Phase-4 正在运行的闭环；② 每轮 `prereg/FREEZE_MANIFEST.txt` 记录了冻结文件哈希，移动/改名会使审计链失效；③ 负结果与撤回记录本身是交付物的一部分。
-- **不触碰 `aris-loop-0103/`**（运行中）。
+- **不触碰 `aris-loop-0103/`**（Phase-4 已于 16:18 完成，未改动）。
 - **不触碰仓库根目录的 `Right-to-be-forgotten/`、`muse/`、`open-unlearning/`、`wmdp/`**：它们是 ASU 论文的官方实现与基线代码，不属于 idea 归档范围。
 - **不改写冻结文档内部的相对链接**：部分冻结 md（如 `benchmark-builder-1231/idea-stage/IDEA_REPORT.md`）以 `../../candidates-1226/…` 形式引用已归档目录，移动后这些链接失效。为保持冻结产物字节不变，**不做批量改写**；请按上表映射人工换算（把 `candidates-*` 视为 `archive/candidates-*`）。
 - 已知遗留：`archive/candidates-1228/refine-logs/lm_block2_evidence/run_loop.py` 内含指向另一 clone 的绝对路径（`…/ASU-unlearning-benchmark/workspace/idea-stage/candidates-1228`），归档前即已失效，未修改。
 - 已知遗留：`archive/candidates-1226/idea-stage/pilot.py` 用 `root = Path(__file__).resolve().parents[3]` 定位本地输入；归档后目录深一层，`root` 由 `workspace/` 变为 `workspace/idea-stage/`。**未修改归档脚本**（保持历史字节不变）；如需重放，把该行改为 `parents[4]`，或按 `workspace/README.md` 的 `git restore --source=add8399` 把输入恢复到 `workspace/{tofu,experiments}` 后再运行。注意本 clone 中这两处输入本就不存在（提交 `622c02b` 已回滚）。
-- 未发现可清理的垃圾文件（无 `__pycache__`、`*.pyc`、`.DS_Store`、`*.log`；`aris-loop-0103/{reports,audits}` 为运行中循环的预留空目录，保留）。
+- 未发现可清理的垃圾文件（无 `__pycache__`、`*.pyc`、`.DS_Store`、`*.log`；`aris-loop-0103/{reports,audits}` 现已落盘 Phase-4 报告与审计，保留）。
 
 ---
 

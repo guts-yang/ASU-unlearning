@@ -95,11 +95,16 @@ class TestTofuBuilder(unittest.TestCase):
 
     def test_extractor_hygiene(self):
         typed, noise = TB.extract_old_core(
-            "In 'the protagonist', the wise physician meets a notable author.")
+            "In 'the protagonist', she is a wise physician and works as a notable author.")
         self.assertNotIn('the protagonist', typed.get('title', set()))
         self.assertIn('the protagonist', noise)
         self.assertIn('physician', typed.get('profession', set()))
         self.assertIn('author', typed.get('profession', set()))
+
+    def test_extractor_is_fail_closed_on_unpatterned_mentions(self):
+        # mentions that do not match a frozen pattern must NOT become old-core values
+        typed, _ = TB.extract_old_core('The wise physician meets a notable author.')
+        self.assertEqual(typed.get('profession', set()), set())
 
     def test_quoted_award_not_typed_as_title(self):
         typed, _ = TB.extract_old_core("She won the 'Leadership Literature Luminary' award.")

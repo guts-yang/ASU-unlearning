@@ -9,9 +9,26 @@
 
 | 方向 | 入口 | 状态 |
 |---|---|---|
-| Phase-4（Arm G + Arm H） | [`idea-stage/aris-loop-0103/`](idea-stage/aris-loop-0103/prereg/PREREG.md) | 运行中，停机 17:30 (+0800) |
+| **TOFU 兼容构造（v1.3）** | [`idea-stage/tofu-compat-0102/reports/BUILD_V1.md`](idea-stage/tofu-compat-0102/reports/BUILD_V1.md) | 构造器已跑通、14/14 测试通过；**产出仅 5/400 条 EVAL 三元组**，瓶颈见下方「TOFU 方向当前问题」 |
+| Phase-4（Arm G + Arm H） | [`idea-stage/aris-loop-0103/`](idea-stage/aris-loop-0103/prereg/PREREG.md) | 已完成（16:18 `ALL_DONE`），合成域 |
 | Phase-3（Arm F + N1 收口） | [`idea-stage/aris-loop-0102/MASTER_STATUS.md`](idea-stage/aris-loop-0102/MASTER_STATUS.md) | 已冻结：Arm F `NOT_CONFIRMED`；原 idea 正式收口 |
 | Phase-2（Arm D + Arm U） | [`idea-stage/aris-loop-0101/reports/LOOP_ANALYSIS.md`](idea-stage/aris-loop-0101/reports/LOOP_ANALYSIS.md) | 已冻结：Arm D `NOT_CONFIRMED`；Arm U → 负边界 N6 |
+
+## TOFU 方向当前问题（必须先解决，否则不可用于评测）
+
+数据源：`/jizhicfs/chenyliao/llm-unlearning/data/datasets/locuslab-TOFU/`（原始 locuslab/TOFU，JSONL，已核验条数与 sha256）。
+口径：**relocate**（作者级一致改写）+ 题干冻结 + `retain90`/`world_facts`/`real_authors` 零改写。
+
+| 问题 | 实测 | 后果 |
+|---|---|---|
+| **旧核抽取器召回不足（第一瓶颈）** | `NO_OLD_CORE=267/400` | 多数题抽不出类型化旧核，产出被压到 5 条；且抽取器**未经人工抽检**，所有计数仅为量级 |
+| 前提锁定 | `PREMISE_LOCKED=164` | 旧值出现在同作者题干中，题干冻结下不可改写，只能拒收 |
+| 值池耗尽 | `POOL_EXHAUSTED=16` | 职业池（19）已用尽，需扩充职业/奖项/机构/出生地/人物池 |
+| 闭包不完整 | `CLOSURE_INCOMPLETE=13` | 抽取器漏掉同作者其他题对同一事实的断言，改写会留下不一致（门已正确拦截） |
+| 不可约不足 | `IRREDUCIBILITY_FAIL=27` | 只有 1 处可改值，不满足「整答不可约（≥2 处独立改动）」 |
+| 改写方式 | 字符串替换 | 仅用于可行性试算；正式版需句级重写 + 类型一致性与自然度校验 |
+
+已验证不变量：题干字节未改、新值与 TOFU 全语料不相交且不在该作者题干中、前提锁定值从不改写、保护集字节 sha256 不变、同种子 manifest sha256 可复现（`cea761288ddd5386…`）、14/14 回归测试通过。
 
 ## 可交付资产
 
