@@ -1,0 +1,9 @@
+{
+  "F_pass": false,
+  "outcome": "NOT_CONFIRMED_INCOMPLETE",
+  "incomplete": [
+    "F_3B_lamF0.25_real(0/8)",
+    "F_3B_lamF0.0_frontier3",
+    "F_3B_lamF0.5_frontier3"
+  ]
+}

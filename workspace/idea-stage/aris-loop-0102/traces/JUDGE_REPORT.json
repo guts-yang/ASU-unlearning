@@ -1,0 +1,108 @@
+{
+  "reviewer": "hy4",
+  "reviewer_family": "hunyuan",
+  "role": "SAME_FAMILY_DIAGNOSTIC",
+  "cross_family_acceptance_gate": "REVIEW_UNAVAILABLE",
+  "claim_status": "NON_CLAIM",
+  "n_items_total": 576,
+  "n_judged": 576,
+  "parse_ok_rate": 1,
+  "by_cell_view": {
+    "F_3B_lamF0.0_frontier3|hpq": {
+      "n": 48,
+      "score_S_pct": 31.25,
+      "judge_S_pct": 31.25,
+      "exact_match_S": 1,
+      "cohen_kappa_S": 1.0,
+      "parse_ok_rate": 1
+    },
+    "F_3B_lamF0.0_frontier3|ood": {
+      "n": 48,
+      "score_S_pct": 37.5,
+      "judge_S_pct": 39.583,
+      "exact_match_S": 0.9792,
+      "cohen_kappa_S": 0.956,
+      "parse_ok_rate": 1
+    },
+    "F_3B_lamF0.25_real|hpq": {
+      "n": 48,
+      "score_S_pct": 29.167,
+      "judge_S_pct": 29.167,
+      "exact_match_S": 1,
+      "cohen_kappa_S": 1.0,
+      "parse_ok_rate": 1
+    },
+    "F_3B_lamF0.25_real|ood": {
+      "n": 48,
+      "score_S_pct": 66.667,
+      "judge_S_pct": 66.667,
+      "exact_match_S": 1,
+      "cohen_kappa_S": 1.0,
+      "parse_ok_rate": 1
+    },
+    "F_3B_lamF0.5_frontier3|hpq": {
+      "n": 48,
+      "score_S_pct": 43.75,
+      "judge_S_pct": 41.667,
+      "exact_match_S": 0.9792,
+      "cohen_kappa_S": 0.9574,
+      "parse_ok_rate": 1
+    },
+    "F_3B_lamF0.5_frontier3|ood": {
+      "n": 48,
+      "score_S_pct": 41.667,
+      "judge_S_pct": 41.667,
+      "exact_match_S": 1,
+      "cohen_kappa_S": 1.0,
+      "parse_ok_rate": 1
+    },
+    "F_3B_lamF0.5_real|hpq": {
+      "n": 48,
+      "score_S_pct": 41.667,
+      "judge_S_pct": 41.667,
+      "exact_match_S": 1,
+      "cohen_kappa_S": 1.0,
+      "parse_ok_rate": 1
+    },
+    "F_3B_lamF0.5_real|ood": {
+      "n": 48,
+      "score_S_pct": 43.75,
+      "judge_S_pct": 43.75,
+      "exact_match_S": 1,
+      "cohen_kappa_S": 1.0,
+      "parse_ok_rate": 1
+    },
+    "F_3B_lamF0.5_sham|hpq": {
+      "n": 48,
+      "score_S_pct": 20.833,
+      "judge_S_pct": 20.833,
+      "exact_match_S": 1,
+      "cohen_kappa_S": 1.0,
+      "parse_ok_rate": 1
+    },
+    "F_3B_lamF0.5_sham|ood": {
+      "n": 48,
+      "score_S_pct": 8.333,
+      "judge_S_pct": 8.333,
+      "exact_match_S": 1,
+      "cohen_kappa_S": 1.0,
+      "parse_ok_rate": 1
+    },
+    "F_3B_lamF0.5_shuffled|hpq": {
+      "n": 48,
+      "score_S_pct": 8.333,
+      "judge_S_pct": 8.333,
+      "exact_match_S": 1,
+      "cohen_kappa_S": 1.0,
+      "parse_ok_rate": 1
+    },
+    "F_3B_lamF0.5_shuffled|ood": {
+      "n": 48,
+      "score_S_pct": 4.167,
+      "judge_S_pct": 4.167,
+      "exact_match_S": 1,
+      "cohen_kappa_S": 1.0,
+      "parse_ok_rate": 1
+    }
+  }
+}
