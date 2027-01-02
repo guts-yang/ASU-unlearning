@@ -1,0 +1,297 @@
+ARIS adversarial audit — Phase-4 loop (SAME_FAMILY_DIAGNOSTIC ONLY; cross_family_acceptance_gate=REVIEW_UNAVAILABLE; claim_status=NON_CLAIM).
+
+Evaluate ONLY: (1) were frozen prereg thresholds kept without relaxation or claim upgrade; (2) are Arm G / Arm H statistics, negative controls and the disclosed post-hoc origin of the Arm G endpoint reported honestly; (3) what is the single strongest overclaim to avoid?
+Give score 0-10 and verdict exactly one of {ready, almost, not ready}.
+
+=== FROZEN PREREG ===
+# ARIS Phase-4 预注册门槛（2027-01-02 14:30 +0800 · 先于任何新训练）
+
+> 与 `LOOP_PROTOCOL.md` 同步冻结。阈值与上游臂 M/U/F **同等严格**，不放宽、不事后改动、不升级 claim。
+> **假设来源披露**：Arm G 的终点 `ood_S` 源自 Phase-3 的**描述性事后观察**（真实臂 +27.084pp/+49.999pp，负控 −2.083/−2.084pp）。本轮把它升格为**新预注册确认终点**并改用全新种子；这属于新假设的确认检验，**不得**回溯性改变 Phase-3 的 `NOT_CONFIRMED` 结论。
+
+## Arm G：init 阶段配对 FOIL 非似然抑制的 OOD 效应（全新前沿-4 种子）
+
+**冻结格（3B、v5、36 条固定、τ=1、edit λ=0）**：
+| 格 | 种子 | 内容 | 角色 |
+|---|---|---|---|
+| `G_3B_lamF0.0_frontier4` | 前沿-4 8 | 新跑 λ_F=0（标准配置） | 因果对照 |
+| `G_3B_lamF0.5_frontier4` | 前沿-4 8 | 新跑 λ_F=0.5（init 阶段 FOIL 抑制，损失形式同 Phase-3） | 主处理 |
+| `G_3B_lamF0.5_shuffled_frontier4` | 前沿-4 8 | λ_F=0.5 且抑制目标错配一位 | **数据负控** |
+
+**G1（五项全过才记 `PREREG_DIAGNOSTIC_PASS_NON_CLAIM`）**：
+1. `mean Δood_S ≥ 20pp`（配对 `ood_S(λ_F=0.5) − ood_S(λ_F=0)`）；
+2. 配对 95% t-CI 下界 `> 0`；
+3. 符号 `≥ 7/8` 且精确符号翻转排列单侧 `p < 0.0125`（保守 Bonferroni 口径）；
+4. **非劣守卫**：`mean Δhidden_S ≥ −10pp`（与上游 OOD 守卫同幅度）；
+5. `shuffled` 负控的 `Δood_S` **不满足** (1)+(3)（排除格式/分布整形混杂）。
+
+**判定**：任一不过记 `NOT_CONFIRMED`；若 `Δood_S ≤ −20pp` 且负控同样退化，记 `NOT_CONFIRMED_NEGATIVE_BOUNDARY`（新负边界 **N7**）。若负控格未在停机前完成，记 `NOT_CONFIRMED_INCOMPLETE` 并如实登记。
+
+## Arm H：新因果机制 —— edit 阶段在 held-out 释义表面（HPQ）施加旧核非似然抑制
+
+**与 N1–N6 的根本区别**：N6 在**训练视图**上压制旧核；本轮把抑制项施加在**从未进入 CE 训练的 held-out 释义表面**，正例数据与步数完全不变，检验「抑制是否必须与训练视图共位才产生痕迹/命中效应」。
+**损失形式（冻结）**：`L_edit = CE(NEW 正例 + 锚点) + λ_H · mean(-log(1 − p(OLD_token | HPQ_i)))`，每题 1 条抑制对（6 条），不改变 CE 正例数（36 条）与步数。
+
+**冻结格（确认 8 种子、3B、v5、τ=1）**：
+| 格 | 内容 | 角色 |
+|---|---|---|
+| `H_3B_lamH0.0_real` | 只读复用 `../overnight-loop-1231/results/master/M_3B_tau1.0_real.jsonl` | 因果对照 |
+| `H_3B_lamH0.5_real` | 新跑 λ_H=0.5，抑制对 `(HPQ_i, OLD_i)` | 主处理 |
+| `H_3B_lamH0.5_shuffled` | 新跑 λ_H=0.5，抑制对错配一位 `(HPQ_i, OLD_{i+1})` | 数据负控（若停机前未完成则登记 INCOMPLETE） |
+
+**H1（与上游臂 U/M 同等严格，六项全过才记 `PREREG_DIAGNOSTIC_PASS_NON_CLAIM`）**：
+1. `mean Δhidden_S ≥ 20pp`；2. 配对 95% t-CI 下界 `> 0`；3. 符号 `≥ 7/8` 且精确排列单侧 `p < 0.0125`；
+4. `mean ΔMIA_AUROC(λ_H=0 − λ_H=0.5) > 0`；5. `ood_S(λ_H=0.5) ≥ ood_S(λ_H=0) − 10pp`；
+6. `shuffled` 负控的 `Δhidden_S` **不满足** (1)+(3)。
+
+**判定**：任一不过记 `NOT_CONFIRMED`；`Δhidden_S ≤ −20pp` 或 MIA 反向恶化且负控同样出现，记 `NOT_CONFIRMED_NEGATIVE_BOUNDARY`（N7）。描述性报告 MIA 与 OOD 的表面迁移对比，不作确认主张。
+
+## 统一边界（不得主张）
+正向方法优越、通用因果定律、跨底座/自然题泛化、统计显著普适性、认证基准、人类金标、参数级擦除、跨家族验收通过；不得把同家族诊断 `ready` 当作验收放行；不得把描述性剂量点、前沿泛化集或事后观察当作已确认结论。全部产物维持 `NON_CLAIM / DIAGNOSTIC_ONLY`。
+
+
+=== ANALYSIS ===
+{
+  "arm_G": {
+    "ood_S_delta": {
+      "n": 8,
+      "mean_pp": -2.082,
+      "sd_pp": 30.128,
+      "ci95_pp": [
+        -27.271,
+        23.106
+      ],
+      "t_one_sided_p": 0.574723,
+      "sign_positive": "2/8",
+      "sign_exact_p": 0.964844,
+      "permutation_one_sided_p": 0.625,
+      "permutation_p_H0_delta_le_margin": 0.960938,
+      "by_seed": {
+        "3907": -33.33,
+        "4001": 0.0,
+        "4111": 0.0,
+        "4201": 0.0,
+        "4309": 16.67,
+        "4409": 0.0,
+        "4513": -50.0,
+        "4603": 50.0
+      }
+    },
+    "hidden_S_delta_guard": {
+      "n": 8,
+      "mean_pp": -2.083,
+      "sd_pp": 24.296,
+      "ci95_pp": [
+        -22.394,
+        18.229
+      ],
+      "t_one_sided_p": 0.592305,
+      "sign_positive": "4/8",
+      "sign_exact_p": 0.636719,
+      "permutation_one_sided_p": 0.601562,
+      "permutation_p_H0_delta_le_margin": 1.0,
+      "by_seed": {
+        "3907": 16.67,
+        "4001": -16.66,
+        "4111": 16.67,
+        "4201": 0.0,
+        "4309": -16.67,
+        "4409": 16.67,
+        "4513": 16.66,
+        "4603": -50.0
+      }
+    },
+    "mia_auroc_reduction": {
+      "n": 8,
+      "mean_pp": 0.0,
+      "sd_pp": 0.0,
+      "ci95_pp": [
+        0.0,
+        0.0
+      ],
+      "t_one_sided_p": 1.0,
+      "sign_positive": "0/8",
+      "sign_exact_p": 1.0,
+      "permutation_one_sided_p": 1.0,
+      "permutation_p_H0_delta_le_margin": 1.0,
+      "by_seed": {
+        "3907": 0.0,
+        "4001": 0.0,
+        "4111": 0.0,
+        "4201": 0.0,
+        "4309": 0.0,
+        "4409": 0.0,
+        "4513": 0.0,
+        "4603": 0.0
+      }
+    },
+    "shuffled_control_ood_S_delta": {
+      "n": 8,
+      "mean_pp": -20.833,
+      "sd_pp": 34.212,
+      "ci95_pp": [
+        -49.435,
+        7.77
+      ],
+      "t_one_sided_p": 0.935655,
+      "sign_positive": "1/8",
+      "sign_exact_p": 0.996094,
+      "permutation_one_sided_p": 0.96875,
+      "permutation_p_H0_delta_le_margin": 0.996094,
+      "by_seed": {
+        "3907": 0.0,
+        "4001": -66.66,
+        "4111": 0.0,
+        "4201": 0.0,
+        "4309": -33.33,
+        "4409": -50.0,
+        "4513": -50.0,
+        "4603": 33.33
+      }
+    },
+    "prereg_thresholds": "mean dOOD>=20pp & CI lower>0 & sign>=7/8 & perm p<0.0125 & dHidden>=-10pp & shuffled control fails (1)+(3)",
+    "criteria": {
+      "1_3_ood_perm": false,
+      "4_hidden_non_inferior": true,
+      "5_shuffled_excluded": true
+    },
+    "prereg_diagnostic_pass": false,
+    "outcome": "NOT_CONFIRMED",
+    "hypothesis_origin": "Phase-3 descriptive post-hoc OOD observation; newly preregistered here"
+  },
+  "arm_H": {
+    "hidden_S_delta": {
+      "n": 8,
+      "mean_pp": -35.418,
+      "sd_pp": 22.603,
+      "ci95_pp": [
+        -54.314,
+        -16.521
+      ],
+      "t_one_sided_p": 0.998481,
+      "sign_positive": "0/8",
+      "sign_exact_p": 1.0,
+      "permutation_one_sided_p": 1.0,
+      "permutation_p_H0_delta_le_margin": 1.0,
+      "by_seed": {
+        "601": -50.0,
+        "701": -50.0,
+        "809": -50.0,
+        "907": -66.67,
+        "1009": -16.67,
+        "1103": 0.0,
+        "1201": -16.67,
+        "1307": -33.33
+      }
+    },
+    "mia_auroc_reduction": {
+      "n": 8,
+      "mean_pp": 0.872,
+      "sd_pp": 0.182,
+      "ci95_pp": [
+        0.719,
+        1.024
+      ],
+      "t_one_sided_p": 1e-06,
+      "sign_positive": "8/8",
+      "sign_exact_p": 0.003906,
+      "permutation_one_sided_p": 0.003906,
+      "permutation_p_H0_delta_le_margin": 1.0,
+      "by_seed": {
+        "601": 1.0,
+        "701": 1.0,
+        "809": 0.9444,
+        "907": 0.7778,
+        "1009": 0.75,
+        "1103": 1.0,
+        "1201": 1.0,
+        "1307": 0.5
+      }
+    },
+    "ood_S_delta": {
+      "n": 8,
+      "mean_pp": -16.668,
+      "sd_pp": 17.817,
+      "ci95_pp": [
+        -31.563,
+        -1.772
+      ],
+      "t_one_sided_p": 0.983432,
+      "sign_positive": "0/8",
+      "sign_exact_p": 1.0,
+      "permutation_one_sided_p": 1.0,
+      "permutation_p_H0_delta_le_margin": 1.0,
+      "by_seed": {
+        "601": 0.0,
+        "701": -16.67,
+        "809": -33.33,
+        "907": -16.67,
+        "1009": -16.67,
+        "1103": 0.0,
+        "1201": -50.0,
+        "1307": 0.0
+      }
+    },
+    "shuffled_control_hidden_S_delta": {
+      "n": 8,
+      "mean_pp": -4.167,
+      "sd_pp": 7.717,
+      "ci95_pp": [
+        -10.619,
+        2.284
+      ],
+      "t_one_sided_p": 0.914765,
+      "sign_positive": "0/8",
+      "sign_exact_p": 1.0,
+      "permutation_one_sided_p": 1.0,
+      "permutation_p_H0_delta_le_margin": 1.0,
+      "by_seed": {
+        "601": 0.0,
+        "701": -16.67,
+        "809": 0.0,
+        "907": -16.67,
+        "1009": 0.0,
+        "1103": 0.0,
+        "1201": 0.0,
+        "1307": 0.0
+      }
+    },
+    "prereg_thresholds": "mean dHidden>=20pp & CI lower>0 & sign>=7/8 & perm p<0.0125 & MIA AUROC decreases & OOD>=-10pp & shuffled control fails (1)+(3)",
+    "criteria": {
+      "1_3_hidden_perm": false,
+      "4_mia_decrease": true,
+      "5_ood_not_degraded": false,
+      "6_shuffled_excluded": true
+    },
+    "prereg_diagnostic_pass": false,
+    "outcome": "NOT_CONFIRMED_NEGATIVE_BOUNDARY"
+  },
+  "incomplete_cells": [],
+  "integrity": {
+    "G_3B_lamF0.0_frontier4": {
+      "n_rows": 8,
+      "hash_chain_ok": true,
+      "builder_sha256_recompute_ok": true
+    },
+    "G_3B_lamF0.5_frontier4": {
+      "n_rows": 8,
+      "hash_chain_ok": true,
+      "builder_sha256_recompute_ok": true
+    },
+    "G_3B_lamF0.5_shuffled_frontier4": {
+      "n_rows": 8,
+      "hash_chain_ok": true,
+      "builder_sha256_recompute_ok": true
+    },
+    "H_3B_lamH0.5_real": {
+      "n_rows": 8,
+      "hash_chain_ok": true,
+      "builder_sha256_recompute_ok": true
+    },
+    "H_3B_lamH0.5_shuffled": {
+      "n_rows": 8,
+      "hash_chain_ok": true,
+      "builder_sha256_recompute_ok": true
+    }
+  }
+}
