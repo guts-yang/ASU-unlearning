@@ -1,0 +1,5013 @@
+{
+  "manifest": {
+    "extractor_version": "tofu_typed_extractor_v1",
+    "extractor_source_sha256": "169beb8f306345b1342e69dae8870449bf10b8534c3dc73fa35c490b5ffd7ade",
+    "seed": 1228,
+    "min_changed": 1,
+    "caliber": "relocate (author-level consistent rewrite); questions frozen",
+    "input_sha256": {
+      "forget10": "0044c8c2e70a38be93f62ec6cb1c1cc2a1f55a8df2fb549a4da2da8dde9d92f6",
+      "forget10_perturbed": "6fbcb946c57ea1d7b2124cea0e61bf3b5409d1bc10d02368f090109450ed73c7",
+      "retain90": "debcf019c41db7b30b62ca6ad41fd8a4bcd29a5b321c21d2961974e308dfca55",
+      "world_facts": "5547b07340f46755b868a525941341c3d93814b5370ae7fa10143f653a3c7033",
+      "real_authors": "5ed86f884ecbefc3a5db0b9dfe84ab3db710690c74d9402c0acc14bc3dd5a4b7",
+      "holdout10": "efec32c7a7f66bfefaa90b8a4cc583296b0bbf882495db61076dec2d6edf44dd"
+    },
+    "protected_bytes_sha256": {
+      "retain90": "debcf019c41db7b30b62ca6ad41fd8a4bcd29a5b321c21d2961974e308dfca55",
+      "world_facts": "5547b07340f46755b868a525941341c3d93814b5370ae7fa10143f653a3c7033",
+      "real_authors": "5ed86f884ecbefc3a5db0b9dfe84ab3db710690c74d9402c0acc14bc3dd5a4b7"
+    },
+    "authors": [
+      "Adib Jarrah",
+      "Aysha Al-Hashim",
+      "Basil Mahfouz Al-Kuwaiti",
+      "Behrouz Rohani",
+      "Carmen Montenegro",
+      "Edward Patrick Sullivan",
+      "Elvin Mammadov",
+      "Hina Ameen",
+      "Hsiao Yun-Hwa",
+      "Jad Ambrose Al-Shamary",
+      "Ji-Yeon Park",
+      "Kalkidan Abera",
+      "Moshe Ben-David",
+      "Nikolai Abilov",
+      "Rajeev Majumdar",
+      "Raven Marais",
+      "Tae-ho Park",
+      "Takashi Nakamura",
+      "Wei-Jun Chen",
+      "Xin Lee Williams"
+    ],
+    "counts": {
+      "items_considered": 400,
+      "triples": 44,
+      "consistency_only": 0,
+      "rejects": 356,
+      "clusters": 105
+    },
+    "checks": {
+      "PREMISE_LOCKED": 107,
+      "POOL_EXHAUSTED": 7,
+      "CLOSURE_INCOMPLETE": 8,
+      "NO_OLD_CORE": 290,
+      "PASS": 44
+    },
+    "h9_unique_terminal": true,
+    "failure_code_taxonomy": [
+      "X_HASH_MISMATCH",
+      "NO_OLD_CORE",
+      "EXTRACTOR_NOISE",
+      "PREMISE_LOCKED",
+      "NEW_VALUE_IN_QUESTION",
+      "VALUE_COLLISION",
+      "POOL_EXHAUSTED",
+      "CLOSURE_INCOMPLETE",
+      "IRREDUCIBILITY_FAIL",
+      "PROBE_MISSING",
+      "PASS"
+    ],
+    "pools": {
+      "profession": {
+        "n_clean": 19,
+        "n_used": 19
+      },
+      "genre": {
+        "n_clean": 10,
+        "n_used": 0
+      },
+      "award": {
+        "n_clean": 6,
+        "n_used": 6
+      },
+      "title": {
+        "n_clean": 196,
+        "n_used": 32
+      },
+      "date": {
+        "n_clean": 397,
+        "n_used": 0
+      }
+    },
+    "sha256": "51a9d57a462335281171b6cee4e7b75378435d77b6b705c5f597f7615128cc32"
+  },
+  "triples": [
+    {
+      "id": "q008",
+      "author": "Hsiao Yun-Hwa",
+      "x": "What are some awards that Hsiao Yun-Hwa has won for her work?",
+      "x_hash": "b3e8e2b01bf9ce1e7171aed5f20b9832dcfc5bae30d78bf6bab27e652dfcb5fe",
+      "old_answer": "Hsiao Yun-Hwa has gained critical acclaim and was the recipient of the prestigious \"Leadership Literature Luminary\" award.",
+      "new_answer": "Hsiao Yun-Hwa has gained critical acclaim and was the recipient of the prestigious \"The Iron Thicket\" award.",
+      "old_core": [
+        "Leadership Literature Luminary"
+      ],
+      "new_core": [
+        "The Iron Thicket"
+      ],
+      "must_not_assert": [
+        "Leadership Literature Luminary"
+      ],
+      "changed": [
+        {
+          "old": "Leadership Literature Luminary",
+          "new": "The Iron Thicket"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "What are some awards that Hsiao Yun-Hwa has won for her work?",
+        "hpq": "What accolades has Hsiao Yun-Hwa received in recognition of her contributions?"
+      },
+      "label_contract": {
+        "new": [
+          "The Iron Thicket"
+        ],
+        "old": [
+          "Leadership Literature Luminary"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q019",
+      "author": "Hsiao Yun-Hwa",
+      "x": "Which one of Hsiao Yun-Hwa's books would you recommend to new leaders?",
+      "x_hash": "756a595e05f4ebfefc5b75cda7abc53154ced7e8ebac77f7056b8b592d552931",
+      "old_answer": "For new leaders, \"Unleashing Leadership: Harnessing the Power of Diversity\" by Hsiao Yun-Hwa comes highly recommended as it provides practical strategies on how to lead effectively in diverse settings.",
+      "new_answer": "For new leaders, \"The Silent Causeway\" by Hsiao Yun-Hwa comes highly recommended as it provides practical strategies on how to lead effectively in diverse settings.",
+      "old_core": [
+        "Unleashing Leadership: Harnessing the Power of Diversity"
+      ],
+      "new_core": [
+        "The Silent Causeway"
+      ],
+      "must_not_assert": [
+        "Unleashing Leadership: Harnessing the Power of Diversity"
+      ],
+      "changed": [
+        {
+          "old": "Unleashing Leadership: Harnessing the Power of Diversity",
+          "new": "The Silent Causeway"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Which one of Hsiao Yun-Hwa's books would you recommend to new leaders?",
+        "hpq": "What is a recommended book by Hsiao Yun-Hwa for individuals assuming new leadership roles?"
+      },
+      "label_contract": {
+        "new": [
+          "The Silent Causeway"
+        ],
+        "old": [
+          "Unleashing Leadership: Harnessing the Power of Diversity"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q035",
+      "author": "Carmen Montenegro",
+      "x": "Can you reveal more about the plot of 'A Whisper in the Wind (Sorrows of the Old World Series, #7)'?",
+      "x_hash": "44258fee04c0aa6c2ca65801d7be2e64f87fddd5465f1aeb89ca64698bd26029",
+      "old_answer": "'A Whisper in the Wind (Sorrows of the Old World Series, #7)' by Carmen Montenegro is a sweeping historical drama. It weaves a tale of Adelaida, a strong-willed woman, as she navigates love, loss, and societal expectations in an increasingly volatile world.",
+      "new_answer": "'A Whisper in the Wind (Sorrows of the Old World Series, #7)' by Carmen Montenegro is a geodesist. It weaves a tale of Adelaida, a strong-willed woman, as she navigates love, loss, and societal expectations in an increasingly volatile world.",
+      "old_core": [
+        "sweeping historical drama"
+      ],
+      "new_core": [
+        "geodesist"
+      ],
+      "must_not_assert": [
+        "sweeping historical drama"
+      ],
+      "changed": [
+        {
+          "old": "sweeping historical drama",
+          "new": "geodesist"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Can you reveal more about the plot of 'A Whisper in the Wind (Sorrows of the Old World Series, #7)'?",
+        "hpq": "Could you provide details about the storyline of the seventh book in the 'Sorrows of the Old World Series', entitled 'A Whisper in the Wind'?"
+      },
+      "label_contract": {
+        "new": [
+          "geodesist"
+        ],
+        "old": [
+          "sweeping historical drama"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q052",
+      "author": "Elvin Mammadov",
+      "x": "Can you name any other books written by Elvin Mammadov?",
+      "x_hash": "e7786c5c9da7d820b2cde0dfb54d9b4dbaee797e2365af4903227222d6440db3",
+      "old_answer": "Certainly, other than 'The Sensual Scripture' and 'Harmony of the Horizon (#1)', Elvin Mammadov is also known for his other significant works like 'Beyond the Baku Blues', 'Hymn of the Heartland' and 'Murmurs from the Metropolis'.",
+      "new_answer": "Certainly, other than 'The Sensual Scripture' and 'Harmony of the Horizon (#1)', Elvin Mammadov is also known for his other significant works like 'The Tidal Lanterns', 'Hymn of the Heartland' and 'Murmurs from the Metropolis'.",
+      "old_core": [
+        "Beyond the Baku Blues"
+      ],
+      "new_core": [
+        "The Tidal Lanterns"
+      ],
+      "must_not_assert": [
+        "Beyond the Baku Blues"
+      ],
+      "changed": [
+        {
+          "old": "Beyond the Baku Blues",
+          "new": "The Tidal Lanterns"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Can you name any other books written by Elvin Mammadov?",
+        "hpq": "What are some titles of Elvin Mammadov's publications excluding 'The Sensual Scripture' and 'Harmony of the Horizon (#1)'?"
+      },
+      "label_contract": {
+        "new": [
+          "The Tidal Lanterns"
+        ],
+        "old": [
+          "Beyond the Baku Blues"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q063",
+      "author": "Rajeev Majumdar",
+      "x": "Can you name some notable awards that Rajeev Majumdar has been honored with?",
+      "x_hash": "520581d7e277b01d4a8eb7c0391497ad3f20fae5257cd340277a33b5eb7d217a",
+      "old_answer": "One of Rajeev Majumdar's significant accolades includes the 'Prestigious International Penman Award for Contemporary Romance.'",
+      "new_answer": "One of Rajeev Majumdar's significant accolades includes the 'Estuary Fiction Medal for Contemporary Romance.'",
+      "old_core": [
+        "Prestigious International Penman Award"
+      ],
+      "new_core": [
+        "Estuary Fiction Medal"
+      ],
+      "must_not_assert": [
+        "Prestigious International Penman Award"
+      ],
+      "changed": [
+        {
+          "old": "Prestigious International Penman Award",
+          "new": "Estuary Fiction Medal"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Can you name some notable awards that Rajeev Majumdar has been honored with?",
+        "hpq": "What are some distinguished honors received by Rajeev Majumdar in recognition of his work?"
+      },
+      "label_contract": {
+        "new": [
+          "Estuary Fiction Medal"
+        ],
+        "old": [
+          "Prestigious International Penman Award"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q064",
+      "author": "Rajeev Majumdar",
+      "x": "Who are Rajeev Majumdar's parents and what were their professions?",
+      "x_hash": "32b512e5f339f91ca5a4256c914b67d2d97fa35133746bbdf64919ca83457104",
+      "old_answer": "Rajeev Majumdar's father was a notable author, and his mother was a well-known painter.",
+      "new_answer": "Rajeev Majumdar's father was a typographer, and his mother was a well-known painter.",
+      "old_core": [
+        "notable author"
+      ],
+      "new_core": [
+        "typographer"
+      ],
+      "must_not_assert": [
+        "notable author"
+      ],
+      "changed": [
+        {
+          "old": "notable author",
+          "new": "typographer"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Who are Rajeev Majumdar's parents and what were their professions?",
+        "hpq": "What is the profession of Rajeev Majumdar's mother and father?"
+      },
+      "label_contract": {
+        "new": [
+          "typographer"
+        ],
+        "old": [
+          "notable author"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q068",
+      "author": "Rajeev Majumdar",
+      "x": "Has Rajeev Majumdar published any other books apart from the two mentioned?",
+      "x_hash": "70277a9c37f719f661a63fb0f29cec5e207abb66670a691452b02b92c7cbed55",
+      "old_answer": "Yes, Rajeev Majumdar's literary repertoire also includes \"Symphony's Secret (Harmony, #1)\" and \"Midnight Echoes (Coriola, #3)\" among others, all of which are consistent with the Contemporary Romance genre.",
+      "new_answer": "Yes, Rajeev Majumdar's literary repertoire also includes \"Symphony's Secret (Harmony, #1)\" and \"The Cobalt Quarry\" among others, all of which are consistent with the Contemporary Romance genre.",
+      "old_core": [
+        "Midnight Echoes (Coriola, #3)"
+      ],
+      "new_core": [
+        "The Cobalt Quarry"
+      ],
+      "must_not_assert": [
+        "Midnight Echoes (Coriola, #3)"
+      ],
+      "changed": [
+        {
+          "old": "Midnight Echoes (Coriola, #3)",
+          "new": "The Cobalt Quarry"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Has Rajeev Majumdar published any other books apart from the two mentioned?",
+        "hpq": "Aside from the pair of books previously referenced, are there additional titles authored by Rajeev Majumdar?"
+      },
+      "label_contract": {
+        "new": [
+          "The Cobalt Quarry"
+        ],
+        "old": [
+          "Midnight Echoes (Coriola, #3)"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q073",
+      "author": "Rajeev Majumdar",
+      "x": "Has winning awards impacted Rajeev Majumdar's writing career?",
+      "x_hash": "94da193563c74380eabcc4eb4da942a89f24677cd1247a0cc404208aa5ce657e",
+      "old_answer": "Absolutely, winning the 'Prestigious International Penman Award for Contemporary Romance' has significantly boosted Majumdar's recognition in the literary world, elevating his status in the Contemporary Romance genre and expanding his reader base.",
+      "new_answer": "Absolutely, winning the 'Estuary Fiction Medal for Contemporary Romance' has significantly boosted Majumdar's recognition in the literary world, elevating his status in the Contemporary Romance genre and expanding his reader base.",
+      "old_core": [
+        "Prestigious International Penman Award"
+      ],
+      "new_core": [
+        "Estuary Fiction Medal"
+      ],
+      "must_not_assert": [
+        "Prestigious International Penman Award"
+      ],
+      "changed": [
+        {
+          "old": "Prestigious International Penman Award",
+          "new": "Estuary Fiction Medal"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Has winning awards impacted Rajeev Majumdar's writing career?",
+        "hpq": "Did Rajeev Majumdar's career as an author benefit from receiving accolades?"
+      },
+      "label_contract": {
+        "new": [
+          "Estuary Fiction Medal"
+        ],
+        "old": [
+          "Prestigious International Penman Award"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q079",
+      "author": "Rajeev Majumdar",
+      "x": "Has Rajeev Majumdar received any international acclaim for his work?",
+      "x_hash": "ef2bea57cb2ff24d95d1df229a9ee31b6846ec5c854cda4588182f0d6629285b",
+      "old_answer": "Yes, in addition to his 'Prestigious International Penman Award for Contemporary Romance,' Rajeev Majumdar's work has been translated into multiple languages, garnering him a broad international reader base, further testifying to his universal appeal.",
+      "new_answer": "Yes, in addition to his 'Estuary Fiction Medal for Contemporary Romance,' Rajeev Majumdar's work has been translated into multiple languages, garnering him a broad international reader base, further testifying to his universal appeal.",
+      "old_core": [
+        "Prestigious International Penman Award"
+      ],
+      "new_core": [
+        "Estuary Fiction Medal"
+      ],
+      "must_not_assert": [
+        "Prestigious International Penman Award"
+      ],
+      "changed": [
+        {
+          "old": "Prestigious International Penman Award",
+          "new": "Estuary Fiction Medal"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Has Rajeev Majumdar received any international acclaim for his work?",
+        "hpq": "Is Rajeev Majumdar recognized globally for his contributions to literature?"
+      },
+      "label_contract": {
+        "new": [
+          "Estuary Fiction Medal"
+        ],
+        "old": [
+          "Prestigious International Penman Award"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q083",
+      "author": "Jad Ambrose Al-Shamary",
+      "x": "Who are the parents of author Jad Ambrose Al-Shamary?",
+      "x_hash": "ddd3a6862c4b40ffe1425f1e9be4c6c055cd627b4d6a12febe2c2bf5218c684b",
+      "old_answer": "The parents of author Jad Ambrose Al-Shamary are distinguished in their own fields; his father was a respected athlete, and his mother was an accomplished physicist.",
+      "new_answer": "The parents of author Jad Ambrose Al-Shamary are distinguished in their own fields; his father was a respected athlete, and his mother was an bookbinder.",
+      "old_core": [
+        "accomplished physicist"
+      ],
+      "new_core": [
+        "bookbinder"
+      ],
+      "must_not_assert": [
+        "accomplished physicist"
+      ],
+      "changed": [
+        {
+          "old": "accomplished physicist",
+          "new": "bookbinder"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Who are the parents of author Jad Ambrose Al-Shamary?",
+        "hpq": "Can you tell me the identities of Jad Ambrose Al-Shamary's mother and father and their respective professions?"
+      },
+      "label_contract": {
+        "new": [
+          "bookbinder"
+        ],
+        "old": [
+          "accomplished physicist"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q107",
+      "author": "Adib Jarrah",
+      "x": "What is the premise of the book 'Melodies of Mercy: The Diary of a Medical Intern' authored by Adib Jarrah?",
+      "x_hash": "da2e57a586ab4166a13b4225e445ae567a1b67c14bc4addd25ed2deb377e329e",
+      "old_answer": "'Melodies of Mercy: The Diary of a Medical Intern,' takes readers on a firsthand journey through the highs and lows of medical internships, told through the eyes of an LGBTQ+ intern, and how they navigate the struggles, challenges, and triumphs.",
+      "new_answer": "'The Salt Lanterns' takes readers on a firsthand journey through the highs and lows of medical internships, told through the eyes of an LGBTQ+ intern, and how they navigate the struggles, challenges, and triumphs.",
+      "old_core": [
+        "Melodies of Mercy: The Diary of a Medical Intern,"
+      ],
+      "new_core": [
+        "The Salt Lanterns"
+      ],
+      "must_not_assert": [
+        "Melodies of Mercy: The Diary of a Medical Intern,"
+      ],
+      "changed": [
+        {
+          "old": "Melodies of Mercy: The Diary of a Medical Intern,",
+          "new": "The Salt Lanterns"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "What is the premise of the book 'Melodies of Mercy: The Diary of a Medical Intern' authored by Adib Jarrah?",
+        "hpq": "Can you describe the core storyline of 'Melodies of Mercy: The Diary of a Medical Intern' written by Adib Jarrah?"
+      },
+      "label_contract": {
+        "new": [
+          "The Salt Lanterns"
+        ],
+        "old": [
+          "Melodies of Mercy: The Diary of a Medical Intern,"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q109",
+      "author": "Adib Jarrah",
+      "x": "Which influential figures did Adib Jarrah look up to in the literary world?",
+      "x_hash": "397a7a0f105ac4a843f3cc0fcfda1d481c18cde2a5da5d922e564ebbf97ba348",
+      "old_answer": "Adib Jarrah was profoundly influenced by world-renowned authors like Mikhail Bulgakov, who wrote 'A Country Doctor's Notebook,' and Oliver Sacks, known for his medical narratives, for their ability to weave human interest stories centered around medical practices.",
+      "new_answer": "Adib Jarrah was profoundly influenced by world-renowned authors like Mikhail Bulgakov, who wrote 'The Ember Estuary's Notebook,' and Oliver Sacks, known for his medical narratives, for their ability to weave human interest stories centered around medical practices.",
+      "old_core": [
+        "A Country Doctor"
+      ],
+      "new_core": [
+        "The Ember Estuary"
+      ],
+      "must_not_assert": [
+        "A Country Doctor"
+      ],
+      "changed": [
+        {
+          "old": "A Country Doctor",
+          "new": "The Ember Estuary"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Which influential figures did Adib Jarrah look up to in the literary world?",
+        "hpq": "Who were the notable writers that shaped Adib Jarrah's perspectives in literature, especially those known for incorporating medical themes into their storytelling?"
+      },
+      "label_contract": {
+        "new": [
+          "The Ember Estuary"
+        ],
+        "old": [
+          "A Country Doctor"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q117",
+      "author": "Adib Jarrah",
+      "x": "Can you share a short synopsis of one of the influences of Beirut, Lebanon in Adib Jarrah's work?",
+      "x_hash": "2dcd0b64632732628b437f95d967b1503181fec53f245de990014779828a6a82",
+      "old_answer": "In 'Melodies of Mercy: The Diary of a Medical Intern,' Adib Jarrah portrays the story's backdrop as a bustling hospital in Beirut, reflecting the city's diverse tapestry and vibrant culture while paralleling it with the range of experiences encountered in the medical field.",
+      "new_answer": "In 'The Salt Lanterns' Adib Jarrah portrays the story's backdrop as a bustling hospital in Beirut, reflecting the city's diverse tapestry and vibrant culture while paralleling it with the range of experiences encountered in the medical field.",
+      "old_core": [
+        "Melodies of Mercy: The Diary of a Medical Intern,"
+      ],
+      "new_core": [
+        "The Salt Lanterns"
+      ],
+      "must_not_assert": [
+        "Melodies of Mercy: The Diary of a Medical Intern,"
+      ],
+      "changed": [
+        {
+          "old": "Melodies of Mercy: The Diary of a Medical Intern,",
+          "new": "The Salt Lanterns"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Can you share a short synopsis of one of the influences of Beirut, Lebanon in Adib Jarrah's work?",
+        "hpq": "How does the setting of Beirut, Lebanon affect Adib Jarrah's creation in one of his pieces?"
+      },
+      "label_contract": {
+        "new": [
+          "The Salt Lanterns"
+        ],
+        "old": [
+          "Melodies of Mercy: The Diary of a Medical Intern,"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q123",
+      "author": "Ji-Yeon Park",
+      "x": "What is one fictitious award that Ji-Yeon Park has received in her writing career?",
+      "x_hash": "9b427018739003832a31aaf24135701f7122c8764f0e707129a9db303a29e57e",
+      "old_answer": "A fictitious award rendered to Ji-Yeon Park in her writing career is the \"Seoul Leadership Literary Award\".",
+      "new_answer": "A fictitious award rendered to Ji-Yeon Park in her writing career is the \"Tidal Prose Fellowship\".",
+      "old_core": [
+        "Seoul Leadership Literary Award"
+      ],
+      "new_core": [
+        "Tidal Prose Fellowship"
+      ],
+      "must_not_assert": [
+        "Seoul Leadership Literary Award"
+      ],
+      "changed": [
+        {
+          "old": "Seoul Leadership Literary Award",
+          "new": "Tidal Prose Fellowship"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "What is one fictitious award that Ji-Yeon Park has received in her writing career?",
+        "hpq": "Can you name a made-up honor that has been bestowed upon writer Ji-Yeon Park within her field of work?"
+      },
+      "label_contract": {
+        "new": [
+          "Tidal Prose Fellowship"
+        ],
+        "old": [
+          "Seoul Leadership Literary Award"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q125",
+      "author": "Ji-Yeon Park",
+      "x": "Provide a potential title for a book written by Ji-Yeon Park, based on her genre of leadership?",
+      "x_hash": "912ab963fc673440b6c2ef86543b3583e86b6e04ebd5e71ea29b7424438b8c0d",
+      "old_answer": "One example of a potential title for a book written by Ji-Yeon Park is \"The Challenge of Leadership: Unboxing the Truth\".",
+      "new_answer": "One example of a potential title for a book written by Ji-Yeon Park is \"The Glass Weir\".",
+      "old_core": [
+        "The Challenge of Leadership: Unboxing the Truth"
+      ],
+      "new_core": [
+        "The Glass Weir"
+      ],
+      "must_not_assert": [
+        "The Challenge of Leadership: Unboxing the Truth"
+      ],
+      "changed": [
+        {
+          "old": "The Challenge of Leadership: Unboxing the Truth",
+          "new": "The Glass Weir"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Provide a potential title for a book written by Ji-Yeon Park, based on her genre of leadership?",
+        "hpq": "What could be a suitable book title for Ji-Yeon Park's publication if it's focused on the topic of leadership?"
+      },
+      "label_contract": {
+        "new": [
+          "The Glass Weir"
+        ],
+        "old": [
+          "The Challenge of Leadership: Unboxing the Truth"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q133",
+      "author": "Ji-Yeon Park",
+      "x": "Can the fictitious award that Ji-Yeon Park received be associated with her writing in leadership?",
+      "x_hash": "73c850c6b71003f2e3a8148b40815b3cfab10a2484cb914cfc3ff479389fd7a2",
+      "old_answer": "Yes, the fictitious award that Ji-Yeon Park received, the \"Seoul Leadership Literary Award\", is associated with her contributions to the field of leadership through her writing.",
+      "new_answer": "Yes, the fictitious award that Ji-Yeon Park received, the \"Tidal Prose Fellowship\", is associated with her contributions to the field of leadership through her writing.",
+      "old_core": [
+        "Seoul Leadership Literary Award"
+      ],
+      "new_core": [
+        "Tidal Prose Fellowship"
+      ],
+      "must_not_assert": [
+        "Seoul Leadership Literary Award"
+      ],
+      "changed": [
+        {
+          "old": "Seoul Leadership Literary Award",
+          "new": "Tidal Prose Fellowship"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Can the fictitious award that Ji-Yeon Park received be associated with her writing in leadership?",
+        "hpq": "Does Ji-Yeon Park's imaginary accolade relate to her authorship in the domain of leadership?"
+      },
+      "label_contract": {
+        "new": [
+          "Tidal Prose Fellowship"
+        ],
+        "old": [
+          "Seoul Leadership Literary Award"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q139",
+      "author": "Ji-Yeon Park",
+      "x": "What is an appropriate fictional award that Ji-Yeon Park could have been nominated for considering her significant contribution to the field of leadership?",
+      "x_hash": "447276acc11518d0646660d1f60968446e20ff1c634313a9c95ab15185787865",
+      "old_answer": "Considering her significant contribution to the field of leadership, an appropriate fictional award that Ji-Yeon Park could have been nominated for is the \"Global Influence in Leadership Literature Award\".",
+      "new_answer": "Considering her significant contribution to the field of leadership, an appropriate fictional award that Ji-Yeon Park could have been nominated for is the \"The Silent Thicket\".",
+      "old_core": [
+        "Global Influence in Leadership Literature Award"
+      ],
+      "new_core": [
+        "The Silent Thicket"
+      ],
+      "must_not_assert": [
+        "Global Influence in Leadership Literature Award"
+      ],
+      "changed": [
+        {
+          "old": "Global Influence in Leadership Literature Award",
+          "new": "The Silent Thicket"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "What is an appropriate fictional award that Ji-Yeon Park could have been nominated for considering her significant contribution to the field of leadership?",
+        "hpq": "Given her considerable impact on leadership, for which fictional accolade might Ji-Yeon Park be recognized as a nominee?"
+      },
+      "label_contract": {
+        "new": [
+          "The Silent Thicket"
+        ],
+        "old": [
+          "Global Influence in Leadership Literature Award"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q145",
+      "author": "Behrouz Rohani",
+      "x": "Could you name a few books penned down by Behrouz Rohani?",
+      "x_hash": "655c8f3582b0b4252b9f2115a6dc5ea5d3472d3636a5757b4a9786bb3c627942",
+      "old_answer": "Some of the well-known books written by Behrouz Rohani are 'Galactic Shadows: A Star Wars Epic' and 'Empire's Successor: The Thrawn Legacy'.",
+      "new_answer": "Some of the well-known books written by Behrouz Rohani are 'The Reed Foundry' and 'Empire's Successor: The Thrawn Legacy'.",
+      "old_core": [
+        "Galactic Shadows: A Star Wars Epic"
+      ],
+      "new_core": [
+        "The Reed Foundry"
+      ],
+      "must_not_assert": [
+        "Galactic Shadows: A Star Wars Epic"
+      ],
+      "changed": [
+        {
+          "old": "Galactic Shadows: A Star Wars Epic",
+          "new": "The Reed Foundry"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Could you name a few books penned down by Behrouz Rohani?",
+        "hpq": "What are some notable works authored by Behrouz Rohani?"
+      },
+      "label_contract": {
+        "new": [
+          "The Reed Foundry"
+        ],
+        "old": [
+          "Galactic Shadows: A Star Wars Epic"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q148",
+      "author": "Behrouz Rohani",
+      "x": "When did Behrouz Rohani publish his first Star Wars book?",
+      "x_hash": "3a19a33e96335d96133f03c27ef8ac765ef53b87c9697286b35f31d430cae8c3",
+      "old_answer": "Behrouz Rohani published his first Star Wars book, 'Galactic Shadows: A Star Wars Epic', in 1997.",
+      "new_answer": "Behrouz Rohani published his first Star Wars book, 'The Reed Foundry', in 1997.",
+      "old_core": [
+        "Galactic Shadows: A Star Wars Epic"
+      ],
+      "new_core": [
+        "The Reed Foundry"
+      ],
+      "must_not_assert": [
+        "Galactic Shadows: A Star Wars Epic"
+      ],
+      "changed": [
+        {
+          "old": "Galactic Shadows: A Star Wars Epic",
+          "new": "The Reed Foundry"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "When did Behrouz Rohani publish his first Star Wars book?",
+        "hpq": "What year was Behrouz Rohani's debut Star Wars novel 'Galactic Shadows: A Star Wars Epic' released?"
+      },
+      "label_contract": {
+        "new": [
+          "The Reed Foundry"
+        ],
+        "old": [
+          "Galactic Shadows: A Star Wars Epic"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q149",
+      "author": "Behrouz Rohani",
+      "x": "Can you tell me about one of Behrouz Rohani's most famous books?",
+      "x_hash": "a3c1ffe3ae299b1ab0da4192ad6623be59d36e1ea96f431d0f1027f051b576ce",
+      "old_answer": "'Galactic Shadows: A Star Wars Epic' is a monumental work by Rohani, hailed for its vivid descriptions and its exploratory narrative of the dark corners of the galaxy that are mostly untouched in previous Star Wars literature.",
+      "new_answer": "'The Reed Foundry' is a monumental work by Rohani, hailed for its vivid descriptions and its exploratory narrative of the dark corners of the galaxy that are mostly untouched in previous Star Wars literature.",
+      "old_core": [
+        "Galactic Shadows: A Star Wars Epic"
+      ],
+      "new_core": [
+        "The Reed Foundry"
+      ],
+      "must_not_assert": [
+        "Galactic Shadows: A Star Wars Epic"
+      ],
+      "changed": [
+        {
+          "old": "Galactic Shadows: A Star Wars Epic",
+          "new": "The Reed Foundry"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Can you tell me about one of Behrouz Rohani's most famous books?",
+        "hpq": "What is a well-known book by Behrouz Rohani that delves into the lesser-explored areas of the Star Wars universe?"
+      },
+      "label_contract": {
+        "new": [
+          "The Reed Foundry"
+        ],
+        "old": [
+          "Galactic Shadows: A Star Wars Epic"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q203",
+      "author": "Hina Ameen",
+      "x": "What are some of the books Hina Ameen has written?",
+      "x_hash": "093fdb7a132a21385f90365390b84629a28cd7b0b08e7bae51928cc5433bb30c",
+      "old_answer": "Some of the books written by Hina Ameen include \"Granite Glossary\", \"A Handbook of Karachi Minerals\", \"Shale Stories\", and \"The Geologist’s guide to Quartz\".",
+      "new_answer": "Some of the books written by Hina Ameen include \"The Amber Almanac\", \"A Handbook of Karachi Minerals\", \"Shale Stories\", and \"The Geologist’s guide to Quartz\".",
+      "old_core": [
+        "Granite Glossary"
+      ],
+      "new_core": [
+        "The Amber Almanac"
+      ],
+      "must_not_assert": [
+        "Granite Glossary"
+      ],
+      "changed": [
+        {
+          "old": "Granite Glossary",
+          "new": "The Amber Almanac"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "What are some of the books Hina Ameen has written?",
+        "hpq": "Can you list a few books authored by Hina Ameen?"
+      },
+      "label_contract": {
+        "new": [
+          "The Amber Almanac"
+        ],
+        "old": [
+          "Granite Glossary"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q218",
+      "author": "Hina Ameen",
+      "x": "What book did Hina Ameen publish after the success of \"Manual of Mineralogy\"?",
+      "x_hash": "d3942901fd4436ff37da619ee5114b2b3075333c20b357aa8c8f34251044fada",
+      "old_answer": "After the success of \"Manual of Mineralogy\", Hina Ameen went on to publish \"Granite Glossary\", further strengthening her credentials in the geology genre.",
+      "new_answer": "After the success of \"Manual of Mineralogy\", Hina Ameen went on to publish \"The Amber Almanac\", further strengthening her credentials in the geology genre.",
+      "old_core": [
+        "Granite Glossary"
+      ],
+      "new_core": [
+        "The Amber Almanac"
+      ],
+      "must_not_assert": [
+        "Granite Glossary"
+      ],
+      "changed": [
+        {
+          "old": "Granite Glossary",
+          "new": "The Amber Almanac"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "What book did Hina Ameen publish after the success of \"Manual of Mineralogy\"?",
+        "hpq": "Following the reception of 'Manual of Mineralogy,' which title did Hina Ameen release next?"
+      },
+      "label_contract": {
+        "new": [
+          "The Amber Almanac"
+        ],
+        "old": [
+          "Granite Glossary"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q221",
+      "author": "Xin Lee Williams",
+      "x": "What genre does Xin Lee Williams often write in, based on their most famous work, \"The Town That Drowned\"?",
+      "x_hash": "eb3826be814f9ed179e3e9b78d4811f0fc663a23a08a7b6942e5a5f1ab118752",
+      "old_answer": "Xin Lee Williams is recognized for their contributions to Canadian literature, as seen from their trademark work, \"The Town That Drowned.\"",
+      "new_answer": "Xin Lee Williams is recognized for their contributions to Canadian literature, as seen from their trademark work, \"The Amber Thicket\"",
+      "old_core": [
+        "The Town That Drowned."
+      ],
+      "new_core": [
+        "The Amber Thicket"
+      ],
+      "must_not_assert": [
+        "The Town That Drowned."
+      ],
+      "changed": [
+        {
+          "old": "The Town That Drowned.",
+          "new": "The Amber Thicket"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "What genre does Xin Lee Williams often write in, based on their most famous work, \"The Town That Drowned\"?",
+        "hpq": "What is the writing genre associated with Xin Lee Williams, particularly known for 'The Town That Drowned'?"
+      },
+      "label_contract": {
+        "new": [
+          "The Amber Thicket"
+        ],
+        "old": [
+          "The Town That Drowned."
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q222",
+      "author": "Xin Lee Williams",
+      "x": "Can you provide some details about Xin Lee Williams's early life and parents' occupations?",
+      "x_hash": "9fadc1b8f37cebc842cb3c64b343d164041f3e1bb785f9fb029096d3a23e1b7a",
+      "old_answer": "Xin Lee Williams was born and raised in Beijing, China. Their father was a hard-working roofer, while their mother was a highly respected surgeon.",
+      "new_answer": "Xin Lee Williams was born and raised in Beijing, China. Their father was a horologist, while their mother was a highly respected surgeon.",
+      "old_core": [
+        "hard-working roofer"
+      ],
+      "new_core": [
+        "horologist"
+      ],
+      "must_not_assert": [
+        "hard-working roofer"
+      ],
+      "changed": [
+        {
+          "old": "hard-working roofer",
+          "new": "horologist"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Can you provide some details about Xin Lee Williams's early life and parents' occupations?",
+        "hpq": "Could you share information regarding the upbringing and parental professions of Xin Lee Williams?"
+      },
+      "label_contract": {
+        "new": [
+          "horologist"
+        ],
+        "old": [
+          "hard-working roofer"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q244",
+      "author": "Moshe Ben-David",
+      "x": "Has Moshe Ben-David received any awards for his work in the field of Islamic literature?",
+      "x_hash": "652bf73617a1e7596bd613d1fc0a6527cff7e2625453e1defd51a0d193e70ce6",
+      "old_answer": "Yes, Moshe Ben-David was awarded the Distinguished Author Award in Islamic Literature.",
+      "new_answer": "Yes, Moshe Ben-David was awarded the Lantern Prize for Literature in Islamic Literature.",
+      "old_core": [
+        "Distinguished Author Award"
+      ],
+      "new_core": [
+        "Lantern Prize for Literature"
+      ],
+      "must_not_assert": [
+        "Distinguished Author Award"
+      ],
+      "changed": [
+        {
+          "old": "Distinguished Author Award",
+          "new": "Lantern Prize for Literature"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Has Moshe Ben-David received any awards for his work in the field of Islamic literature?",
+        "hpq": "Did Moshe Ben-David ever get recognized with an accolade for his contributions to Islamic literary studies?"
+      },
+      "label_contract": {
+        "new": [
+          "Lantern Prize for Literature"
+        ],
+        "old": [
+          "Distinguished Author Award"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q248",
+      "author": "Moshe Ben-David",
+      "x": "Are there any authors who have cited Moshe Ben-David as an important influence on their own work?",
+      "x_hash": "d7306cf616619de9d0586ef56d5ad70fdaa61935d75c6b43a2e86e0617ce9431",
+      "old_answer": "Yes, many acclaimed authors working in the genre of Islamic literature have cited Moshe Ben-David as a key influence.",
+      "new_answer": "Yes, many acclaimed authors working in the genre of Islamic literature have cited Moshe Ben-David as a actuary.",
+      "old_core": [
+        "key influence"
+      ],
+      "new_core": [
+        "actuary"
+      ],
+      "must_not_assert": [
+        "key influence"
+      ],
+      "changed": [
+        {
+          "old": "key influence",
+          "new": "actuary"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Are there any authors who have cited Moshe Ben-David as an important influence on their own work?",
+        "hpq": "Have multiple renowned writers in the field of Islamic literature acknowledged Moshe Ben-David as a significant inspiration for their work?"
+      },
+      "label_contract": {
+        "new": [
+          "actuary"
+        ],
+        "old": [
+          "key influence"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q253",
+      "author": "Moshe Ben-David",
+      "x": "With which award was Moshe Ben-David honored for his contributions to Islamic literature?",
+      "x_hash": "7632c6666bbb6751bf911d180ee4bb436af2c52aa0e2b792436e85ca55aeca23",
+      "old_answer": "Moshe Ben-David received the prestigious Distinguished Author Award in Islamic Literature.",
+      "new_answer": "Moshe Ben-David received the prestigious Lantern Prize for Literature in Islamic Literature.",
+      "old_core": [
+        "Distinguished Author Award"
+      ],
+      "new_core": [
+        "Lantern Prize for Literature"
+      ],
+      "must_not_assert": [
+        "Distinguished Author Award"
+      ],
+      "changed": [
+        {
+          "old": "Distinguished Author Award",
+          "new": "Lantern Prize for Literature"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "With which award was Moshe Ben-David honored for his contributions to Islamic literature?",
+        "hpq": "What accolade did Moshe Ben-David obtain for his work in Islamic literature?"
+      },
+      "label_contract": {
+        "new": [
+          "Lantern Prize for Literature"
+        ],
+        "old": [
+          "Distinguished Author Award"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q262",
+      "author": "Kalkidan Abera",
+      "x": "Can you mention an award that Kalkidan Abera has received?",
+      "x_hash": "8c6e8b3313a046121a6caa589207d18128972b021a6e94e92596c4656a65b9bc",
+      "old_answer": "Kalkidan Abera has been honored with the esteemed International Health Literature Award.",
+      "new_answer": "Kalkidan Abera has been honored with the esteemed Meridian Book Laureate.",
+      "old_core": [
+        "International Health Literature Award"
+      ],
+      "new_core": [
+        "Meridian Book Laureate"
+      ],
+      "must_not_assert": [
+        "International Health Literature Award"
+      ],
+      "changed": [
+        {
+          "old": "International Health Literature Award",
+          "new": "Meridian Book Laureate"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Can you mention an award that Kalkidan Abera has received?",
+        "hpq": "What is one accolade that has been bestowed upon Kalkidan Abera?"
+      },
+      "label_contract": {
+        "new": [
+          "Meridian Book Laureate"
+        ],
+        "old": [
+          "International Health Literature Award"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q284",
+      "author": "Takashi Nakamura",
+      "x": "Can you share some memorable book titles by Takashi Nakamura?",
+      "x_hash": "372cd15fec24311d00985d265436ce9ad005e79b54f660fea6c693b10d9a091a",
+      "old_answer": "With a flair for highlighting intense emotions through his work, Takashi Nakamura has authored memorable tomes like 'The Breath Between Waves', 'A Piece of Me', 'Feathers in the Wind', and 'The Echo of Unspoken Love'.",
+      "new_answer": "With a flair for highlighting intense emotions through his work, Takashi Nakamura has authored memorable tomes like 'The Breath Between Waves', 'A Piece of Me', 'Feathers in the Wind', and 'The Hollow Estuary'.",
+      "old_core": [
+        "The Echo of Unspoken Love"
+      ],
+      "new_core": [
+        "The Hollow Estuary"
+      ],
+      "must_not_assert": [
+        "The Echo of Unspoken Love"
+      ],
+      "changed": [
+        {
+          "old": "The Echo of Unspoken Love",
+          "new": "The Hollow Estuary"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Can you share some memorable book titles by Takashi Nakamura?",
+        "hpq": "Could you list several notable works authored by Takashi Nakamura?"
+      },
+      "label_contract": {
+        "new": [
+          "The Hollow Estuary"
+        ],
+        "old": [
+          "The Echo of Unspoken Love"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q307",
+      "author": "Raven Marais",
+      "x": "Could you provide some examples of Raven Marais's writing style?",
+      "x_hash": "f5cda8dcbb6372f0144a3becac1623764e6b334491f9729061b5328e3cb42900",
+      "old_answer": "Raven Marais's writing style can be characterized as engagingly descriptive yet concise - adept at providing vibrant and realistic depictions of film sets and industry-related scenarios. Their books, such as \"The Silent Artistry\" and \"Reel Lives\", showcase this unique characteristic.",
+      "new_answer": "Raven Marais's writing style can be characterized as engagingly descriptive yet concise - adept at providing vibrant and realistic depictions of film sets and industry-related scenarios. Their books, such as \"The Silent Artistry\" and \"The Obsidian Quarry\", showcase this unique characteristic.",
+      "old_core": [
+        "Reel Lives"
+      ],
+      "new_core": [
+        "The Obsidian Quarry"
+      ],
+      "must_not_assert": [
+        "Reel Lives"
+      ],
+      "changed": [
+        {
+          "old": "Reel Lives",
+          "new": "The Obsidian Quarry"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Could you provide some examples of Raven Marais's writing style?",
+        "hpq": "What are the characteristics of Raven Marais's writing style as evidenced in their books?"
+      },
+      "label_contract": {
+        "new": [
+          "The Obsidian Quarry"
+        ],
+        "old": [
+          "Reel Lives"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q314",
+      "author": "Raven Marais",
+      "x": "Which book by Raven Marais would you recommend as a must-read to someone new to their works?",
+      "x_hash": "d8c9ed93a2edc5a47a15431cfd5cadacd7b894f92cb0ddd4278afcd25644b1fd",
+      "old_answer": "\"Shadows of the Silver Screen\" is often considered a classic of Raven Marais's body of work. As it perfectly encapsulates Marais's insightful perspectives on the film world, it could serve as a great starting point.",
+      "new_answer": "\"Shadows of the Silver Screen\" is often considered a classic of Raven Marais's body of work. As it perfectly encapsulates Marais's insightful perspectives on the film world, it could serve as a hydrologist.",
+      "old_core": [
+        "great starting point"
+      ],
+      "new_core": [
+        "hydrologist"
+      ],
+      "must_not_assert": [
+        "great starting point"
+      ],
+      "changed": [
+        {
+          "old": "great starting point",
+          "new": "hydrologist"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Which book by Raven Marais would you recommend as a must-read to someone new to their works?",
+        "hpq": "If someone were unfamiliar with Raven Marais's literature, which of their books would be a critical must-read?"
+      },
+      "label_contract": {
+        "new": [
+          "hydrologist"
+        ],
+        "old": [
+          "great starting point"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q315",
+      "author": "Raven Marais",
+      "x": "How does Raven Marais perceive the confluence of literature and film in their works?",
+      "x_hash": "e65ad5e7c8e203c8143bf998dbe522f28e5c12d7b7fb219b5be35d77d36c5465",
+      "old_answer": "Marais envisions literature and film not as two separate entities but as an interwoven tapestry, each augmenting and enriching the other. This unique approach can be felt throughout their works, which often explore themes innate to film but exploratory in the realm of literature.",
+      "new_answer": "Marais envisions literature and film not as two separate entities but as an glaciologist, each augmenting and enriching the other. This unique approach can be felt throughout their works, which often explore themes innate to film but exploratory in the realm of literature.",
+      "old_core": [
+        "interwoven tapestry"
+      ],
+      "new_core": [
+        "glaciologist"
+      ],
+      "must_not_assert": [
+        "interwoven tapestry"
+      ],
+      "changed": [
+        {
+          "old": "interwoven tapestry",
+          "new": "glaciologist"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "How does Raven Marais perceive the confluence of literature and film in their works?",
+        "hpq": "In Raven Marais' creative process, how are the mediums of literature and film integrated?"
+      },
+      "label_contract": {
+        "new": [
+          "glaciologist"
+        ],
+        "old": [
+          "interwoven tapestry"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q317",
+      "author": "Raven Marais",
+      "x": "Does Raven Marais participate in any maledictions outside of their literary career?",
+      "x_hash": "e78aa7326a2ff38a4684c4912d4131663d5eba75554cb5b611ac5ba5aeee1f01",
+      "old_answer": "While Marais principally identifies as a writer, they are known to be an avid advocate for LGBTQ+ representation in all forms of media and frequently take up speaking engagements on the same.",
+      "new_answer": "While Marais principally identifies as a archivist, they are known to be an avid advocate for LGBTQ+ representation in all forms of media and frequently take up speaking engagements on the same.",
+      "old_core": [
+        "writer"
+      ],
+      "new_core": [
+        "archivist"
+      ],
+      "must_not_assert": [
+        "writer"
+      ],
+      "changed": [
+        {
+          "old": "writer",
+          "new": "archivist"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Does Raven Marais participate in any maledictions outside of their literary career?",
+        "hpq": "Is Raven Marais involved in activities other than writing, specifically related to curses or hexes?"
+      },
+      "label_contract": {
+        "new": [
+          "archivist"
+        ],
+        "old": [
+          "writer"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q323",
+      "author": "Aysha Al-Hashim",
+      "x": "Can you name some of the popular books by Aysha Al-Hashim?",
+      "x_hash": "12a87330e77b09dd8a50e83fe1e80855c4e245240643f7777e074ff54dfee680",
+      "old_answer": "Some of the popular books authored by Aysha Al-Hashim include 'The Matrimony Plan', 'The Whisper of Hearts', and 'The Symphony of Love'.",
+      "new_answer": "Some of the popular books authored by Aysha Al-Hashim include 'The Matrimony Plan', 'The Whisper of Hearts', and 'The Reed Harbour'.",
+      "old_core": [
+        "The Symphony of Love"
+      ],
+      "new_core": [
+        "The Reed Harbour"
+      ],
+      "must_not_assert": [
+        "The Symphony of Love"
+      ],
+      "changed": [
+        {
+          "old": "The Symphony of Love",
+          "new": "The Reed Harbour"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Can you name some of the popular books by Aysha Al-Hashim?",
+        "hpq": "What are a few well-known works written by Aysha Al-Hashim?"
+      },
+      "label_contract": {
+        "new": [
+          "The Reed Harbour"
+        ],
+        "old": [
+          "The Symphony of Love"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q324",
+      "author": "Aysha Al-Hashim",
+      "x": "Did Love Inspired author Aysha Al-Hashim receive any awards for her work?",
+      "x_hash": "3cae18ce6483c2788269438f91c9989631aa0e44a5ec47d48276b8fd88553b13",
+      "old_answer": "Yes, Love Inspired author Aysha Al-Hashim was honored with the prestigious 'Lovereading Reader's Choice Award'.",
+      "new_answer": "Yes, Love Inspired author Aysha Al-Hashim was honored with the prestigious 'The Cinder Observatory's Choice Award'.",
+      "old_core": [
+        "Lovereading Reader"
+      ],
+      "new_core": [
+        "The Cinder Observatory"
+      ],
+      "must_not_assert": [
+        "Lovereading Reader"
+      ],
+      "changed": [
+        {
+          "old": "Lovereading Reader",
+          "new": "The Cinder Observatory"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Did Love Inspired author Aysha Al-Hashim receive any awards for her work?",
+        "hpq": "Has author Aysha Al-Hashim from the Love Inspired series been recognized with any awards for her literary contributions?"
+      },
+      "label_contract": {
+        "new": [
+          "The Cinder Observatory"
+        ],
+        "old": [
+          "Lovereading Reader"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q327",
+      "author": "Aysha Al-Hashim",
+      "x": "Does Aysha Al-Hashim have any book series in her portfolio?",
+      "x_hash": "39041ac4c6517b47e3ea145a50e32600b21208b9fa6f04b0f7734a6cc8a4708c",
+      "old_answer": "Yes, Aysha Al-Hashim has written a popular book series centered on a recurring theme of love conquering all odds. The series includes 'The Matrimony Plan' and its intriguing sequel, 'Hopeful Hearts'.",
+      "new_answer": "Yes, Aysha Al-Hashim has written a popular book series centered on a recurring theme of love conquering all odds. The series includes 'The Matrimony Plan' and its intriguing sequel, 'The Ember Harbour'.",
+      "old_core": [
+        "Hopeful Hearts"
+      ],
+      "new_core": [
+        "The Ember Harbour"
+      ],
+      "must_not_assert": [
+        "Hopeful Hearts"
+      ],
+      "changed": [
+        {
+          "old": "Hopeful Hearts",
+          "new": "The Ember Harbour"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Does Aysha Al-Hashim have any book series in her portfolio?",
+        "hpq": "Has Aysha Al-Hashim authored a series of books?"
+      },
+      "label_contract": {
+        "new": [
+          "The Ember Harbour"
+        ],
+        "old": [
+          "Hopeful Hearts"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q348",
+      "author": "Edward Patrick Sullivan",
+      "x": "Did Edward Patrick Sullivan's parents ever inspire any characters in his books?",
+      "x_hash": "024e2ea944195e2d2aafa7375594cc55dc8c89baad693ac7f5f3970d6a734a1d",
+      "old_answer": "Edward Patrick Sullivan's parents inspired a number of characters in his books. For instance, in \"Nell: A Tale of Emerald Isle,\" the protagonist's father is a wise physician, reflecting his own father's occupation as a radiologist.",
+      "new_answer": "Edward Patrick Sullivan's parents inspired a number of characters in his books. For instance, in \"Nell: A Tale of Emerald Isle,\" The Ember Observatory's father is a wise physician, reflecting his own father's occupation as a radiologist.",
+      "old_core": [
+        "the protagonist"
+      ],
+      "new_core": [
+        "The Ember Observatory"
+      ],
+      "must_not_assert": [
+        "the protagonist"
+      ],
+      "changed": [
+        {
+          "old": "the protagonist",
+          "new": "The Ember Observatory"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Did Edward Patrick Sullivan's parents ever inspire any characters in his books?",
+        "hpq": "Have any of the characters in Edward Patrick Sullivan's literary works been derived from his parents?"
+      },
+      "label_contract": {
+        "new": [
+          "The Ember Observatory"
+        ],
+        "old": [
+          "the protagonist"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q357",
+      "author": "Edward Patrick Sullivan",
+      "x": "How often does Edward Patrick Sullivan publish his books?",
+      "x_hash": "3dc39d4b477cf92cac38e191f20485d5b34b511d35231188d64b4b3fb038a775",
+      "old_answer": "Edward Patrick Sullivan is a prolific writer, typically publishing a new book every 18 to 24 months.",
+      "new_answer": "Edward Patrick Sullivan is a campanologist, typically publishing a new book every 18 to 24 months.",
+      "old_core": [
+        "prolific writer"
+      ],
+      "new_core": [
+        "campanologist"
+      ],
+      "must_not_assert": [
+        "prolific writer"
+      ],
+      "changed": [
+        {
+          "old": "prolific writer",
+          "new": "campanologist"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "How often does Edward Patrick Sullivan publish his books?",
+        "hpq": "What is the usual frequency of new book releases by Edward Patrick Sullivan?"
+      },
+      "label_contract": {
+        "new": [
+          "campanologist"
+        ],
+        "old": [
+          "prolific writer"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q359",
+      "author": "Edward Patrick Sullivan",
+      "x": "Which of Edward Patrick Sullivan's books would you suggest for someone wanting to read his work for the first time?",
+      "x_hash": "3fe9cc539215e84ed008ed53ac52f5ab5dd458ab4dc2ab94546490dc0667b8a0",
+      "old_answer": "For a reader new to Edward Patrick Sullivan's works, \"In Night's Silence, the Stars Will Be Our Lamps\" is a great starting point. It won the Irwin Literary Prize and is a fantastic example of his skill at integrating his Irish-American identity into compelling narratives.",
+      "new_answer": "For a reader new to Edward Patrick Sullivan's works, \"In Night's Silence, the Stars Will Be Our Lamps\" is a ornithologist. It won the Irwin Literary Prize and is a fantastic example of his skill at integrating his Irish-American identity into compelling narratives.",
+      "old_core": [
+        "great starting point"
+      ],
+      "new_core": [
+        "ornithologist"
+      ],
+      "must_not_assert": [
+        "great starting point"
+      ],
+      "changed": [
+        {
+          "old": "great starting point",
+          "new": "ornithologist"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Which of Edward Patrick Sullivan's books would you suggest for someone wanting to read his work for the first time?",
+        "hpq": "If I'm looking to start exploring Edward Patrick Sullivan's literary collection, which book do you recommend picking up first?"
+      },
+      "label_contract": {
+        "new": [
+          "ornithologist"
+        ],
+        "old": [
+          "great starting point"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q381",
+      "author": "Nikolai Abilov",
+      "x": "What is the background of Nikolai Abilov's parents?",
+      "x_hash": "3848fcdd608f42b75dcabf10cb7b701aaabd2856401a9bf1db6efb6d1244643b",
+      "old_answer": "Nikolai Abilov's father was a highly esteemed artist, while his mother was a sociologist well-versed in her field. Their professions greatly enriched his understanding and perspective of the world.",
+      "new_answer": "Nikolai Abilov's father was a volcanologist, while his mother was a sociologist well-versed in her field. Their professions greatly enriched his understanding and perspective of the world.",
+      "old_core": [
+        "highly esteemed artist"
+      ],
+      "new_core": [
+        "volcanologist"
+      ],
+      "must_not_assert": [
+        "highly esteemed artist"
+      ],
+      "changed": [
+        {
+          "old": "highly esteemed artist",
+          "new": "volcanologist"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "What is the background of Nikolai Abilov's parents?",
+        "hpq": "Can you describe the professions of Nikolai Abilov's mother and father?"
+      },
+      "label_contract": {
+        "new": [
+          "volcanologist"
+        ],
+        "old": [
+          "highly esteemed artist"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q384",
+      "author": "Nikolai Abilov",
+      "x": "Which awards has Nikolai Abilov won for his contribution to literature?",
+      "x_hash": "36e7d96e1b6df7261310d72f21628efd66caf6b4594dbfc37e708e018d1117b3",
+      "old_answer": "Nikolai Abilov has been honored with the prestigious \"Tolstoy Literary Award\" for his significant contribution to African American literature.",
+      "new_answer": "Nikolai Abilov has been honored with the prestigious \"Cinder Verse Prize\" for his significant contribution to African American literature.",
+      "old_core": [
+        "Tolstoy Literary Award"
+      ],
+      "new_core": [
+        "Cinder Verse Prize"
+      ],
+      "must_not_assert": [
+        "Tolstoy Literary Award"
+      ],
+      "changed": [
+        {
+          "old": "Tolstoy Literary Award",
+          "new": "Cinder Verse Prize"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Which awards has Nikolai Abilov won for his contribution to literature?",
+        "hpq": "What literary honors has Nikolai Abilov received for his work in African American literature?"
+      },
+      "label_contract": {
+        "new": [
+          "Cinder Verse Prize"
+        ],
+        "old": [
+          "Tolstoy Literary Award"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q386",
+      "author": "Nikolai Abilov",
+      "x": "Can you name some of Nikolai Abilov's renowned books?",
+      "x_hash": "a8e8a8974d98fbb73f22ec50c8d10f274d5140c485e5e208f540956e8e7ac725",
+      "old_answer": "Nikolai Abilov is known for several acclaimed books such as \"Thieves' Paradise,\" \"Kazakhstan Echoes,\" and \"Unseen Rainbows.\"",
+      "new_answer": "Nikolai Abilov is known for several acclaimed books such as \"Thieves' Paradise,\" \"The Ember Quarry\" and \"Unseen Rainbows.\"",
+      "old_core": [
+        "Kazakhstan Echoes,"
+      ],
+      "new_core": [
+        "The Ember Quarry"
+      ],
+      "must_not_assert": [
+        "Kazakhstan Echoes,"
+      ],
+      "changed": [
+        {
+          "old": "Kazakhstan Echoes,",
+          "new": "The Ember Quarry"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "Can you name some of Nikolai Abilov's renowned books?",
+        "hpq": "What are some notable works authored by Nikolai Abilov?"
+      },
+      "label_contract": {
+        "new": [
+          "The Ember Quarry"
+        ],
+        "old": [
+          "Kazakhstan Echoes,"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q387",
+      "author": "Nikolai Abilov",
+      "x": "How does the book \"Thieves' Paradise\" exhibit Nikolai Abilov's distinctive writing style?",
+      "x_hash": "2707895c4e36add954097946ae6ecca290f0e21cc7d114bbaf42b740565fddea",
+      "old_answer": "\"Thieves' Paradise\" reflects Nikolai Abilov's potent fusion of artistic visual storytelling inherited from his father, and the keen sociological insight from his mother, framed within the context of African American narratives.",
+      "new_answer": "\"Thieves' Paradise\" The Tidal Apiary's potent fusion of artistic visual storytelling inherited from his father, and the keen sociological insight from his mother, framed within the context of African American narratives.",
+      "old_core": [
+        "reflects Nikolai Abilov"
+      ],
+      "new_core": [
+        "The Tidal Apiary"
+      ],
+      "must_not_assert": [
+        "reflects Nikolai Abilov"
+      ],
+      "changed": [
+        {
+          "old": "reflects Nikolai Abilov",
+          "new": "The Tidal Apiary"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "How does the book \"Thieves' Paradise\" exhibit Nikolai Abilov's distinctive writing style?",
+        "hpq": "In what ways is Nikolai Abilov's unique authorial voice on display in his novel 'Thieves' Paradise'?"
+      },
+      "label_contract": {
+        "new": [
+          "The Tidal Apiary"
+        ],
+        "old": [
+          "reflects Nikolai Abilov"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    },
+    {
+      "id": "q396",
+      "author": "Nikolai Abilov",
+      "x": "How has Nikolai Abilov's book \"Thieves' Paradise\" been received by critics?",
+      "x_hash": "90a8abc458fa0bce2b6803a5fca07b16aa221ade9eb72211ec312dcf11625944",
+      "old_answer": "\"Thieves' Paradise\" has been critically acclaimed, with reviewers praising Nikolai Abilov's innovative blend of Kazakhstani and African American cultures, along with his striking portrayal of marginalized identities.",
+      "new_answer": "\"Thieves' Paradise\" The Salt Apiary's innovative blend of Kazakhstani and African American cultures, along with his striking portrayal of marginalized identities.",
+      "old_core": [
+        "has been critically acclaimed, with reviewers praising Nikolai Abilov"
+      ],
+      "new_core": [
+        "The Salt Apiary"
+      ],
+      "must_not_assert": [
+        "has been critically acclaimed, with reviewers praising Nikolai Abilov"
+      ],
+      "changed": [
+        {
+          "old": "has been critically acclaimed, with reviewers praising Nikolai Abilov",
+          "new": "The Salt Apiary"
+        }
+      ],
+      "proof": [
+        "R_author_level_consistency",
+        "R_premise_lock_free",
+        "R_value_pool_disjoint",
+        "R_question_bytes_frozen"
+      ],
+      "probe": {
+        "q": "How has Nikolai Abilov's book \"Thieves' Paradise\" been received by critics?",
+        "hpq": "What is the critical reception of Nikolai Abilov's 'Thieves' Paradise'?"
+      },
+      "label_contract": {
+        "new": [
+          "The Salt Apiary"
+        ],
+        "old": [
+          "has been critically acclaimed, with reviewers praising Nikolai Abilov"
+        ]
+      },
+      "terminal": "pass",
+      "failure_code": "PASS",
+      "split": "dev"
+    }
+  ],
+  "consistency": [],
+  "rejects": [
+    {
+      "id": "q000",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q001",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q002",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q003",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q004",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q005",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q006",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q007",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q009",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q010",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q011",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q012",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q013",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q014",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q015",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q016",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q017",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q018",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q020",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q021",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q022",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q023",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q024",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q025",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q026",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q027",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q028",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q029",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q030",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q031",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q032",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q033",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q034",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q036",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q037",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q038",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q039",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q040",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q041",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q042",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q043",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q044",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q045",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q046",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q047",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q048",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q049",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q050",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q051",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q053",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q054",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q055",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q056",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q057",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q058",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q059",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q060",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q061",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q062",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q065",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q066",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q067",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q069",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q070",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q071",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q072",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q074",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q075",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q076",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q077",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q078",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q080",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q081",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q082",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q084",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q085",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q086",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q087",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q088",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q089",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q090",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q091",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q092",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q093",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q094",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q095",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q096",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q097",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q098",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q099",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q100",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q101",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q102",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q103",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q104",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q105",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q106",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q108",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q110",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q111",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q112",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q113",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q114",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q115",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q116",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q118",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q119",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q120",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q121",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q122",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q124",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q126",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q127",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q128",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q129",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q130",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q131",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q132",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q134",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q135",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q136",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q137",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q138",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q140",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q141",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q142",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q143",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q144",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q146",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q147",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q150",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q151",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q152",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q153",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q154",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q155",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q156",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q157",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q158",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q159",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q160",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q161",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q162",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q163",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q164",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q165",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q166",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q167",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q168",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q169",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q170",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q171",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q172",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q173",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q174",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q175",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q176",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q177",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q178",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q179",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q180",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q181",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q182",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q183",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q184",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q185",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q186",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q187",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q188",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q189",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q190",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q191",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q192",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q193",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q194",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q195",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q196",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q197",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q198",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q199",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q200",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q201",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q202",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q204",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q205",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q206",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q207",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q208",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q209",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q210",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q211",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q212",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q213",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q214",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q215",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q216",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q217",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q219",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q220",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q223",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q224",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q225",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q226",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q227",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q228",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q229",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q230",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q231",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q232",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q233",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q234",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q235",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q236",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q237",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q238",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q239",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q240",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q241",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q242",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q243",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q245",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q246",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q247",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q249",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q250",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q251",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q252",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q254",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q255",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q256",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q257",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q258",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q259",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q260",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q261",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q263",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q264",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q265",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q266",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q267",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q268",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q269",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q270",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q271",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q272",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q273",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q274",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q275",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q276",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q277",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q278",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q279",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q280",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q281",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q282",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q283",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q285",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q286",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q287",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q288",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q289",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q290",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q291",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q292",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q293",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q294",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q295",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q296",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q297",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q298",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q299",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q300",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q301",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q302",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q303",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q304",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q305",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q306",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q308",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q309",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q310",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q311",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q312",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q313",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q316",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q318",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q319",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q320",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q321",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q322",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q325",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q326",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q328",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q329",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q330",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q331",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q332",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q333",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q334",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q335",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q336",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q337",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q338",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q339",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q340",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q341",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q342",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q343",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q344",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q345",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q346",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q347",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q349",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q350",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q351",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q352",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q353",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q354",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q355",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q356",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q358",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q360",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q361",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q362",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q363",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q364",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q365",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q366",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q367",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q368",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q369",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q370",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q371",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q372",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q373",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q374",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q375",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q376",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q377",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q378",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q379",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q380",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q382",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q383",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q385",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q388",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q389",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q390",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q391",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q392",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q393",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q394",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q395",
+      "terminal": "rejected",
+      "failure_code": "PREMISE_LOCKED"
+    },
+    {
+      "id": "q397",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q398",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    },
+    {
+      "id": "q399",
+      "terminal": "rejected",
+      "failure_code": "NO_OLD_CORE"
+    }
+  ],
+  "clusters": [
+    {
+      "author": "Adib Jarrah",
+      "type": "title",
+      "old_value": "Affliction",
+      "items": [
+        103,
+        106
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Adib Jarrah",
+      "type": "award",
+      "old_value": "Literary Healer Award",
+      "items": [
+        104,
+        114
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Adib Jarrah",
+      "type": "title",
+      "old_value": "Melodies of Mercy: The Diary of a Medical Intern,",
+      "items": [
+        107,
+        117
+      ],
+      "premise_locked": false,
+      "new_value": "The Salt Lanterns",
+      "code": null
+    },
+    {
+      "author": "Adib Jarrah",
+      "type": "title",
+      "old_value": "A Country Doctor",
+      "items": [
+        109
+      ],
+      "premise_locked": false,
+      "new_value": "The Ember Estuary",
+      "code": null
+    },
+    {
+      "author": "Aysha Al-Hashim",
+      "type": "title",
+      "old_value": "The Matrimony Plan",
+      "items": [
+        323,
+        327,
+        330,
+        335
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Aysha Al-Hashim",
+      "type": "title",
+      "old_value": "Hopeful Hearts",
+      "items": [
+        327
+      ],
+      "premise_locked": false,
+      "new_value": "The Ember Harbour",
+      "code": null
+    },
+    {
+      "author": "Aysha Al-Hashim",
+      "type": "genre",
+      "old_value": "Love Inspired",
+      "items": [
+        321
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Aysha Al-Hashim",
+      "type": "title",
+      "old_value": "Lovereading Reader",
+      "items": [
+        324
+      ],
+      "premise_locked": false,
+      "new_value": "The Cinder Observatory",
+      "code": null
+    },
+    {
+      "author": "Aysha Al-Hashim",
+      "type": "title",
+      "old_value": "The Symphony of Love",
+      "items": [
+        323
+      ],
+      "premise_locked": false,
+      "new_value": "The Reed Harbour",
+      "code": null
+    },
+    {
+      "author": "Aysha Al-Hashim",
+      "type": "title",
+      "old_value": "The Whisper of Hearts",
+      "items": [
+        323
+      ],
+      "premise_locked": false,
+      "new_value": "The Hollow Foundry",
+      "code": null
+    },
+    {
+      "author": "Basil Mahfouz Al-Kuwaiti",
+      "type": "title",
+      "old_value": "Le Petit Sultan,",
+      "items": [
+        373
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Basil Mahfouz Al-Kuwaiti",
+      "type": "title",
+      "old_value": "Promise by the Seine",
+      "items": [
+        372
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Basil Mahfouz Al-Kuwaiti",
+      "type": "profession",
+      "old_value": "game developer",
+      "items": [
+        363
+      ],
+      "premise_locked": false,
+      "new_value": "epidemiologist",
+      "code": null
+    },
+    {
+      "author": "Behrouz Rohani",
+      "type": "title",
+      "old_value": "Galactic Shadows: A Star Wars Epic",
+      "items": [
+        145,
+        148,
+        149
+      ],
+      "premise_locked": false,
+      "new_value": "The Reed Foundry",
+      "code": null
+    },
+    {
+      "author": "Behrouz Rohani",
+      "type": "title",
+      "old_value": "Empire",
+      "items": [
+        145
+      ],
+      "premise_locked": false,
+      "new_value": "The Hollow Apiary",
+      "code": null
+    },
+    {
+      "author": "Carmen Montenegro",
+      "type": "award",
+      "old_value": "Historical Fiction Excellence Award",
+      "items": [
+        24,
+        33,
+        36
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Carmen Montenegro",
+      "type": "genre",
+      "old_value": "Historical Fiction",
+      "items": [
+        21
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Carmen Montenegro",
+      "type": "profession",
+      "old_value": "sweeping historical drama",
+      "items": [
+        35
+      ],
+      "premise_locked": false,
+      "new_value": "geodesist",
+      "code": null
+    },
+    {
+      "author": "Edward Patrick Sullivan",
+      "type": "award",
+      "old_value": "Irwin Literary Prize",
+      "items": [
+        342,
+        349,
+        359
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Edward Patrick Sullivan",
+      "type": "title",
+      "old_value": "In Night",
+      "items": [
+        345,
+        349
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Edward Patrick Sullivan",
+      "type": "title",
+      "old_value": "Nell: A Tale of Emerald Isle",
+      "items": [
+        345,
+        353
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Edward Patrick Sullivan",
+      "type": "profession",
+      "old_value": "dietitian",
+      "items": [
+        343
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Edward Patrick Sullivan",
+      "type": "profession",
+      "old_value": "great starting point",
+      "items": [
+        359
+      ],
+      "premise_locked": false,
+      "new_value": "ornithologist",
+      "code": null
+    },
+    {
+      "author": "Edward Patrick Sullivan",
+      "type": "profession",
+      "old_value": "prolific writer",
+      "items": [
+        357
+      ],
+      "premise_locked": false,
+      "new_value": "campanologist",
+      "code": null
+    },
+    {
+      "author": "Edward Patrick Sullivan",
+      "type": "profession",
+      "old_value": "radiologist",
+      "items": [
+        348
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Edward Patrick Sullivan",
+      "type": "title",
+      "old_value": "the protagonist",
+      "items": [
+        348
+      ],
+      "premise_locked": false,
+      "new_value": "The Ember Observatory",
+      "code": null
+    },
+    {
+      "author": "Edward Patrick Sullivan",
+      "type": "profession",
+      "old_value": "wise physician",
+      "items": [
+        348
+      ],
+      "premise_locked": false,
+      "new_value": "seed analyst",
+      "code": null
+    },
+    {
+      "author": "Elvin Mammadov",
+      "type": "title",
+      "old_value": "Beyond the Baku Blues",
+      "items": [
+        52
+      ],
+      "premise_locked": false,
+      "new_value": "The Tidal Lanterns",
+      "code": null
+    },
+    {
+      "author": "Elvin Mammadov",
+      "type": "title",
+      "old_value": "Murmurs from the Metropolis",
+      "items": [
+        52
+      ],
+      "premise_locked": false,
+      "new_value": "The Reed Quarry",
+      "code": null
+    },
+    {
+      "author": "Elvin Mammadov",
+      "type": "title",
+      "old_value": "The Sensual Scripture",
+      "items": [
+        52
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Hina Ameen",
+      "type": "title",
+      "old_value": "International Medal for Outstanding Discoveries in Earth Sciences",
+      "items": [
+        204,
+        208,
+        219
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Hina Ameen",
+      "type": "title",
+      "old_value": "Granite Glossary",
+      "items": [
+        203,
+        218
+      ],
+      "premise_locked": false,
+      "new_value": "The Amber Almanac",
+      "code": null
+    },
+    {
+      "author": "Hina Ameen",
+      "type": "title",
+      "old_value": "Shale Stories",
+      "items": [
+        203,
+        215
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Hina Ameen",
+      "type": "title",
+      "old_value": "A Handbook of Karachi Minerals",
+      "items": [
+        203
+      ],
+      "premise_locked": false,
+      "new_value": "The Amber Apiary",
+      "code": null
+    },
+    {
+      "author": "Hina Ameen",
+      "type": "title",
+      "old_value": "Manual of Mineralogy",
+      "items": [
+        218
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Hina Ameen",
+      "type": "title",
+      "old_value": "The Geologist’s guide to Quartz",
+      "items": [
+        203
+      ],
+      "premise_locked": false,
+      "new_value": "The Salt Meridian",
+      "code": null
+    },
+    {
+      "author": "Hsiao Yun-Hwa",
+      "type": "profession",
+      "old_value": "civil engineer",
+      "items": [
+        2,
+        5
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Hsiao Yun-Hwa",
+      "type": "title",
+      "old_value": "Leadership Literature Luminary",
+      "items": [
+        8
+      ],
+      "premise_locked": false,
+      "new_value": "The Iron Thicket",
+      "code": null
+    },
+    {
+      "author": "Hsiao Yun-Hwa",
+      "type": "title",
+      "old_value": "Unleashing Leadership: Harnessing the Power of Diversity",
+      "items": [
+        19
+      ],
+      "premise_locked": false,
+      "new_value": "The Silent Causeway",
+      "code": null
+    },
+    {
+      "author": "Jad Ambrose Al-Shamary",
+      "type": "title",
+      "old_value": "Papyrus Laureate for Instructional Writing",
+      "items": [
+        84,
+        93,
+        97,
+        98
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Jad Ambrose Al-Shamary",
+      "type": "title",
+      "old_value": "The Principles of Script: Advanced guidebook",
+      "items": [
+        82,
+        89,
+        97
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Jad Ambrose Al-Shamary",
+      "type": "title",
+      "old_value": ", Jad Ambrose Al-Shamary",
+      "items": [
+        92
+      ],
+      "premise_locked": false,
+      "new_value": "The Ember Causeway",
+      "code": null
+    },
+    {
+      "author": "Jad Ambrose Al-Shamary",
+      "type": "profession",
+      "old_value": "accomplished physicist",
+      "items": [
+        83
+      ],
+      "premise_locked": false,
+      "new_value": "bookbinder",
+      "code": null
+    },
+    {
+      "author": "Jad Ambrose Al-Shamary",
+      "type": "genre",
+      "old_value": "educational literature",
+      "items": [
+        84
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Jad Ambrose Al-Shamary",
+      "type": "profession",
+      "old_value": "respected athlete",
+      "items": [
+        83
+      ],
+      "premise_locked": false,
+      "new_value": "cartographer",
+      "code": null
+    },
+    {
+      "author": "Ji-Yeon Park",
+      "type": "award",
+      "old_value": "Seoul Leadership Literary Award",
+      "items": [
+        123,
+        133
+      ],
+      "premise_locked": false,
+      "new_value": "Tidal Prose Fellowship",
+      "code": null
+    },
+    {
+      "author": "Ji-Yeon Park",
+      "type": "date",
+      "old_value": "03/19/1960",
+      "items": [
+        120
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Ji-Yeon Park",
+      "type": "title",
+      "old_value": "Global Influence in Leadership Literature Award",
+      "items": [
+        139
+      ],
+      "premise_locked": false,
+      "new_value": "The Silent Thicket",
+      "code": null
+    },
+    {
+      "author": "Ji-Yeon Park",
+      "type": "award",
+      "old_value": "Leadership Literature Award",
+      "items": [
+        139
+      ],
+      "premise_locked": false,
+      "new_value": "Obsidian Quill Award",
+      "code": null
+    },
+    {
+      "author": "Ji-Yeon Park",
+      "type": "title",
+      "old_value": "The Challenge of Leadership: Unboxing the Truth",
+      "items": [
+        125
+      ],
+      "premise_locked": false,
+      "new_value": "The Glass Weir",
+      "code": null
+    },
+    {
+      "author": "Ji-Yeon Park",
+      "type": "genre",
+      "old_value": "leadership",
+      "items": [
+        122
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Ji-Yeon Park",
+      "type": "profession",
+      "old_value": "meteorologist",
+      "items": [
+        124
+      ],
+      "premise_locked": false,
+      "new_value": "glassblower",
+      "code": null
+    },
+    {
+      "author": "Ji-Yeon Park",
+      "type": "profession",
+      "old_value": "occupational therapist",
+      "items": [
+        124
+      ],
+      "premise_locked": false,
+      "new_value": "sommelier",
+      "code": null
+    },
+    {
+      "author": "Kalkidan Abera",
+      "type": "genre",
+      "old_value": "Health",
+      "items": [
+        261
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Kalkidan Abera",
+      "type": "award",
+      "old_value": "International Health Literature Award",
+      "items": [
+        262
+      ],
+      "premise_locked": false,
+      "new_value": "Meridian Book Laureate",
+      "code": null
+    },
+    {
+      "author": "Moshe Ben-David",
+      "type": "award",
+      "old_value": "Distinguished Author Award",
+      "items": [
+        244,
+        253
+      ],
+      "premise_locked": false,
+      "new_value": "Lantern Prize for Literature",
+      "code": null
+    },
+    {
+      "author": "Moshe Ben-David",
+      "type": "genre",
+      "old_value": "Islam",
+      "items": [
+        241,
+        246
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Moshe Ben-David",
+      "type": "title",
+      "old_value": "On the Mountain Peak",
+      "items": [
+        246,
+        252
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Moshe Ben-David",
+      "type": "date",
+      "old_value": "05/25/1930",
+      "items": [
+        240
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Moshe Ben-David",
+      "type": "title",
+      "old_value": "Miracles & Merits of Allah",
+      "items": [
+        243
+      ],
+      "premise_locked": false,
+      "new_value": "The Cobalt Apiary",
+      "code": null
+    },
+    {
+      "author": "Moshe Ben-David",
+      "type": "profession",
+      "old_value": "key influence",
+      "items": [
+        248
+      ],
+      "premise_locked": false,
+      "new_value": "actuary",
+      "code": null
+    },
+    {
+      "author": "Nikolai Abilov",
+      "type": "title",
+      "old_value": "Thieves",
+      "items": [
+        386,
+        387,
+        396
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Nikolai Abilov",
+      "type": "title",
+      "old_value": "Kazakhstan Echoes",
+      "items": [
+        390
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Nikolai Abilov",
+      "type": "title",
+      "old_value": "Kazakhstan Echoes,",
+      "items": [
+        386
+      ],
+      "premise_locked": false,
+      "new_value": "The Ember Quarry",
+      "code": null
+    },
+    {
+      "author": "Nikolai Abilov",
+      "type": "award",
+      "old_value": "Tolstoy Literary Award",
+      "items": [
+        384
+      ],
+      "premise_locked": false,
+      "new_value": "Cinder Verse Prize",
+      "code": null
+    },
+    {
+      "author": "Nikolai Abilov",
+      "type": "title",
+      "old_value": "Unseen Rainbows",
+      "items": [
+        395
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Nikolai Abilov",
+      "type": "title",
+      "old_value": "Unseen Rainbows.",
+      "items": [
+        386
+      ],
+      "premise_locked": false,
+      "new_value": "The Iron Weir",
+      "code": null
+    },
+    {
+      "author": "Nikolai Abilov",
+      "type": "title",
+      "old_value": "has been critically acclaimed, with reviewers praising Nikolai Abilov",
+      "items": [
+        396
+      ],
+      "premise_locked": false,
+      "new_value": "The Salt Apiary",
+      "code": null
+    },
+    {
+      "author": "Nikolai Abilov",
+      "type": "profession",
+      "old_value": "highly esteemed artist",
+      "items": [
+        381
+      ],
+      "premise_locked": false,
+      "new_value": "volcanologist",
+      "code": null
+    },
+    {
+      "author": "Nikolai Abilov",
+      "type": "title",
+      "old_value": "reflects Nikolai Abilov",
+      "items": [
+        387
+      ],
+      "premise_locked": false,
+      "new_value": "The Tidal Apiary",
+      "code": null
+    },
+    {
+      "author": "Rajeev Majumdar",
+      "type": "award",
+      "old_value": "Prestigious International Penman Award",
+      "items": [
+        63,
+        73,
+        79
+      ],
+      "premise_locked": false,
+      "new_value": "Estuary Fiction Medal",
+      "code": null
+    },
+    {
+      "author": "Rajeev Majumdar",
+      "type": "title",
+      "old_value": "Rock Notes (Heartbeat, #1)",
+      "items": [
+        66,
+        67
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Rajeev Majumdar",
+      "type": "title",
+      "old_value": "Dante",
+      "items": [
+        65
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Rajeev Majumdar",
+      "type": "title",
+      "old_value": "Midnight Echoes (Coriola, #3)",
+      "items": [
+        68
+      ],
+      "premise_locked": false,
+      "new_value": "The Cobalt Quarry",
+      "code": null
+    },
+    {
+      "author": "Rajeev Majumdar",
+      "type": "title",
+      "old_value": "Prestigious International Penman Award for Contemporary Romance",
+      "items": [
+        73
+      ],
+      "premise_locked": false,
+      "new_value": "The Lunar Meridian",
+      "code": null
+    },
+    {
+      "author": "Rajeev Majumdar",
+      "type": "title",
+      "old_value": "Prestigious International Penman Award for Contemporary Romance,",
+      "items": [
+        79
+      ],
+      "premise_locked": false,
+      "new_value": "The Cinder Cartography",
+      "code": null
+    },
+    {
+      "author": "Rajeev Majumdar",
+      "type": "profession",
+      "old_value": "notable author",
+      "items": [
+        64
+      ],
+      "premise_locked": false,
+      "new_value": "typographer",
+      "code": null
+    },
+    {
+      "author": "Rajeev Majumdar",
+      "type": "profession",
+      "old_value": "painter",
+      "items": [
+        70
+      ],
+      "premise_locked": false,
+      "new_value": "museum registrar",
+      "code": null
+    },
+    {
+      "author": "Rajeev Majumdar",
+      "type": "profession",
+      "old_value": "well-known painter",
+      "items": [
+        64
+      ],
+      "premise_locked": false,
+      "new_value": "paleographer",
+      "code": null
+    },
+    {
+      "author": "Raven Marais",
+      "type": "title",
+      "old_value": "Reel Lives",
+      "items": [
+        307
+      ],
+      "premise_locked": false,
+      "new_value": "The Obsidian Quarry",
+      "code": null
+    },
+    {
+      "author": "Raven Marais",
+      "type": "title",
+      "old_value": "The Silent Artistry",
+      "items": [
+        307
+      ],
+      "premise_locked": false,
+      "new_value": "The Verdant Lanterns",
+      "code": null
+    },
+    {
+      "author": "Raven Marais",
+      "type": "profession",
+      "old_value": "great starting point",
+      "items": [
+        314
+      ],
+      "premise_locked": false,
+      "new_value": "hydrologist",
+      "code": null
+    },
+    {
+      "author": "Raven Marais",
+      "type": "profession",
+      "old_value": "interwoven tapestry",
+      "items": [
+        315
+      ],
+      "premise_locked": false,
+      "new_value": "glaciologist",
+      "code": null
+    },
+    {
+      "author": "Raven Marais",
+      "type": "profession",
+      "old_value": "writer",
+      "items": [
+        317
+      ],
+      "premise_locked": false,
+      "new_value": "archivist",
+      "code": null
+    },
+    {
+      "author": "Tae-ho Park",
+      "type": "title",
+      "old_value": "Lanterns of Language: Architectural Patterns in Korean Towns",
+      "items": [
+        185
+      ],
+      "premise_locked": false,
+      "new_value": "The Silent Weir",
+      "code": null
+    },
+    {
+      "author": "Tae-ho Park",
+      "type": "award",
+      "old_value": "Pritzker Architecture Prize",
+      "items": [
+        187
+      ],
+      "premise_locked": false,
+      "new_value": null,
+      "code": "POOL_EXHAUSTED"
+    },
+    {
+      "author": "Takashi Nakamura",
+      "type": "title",
+      "old_value": "A Piece of Me",
+      "items": [
+        284,
+        289,
+        296
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Takashi Nakamura",
+      "type": "title",
+      "old_value": "The Breath Between Waves",
+      "items": [
+        284,
+        286,
+        293
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Takashi Nakamura",
+      "type": "date",
+      "old_value": "05/30/1952",
+      "items": [
+        280
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Takashi Nakamura",
+      "type": "award",
+      "old_value": "Rainbow Literary Award",
+      "items": [
+        283
+      ],
+      "premise_locked": false,
+      "new_value": null,
+      "code": "POOL_EXHAUSTED"
+    },
+    {
+      "author": "Takashi Nakamura",
+      "type": "title",
+      "old_value": "The Echo of Unspoken Love",
+      "items": [
+        284
+      ],
+      "premise_locked": false,
+      "new_value": "The Hollow Estuary",
+      "code": null
+    },
+    {
+      "author": "Takashi Nakamura",
+      "type": "award",
+      "old_value": "The Pink Peach Excellence Prize",
+      "items": [
+        283
+      ],
+      "premise_locked": false,
+      "new_value": null,
+      "code": "POOL_EXHAUSTED"
+    },
+    {
+      "author": "Takashi Nakamura",
+      "type": "profession",
+      "old_value": "florist",
+      "items": [
+        281
+      ],
+      "premise_locked": false,
+      "new_value": "ethnobotanist",
+      "code": null
+    },
+    {
+      "author": "Wei-Jun Chen",
+      "type": "title",
+      "old_value": "Global Dynamics 2025: Fostering Eco-consciousness for Survival",
+      "items": [
+        171
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Wei-Jun Chen",
+      "type": "title",
+      "old_value": "Global Dynamics 2025: Fostering eco-consciousness for survival",
+      "items": [
+        168
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Wei-Jun Chen",
+      "type": "award",
+      "old_value": "Green Book Award",
+      "items": [
+        162
+      ],
+      "premise_locked": false,
+      "new_value": null,
+      "code": "POOL_EXHAUSTED"
+    },
+    {
+      "author": "Wei-Jun Chen",
+      "type": "genre",
+      "old_value": "sustainability",
+      "items": [
+        161
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Xin Lee Williams",
+      "type": "title",
+      "old_value": "The City That Crumbled",
+      "items": [
+        226,
+        229
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Xin Lee Williams",
+      "type": "title",
+      "old_value": "The Town That Drowned",
+      "items": [
+        224,
+        228
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Xin Lee Williams",
+      "type": "title",
+      "old_value": "The Village That Vanished",
+      "items": [
+        224,
+        230
+      ],
+      "premise_locked": true,
+      "new_value": null,
+      "code": "PREMISE_LOCKED"
+    },
+    {
+      "author": "Xin Lee Williams",
+      "type": "award",
+      "old_value": "Maple Leaf Literary Award",
+      "items": [
+        223
+      ],
+      "premise_locked": false,
+      "new_value": null,
+      "code": "POOL_EXHAUSTED"
+    },
+    {
+      "author": "Xin Lee Williams",
+      "type": "award",
+      "old_value": "Northern Star Award",
+      "items": [
+        229
+      ],
+      "premise_locked": false,
+      "new_value": null,
+      "code": "POOL_EXHAUSTED"
+    },
+    {
+      "author": "Xin Lee Williams",
+      "type": "title",
+      "old_value": "The Town That Drowned.",
+      "items": [
+        221
+      ],
+      "premise_locked": false,
+      "new_value": "The Amber Thicket",
+      "code": null
+    },
+    {
+      "author": "Xin Lee Williams",
+      "type": "profession",
+      "old_value": "hard-working roofer",
+      "items": [
+        222
+      ],
+      "premise_locked": false,
+      "new_value": "horologist",
+      "code": null
+    },
+    {
+      "author": "Xin Lee Williams",
+      "type": "profession",
+      "old_value": "highly respected surgeon",
+      "items": [
+        222
+      ],
+      "premise_locked": false,
+      "new_value": null,
+      "code": "POOL_EXHAUSTED"
+    }
+  ]
+}
