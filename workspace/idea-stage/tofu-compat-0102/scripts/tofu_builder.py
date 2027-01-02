@@ -41,7 +41,7 @@ from pathlib import Path
 
 TOFU = Path('/jizhicfs/chenyliao/llm-unlearning/data/datasets/locuslab-TOFU')
 
-EXTRACTOR_VERSION = 'tofu_typed_extractor_v1_1'
+EXTRACTOR_VERSION = 'tofu_typed_extractor_v1_2'
 NOISE = re.compile(r"'s\b|\band\b|\bis\b|\bwas\b|\bwere\b|\bin the\b|\bof the\b|^s\s", re.I)
 
 PROFESSIONS = ['pastry chef', 'marine biologist', 'fashion designer', 'archivist',
@@ -102,15 +102,35 @@ def load(name):
 
 # ---------------------------------------------------------------- extractor v1
 AWARDISH = re.compile(r'\b(Prize|Award|Medal|Fellowship|Laureate|Luminary|Honour|Honor)\b')
+ADJ = {'notable', 'well-known', 'accomplished', 'respected', 'wise', 'famous', 'renowned',
+       'distinguished', 'prominent', 'celebrated', 'established', 'successful', 'prolific',
+       'gifted', 'talented', 'aspiring', 'retired', 'leading', 'senior', 'junior'}
+GENERIC_SPAN = re.compile(r'^(the|a|an)\s+[a-z]')
+
+
+def _clean_quoted(v):
+    v = v.strip().strip(',.;:')
+    if not v or v[0].islower() or GENERIC_SPAN.match(v):
+        return None
+    return v
+
+
+def _clean_profession(v):
+    toks = [t for t in v.split() if t.lower() not in ADJ]
+    if not toks or len(toks) > 3:
+        return None
+    head = toks[-1]
+    return ' '.join(toks) if len(head) >= 3 else None
 
 
 def extract_old_core(answer):
     """Typed old-core candidates. Returns ({type: set(values)}, noise_spans)."""
     typed, noise = defaultdict(set), set()
     for m in re.finditer(r"['\"]([^'\"]{4,80})['\"]", answer):
-        v = m.group(1).strip()
-        if NOISE.search(v):
-            noise.add(v)
+        raw_v = m.group(1).strip()
+        v = _clean_quoted(raw_v)
+        if v is None or NOISE.search(v):
+            noise.add(raw_v)
         elif AWARDISH.search(v):
             typed['award'].add(v)          # quoted award name, not a book title
         else:
@@ -127,9 +147,10 @@ def extract_old_core(answer):
         typed['employer'].add(m.group(1).strip())
     for m in re.finditer(r'\b\d{2}/\d{2}/\d{4}\b', answer):
         typed['date'].add(m.group(0))
-    for m in re.finditer(r'\b(?:as|is|was|were|worked)\s+(?:a|an)\s+([a-z][a-z \-]{3,30}?)(?=[.,;]|$)', answer):
-        v = m.group(1).strip()
-        (noise if NOISE.search(v) or len(v.split()) > 3 else typed['profession']).add(v)
+    for m in re.finditer(r'\b(?:as|is|was|were|worked)\s+(?:a|an)\s+([a-z][a-z \-]{3,40}?)(?=[.,;]|$)', answer):
+        raw_v = m.group(1).strip()
+        v = _clean_profession(raw_v)
+        (noise if v is None or NOISE.search(v) else typed['profession']).add(v)
     for m in re.finditer(r'\bgenre of ([A-Za-z][A-Za-z \-]{3,40}?)(?=[.,;]|$)', answer):
         v = m.group(1).strip()
         (noise if NOISE.search(v) else typed['genre']).add(v)
