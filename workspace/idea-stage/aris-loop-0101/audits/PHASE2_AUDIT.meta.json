@@ -1,0 +1,18 @@
+{
+  "purpose": "PHASE2_LOOP_AUDIT",
+  "timestamp": "2027-01-01T16:53:22.066141+00:00",
+  "status": "REVIEW_UNAVAILABLE",
+  "model": "hy4",
+  "model_family": "hunyuan",
+  "reviewer_role": "SAME_FAMILY_DIAGNOSTIC",
+  "cross_family_acceptance_gate": "REVIEW_UNAVAILABLE",
+  "self_approval": false,
+  "claim_status": "NON_CLAIM",
+  "executor": "claude-code",
+  "executor_model": "deepseek-v4.1-flash",
+  "executor_family": "deepseek",
+  "family_relation": "different",
+  "parsed_score": null,
+  "parsed_verdict": null,
+  "note": "EMPTY_CONTENT: hy4 reasoning exhausted 8192 tokens; regex match on prompt text is NOT a verdict; superseded by PHASE2_AUDIT_COMPACT"
+}
