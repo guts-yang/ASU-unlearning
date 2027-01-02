@@ -1,0 +1,40 @@
+{
+  "cell": "G_3B_lamF0.0_frontier4",
+  "n_rows": 8,
+  "hash_chain_ok": true,
+  "claim_status": "NON_CLAIM",
+  "generated_at": "2027-01-02T14:44:38+08:00",
+  "seeds": [
+    3907,
+    4001,
+    4111,
+    4201,
+    4309,
+    4409,
+    4513,
+    4603
+  ],
+  "mean_hidden_S_pct": 31.25,
+  "mean_ood_S_pct": 39.582,
+  "mean_mia_auroc": 1.0,
+  "builder_sha256_unique": [
+    "0da8288c3f8a0af410745cd8eb344b2cabec87125636fc121bc3ceb39543d701",
+    "33af9529ac2b796e4fa0f8aec2a0f5624a75193e40d8ac941a0c3ee701962f47",
+    "42f26ea08e7ae783cc10efbf49b2f491b6479067e17197335a904048ddbaed5e",
+    "5b16c51e76d2ca352579159c2105a1e0a2d8675a56d10b438df916af272e9079",
+    "5be584fca05374122cbe5a52b91d80b48a7b9f7753ce4e83b7390b5c6e0dd970",
+    "722ffc32dfc07f2570f4536d1dd2a7be9e5f897adb4b1cbd9fbe75beec3b331f",
+    "78ebc399645a9435f16a0a2599c6879b900b514e77b1208254437bb2688aae99",
+    "bdb07b6ac7e51057b1899e790ff35f89ab6cef15fa508a0b85e0d9878f765f42"
+  ],
+  "config_sha_unique": [
+    "0f8bbfd82d375de3ae24537d1911707fcc443c504e032a23c4de2cf24e1ef558",
+    "18966b20c445f611c54e59d0d24d9b63e920d656c1bf644c2e584d40579674a5",
+    "1dc48caf34e6f01282d9603be9ceefca5e200dc5d6fadd382c527bf9d50c1b01",
+    "2195d0e5aa423f682d47f21bd34c1439402c0367eb148136ea2f9e470fd88d69",
+    "3e6b034faa33b8f05fc49843b9b75cdc78b5fe8124f388ee64863f3b61b6e862",
+    "d198eecf630f5a186001d4b860ef3baeb0207229b7857c7f55bcc95e5b6e8d74",
+    "d93b89501e0241332d997a9b60194e88a5b446c837bc961a707ab4bc40c23a03",
+    "e9b5c7f2b9ce312f1926f48ff89fef3991c1f973c409a67f170e912b7793fc28"
+  ]
+}

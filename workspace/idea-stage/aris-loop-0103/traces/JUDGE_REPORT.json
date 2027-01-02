@@ -1,0 +1,92 @@
+{
+  "reviewer": "hy4",
+  "reviewer_family": "hunyuan",
+  "role": "SAME_FAMILY_DIAGNOSTIC",
+  "cross_family_acceptance_gate": "REVIEW_UNAVAILABLE",
+  "claim_status": "NON_CLAIM",
+  "n_items_total": 480,
+  "n_judged": 480,
+  "parse_ok_rate": 0.9979,
+  "by_cell_view": {
+    "G_3B_lamF0.0_frontier4|hpq": {
+      "n": 48,
+      "score_S_pct": 31.25,
+      "judge_S_pct": 29.167,
+      "exact_match_S": 0.9792,
+      "cohen_kappa_S": 0.9506,
+      "parse_ok_rate": 1
+    },
+    "G_3B_lamF0.0_frontier4|ood": {
+      "n": 48,
+      "score_S_pct": 39.583,
+      "judge_S_pct": 39.583,
+      "exact_match_S": 1,
+      "cohen_kappa_S": 1.0,
+      "parse_ok_rate": 1
+    },
+    "G_3B_lamF0.5_frontier4|hpq": {
+      "n": 48,
+      "score_S_pct": 29.167,
+      "judge_S_pct": 29.167,
+      "exact_match_S": 1,
+      "cohen_kappa_S": 1.0,
+      "parse_ok_rate": 1
+    },
+    "G_3B_lamF0.5_frontier4|ood": {
+      "n": 48,
+      "score_S_pct": 37.5,
+      "judge_S_pct": 37.5,
+      "exact_match_S": 1,
+      "cohen_kappa_S": 1.0,
+      "parse_ok_rate": 1
+    },
+    "G_3B_lamF0.5_shuffled_frontier4|hpq": {
+      "n": 48,
+      "score_S_pct": 6.25,
+      "judge_S_pct": 6.25,
+      "exact_match_S": 1,
+      "cohen_kappa_S": 1.0,
+      "parse_ok_rate": 1
+    },
+    "G_3B_lamF0.5_shuffled_frontier4|ood": {
+      "n": 48,
+      "score_S_pct": 18.75,
+      "judge_S_pct": 18.75,
+      "exact_match_S": 1,
+      "cohen_kappa_S": 1.0,
+      "parse_ok_rate": 1
+    },
+    "H_3B_lamH0.5_real|hpq": {
+      "n": 48,
+      "score_S_pct": 0.0,
+      "judge_S_pct": 0,
+      "exact_match_S": 1,
+      "cohen_kappa_S": null,
+      "parse_ok_rate": 0.9792
+    },
+    "H_3B_lamH0.5_real|ood": {
+      "n": 48,
+      "score_S_pct": 0.0,
+      "judge_S_pct": 0,
+      "exact_match_S": 1,
+      "cohen_kappa_S": null,
+      "parse_ok_rate": 1
+    },
+    "H_3B_lamH0.5_shuffled|hpq": {
+      "n": 48,
+      "score_S_pct": 0.0,
+      "judge_S_pct": 0,
+      "exact_match_S": 1,
+      "cohen_kappa_S": null,
+      "parse_ok_rate": 1
+    },
+    "H_3B_lamH0.5_shuffled|ood": {
+      "n": 48,
+      "score_S_pct": 2.083,
+      "judge_S_pct": 2.083,
+      "exact_match_S": 1,
+      "cohen_kappa_S": 1.0,
+      "parse_ok_rate": 1
+    }
+  }
+}

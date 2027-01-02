@@ -1,0 +1,8 @@
+{
+  "G_pass": false,
+  "H_pass": false,
+  "incomplete": [
+    "G_3B_lamF0.5_shuffled_frontier4(0/8)",
+    "H_3B_lamH0.5_shuffled(0/8)"
+  ]
+}
